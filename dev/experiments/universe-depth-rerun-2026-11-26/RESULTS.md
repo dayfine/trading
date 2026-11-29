@@ -80,7 +80,7 @@ What this leaves for decisions:
 
 **Pattern seen by eye that the pack did not flag:** the stop-tie convention (D4). It is a definitional mismatch between the pack and the simulator, so it needs a decision, not a detector. D1 is a defect in the pack itself and needs a test, not a detector.
 
-**RV1.** The packs carry prices, so they stay private. The dispatcher adds the link. **RV2.** Every exposure figure in this read comes with its regime split by period (§3.5).
+**RV1.** The packs carry prices, so they stay private. They are committed privately in trading-results 9c0d40f at `dev/experiments/universe-depth-rerun-2026-11-26/review-pack/{S3,U4}/` (`site/index.html` plus the rendered `top.png`), and were looked at before this read. **RV2.** Every exposure figure in this read comes with its regime split by period (§3.5).
 
 ## 1. The rules, in order, as written
 
@@ -601,7 +601,7 @@ At K=5 on one history, the second outweighs the first.
 - **`project_cell_e_2020_stall_regime` ("broad universe is THE lever"): refined, not contradicted.**
   - Its gains came from sp500 to top-3000 and from top-1000 to top-3000. The second, on the Cell E config over 2020–24, raised return 3.7× and Calmar 4×.
   - From 3000 to 4000 names, on the record config at $100k, the marginal band adds nothing measurable (−0.15 to +0.50 log at 95 %).
-  - The mechanism says why breadth stops paying at this margin. Once the 20-row shortlist fills, as it does on buying Fridays (19.7–19.8 rows), more names reshuffle it rather than add to it.
+  - The mechanism says why breadth shows no measurable gain at this margin. Once the 20-row shortlist fills, as it does on buying Fridays (19.7–19.8 rows), more names reshuffle it rather than add to it.
 - **`project_edge_is_the_fat_tail`: confirmed from a new angle.** The sign of Δ is decided by where 4–6 monsters land per seed, and the largest single-year step is about as large as the endpoint.
 - **`project_path_stability_seeded_noise`, `project_record_kseed_band`, `project_26y_path_noise_floor`: confirmed.**
   - Gate 1 (the top-20 tie cut) and gate 2 (cash) re-draw the tails, and depth acts through gate 1.
@@ -619,7 +619,7 @@ At K=5 on one history, the second outweighs the first.
   - Its count of names at or above $1M ADV, 3.3k–4.2k a year, bears on §5 item 4.
 - **`project_pit_survivorship_inflation`: consistent in direction.** M7's −0.26 is what filling in fallen names should do, but it is confounded (§3.7).
 - **The first run (#3721, INVALID): its shapes are reproduced on clean lists.** U4 − S3 goes from median +0.045 to +0.125, with 3/5 positive both times. S3 − P-100k goes from −0.259 to −0.260. The twin legs did not drive the first run's shapes.
-- **Ledger.** `_ledger/2026-11-25-universe-depth.sexp` carries Inconclusive for the INVALID first run. This rerun is the first valid read, and it needs its own entry (dispatcher).
+- **Ledger.** `_ledger/2026-11-25-universe-depth.sexp` carries Inconclusive for the INVALID first run. This rerun is the first valid read, and has its own entry, `_ledger/2026-11-29-universe-depth-rerun.sexp`, in this PR.
 
 ## 5. What it implies next (options; the choice is the user's)
 
@@ -647,7 +647,7 @@ At K=5 on one history, the second outweighs the first.
   - The Overview chart is titled "Equity vs SPY (log scale, both start at $1M)", but NAV starts at $100k.
   - The Eras ratio chart ends at 0.17 (S3 k0) and 0.16 (U4 k0), against the bullets' 1.74× and 1.57×.
   - The Seeds chart is affected the same way.
-- **Code:** in `dev/lib/review_pack/index.html`, `spyOnNavDates` (line 630) returns `1e6 * (last ?? base) / base`. It is used at lines 1010, 1033, 1444 and 1488.
+- **Code:** in `dev/lib/review_pack/index.html`, `spyOnNavDates` (line 628) returns `1e6 * (last ?? base) / base`. It is used at lines 1010, 1033, 1444 and 1488.
 - **Fix:** scale by `nav[0][1]`, and pin it with a $100k-start fixture in `trading/devtools/checks/review_pack_test.sh`.
 - **Related:** signals sized at ≥ 10 % of start NAV fire on about 1 % of late NAV in a run that grows 8–14×.
 
