@@ -55,7 +55,7 @@ Supersedes `next-session-priorities-2026-11-25.md`. Updated 11-29 15:10Z after t
 
 ## Next (P0 → P2)
 
-1. **P0: collect and read the universe-depth rerun** (above).
+1. **Done: universe-depth rerun read (#3751).** U4 vs S3 INCONCLUSIVE (median +0.125 log, 3/5 positive): nothing moves to top-4000. Depth displaces because the shortlist is cut before the stop gate, the same shape as the picks cap below. Analyst defects D1-D10 in its RESULTS.md (review-pack SPY scaled to $1M vs $100k NAV; MDS splice; SWAY ticker reuse; pack-vs-sim `<` vs `<=` stop breach) are unfiled.
 2. **P1: the picks cap-before-gate question.** The 20-candidate cap is applied before the skip gate, so skipped
    slots are not refilled (09-25: 2 longs sized, 177 eligible beyond the cap). Decide whether the live list should
    fill from beyond the cap, matching what the backtest would actually buy, then build it.

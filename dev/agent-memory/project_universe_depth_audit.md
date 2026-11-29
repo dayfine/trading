@@ -1,6 +1,6 @@
 ---
 name: project-universe-depth-audit
-description: "11-23 audit — store can't rank past ~4.8–5.7k; top-3000 lists miss 100–260 names/yr; rank 5000 ≈ $0.1–0.4M ADV, 4001–5000 band 33 % defective; plan = fetch to top-4000 (~9k calls)"
+description: "Universe depth: rerun on repaired pit-v13 (#3751, 11-29) U4 vs S3 INCONCLUSIVE median +0.125 3/5; picks stay top-3000; depth displaces (cap before stop gate)"
 metadata:
   node_type: memory
   type: project
@@ -48,3 +48,10 @@ Status: picks stay on top-3000; v13 lists blocked for any measured run until the
   - The 3001–4000 band (the U4 estimand) is NOT contained: ≤1.44 % under the vote, worst year 2.48 %, 3.65 % at the corner. Both arms share the rule, so it is not a between-arm confound, and the rerun proceeds with it pre-registered as a known confound.
   - Builder fix tracked in #3736.
 Kit #3732 is in rework iteration 1, then the cloud launch (5 sessions).
+
+**2026-11-29 RERUN READ (PR #3751): U4 vs S3 INCONCLUSIVE, picks stay on top-3000.** Kit #3732 at e7412f20, image 3f6295d1efe4; tripwire 5/5, V6 agree 5/5, U4 live 5/5 (124–137 deep-band round trips).
+- Δ per seed −0.102 / −0.047 / +0.400 / +0.492 / +0.125; median +0.125, 3/5 positive, median ΔDD −0.15 pp. A2: no defect in top-5 deep contributors.
+- WHY: depth displaces, doesn't add. The 20-row shortlist is cut before the structural-stop gate and the book is cash-bound, so deep names (~24 % of rows, same ~90 % gate-fail and ~7 % placement) replace top-3000 placements one for one; the sign follows which monster (APPS, MSTR, CLS, ADMA) each path lands.
+- Endpoint fragile: PASS shape at end-2025 (+0.268, 4/5) and at 9/27 year-ends. Not evidence for PASS.
+- Same cap-before-gate shape as the live picks (#3749: 2 sized of 177 eligible on 09-25). A gate-before-cap change would be a separate pre-registered lever.
+- Analyst defects D1–D10 in RESULTS.md (pack SPY scaled to $1M vs $100k NAV; MDS vendor splice; SWAY ticker reuse; `<` vs `<=` stop breach mismatch pack vs sim).
