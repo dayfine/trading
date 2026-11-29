@@ -15,6 +15,11 @@
     unprotected or exit at once, so it must never be emitted sized, whatever the
     walk's gates said.
 
+    A candidate with no daily bar at the as-of date gets no walk verdict (the
+    check had nothing to decide on), so the record could not place it either: it
+    is listed unsized too, after the wrong-side check and before the walk's
+    gates (user decision on #3747).
+
     [Width Admit] and [Width Admit_sized_down] stay sized. The walk sizes
     [Admit_sized_down] exactly as [Admit] (fixed-risk sizing off the installed
     stop; the outcome only tags the entry), so the generator's sizing already
@@ -39,8 +44,8 @@ val verdict_of_check :
   Weinstein_strategy.Entry_stop_check.t -> walk_verdict option
 (** The check's verdict, or [None] when it had no daily bar to decide on
     ([decision_bar = None]). With no bar {!Entry_stop_overlay} leaves the
-    screener's stop in place, so the walk's gates are not applied either; the
-    wrong-side check still is. *)
+    screener's stop in place; {!skip_of} then skips the candidate as
+    ["no daily bar"] unless its stop is on the wrong side of entry. *)
 
 val drop_threshold : Weinstein_strategy.config -> float
 (** The stop distance above which the width gate drops, from the config's
@@ -58,10 +63,13 @@ val skip_of :
     precedence order:
     + ["stop on wrong side of entry"]: long [stop >= entry], short
       [stop <= entry];
+    + ["no daily bar"]: no walk verdict ([None]), distance
+      [|stop - entry| / entry];
     + ["fallback stop"]: [Lacks_structural_stop];
     + ["stop > N% from entry"]: [Width Drop], [N] = [drop_threshold] in percent.
 
-    [None] otherwise (the candidate stays sized). *)
+    [None] otherwise ([Width Admit] / [Width Admit_sized_down]: the candidate
+    stays sized). *)
 
 val partition :
   drop_threshold:float ->

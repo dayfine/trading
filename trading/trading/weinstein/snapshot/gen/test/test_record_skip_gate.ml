@@ -94,8 +94,16 @@ let test_short_stop_below_entry_skipped _ =
     (_skipped_only ~symbol:"SDN" ~side:"short" ~entry:50.0 ~stop:48.0
        ~stop_distance_pct:0.04 ~reason:"stop on wrong side of entry")
 
-(* [Admit], [Admit_sized_down] and a no-bar row (no verdict) stay sized, on
-   both sides, in input order. *)
+(* No daily bar means no walk verdict: the record could not place it, so it is
+   skipped, at the distance measured from the row itself. *)
+let test_no_daily_bar_skipped _ =
+  assert_that
+    (_sections ~side:`Long
+       [ (None, _candidate ~symbol:"NOBAR" ~entry:100.0 ~stop:92.0) ])
+    (_skipped_only ~symbol:"NOBAR" ~side:"long" ~entry:100.0 ~stop:92.0
+       ~stop_distance_pct:0.08 ~reason:"no daily bar")
+
+(* [Admit] and [Admit_sized_down] stay sized, on both sides, in input order. *)
 let test_passing_candidates_kept _ =
   let long_rows =
     [
@@ -103,7 +111,6 @@ let test_passing_candidates_kept _ =
         _candidate ~symbol:"OK1" ~entry:100.0 ~stop:92.0 );
       ( _verdict (Check.Width Admit_sized_down) 0.18,
         _candidate ~symbol:"OK2" ~entry:100.0 ~stop:82.0 );
-      (None, _candidate ~symbol:"OK3" ~entry:100.0 ~stop:92.0);
     ]
   in
   let short_rows =
@@ -115,13 +122,14 @@ let test_passing_candidates_kept _ =
   assert_that
     (_sections ~side:`Long long_rows, _sections ~side:`Short short_rows)
     (equal_to
-       ((([ "OK1"; "OK2"; "OK3" ], []), ([ "OK4" ], []))
+       ((([ "OK1"; "OK2" ], []), ([ "OK4" ], []))
          : (string list * Weekly_snapshot.screened_skip list)
            * (string list * Weekly_snapshot.screened_skip list)))
 
 (* Wrong side is checked first: a long with its stop above entry AND a
-   fallback stop, and one with its stop above entry AND a width drop, both
-   report the wrong side, at the distance measured from the row itself. *)
+   fallback stop, one with its stop above entry AND a width drop, and one with
+   its stop above entry AND no daily bar all report the wrong side, at the
+   distance measured from the row itself. *)
 let test_wrong_side_takes_precedence _ =
   let _, skipped =
     _partition ~side:`Long
@@ -130,6 +138,7 @@ let test_wrong_side_takes_precedence _ =
           _candidate ~symbol:"P1" ~entry:100.0 ~stop:105.0 );
         ( _verdict (Check.Width Drop) 0.30,
           _candidate ~symbol:"P2" ~entry:100.0 ~stop:110.0 );
+        (None, _candidate ~symbol:"P3" ~entry:100.0 ~stop:103.0);
       ]
   in
   assert_that skipped
@@ -152,6 +161,15 @@ let test_wrong_side_takes_precedence _ =
              field
                (fun (s : Weekly_snapshot.screened_skip) -> s.stop_distance_pct)
                (float_equal 0.10);
+           ];
+         all_of
+           [
+             field
+               (fun (s : Weekly_snapshot.screened_skip) -> s.reason)
+               (equal_to "stop on wrong side of entry");
+             field
+               (fun (s : Weekly_snapshot.screened_skip) -> s.stop_distance_pct)
+               (float_equal 0.03);
            ];
        ])
 
@@ -184,6 +202,7 @@ let suite =
          "long stop above entry skipped" >:: test_long_stop_above_entry_skipped;
          "short stop below entry skipped"
          >:: test_short_stop_below_entry_skipped;
+         "no daily bar skipped" >:: test_no_daily_bar_skipped;
          "passing candidates kept" >:: test_passing_candidates_kept;
          "wrong side takes precedence" >:: test_wrong_side_takes_precedence;
          "drop threshold from config" >:: test_drop_threshold_from_config;

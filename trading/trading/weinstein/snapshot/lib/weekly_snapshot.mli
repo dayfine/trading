@@ -217,8 +217,8 @@ type screened_skip = {
           [|stop - entry| / entry]. *)
   reason : string;
       (** Why the record would skip it: ["stop on wrong side of entry"],
-          ["fallback stop"], or ["stop > N% from entry"] with [N] the profile's
-          width-gate drop threshold. *)
+          ["no daily bar"], ["fallback stop"], or ["stop > N% from entry"] with
+          [N] the profile's width-gate drop threshold. *)
 }
 [@@deriving sexp, eq, show]
 (** A candidate the screener passed but the record would not place (issue

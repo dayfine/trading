@@ -43,13 +43,14 @@ let _reason ~drop_threshold ~side verdict (c : Weekly_snapshot.candidate) =
   if _wrong_side ~side c then Some ("stop on wrong side of entry", _distance c)
   else
     match verdict with
+    | None -> Some ("no daily bar", _distance c)
     | Some { decision = Lacks_structural_stop; distance_pct } ->
         Some ("fallback stop", distance_pct)
     | Some { decision = Width Drop; distance_pct } ->
         Some
           ( Printf.sprintf "stop > %g%% from entry" (drop_threshold *. 100.0),
             distance_pct )
-    | Some { decision = Width (Admit | Admit_sized_down); _ } | None -> None
+    | Some { decision = Width (Admit | Admit_sized_down); _ } -> None
 
 let skip_of ~drop_threshold ~side verdict (c : Weekly_snapshot.candidate) =
   _reason ~drop_threshold ~side verdict c
