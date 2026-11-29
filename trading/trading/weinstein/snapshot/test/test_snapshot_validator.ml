@@ -46,6 +46,7 @@ let _snapshot ?(longs = []) ?(shorts = [])
     short_candidates = shorts;
     long_eligible_beyond_cap = 0;
     short_eligible_beyond_cap = 0;
+    record_would_skip = [];
     held_positions = [];
     warnings = [];
   }

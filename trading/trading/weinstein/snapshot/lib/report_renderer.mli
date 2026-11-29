@@ -13,6 +13,9 @@
     - [## Strong sectors] section: bulleted list (or "(none)" if empty)
     - [## Long candidates (top N)]: ranked Markdown table ([N = long_limit])
     - [## Short candidates (top N)]: ranked Markdown table ([N = short_limit])
+    - [## Screened, record would skip]: Markdown table of
+      [Weekly_snapshot.t.record_would_skip], no shares and no order (issue
+      #3726), or ["(none)"]
     - [## Held positions]: Markdown table
     - [## Warnings]: bulleted list of data-quality warnings (or ["(none)"])
 

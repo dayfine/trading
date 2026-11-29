@@ -196,14 +196,6 @@ let _size_long ~(inputs : inputs) ~portfolio_value ~sizing_cash candidate =
     ~portfolio_value ~sizing_cash ~side:`Long
     ~placeholder:inputs.portfolio_is_placeholder candidate
 
-(* Issue #2084 Finding 2 / #3726: replaces the screener's fixed-8%
-   [suggested_stop] proxy with the stop the backtest's entry walk would install
-   for this candidate, on the profile's full config and this week's macro — see
-   [Entry_stop_overlay]. *)
-let _overlay_entry_stop ~(inputs : inputs) ~macro scored candidate =
-  Entry_stop_overlay.apply ~config:inputs.config ~macro
-    ~bar_reader:inputs.bar_reader ~as_of:inputs.as_of scored candidate
-
 (* Issue #2103: classifies the candidate's CURRENT close against its (possibly
    weeks-stale) breakout entry — see [Entry_reconcile]. Must run BEFORE
    [_size_long]: the class decides [Weekly_snapshot.expected_fill_price], which
@@ -214,11 +206,14 @@ let _reconcile_entry ~(inputs : inputs) ~side candidate =
     ~extension_max_pct:inputs.config.entry_extension_max_pct candidate
 
 (* Ranked long / short candidate lists, fully decorated — structural stop
-   overlay (#2084 F2; the entry walk's own check since #3726), entry reconciliation (#2103, BOTH sides), fixed-risk
-   sizing (longs only), then the post-sizing gates ([Candidate_gates]: the
-   #3681 ADV-participation cap, the #2083 F3 spike flag) — plus their
-   warnings: [(longs, shorts, warnings)].
+   overlay (#2084 F2; the entry walk's own check since #3726), the
+   record-would-skip split (#3726, both sides), entry reconciliation (#2103,
+   BOTH sides), fixed-risk sizing (longs only), then the post-sizing gates
+   ([Candidate_gates]: the #3681 ADV-participation cap, the #2083 F3 spike
+   flag) — plus the skipped rows and the warnings:
+   [(longs, shorts, skips, warnings)].
 
+   The split runs before sizing so a skipped row never carries shares.
    Reconciliation sits between the stop overlay and sizing on purpose: the stop
    it reconciles against must already be the structural one, and the class it
    produces is what sizing anchors the fill price to. *)
@@ -229,21 +224,25 @@ let _build_candidates ~(inputs : inputs) ~macro ~(result : Screener.result)
     Snapshot_display.candidate_of_scored ~weights:sc.weights
       ~early_stage2_max_weeks:sc.early_stage2_max_weeks
   in
+  (* Issue #2084 F2 / #3726: the walk-placed stop on every row, and the
+     record-would-skip split — see [Record_skip_gate.screen]. *)
+  let screen =
+    Record_skip_gate.screen ~config:inputs.config ~macro
+      ~bar_reader:inputs.bar_reader ~as_of:inputs.as_of ~to_candidate
+  in
+  let longs, long_skips = screen ~side:`Long result.buy_candidates in
+  let shorts, short_skips = screen ~side:`Short result.short_candidates in
   let longs =
-    List.map result.buy_candidates ~f:(fun c ->
-        to_candidate c
-        |> _overlay_entry_stop ~inputs ~macro c
-        |> _reconcile_entry ~inputs ~side:`Long
+    List.map longs ~f:(fun c ->
+        _reconcile_entry ~inputs ~side:`Long c
         |> _size_long ~inputs ~portfolio_value ~sizing_cash)
   in
-  let shorts =
-    List.map result.short_candidates ~f:(fun c ->
-        to_candidate c
-        |> _overlay_entry_stop ~inputs ~macro c
-        |> _reconcile_entry ~inputs ~side:`Short)
+  let shorts = List.map shorts ~f:(_reconcile_entry ~inputs ~side:`Short) in
+  let longs, shorts, warnings =
+    Candidate_gates.apply ~config:inputs.config inputs.bar_reader
+      ~as_of:inputs.as_of ~longs ~shorts
   in
-  Candidate_gates.apply ~config:inputs.config inputs.bar_reader
-    ~as_of:inputs.as_of ~longs ~shorts
+  (longs, shorts, long_skips @ short_skips, warnings)
 
 let generate (inputs : inputs) : Weekly_snapshot.t =
   let index_bars = _weekly_bars ~inputs inputs.config.indices.primary in
@@ -268,7 +267,7 @@ let generate (inputs : inputs) : Weekly_snapshot.t =
   let portfolio_value =
     sizing_cash +. Held_position_row.long_market_value held_positions
   in
-  let long_candidates, short_candidates, spike_warnings =
+  let long_candidates, short_candidates, record_would_skip, spike_warnings =
     _build_candidates ~inputs ~macro ~result ~portfolio_value ~sizing_cash
   in
   (* Names that cleared every screener gate but were cut by the top-N cap
@@ -287,6 +286,7 @@ let generate (inputs : inputs) : Weekly_snapshot.t =
       Int.max 0 (diag.long_grade_admitted - diag.long_top_n_admitted);
     short_eligible_beyond_cap =
       Int.max 0 (diag.short_grade_admitted - diag.short_top_n_admitted);
+    record_would_skip;
     held_positions;
     warnings = rename_warnings @ sparse_warnings @ spike_warnings;
   }

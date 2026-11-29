@@ -58,6 +58,7 @@ let _snapshot ?(longs = []) ?(shorts = []) ?(strong = []) ?(weak = [])
     short_candidates = shorts;
     long_eligible_beyond_cap = long_beyond;
     short_eligible_beyond_cap = short_beyond;
+    record_would_skip = [];
     held_positions = [ _held ];
     warnings = [ "SPARSE: ZZZZ closed at 11.11" ];
   }

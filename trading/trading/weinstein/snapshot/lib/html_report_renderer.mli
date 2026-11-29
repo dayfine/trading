@@ -24,6 +24,9 @@
     - [Long candidates (top N)] — the chart legend, then one {!Candidate_card}
       per shown candidate ([N = long_limit]).
     - [Short candidates (top N)] — the same, [N = short_limit].
+    - [Screened, record would skip] — a plain table, one row per
+      [Weekly_snapshot.t.record_would_skip] entry, no shares and no order (issue
+      #3726; cells from {!Record_skip_table.cells}).
     - [Held positions] — the same chart legend, then one card per position.
     - [Warnings] — one [<li>] per entry in [Weekly_snapshot.t.warnings], in the
       snapshot's own order (or ["(none)"]). This is the report's drop-reasons

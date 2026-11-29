@@ -202,6 +202,32 @@ val sizing_basis_price : candidate -> float
     exactly as they did before this feature — so the default path and historical
     snapshots are unchanged. *)
 
+type screened_skip = {
+  symbol : string;  (** Ticker of the screened candidate. *)
+  side : string;
+      (** ["long"] or ["short"]: the side it was screened on. Stored as a
+          string, like [macro_context.regime]. *)
+  entry : float;  (** The candidate's entry E (the ticket trigger). *)
+  stop : float;
+      (** The initial stop the backtest entry walk places at E: the value
+          {!candidate.stop} would have carried. *)
+  stop_distance_pct : float;
+      (** Entry-to-stop distance as a fraction of entry ([0.18] = 18 %): the
+          distance the walk's gates measured when they decided, else
+          [|stop - entry| / entry]. *)
+  reason : string;
+      (** Why the record would skip it: ["stop on wrong side of entry"],
+          ["no daily bar"], ["fallback stop"], or ["stop > N% from entry"] with
+          [N] the profile's width-gate drop threshold. *)
+}
+[@@deriving sexp, eq, show]
+(** A candidate the screener passed but the record would not place (issue
+    #3726): its stop is on the wrong side of entry, or the backtest entry walk's
+    own stop gates turn it away (the fallback stop under
+    [require_structural_stop], or a stop wider than the width gate admits).
+    Listed in the report without shares or an order, so the sized ticket list
+    holds only what the record would place. *)
+
 type held_position = {
   symbol : string;  (** Ticker of the held position. *)
   entered : Date.t;  (** Date the position was opened. *)
@@ -268,6 +294,12 @@ type t = {
       (** Short-side counterpart of {!long_eligible_beyond_cap}:
           [short_grade_admitted - short_top_n_admitted] from the screener
           diagnostics, floored at [0]. Additive field defaulting to [0]. *)
+  record_would_skip : screened_skip list; [@sexp.default []]
+      (** Candidates removed from {!long_candidates} / {!short_candidates}
+          because the record would skip them (see {!screened_skip}), longs
+          first, each side in screener rank order. Rendered as the unsized
+          "Screened, record would skip" section. Additive field: old snapshots
+          without it parse as [[]]. *)
   held_positions : held_position list;
       (** Positions held into this Friday. May be empty. *)
   warnings : string list; [@sexp.default []]

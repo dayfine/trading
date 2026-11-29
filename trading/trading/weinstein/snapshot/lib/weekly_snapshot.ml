@@ -43,6 +43,16 @@ let sizing_basis_price c =
   | Not_reconciled | Valid_stop _ | Through_entry _ | Extended _ ->
       expected_fill_price c
 
+type screened_skip = {
+  symbol : string;
+  side : string;
+  entry : float;
+  stop : float;
+  stop_distance_pct : float;
+  reason : string;
+}
+[@@deriving sexp, eq, show]
+
 type held_position = {
   symbol : string;
   entered : Date.t;
@@ -67,6 +77,7 @@ type t = {
   short_candidates : candidate list;
   long_eligible_beyond_cap : int; [@sexp.default 0]
   short_eligible_beyond_cap : int; [@sexp.default 0]
+  record_would_skip : screened_skip list; [@sexp.default []]
   held_positions : held_position list;
   warnings : string list; [@sexp.default []]
 }

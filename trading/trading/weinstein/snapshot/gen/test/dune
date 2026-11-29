@@ -17,7 +17,8 @@
   test_stop_track
   test_stop_thread
   test_participation_gate
-  test_entry_stop_overlay)
+  test_entry_stop_overlay
+  test_record_skip_gate)
  (libraries
   core
   core_unix

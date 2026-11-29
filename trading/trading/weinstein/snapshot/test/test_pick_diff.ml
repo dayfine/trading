@@ -50,6 +50,7 @@ let _snapshot ?(system_version = "v1") ?(date = _common_date)
     short_candidates = [];
     long_eligible_beyond_cap = 0;
     short_eligible_beyond_cap = 0;
+    record_would_skip = [];
     held_positions = [];
     warnings = [];
   }

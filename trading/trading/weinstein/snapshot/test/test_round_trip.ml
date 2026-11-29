@@ -70,6 +70,19 @@ let _full_snapshot : Weekly_snapshot.t =
        issue #2122 slice-d fields too. *)
     long_eligible_beyond_cap = 12;
     short_eligible_beyond_cap = 3;
+    (* A non-empty record-would-skip list (issue #3726), so the round-trip
+       exercises that field too. *)
+    record_would_skip =
+      [
+        {
+          symbol = "NVDA";
+          side = "long";
+          entry = 50.00;
+          stop = 40.00;
+          stop_distance_pct = 0.20;
+          reason = "stop > 15% from entry";
+        };
+      ];
     held_positions =
       [
         {
@@ -101,6 +114,7 @@ let _empty_snapshot : Weekly_snapshot.t =
     short_candidates = [];
     long_eligible_beyond_cap = 0;
     short_eligible_beyond_cap = 0;
+    record_would_skip = [];
     held_positions = [];
     warnings = [];
   }

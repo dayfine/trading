@@ -63,6 +63,7 @@ let _full_snapshot : Weekly_snapshot.t =
     short_candidates = [];
     long_eligible_beyond_cap = 0;
     short_eligible_beyond_cap = 0;
+    record_would_skip = [];
     held_positions =
       [
         {
@@ -92,6 +93,7 @@ let _empty_snapshot : Weekly_snapshot.t =
     short_candidates = [];
     long_eligible_beyond_cap = 0;
     short_eligible_beyond_cap = 0;
+    record_would_skip = [];
     held_positions = [];
     warnings = [];
   }
@@ -763,9 +765,68 @@ let test_no_eligible_beyond_cap_line_when_zero _ =
     (not_ ~msg:"no beyond-cap line when the count is zero"
        (_has_substring "additional eligible candidate"))
 
+(* Issue #3726: two candidates the record would skip, one per side. *)
+let _record_skips : Weekly_snapshot.screened_skip list =
+  [
+    {
+      symbol = "NVDA";
+      side = "long";
+      entry = 50.00;
+      stop = 51.00;
+      stop_distance_pct = 0.02;
+      reason = "stop on wrong side of entry";
+    };
+    {
+      symbol = "SDN";
+      side = "short";
+      entry = 40.00;
+      stop = 43.20;
+      stop_distance_pct = 0.08;
+      reason = "fallback stop";
+    };
+  ]
+
+(* The text before the skip section: the sized candidate tables. *)
+let _before_skip_section md =
+  match String.substr_index md ~pattern:"## Screened, record would skip" with
+  | Some i -> String.prefix md i
+  | None -> md
+
+let test_record_skip_section_rendered _ =
+  let md =
+    Report_renderer.render
+      { _full_snapshot with record_would_skip = _record_skips }
+  in
+  assert_that md
+    (all_of
+       [
+         _has_substring
+           "## Screened, record would skip\n\
+            | Symbol | Side | Entry | Stop | Stop distance | Reason |\n\
+            |---|---|---|---|---|---|\n\
+            | NVDA | long | $50.00 | $51.00 | 2.0% | stop on wrong side of \
+            entry |\n\
+            | SDN | short | $40.00 | $43.20 | 8.0% | fallback stop |";
+         (* The skipped rows appear only there, never in the sized tables. *)
+         field _before_skip_section
+           (all_of
+              [
+                not_ ~msg:"NVDA not in the sized tables" (_has_substring "NVDA");
+                not_ ~msg:"SDN not in the sized tables" (_has_substring "SDN");
+              ]);
+       ])
+
+let test_empty_record_skip_section_renders_marker _ =
+  assert_that
+    (Report_renderer.render _empty_snapshot)
+    (_has_substring "## Screened, record would skip\n(none)")
+
 let suite =
   "report_renderer"
   >::: [
+         "record_skip_section_rendered" >:: test_record_skip_section_rendered;
+         "empty_record_skip_section_renders_marker"
+         >:: test_empty_record_skip_section_renders_marker;
          "eligible_beyond_cap_line_rendered"
          >:: test_eligible_beyond_cap_line_rendered;
          "no_eligible_beyond_cap_line_when_zero"
