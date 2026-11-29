@@ -1,0 +1,44 @@
+[11-29 08:05:07Z] universe-depth-rerun run k3; SC_SHA=e7412f20cf732a179622dd611cd90ce79a032813 CELL_TIMEOUT=28000s
+[11-29 08:05:12Z] HEAD=e7412f20c image=ghcr.io/dayfine/trading-ci:latest sha256:3f6295d1efe4 mem=15G par=1
+[11-29 08:05:12Z] disk free 46G
+[11-29 08:05:14Z] SPEC CHECKS OK k3 (udr-*-k3 = ns-P-100k-k3 on pit-v13; U4 top-4000 / universe_size 4000; unions S3 9583 / U4 12221, loads 9598 / 12236)
+[11-29 08:05:16Z] LIST CHECKS OK: composition.md5 140ae53e42ab75d812ebbe4350fd5688 (58 lists match); top-3000 inside top-4000 in all 27 schedule years; OK: pit_twin_cooccur_check: every vintage's twin drops hold, own and inherited, and the lists nest
+[11-29 08:05:16Z] BUILD
+[11-29 08:05:47Z] BUILD_DONE
+[11-29 08:05:47Z] disk free 45G
+[11-29 08:05:47Z] PULL warehouse v12wk-9236
+[11-29 08:09:52Z] PULL corpact corpact-2026-10-27
+[11-29 08:09:52Z] PULL bars data-20261102
+[11-29 08:10:13Z] TD v12: removed 0 dividends/splits files not in corpact-2026-10-27
+[11-29 08:10:13Z] STAGE OK v12: warehouse v12wk-9236 9236 entries, corpact corpact-2026-10-27, bars data-20261102, TD 11880 dividends.csv
+[11-29 08:10:13Z] RUN ns-P-100k-k0-s0 (stage v12)
+[11-29 09:45:13Z] RESULT ns-P-100k-k0-s0 => log_nav_ratio 2.5739 total_return_pct 1211.741347364356 max_drawdown_pct 39.552467904837961 peak_rss_kb=5759884 (wall 5700s)
+[11-29 09:45:13Z] TRIPWIRE MATCH ns-P-100k-k0-s0 trades.csv md5 f7746eb838618c9eac4aed7f969e63af (563 lines)
+[11-29 09:45:27Z] DROPPED stage v12 (/home/user/trading/.sweep-output/universe-depth-rerun/v12)
+[11-29 09:45:27Z] disk free 45G
+[11-29 09:45:27Z] PULL warehouse v13pit-12710
+[11-29 09:51:34Z] PULL corpact corpact-2026-11-23
+[11-29 09:51:34Z] PULL bars data-20261123
+[11-29 09:51:59Z] TD v13: removed 0 dividends/splits files not in corpact-2026-11-23
+[11-29 09:51:59Z] STAGE OK v13: warehouse v13pit-12710 12710 entries, corpact corpact-2026-11-23, bars data-20261123, TD 16119 dividends.csv
+[11-29 09:52:01Z] LIST CHECKS OK: composition.md5 140ae53e42ab75d812ebbe4350fd5688 (58 lists match); top-3000 inside top-4000 in all 27 schedule years; OK: pit_twin_cooccur_check: every vintage's twin drops hold, own and inherited, and the lists nest
+[11-29 09:52:01Z] PREFLIGHT udr-S3-k3 (to 2000-03-31)
+[11-29 09:55:32Z] ABSENT udr-S3-k3: 4 of 9598 loadable names not in the v13pit-12710 manifest (art/udr-S3-k3-absent.txt; quarantine: DNGFF HLAN MDFI SYNI )
+[11-29 09:55:32Z] PREFLIGHT_OK udr-S3-k3 (211s, initial_cash=100000.00, universe_size=9583, n_symbols=9598 absent=4)
+[11-29 09:55:32Z] PREFLIGHT udr-U4-k3 (to 2000-03-31)
+[11-29 09:59:41Z] ABSENT udr-U4-k3: 4 of 12236 loadable names not in the v13pit-12710 manifest (art/udr-U4-k3-absent.txt; quarantine: DNGFF HLAN MDFI SYNI )
+[11-29 09:59:41Z] PREFLIGHT_OK udr-U4-k3 (249s, initial_cash=100000.00, universe_size=12221, n_symbols=12236 absent=4)
+[11-29 09:59:41Z] CELLS k3: to run: S3 U4 (PAR 1)
+[11-29 09:59:41Z] RUN udr-S3-k3-s0 (stage v13)
+[11-29 11:44:08Z] RESULT udr-S3-k3-s0 => log_nav_ratio 1.8519 total_return_pct 537.17687648948026 max_drawdown_pct 29.555321343900616 peak_rss_kb=6078988 (wall 6267s)
+[11-29 11:44:08Z] disk free 38G
+[11-29 11:44:08Z] RUN udr-U4-k3-s0 (stage v13)
+[11-29 13:46:20Z] RESULT udr-U4-k3-s0 => log_nav_ratio 2.3436 total_return_pct 941.82201259258079 max_drawdown_pct 32.939521009545238 peak_rss_kb=7278800 (wall 7332s)
+[11-29 13:46:20Z] disk free 38G
+[11-29 13:46:21Z] EXTRACT udr-S3-k3-s0: round_trips 587 band_1-3000 587 band_3001-4000 0 off-list 0 rt_Buffer_fallback 0 rt_Support_floor 587 | placed 698 placed_Buffer_fallback 0 (0.0%) | No_structural_stop skips 20600
+[11-29 13:46:22Z] EXTRACT udr-U4-k3-s0: round_trips 564 band_1-3000 430 band_3001-4000 134 off-list 0 rt_Buffer_fallback 0 rt_Support_floor 564 | placed 676 placed_Buffer_fallback 0 (0.0%) | No_structural_stop skips 20464
+[11-29 13:46:22Z] PAIR k3 U4 vs S3: trades.csv differ; V6 exit=0
+[11-29 13:46:22Z] LIVE k3 U4: 134 round trips in top-4000-not-top-3000 names of their decision year (PREREG: >= 10)
+[11-29 13:46:22Z] PACKPREP k3: build trade_audit_report_bin
+[11-29 13:46:29Z] PACKPREP udr-S3-k3-s0: report yes, audit.gz 1 MB
+[11-29 13:46:32Z] PACKPREP udr-U4-k3-s0: report yes, audit.gz 1 MB
