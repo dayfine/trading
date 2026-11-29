@@ -166,6 +166,11 @@ let initial_stop_buffer_for ~config ~macro =
       Stop_buffer_by_state.buffer_for config.initial_stop_buffer_by_macro_state
         ~fallback:config.initial_stop_buffer ~state:m.breadth_state
 
+let entry_stop_check ~config ~macro ~bar_reader ~current_date cand =
+  stop_check ~config
+    ~initial_stop_buffer:(initial_stop_buffer_for ~config ~macro)
+    ~bar_reader ~current_date cand
+
 (* The combined walk by default (bit-identical to the pre-sleeve path); under a
    reserved short sleeve, a long and a short walk sharing [state]'s
    notional/sector accumulators. *)

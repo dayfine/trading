@@ -51,6 +51,17 @@ val stop_check :
     live weekly-picks generator places the stop the backtest would install
     (#3726). Pure: reads [bar_reader] only; places nothing. *)
 
+val entry_stop_check :
+  config:Weinstein_strategy_config.config ->
+  macro:Macro.result option ->
+  bar_reader:Bar_reader.t ->
+  current_date:Core.Date.t ->
+  Screener.scored_candidate ->
+  Entry_stop_check.t
+(** {!stop_check} with the fallback buffer {!initial_stop_buffer_for} resolves
+    from [macro]: the same two functions {!entries_from_candidates} composes per
+    tick. Re-exported as {!Weinstein_strategy.entry_stop_check}. *)
+
 type walk_report = {
   long_cash_left_pct : float;
       (** The long side's spendable cash less the cost of every long ticket the

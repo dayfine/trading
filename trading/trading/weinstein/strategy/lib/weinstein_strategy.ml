@@ -76,12 +76,7 @@ module S = Weinstein_strategy_screening
 let held_symbols = Entry_walk.held_symbols
 let entries_from_candidates = Entry_walk.entries_from_candidates
 let resolve_share_class_map = Share_class_gate.resolve_config
-
-let entry_stop_check ~config ~macro ~bar_reader ~current_date cand =
-  Entry_walk.stop_check ~config
-    ~initial_stop_buffer:(Entry_walk.initial_stop_buffer_for ~config ~macro)
-    ~bar_reader ~current_date cand
-
+let entry_stop_check = Entry_walk.entry_stop_check
 let survivors_for_screening = S.survivors_for_screening
 let prune_universe_by_active_through = S.prune_universe_by_active_through
 let stock_analysis_config_for = S._stock_analysis_config_for

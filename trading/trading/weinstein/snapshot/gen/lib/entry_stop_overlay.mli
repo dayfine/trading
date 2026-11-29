@@ -32,6 +32,16 @@ val apply :
     A stop the entry-base re-anchor moved off a too-deep floor is reported as
     not structural, as the backtest's audit records it.
 
+    {b Trigger.} The check runs with [sim_entry_trigger_at_suggested] and
+    [enable_sim_entry_stoplimit] both set, whatever [config] says: the live
+    ticket is always a buy-stop resting at [scored.suggested_entry] (E), which
+    is exactly the backtest's E-anchored ticket, so the stop is placed at E (the
+    ticket's printed entry) and never at the latest close. Under the record
+    profile both flags are already on, so this changes nothing there; with them
+    off the walk would measure from the latest close, and on a candidate that
+    has run above E that can put a long stop above the printed entry. The other
+    knobs are read from [config] as given.
+
     No resident daily bar for the symbol at [as_of] (the check's
     [decision_bar = None]): [candidate] is returned unchanged, so [stop] stays
     the screener's proxy and [stop_is_structural] is untouched. Pure. *)
