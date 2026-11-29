@@ -1,6 +1,6 @@
 # Next-session priorities, 2026-11-29
 
-Supersedes `next-session-priorities-2026-11-25.md`. Main is green at 068ab3d3c. The weekly quota reset on 11-28 (0 % used).
+Supersedes `next-session-priorities-2026-11-25.md`. Updated 11-29 15:10Z after the #3726 work (#3746, #3747, #3749). Main is green at 7671cf519.
 
 ## In flight
 
@@ -37,13 +37,28 @@ Supersedes `next-session-priorities-2026-11-25.md`. Main is green at 068ab3d3c. 
 - #3726 comment: stop-side parity measured. The live generator applies neither `require_structural_stop` nor the
   `Drop_over_max` width gate. On the 11 published weeks with longs, 0–2 of 20 tickets a week would pass the record's
   gates, and 7 tickets carried a long stop above entry.
+- **#3726 picks stop gate, PRs 1–3 merged** (design agreed with the user 11-29 in a grill session):
+  - #3746: the live ticket's stop now comes from the backtest's own entry-walk path (`Entry_walk.entry_stop_check`,
+    via `Entry_stop_overlay`), measured at E with the sim trigger flags forced on. `Stop_recompute.for_candidate`
+    is gone.
+  - #3747: `Record_skip_gate` moves a candidate the record would not take out of the sized tickets into an unsized
+    "Screened, record would skip" section, with reason (wrong side, no daily bar, fallback stop, width).
+  - #3749: backfill of 08-21..11-27 on 694cbbc60 with `backfill-comparison.md` (counts only; prices in
+    trading-results c93816b). Sized longs on the 11 Bullish/Neutral weeks: 210 → 15. 262 of 264 skips are
+    fallback stops (the >15 % structural stop is re-anchored to the buffer stop, then dropped as non-structural);
+    2 wrong side. Only the 11-27 rows isolate #3746/#3747; older weeks also carry #3661/#3677/#3725/#3731.
+  - #3726 stays open: `Refs -- remaining: F5` (screen-time volume waiver has no live counterpart or decision).
+  - #3748 (ready-for-agent): the reviews' advisory test gaps.
+  - Deviation from the plan: recent backtests have 0 wrong-side stops, so no backtest guard or finding row was
+    added (see decisions).
+- Host dune cache trimmed (disk 99 % → 86 %); backfill work dirs deleted after merge.
 
 ## Next (P0 → P2)
 
 1. **P0: collect and read the universe-depth rerun** (above).
-2. **P1: picks stop gate (#3726).** Apply `Entry_stop_check.evaluate` in the weekly generator: drop or mark "record
-   would skip". Treat stop > entry as invalid. It does not matter in bearish weeks with no longs, and does in the next
-   bullish one.
+2. **P1: the picks cap-before-gate question.** The 20-candidate cap is applied before the skip gate, so skipped
+   slots are not refilled (09-25: 2 longs sized, 177 eligible beyond the cap). Decide whether the live list should
+   fill from beyond the cap, matching what the backtest would actually buy, then build it.
 3. **P1: dollar-volume builder (#3736).**
 4. **P2:** the pin_matchers.sh follow-ups (`git -C /`, dedupe safe.directory); rerun-kit nits; the #3734 README caveat.
 
@@ -57,3 +72,9 @@ Supersedes `next-session-priorities-2026-11-25.md`. Main is green at 068ab3d3c. 
   `data/` edits. `data/inventory.sexp` and `data/symbol_types.sexp` were restored in place. Keep, land or drop?
 - **Matchers pre-rewrite bundle** (old emails) in the 11-26 session scratchpad: OK to delete?
 - **`TRADING_RESULTS_READ_TOKEN`.** Optional hardening; CI reads trading-results with BOT_GITHUB_TOKEN today.
+- **`Entry_walk` export widening.** #3746 made `stop_check` / `initial_stop_buffer_for` public and added
+  `entry_stop_check` so the snapshot generator can reuse the backtest's stop path. Recommend keep (parity is the
+  point); the alternative is a narrower shared module.
+- **Backtest wrong-side guard.** 0 wrong-side stops in recent runs, so none was added. Recommend skip unless a run
+  shows one; option: a cheap validator row.
+- **Picks cap before the skip gate** (P1 above).
