@@ -16,7 +16,8 @@
   test_snapshot_validation_report
   test_stop_track
   test_stop_thread
-  test_participation_gate)
+  test_participation_gate
+  test_entry_stop_overlay)
  (libraries
   core
   core_unix
@@ -30,6 +31,10 @@
   trading.base
   weinstein_trading.stops
   weinstein.types
+  weinstein.macro
+  weinstein.screener
+  weinstein.stage
+  weinstein.stock_analysis
   weinstein.resistance
   weinstein.data_source
   weinstein.data_source.testing
