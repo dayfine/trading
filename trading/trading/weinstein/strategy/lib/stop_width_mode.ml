@@ -37,6 +37,11 @@ let gate ~policy ~max_stop_distance_pct ~stop_distance_pct =
       else Admit
   | Demote_over_max -> if over_ceiling then Drop else Admit
 
+let drop_threshold ~policy ~max_stop_distance_pct =
+  match policy.mode with
+  | Drop_over_max -> max_stop_distance_pct
+  | Size_down | Demote_over_max -> _ceiling ~policy ~max_stop_distance_pct
+
 let demotes ~policy =
   match policy.mode with
   | Demote_over_max -> true

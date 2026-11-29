@@ -178,6 +178,20 @@ let _held_table positions =
       let rows = List.map positions ~f:_held_row in
       String.concat ~sep:"\n" (header :: rows)
 
+(* Issue #3726: the unsized rows the record would skip — no shares, no order. *)
+let _record_skip_table skips =
+  match skips with
+  | [] -> _empty_marker
+  | _ ->
+      let row s =
+        "| "
+        ^ String.concat ~sep:" | " (Report_shared.record_skip_cells s)
+        ^ " |"
+      in
+      String.concat ~sep:"\n"
+        (_table_header Report_shared.record_skip_columns
+        :: List.map skips ~f:row)
+
 let _sector_list sectors =
   match sectors with
   | [] -> _empty_marker
@@ -223,6 +237,10 @@ let render ?(long_limit = default_long_display_limit)
        ~title:(Printf.sprintf "Short candidates (top %d)" short_limit)
        (_candidate_table ~beyond_cap:t.short_eligible_beyond_cap
           t.short_candidates ~limit:short_limit));
+  Buffer.add_string buf "\n\n";
+  Buffer.add_string buf
+    (_section ~title:Report_shared.record_skip_title
+       (_record_skip_table t.record_would_skip));
   Buffer.add_string buf "\n\n";
   Buffer.add_string buf
     (_section ~title:"Held positions" (_held_table t.held_positions));

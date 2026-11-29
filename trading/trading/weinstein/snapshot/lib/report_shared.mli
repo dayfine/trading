@@ -175,3 +175,20 @@ val weaknesses : Weekly_snapshot.candidate -> string list
 val weakness_line : Weekly_snapshot.candidate -> string option
 (** [weaknesses] joined with ["; "], or [None] when there are none — a single
     per-candidate line both renderers show so they cannot drift. *)
+
+(** {1 Record-would-skip section (issue #3726)}
+
+    The unsized list of {!Weekly_snapshot.t.record_would_skip}: one row per
+    candidate the record would not place, with no shares and no order. Both
+    renderers emit the section unconditionally, ["(none)"] when it is empty,
+    like every other section. *)
+
+val record_skip_title : string
+(** ["Screened, record would skip"]. *)
+
+val record_skip_columns : string list
+(** Symbol, Side, Entry, Stop, Stop distance, Reason. *)
+
+val record_skip_cells : Weekly_snapshot.screened_skip -> string list
+(** The row's cells, unescaped, in {!record_skip_columns} order: prices as
+    ["$12.34"], the distance as a percent with one decimal (["18.0%"]). *)

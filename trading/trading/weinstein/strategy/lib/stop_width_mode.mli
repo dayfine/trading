@@ -168,6 +168,13 @@ val over_book_limit :
     {!gate} applies, rather than re-deriving the strict [>] and risking a
     boundary disagreement between the ordering and the gate. *)
 
+val drop_threshold : policy:policy -> max_stop_distance_pct:float -> float
+(** The stop distance above which {!gate} returns [Drop] under [policy]:
+    [max_stop_distance_pct] under {!Drop_over_max}, the sanity ceiling (see
+    {!policy}) under the other two modes. Exposed so a reader that reports a
+    [Drop] (the weekly picks' "stop > N% from entry" line, issue #3726) quotes
+    the threshold {!gate} applied rather than re-deriving it. *)
+
 val demotes : policy:policy -> bool
 (** [true] only for {!Demote_over_max}. Lets the entry walk skip the ordering
     pass — and its per-candidate stop recomputation — entirely under the other

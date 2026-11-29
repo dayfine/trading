@@ -1151,6 +1151,101 @@ let test_short_candidate_overlay_applied_at_generate_seam _ =
                  ~low:rally_high ~high:(rally_high *. 1.10));
           ]))
 
+(* ---- Record-would-skip section (issue #3726, PR 2) ---- *)
+
+let _aapl_symbols (cands : Weekly_snapshot.candidate list) =
+  List.filter_map cands ~f:(fun (c : Weekly_snapshot.candidate) ->
+      Option.some_if (String.equal c.symbol "AAPL") c.symbol)
+
+(* On the default config the breakout AAPL's walk-placed stop passes every
+   gate: it stays in the sized list and the skip section is empty. *)
+let test_default_config_skips_nothing _ =
+  let snap =
+    _generate ~bar_reader:(_breakout_bar_reader ())
+      ~ticker_sectors:[ ("AAPL", "Information Technology") ]
+  in
+  assert_that snap
+    (all_of
+       [
+         field
+           (fun (s : Weekly_snapshot.t) -> _aapl_symbols s.long_candidates)
+           (elements_are [ equal_to "AAPL" ]);
+         field (fun (s : Weekly_snapshot.t) -> s.record_would_skip) is_empty;
+       ])
+
+(* Wired through [generate] on the profile's config: with the width gate's
+   threshold tightened to 0.1 % the same AAPL is a [Width Drop], so it leaves
+   the sized list for the skip section, unsized, with the threshold quoted from
+   the config. *)
+let test_width_drop_moves_long_to_skip_section _ =
+  let base =
+    _inputs ~bar_reader:(_breakout_bar_reader ())
+      ~ticker_sectors:[ ("AAPL", "Information Technology") ]
+  in
+  let config =
+    {
+      base.config with
+      stops_config =
+        { base.config.stops_config with max_stop_distance_pct = 0.001 };
+    }
+  in
+  let snap = Generator.generate { base with config } in
+  assert_that snap
+    (all_of
+       [
+         field
+           (fun (s : Weekly_snapshot.t) -> _aapl_symbols s.long_candidates)
+           is_empty;
+         field
+           (fun (s : Weekly_snapshot.t) -> s.record_would_skip)
+           (elements_are
+              [
+                all_of
+                  [
+                    field
+                      (fun (k : Weekly_snapshot.screened_skip) -> k.symbol)
+                      (equal_to "AAPL");
+                    field
+                      (fun (k : Weekly_snapshot.screened_skip) -> k.side)
+                      (equal_to "long");
+                    field
+                      (fun (k : Weekly_snapshot.screened_skip) -> k.reason)
+                      (equal_to "stop > 0.1% from entry");
+                    field
+                      (fun (k : Weekly_snapshot.screened_skip) ->
+                        k.stop_distance_pct)
+                      (gt (module Float_ord) 0.001);
+                  ];
+              ]);
+       ])
+
+(* The breakout AAPL's walk-placed stop is the fallback (see
+   [test_fallback_stop_differs_from_screener_flat_proxy]), so under a profile
+   that sets [require_structural_stop] the walk's [Lacks_structural_stop]
+   moves it to the skip section with the fallback reason. *)
+let test_fallback_stop_moves_long_to_skip_section _ =
+  let base =
+    _inputs ~bar_reader:(_breakout_bar_reader ())
+      ~ticker_sectors:[ ("AAPL", "Information Technology") ]
+  in
+  let snap =
+    Generator.generate
+      { base with config = { base.config with require_structural_stop = true } }
+  in
+  assert_that snap
+    (all_of
+       [
+         field
+           (fun (s : Weekly_snapshot.t) -> _aapl_symbols s.long_candidates)
+           is_empty;
+         field
+           (fun (s : Weekly_snapshot.t) ->
+             List.map s.record_would_skip
+               ~f:(fun (k : Weekly_snapshot.screened_skip) ->
+                 (k.symbol, k.side, k.reason)))
+           (elements_are [ equal_to ("AAPL", "long", "fallback stop") ]);
+       ])
+
 (* ---- Spike-bar flag, SHORT side (issue #2083 fix 3) ---- *)
 
 (* SHRT's series with its LAST bar's close bumped 1.3x (the same [_sparsify_tail]
@@ -2147,6 +2242,11 @@ let suite =
          >:: test_short_candidate_reconciled_at_generate_seam;
          "short candidate overlay applied at the generate seam"
          >:: test_short_candidate_overlay_applied_at_generate_seam;
+         "default config skips nothing" >:: test_default_config_skips_nothing;
+         "width drop moves long to the skip section"
+         >:: test_width_drop_moves_long_to_skip_section;
+         "fallback stop moves long to the skip section"
+         >:: test_fallback_stop_moves_long_to_skip_section;
          "metadata stamped onto the snapshot" >:: test_metadata_stamped;
          "live portfolio populates held positions"
          >:: test_live_portfolio_populates_held;

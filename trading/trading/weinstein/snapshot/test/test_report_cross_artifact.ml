@@ -113,6 +113,7 @@ let _all_classes_snapshot : Weekly_snapshot.t =
     short_candidates = [ _short_note ];
     long_eligible_beyond_cap = 0;
     short_eligible_beyond_cap = 0;
+    record_would_skip = [];
     held_positions = [];
     warnings = [];
   }

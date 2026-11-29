@@ -12,12 +12,13 @@ let _e_anchored (config : Weinstein_strategy.config) =
     enable_sim_entry_stoplimit = true;
   }
 
-let apply ~config ~macro ~bar_reader ~as_of (scored : Screener.scored_candidate)
+let check ~config ~macro ~bar_reader ~as_of (scored : Screener.scored_candidate)
+    =
+  Weinstein_strategy.entry_stop_check ~config:(_e_anchored config)
+    ~macro:(Some macro) ~bar_reader ~current_date:as_of scored
+
+let apply_check (check : Weinstein_strategy.Entry_stop_check.t)
     (candidate : Weekly_snapshot.candidate) : Weekly_snapshot.candidate =
-  let check =
-    Weinstein_strategy.entry_stop_check ~config:(_e_anchored config)
-      ~macro:(Some macro) ~bar_reader ~current_date:as_of scored
-  in
   match check.decision_bar with
   | None -> candidate
   | Some _ ->
@@ -26,3 +27,6 @@ let apply ~config ~macro ~bar_reader ~as_of (scored : Screener.scored_candidate)
         stop = Weinstein_stops.get_stop_level check.stops.placed;
         stop_is_structural = _is_structural check.stops.placed_kind;
       }
+
+let apply ~config ~macro ~bar_reader ~as_of scored candidate =
+  apply_check (check ~config ~macro ~bar_reader ~as_of scored) candidate

@@ -19,6 +19,22 @@ let _bullet_list items =
         (String.concat ~sep:""
            (List.map items ~f:(fun i -> Printf.sprintf "<li>%s</li>" (_e i))))
 
+(* Issue #3726: the unsized rows the record would skip — no shares, no order. *)
+let _record_skip_table skips =
+  let row tag cells =
+    String.concat ~sep:""
+      (List.map cells ~f:(fun c -> Printf.sprintf "<%s>%s</%s>" tag (_e c) tag))
+    |> Printf.sprintf "<tr>%s</tr>"
+  in
+  match skips with
+  | [] -> _empty_marker
+  | _ ->
+      Printf.sprintf "<table class=\"skips\">%s%s</table>"
+        (row "th" Report_shared.record_skip_columns)
+        (String.concat ~sep:""
+           (List.map skips ~f:(fun s ->
+                row "td" (Report_shared.record_skip_cells s))))
+
 (* ---- Charts ---- *)
 
 (* Card-width chart: wide enough for [Svg_chart.max_bars] weekly marks plus the
@@ -214,6 +230,8 @@ let _body (t : Weekly_snapshot.t) ~title ~long_limit ~short_limit ~bars_for =
       _candidate_section ~beyond_cap:t.short_eligible_beyond_cap ~arm:"short"
         ~label:"Short candidates" ~bars_for t.short_candidates
         ~limit:short_limit;
+      _section ~title:Report_shared.record_skip_title
+        (_record_skip_table t.record_would_skip);
       _section ~title:"Held positions" (_held_list ~bars_for t.held_positions);
       _section ~title:"Warnings" (_bullet_list t.warnings);
       Report_masthead.closing_notes;

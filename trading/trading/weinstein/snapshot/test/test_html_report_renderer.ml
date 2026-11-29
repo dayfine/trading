@@ -157,6 +157,7 @@ let _empty_snapshot : Weekly_snapshot.t =
     short_candidates = [];
     long_eligible_beyond_cap = 0;
     short_eligible_beyond_cap = 0;
+    record_would_skip = [];
     held_positions = [];
     warnings = [];
   }
@@ -355,6 +356,7 @@ let test_section_order _ =
          "<h2>Strong sectors</h2>";
          "<h2>Long candidates (top 20)</h2>";
          "<h2>Short candidates (top 5)</h2>";
+         "<h2>Screened, record would skip</h2>";
          "<h2>Held positions</h2>";
          "<h2>Warnings</h2>";
          "<footer>";
@@ -370,6 +372,8 @@ let test_every_empty_section_renders_the_none_marker _ =
            "<h2>Long candidates (top 20)</h2>\n<p class=\"empty\">(none)</p>";
          _has_substring
            "<h2>Short candidates (top 5)</h2>\n<p class=\"empty\">(none)</p>";
+         _has_substring
+           "<h2>Screened, record would skip</h2>\n<p class=\"empty\">(none)</p>";
          _has_substring "<h2>Held positions</h2>\n<p class=\"empty\">(none)</p>";
          _has_substring "<h2>Warnings</h2>\n<p class=\"empty\">(none)</p>";
        ])
@@ -1058,9 +1062,33 @@ let test_no_eligible_beyond_cap_note_when_zero _ =
     (not_ ~msg:"no beyond-cap note when the count is zero"
        (_has_substring "additional eligible candidate"))
 
+(* Issue #3726: the record-would-skip rows render as a plain table with no
+   ticket, escaped like every other cell. *)
+let test_record_skip_rows_rendered _ =
+  let skip : Weekly_snapshot.screened_skip =
+    {
+      symbol = "NVDA";
+      side = "long";
+      entry = 50.00;
+      stop = 40.00;
+      stop_distance_pct = 0.20;
+      reason = "stop > 15% from entry";
+    }
+  in
+  assert_that
+    (Html_report_renderer.render
+       { _full_snapshot with record_would_skip = [ skip ] })
+    (_has_substring
+       "<h2>Screened, record would skip</h2>\n\
+        <table \
+        class=\"skips\"><tr><th>Symbol</th><th>Side</th><th>Entry</th><th>Stop</th><th>Stop \
+        distance</th><th>Reason</th></tr><tr><td>NVDA</td><td>long</td><td>$50.00</td><td>$40.00</td><td>20.0%</td><td>stop \
+        &gt; 15% from entry</td></tr></table>")
+
 let suite =
   "html_report_renderer"
   >::: [
+         "record_skip_rows_rendered" >:: test_record_skip_rows_rendered;
          "eligible_beyond_cap_note_rendered"
          >:: test_eligible_beyond_cap_note_rendered;
          "no_eligible_beyond_cap_note_when_zero"

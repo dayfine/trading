@@ -13,8 +13,25 @@
     stop could differ from the one the backtest would install for the same
     candidate.
 
-    Only the stop value changes; the check's gate decision is not acted on here.
+    Only the stop value changes here. The check's gate decision is acted on by
+    {!Record_skip_gate}, which the generator feeds the same {!check}. *)
+
+val check :
+  config:Weinstein_strategy.config ->
+  macro:Macro.result ->
+  bar_reader:Weinstein_strategy.Bar_reader.t ->
+  as_of:Core.Date.t ->
+  Screener.scored_candidate ->
+  Weinstein_strategy.Entry_stop_check.t
+(** The walk's stop check for one candidate, run as {!apply} documents (the
+    E-anchored trigger flags forced on, every other knob from [config]). Pure.
 *)
+
+val apply_check :
+  Weinstein_strategy.Entry_stop_check.t ->
+  Weinstein_snapshot.Weekly_snapshot.candidate ->
+  Weinstein_snapshot.Weekly_snapshot.candidate
+(** The stop half of {!apply}, given the {!check} already computed. *)
 
 val apply :
   config:Weinstein_strategy.config ->

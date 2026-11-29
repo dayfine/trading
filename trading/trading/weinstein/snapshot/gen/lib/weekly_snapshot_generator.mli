@@ -18,7 +18,13 @@
     - ranked long / short candidates — {!Screener.screen} (score / grade /
       suggested entry / suggested stop / sector / rationale / RS / resistance),
     - held positions — passed in by the caller (empty for a fresh generate; the
-      live cycle threads real trading state here later).
+      live cycle threads real trading state here later),
+    - record-would-skip rows — each candidate's stop comes from the backtest
+      entry walk's own check ({!Entry_stop_overlay}); a candidate whose stop is
+      on the wrong side of entry, or that the walk's stop gates would turn away,
+      is moved out of the candidate lists into
+      {!Weekly_snapshot.t.record_would_skip}, unsized ({!Record_skip_gate},
+      issue #3726). Both sides, every threshold from [config].
 
     {b This module reimplements no strategy logic.} Every analysis step
     ({!Macro.analyze}, {!Sector.analyze}, {!Stock_analysis.analyze},
