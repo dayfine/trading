@@ -205,6 +205,12 @@ The account size is the `--portfolio` file, not a config field: at the $100k in
 |---|---|---|
 | 2026-08-21 .. 2026-11-13 (13 weeks) | `89a08b1fe/` | `record` |
 | 2026-11-20 | `7a1251992/` | `record` |
+| 2026-11-27 | `58fe00bc5/`, `58fe00bc5/live-size/` | `record`, `live-size` |
+| 2026-08-21 .. 2026-11-27 (15 weeks), superseding the rows above | `694cbbc60/` | `record` |
+| 2026-11-27, superseding `58fe00bc5/live-size/` | `694cbbc60/live-size/` | `live-size` |
+
+The `694cbbc60/` backfill (#3726) adds the entry walk's stop and the "record would skip" gate;
+`694cbbc60/backfill-comparison.md` compares it with the runs it supersedes.
 
 ## Superseded records
 
