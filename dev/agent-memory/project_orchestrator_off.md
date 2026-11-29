@@ -1,17 +1,19 @@
 ---
-name: GHA orchestrator on reduced cron (2 nightly slots)
-description: Daily orchestrator cron reduced from 4 slots to 2 overnight slots (00:17 PT + 05:17 PT); substantive work still happens in dedicated sessions
-type: project
-originSessionId: 35c8f646-d23b-46d6-98b4-2e330e930c33
+name: project-orchestrator-off
+description: "GHA Daily orchestrator DISABLED 2026-11-28 (user OK): ~$8/run for summary-only passes; dead 11-15..11-28 unnoticed"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: d0b6bd60-0f4e-4e98-8f9e-846275e033c2
+  modified: 2026-11-29T07:35:53.418Z
 ---
-GHA `Daily orchestrator` workflow runs **2× per day** (00:17 PT + 05:17 PT) — re-cut 2026-07-29 (PR #2172, user quota directive). History: 4 slots → off 2026-04-25 → 2 slots 2026-04-26 (#581) → **silently drifted back to 8 slots/day** at some point (verified 8/day for 07-25..07-29, burning the weekly API quota mostly on summary-only runs) → cut to 2 again 2026-07-29. WATCH: if `dev/daily/<date>-runN.md` shows N>2, the cadence has drifted again — check `gh run list --workflow "Daily orchestrator"` and re-cut.
 
-**Why:** cost vs coverage tradeoff. The 4×/day cron was ~$5/run even when Step 0.5 NO-OP fast-exit applied — overhead not worth it given the queue is mostly empty between human-driven bursts. But fully-off lost coverage of routine night work the human would have to manually trigger. Two overnight slots = ~$10/day cap with hands-off cleanup running while the human sleeps; daytime work remains local.
+GHA `Daily orchestrator` workflow is **disabled** (`gh workflow disable orchestrator.yml`, 2026-11-28, user "ok do it"). The file is still in `.github/workflows/`; `gh workflow enable orchestrator.yml` restores the 2 nightly slots (00:17 / 05:17 PT).
+
+**Why:** 11-01..11-15 it cost $172 API credit for ~21 successful runs (~$8/run), and its summaries were mostly "fast-exit not taken / lane skipped / nothing actionable", because real work runs in local sessions and it correctly avoids colliding with them. From 11-15 to 11-28 every run failed instantly on `ANTHROPIC_API_KEY` "Credit balance is too low" (the key's Console balance, not the user's plan credit) and no work stalled. Each run also left a $0 `ops(budget)` commit on main.
 
 **How to apply:**
-
-- Expect a daily summary on 2 cadences (post-00:17 PT and post-05:17 PT). Each writes `dev/daily/<date>[-runN].md` and `dev/budget/<date>-<run_id>.json`.
-- After PR #583 (budget bundling) merges, the budget JSON is bundled into the daily summary PR — no separate `ops/budget-*` PR per run.
-- Sub-agent dispatch + isolation worktrees are the same pattern in both GHA orchestrator runs and dedicated sessions.
-- `health-deep-weekly.yml`, `image.yml`, `ci.yml` unaffected. `tiered-loader-ab.yml` was deleted in PR #581 (Tiered + Legacy both gone).
-- To reduce/expand cadence: edit `.github/workflows/orchestrator.yml`'s `on.schedule` block. Comments in that file explain the `:17` minute choice.
+- Do not expect `dev/daily/<date>.md` summaries or orchestrator budget records; the dispatcher session is the only orchestrator.
+- `health-deep-weekly.yml` uses the same `ANTHROPIC_API_KEY` and fails the same way; kept on (cheap, catches lint drift) pending the user fixing the key.
+- To see the real error of a claude-code-action failure, run it on a throwaway branch with `show_full_output: true` and a 1-turn prompt: the default log hides the result text.
+- Cadence history: 4 → off 04-25 → 2 (#581) → drifted to 8 → 2 (#2172, 07-29) → disabled 11-28.

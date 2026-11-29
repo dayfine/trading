@@ -1,0 +1,866 @@
+{
+  "run_id": "local-2026-11-27",
+  "timestamp": "2026-11-29T08:39:26Z",
+  "commit_sha": "58fe00bc520af82b959051a1ac68d14d86f2496b",
+  "source": "local-session",
+  "measurement_source": "claude: dev/scripts/token_usage_report.sh over local transcripts (message.usage, deduped on message.id); codex: codex_review.sh run log reviews-<date>.log (turn.completed usage)",
+  "notes": "Dates are UTC (a row is dated by its first record). Covers transcripts on THIS machine only; GHA runs are in dev/budget/<date>-<run>.json. No dollar figure: transcripts carry no price. Codex input_tokens include cached_input_tokens.",
+  "totals": {
+    "input_tokens": 1550,
+    "output_tokens": 592805,
+    "cache_read_input_tokens": 96023558,
+    "cache_creation_input_tokens": 4562470,
+    "total_cost_usd": null,
+    "codex_input_tokens": null,
+    "codex_output_tokens": null,
+    "measurement": "measured from local transcripts + codex run log; cost not measured"
+  },
+  "claude": {
+    "date": "2026-11-27",
+    "source": "local-transcripts",
+    "generated_at": "2026-11-29T08:39:25Z",
+    "projects_dir": "/Users/difan/.claude/projects",
+    "window": {
+      "since": "2026-11-27",
+      "until": "2026-11-27"
+    },
+    "totals": {
+      "dispatches": 28,
+      "sessions": 0,
+      "resumes": 6,
+      "api_calls": 767,
+      "input_tokens": 1550,
+      "output_tokens": 592805,
+      "cache_read_input_tokens": 96023558,
+      "cache_creation_input_tokens": 4562470,
+      "subagent_tokens": 101180383,
+      "main_tokens": 0,
+      "by_model": {
+        "claude-opus-5-5": {
+          "api_calls": 661,
+          "input_tokens": 1334,
+          "output_tokens": 536233,
+          "cache_read_input_tokens": 85799479,
+          "cache_creation_input_tokens": 3354138
+        },
+        "claude-sonnet-5-5": {
+          "api_calls": 106,
+          "input_tokens": 216,
+          "output_tokens": 56572,
+          "cache_read_input_tokens": 10224079,
+          "cache_creation_input_tokens": 1208332
+        }
+      }
+    },
+    "context_histogram": {
+      "calls": 0,
+      "p50": 0,
+      "p90": 0,
+      "max": 0,
+      "compact_threshold": 250000,
+      "calls_above_threshold": 0,
+      "share_above_threshold_pct": 0,
+      "buckets": [
+        {
+          "label": "0-50k",
+          "calls": 0,
+          "share_pct": 0
+        },
+        {
+          "label": "50-100k",
+          "calls": 0,
+          "share_pct": 0
+        },
+        {
+          "label": "100-150k",
+          "calls": 0,
+          "share_pct": 0
+        },
+        {
+          "label": "150-200k",
+          "calls": 0,
+          "share_pct": 0
+        },
+        {
+          "label": "200-300k",
+          "calls": 0,
+          "share_pct": 0
+        },
+        {
+          "label": "300-500k",
+          "calls": 0,
+          "share_pct": 0
+        },
+        {
+          "label": "500k+",
+          "calls": 0,
+          "share_pct": 0
+        }
+      ]
+    },
+    "rows": [
+      {
+        "kind": "dispatch",
+        "session": "d0b6bd60-0f4e-4e98-8f9e-846275e033c2",
+        "agent_id": "aaa7ef12284dab187",
+        "agent_type": "feat-backtest",
+        "description": "Universe-depth S3+U4 rerun kit",
+        "ref": "",
+        "date": "2026-11-27",
+        "wall_seconds": 18190,
+        "resumes": 1,
+        "outcome": "done",
+        "model": "claude-opus-5-5",
+        "models": {
+          "claude-opus-5-5": {
+            "api_calls": 98,
+            "input_tokens": 198,
+            "output_tokens": 78227,
+            "cache_read_input_tokens": 20902226,
+            "cache_creation_input_tokens": 513496
+          }
+        },
+        "api_calls": 98,
+        "input_tokens": 198,
+        "output_tokens": 78227,
+        "cache_read_input_tokens": 20902226,
+        "cache_creation_input_tokens": 513496
+      },
+      {
+        "kind": "dispatch",
+        "session": "d0b6bd60-0f4e-4e98-8f9e-846275e033c2",
+        "agent_id": "ad53294810c511c4f",
+        "agent_type": "feat-data",
+        "description": "Measure dollar-volume mis-scaling extent",
+        "ref": "",
+        "date": "2026-11-27",
+        "wall_seconds": 8743,
+        "resumes": 1,
+        "outcome": "done",
+        "model": "claude-opus-5-5",
+        "models": {
+          "claude-opus-5-5": {
+            "api_calls": 63,
+            "input_tokens": 128,
+            "output_tokens": 68073,
+            "cache_read_input_tokens": 9451350,
+            "cache_creation_input_tokens": 530981
+          }
+        },
+        "api_calls": 63,
+        "input_tokens": 128,
+        "output_tokens": 68073,
+        "cache_read_input_tokens": 9451350,
+        "cache_creation_input_tokens": 530981
+      },
+      {
+        "kind": "dispatch",
+        "session": "d0b6bd60-0f4e-4e98-8f9e-846275e033c2",
+        "agent_id": "a1f197fab71263c1d",
+        "agent_type": "qc-results",
+        "description": "qc-results on PR 3732 rerun kit",
+        "ref": "",
+        "date": "2026-11-27",
+        "wall_seconds": 715,
+        "resumes": 0,
+        "outcome": "NEEDS_REWORK",
+        "model": "claude-opus-5-5",
+        "models": {
+          "claude-opus-5-5": {
+            "api_calls": 53,
+            "input_tokens": 106,
+            "output_tokens": 53723,
+            "cache_read_input_tokens": 8316229,
+            "cache_creation_input_tokens": 221845
+          }
+        },
+        "api_calls": 53,
+        "input_tokens": 106,
+        "output_tokens": 53723,
+        "cache_read_input_tokens": 8316229,
+        "cache_creation_input_tokens": 221845
+      },
+      {
+        "kind": "dispatch",
+        "session": "d0b6bd60-0f4e-4e98-8f9e-846275e033c2",
+        "agent_id": "af774395959d0699c",
+        "agent_type": "harness-maintainer",
+        "description": "Switch trading to pinned matchers",
+        "ref": "",
+        "date": "2026-11-27",
+        "wall_seconds": 5506,
+        "resumes": 2,
+        "outcome": "done",
+        "model": "claude-sonnet-5-5",
+        "models": {
+          "claude-sonnet-5-5": {
+            "api_calls": 57,
+            "input_tokens": 118,
+            "output_tokens": 30254,
+            "cache_read_input_tokens": 6741484,
+            "cache_creation_input_tokens": 427193
+          }
+        },
+        "api_calls": 57,
+        "input_tokens": 118,
+        "output_tokens": 30254,
+        "cache_read_input_tokens": 6741484,
+        "cache_creation_input_tokens": 427193
+      },
+      {
+        "kind": "dispatch",
+        "session": "d0b6bd60-0f4e-4e98-8f9e-846275e033c2",
+        "agent_id": "a9af1e37b320e7ad4",
+        "agent_type": "feat-data",
+        "description": "#3676 move bar fixtures private",
+        "ref": "#3676",
+        "date": "2026-11-27",
+        "wall_seconds": 1707,
+        "resumes": 1,
+        "outcome": "done",
+        "model": "claude-opus-5-5",
+        "models": {
+          "claude-opus-5-5": {
+            "api_calls": 58,
+            "input_tokens": 118,
+            "output_tokens": 34924,
+            "cache_read_input_tokens": 6488479,
+            "cache_creation_input_tokens": 252126
+          }
+        },
+        "api_calls": 58,
+        "input_tokens": 118,
+        "output_tokens": 34924,
+        "cache_read_input_tokens": 6488479,
+        "cache_creation_input_tokens": 252126
+      },
+      {
+        "kind": "dispatch",
+        "session": "d0b6bd60-0f4e-4e98-8f9e-846275e033c2",
+        "agent_id": "aed9cabd5c3c3999a",
+        "agent_type": "qc-results",
+        "description": "qc-results on PR 3735 ADV extent",
+        "ref": "",
+        "date": "2026-11-27",
+        "wall_seconds": 790,
+        "resumes": 0,
+        "outcome": "NEEDS_REWORK",
+        "model": "claude-opus-5-5",
+        "models": {
+          "claude-opus-5-5": {
+            "api_calls": 44,
+            "input_tokens": 88,
+            "output_tokens": 75095,
+            "cache_read_input_tokens": 5843468,
+            "cache_creation_input_tokens": 189657
+          }
+        },
+        "api_calls": 44,
+        "input_tokens": 88,
+        "output_tokens": 75095,
+        "cache_read_input_tokens": 5843468,
+        "cache_creation_input_tokens": 189657
+      },
+      {
+        "kind": "dispatch",
+        "session": "d0b6bd60-0f4e-4e98-8f9e-846275e033c2",
+        "agent_id": "a0339eca6ac8246aa",
+        "agent_type": "qc-results",
+        "description": "qc-results re-review PR 3732 kit",
+        "ref": "",
+        "date": "2026-11-27",
+        "wall_seconds": 434,
+        "resumes": 0,
+        "outcome": "done",
+        "model": "claude-opus-5-5",
+        "models": {
+          "claude-opus-5-5": {
+            "api_calls": 40,
+            "input_tokens": 80,
+            "output_tokens": 32157,
+            "cache_read_input_tokens": 4786542,
+            "cache_creation_input_tokens": 153474
+          }
+        },
+        "api_calls": 40,
+        "input_tokens": 80,
+        "output_tokens": 32157,
+        "cache_read_input_tokens": 4786542,
+        "cache_creation_input_tokens": 153474
+      },
+      {
+        "kind": "dispatch",
+        "session": "d0b6bd60-0f4e-4e98-8f9e-846275e033c2",
+        "agent_id": "a04364eedcd3b8833",
+        "agent_type": "feat-weinstein",
+        "description": "#3726 picks generator parity",
+        "ref": "#3726",
+        "date": "2026-11-27",
+        "wall_seconds": 396,
+        "resumes": 0,
+        "outcome": "done",
+        "model": "claude-opus-5-5",
+        "models": {
+          "claude-opus-5-5": {
+            "api_calls": 41,
+            "input_tokens": 86,
+            "output_tokens": 21299,
+            "cache_read_input_tokens": 4372106,
+            "cache_creation_input_tokens": 129901
+          }
+        },
+        "api_calls": 41,
+        "input_tokens": 86,
+        "output_tokens": 21299,
+        "cache_read_input_tokens": 4372106,
+        "cache_creation_input_tokens": 129901
+      },
+      {
+        "kind": "dispatch",
+        "session": "d0b6bd60-0f4e-4e98-8f9e-846275e033c2",
+        "agent_id": "aeb4f49085d2adaa2",
+        "agent_type": "qc-behavioral",
+        "description": "qc-behavioral on PR 3733",
+        "ref": "",
+        "date": "2026-11-27",
+        "wall_seconds": 313,
+        "resumes": 0,
+        "outcome": "NEEDS_REWORK",
+        "model": "claude-opus-5-5",
+        "models": {
+          "claude-opus-5-5": {
+            "api_calls": 36,
+            "input_tokens": 72,
+            "output_tokens": 19723,
+            "cache_read_input_tokens": 3831257,
+            "cache_creation_input_tokens": 132694
+          }
+        },
+        "api_calls": 36,
+        "input_tokens": 72,
+        "output_tokens": 19723,
+        "cache_read_input_tokens": 3831257,
+        "cache_creation_input_tokens": 132694
+      },
+      {
+        "kind": "dispatch",
+        "session": "d0b6bd60-0f4e-4e98-8f9e-846275e033c2",
+        "agent_id": "a44a297c8c197e8ff",
+        "agent_type": "qc-behavioral",
+        "description": "qc-behavioral on PR 3731",
+        "ref": "",
+        "date": "2026-11-27",
+        "wall_seconds": 276,
+        "resumes": 0,
+        "outcome": "done",
+        "model": "claude-opus-5-5",
+        "models": {
+          "claude-opus-5-5": {
+            "api_calls": 35,
+            "input_tokens": 70,
+            "output_tokens": 19412,
+            "cache_read_input_tokens": 3754868,
+            "cache_creation_input_tokens": 122453
+          }
+        },
+        "api_calls": 35,
+        "input_tokens": 70,
+        "output_tokens": 19412,
+        "cache_read_input_tokens": 3754868,
+        "cache_creation_input_tokens": 122453
+      },
+      {
+        "kind": "dispatch",
+        "session": "d0b6bd60-0f4e-4e98-8f9e-846275e033c2",
+        "agent_id": "ac6fa6165373cc668",
+        "agent_type": "general-purpose",
+        "description": "Rewrite matchers history and split package",
+        "ref": "",
+        "date": "2026-11-27",
+        "wall_seconds": 591,
+        "resumes": 0,
+        "outcome": "done",
+        "model": "claude-opus-5-5",
+        "models": {
+          "claude-opus-5-5": {
+            "api_calls": 35,
+            "input_tokens": 70,
+            "output_tokens": 24846,
+            "cache_read_input_tokens": 3586417,
+            "cache_creation_input_tokens": 121789
+          }
+        },
+        "api_calls": 35,
+        "input_tokens": 70,
+        "output_tokens": 24846,
+        "cache_read_input_tokens": 3586417,
+        "cache_creation_input_tokens": 121789
+      },
+      {
+        "kind": "dispatch",
+        "session": "d0b6bd60-0f4e-4e98-8f9e-846275e033c2",
+        "agent_id": "a8c0f0ca69589861b",
+        "agent_type": "qc-behavioral",
+        "description": "qc-behavioral on PR 3734",
+        "ref": "",
+        "date": "2026-11-27",
+        "wall_seconds": 3996,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-5",
+        "models": {
+          "claude-opus-5-5": {
+            "api_calls": 32,
+            "input_tokens": 64,
+            "output_tokens": 21747,
+            "cache_read_input_tokens": 3169365,
+            "cache_creation_input_tokens": 238446
+          }
+        },
+        "api_calls": 32,
+        "input_tokens": 64,
+        "output_tokens": 21747,
+        "cache_read_input_tokens": 3169365,
+        "cache_creation_input_tokens": 238446
+      },
+      {
+        "kind": "dispatch",
+        "session": "d0b6bd60-0f4e-4e98-8f9e-846275e033c2",
+        "agent_id": "ac97a196ad1112be9",
+        "agent_type": "general-purpose",
+        "description": "Split matchers into public repo",
+        "ref": "",
+        "date": "2026-11-27",
+        "wall_seconds": 743,
+        "resumes": 1,
+        "outcome": "done",
+        "model": "claude-opus-5-5",
+        "models": {
+          "claude-opus-5-5": {
+            "api_calls": 29,
+            "input_tokens": 60,
+            "output_tokens": 13949,
+            "cache_read_input_tokens": 2542501,
+            "cache_creation_input_tokens": 177857
+          }
+        },
+        "api_calls": 29,
+        "input_tokens": 60,
+        "output_tokens": 13949,
+        "cache_read_input_tokens": 2542501,
+        "cache_creation_input_tokens": 177857
+      },
+      {
+        "kind": "dispatch",
+        "session": "d0b6bd60-0f4e-4e98-8f9e-846275e033c2",
+        "agent_id": "a26f868666da21fc7",
+        "agent_type": "qc-results",
+        "description": "qc-results re-review PR 3735",
+        "ref": "",
+        "date": "2026-11-27",
+        "wall_seconds": 296,
+        "resumes": 0,
+        "outcome": "done",
+        "model": "claude-opus-5-5",
+        "models": {
+          "claude-opus-5-5": {
+            "api_calls": 25,
+            "input_tokens": 50,
+            "output_tokens": 24125,
+            "cache_read_input_tokens": 2500613,
+            "cache_creation_input_tokens": 125725
+          }
+        },
+        "api_calls": 25,
+        "input_tokens": 50,
+        "output_tokens": 24125,
+        "cache_read_input_tokens": 2500613,
+        "cache_creation_input_tokens": 125725
+      },
+      {
+        "kind": "dispatch",
+        "session": "d0b6bd60-0f4e-4e98-8f9e-846275e033c2",
+        "agent_id": "a503f26a9b42e06f1",
+        "agent_type": "qc-behavioral",
+        "description": "qc-behavioral on PR 3730",
+        "ref": "",
+        "date": "2026-11-27",
+        "wall_seconds": 184,
+        "resumes": 0,
+        "outcome": "NEEDS_REWORK",
+        "model": "claude-opus-5-5",
+        "models": {
+          "claude-opus-5-5": {
+            "api_calls": 18,
+            "input_tokens": 36,
+            "output_tokens": 15207,
+            "cache_read_input_tokens": 1738175,
+            "cache_creation_input_tokens": 99301
+          }
+        },
+        "api_calls": 18,
+        "input_tokens": 36,
+        "output_tokens": 15207,
+        "cache_read_input_tokens": 1738175,
+        "cache_creation_input_tokens": 99301
+      },
+      {
+        "kind": "dispatch",
+        "session": "d0b6bd60-0f4e-4e98-8f9e-846275e033c2",
+        "agent_id": "ac28af76b69e98367",
+        "agent_type": "qc-behavioral",
+        "description": "qc-behavioral on PR 3738",
+        "ref": "",
+        "date": "2026-11-27",
+        "wall_seconds": 304,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-5",
+        "models": {
+          "claude-opus-5-5": {
+            "api_calls": 17,
+            "input_tokens": 34,
+            "output_tokens": 14006,
+            "cache_read_input_tokens": 1443921,
+            "cache_creation_input_tokens": 102545
+          }
+        },
+        "api_calls": 17,
+        "input_tokens": 34,
+        "output_tokens": 14006,
+        "cache_read_input_tokens": 1443921,
+        "cache_creation_input_tokens": 102545
+      },
+      {
+        "kind": "dispatch",
+        "session": "d0b6bd60-0f4e-4e98-8f9e-846275e033c2",
+        "agent_id": "aa0b821a1a7db2962",
+        "agent_type": "qc-behavioral",
+        "description": "qc-behavioral re-review PR 3733 iter2",
+        "ref": "",
+        "date": "2026-11-27",
+        "wall_seconds": 142,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-5",
+        "models": {
+          "claude-opus-5-5": {
+            "api_calls": 16,
+            "input_tokens": 32,
+            "output_tokens": 8559,
+            "cache_read_input_tokens": 1367600,
+            "cache_creation_input_tokens": 74652
+          }
+        },
+        "api_calls": 16,
+        "input_tokens": 32,
+        "output_tokens": 8559,
+        "cache_read_input_tokens": 1367600,
+        "cache_creation_input_tokens": 74652
+      },
+      {
+        "kind": "dispatch",
+        "session": "d0b6bd60-0f4e-4e98-8f9e-846275e033c2",
+        "agent_id": "a472622137f9e87c5",
+        "agent_type": "qc-behavioral",
+        "description": "qc-behavioral re-review PR 3734 rebase",
+        "ref": "",
+        "date": "2026-11-27",
+        "wall_seconds": 81,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-5",
+        "models": {
+          "claude-opus-5-5": {
+            "api_calls": 11,
+            "input_tokens": 22,
+            "output_tokens": 5460,
+            "cache_read_input_tokens": 871069,
+            "cache_creation_input_tokens": 94123
+          }
+        },
+        "api_calls": 11,
+        "input_tokens": 22,
+        "output_tokens": 5460,
+        "cache_read_input_tokens": 871069,
+        "cache_creation_input_tokens": 94123
+      },
+      {
+        "kind": "dispatch",
+        "session": "d0b6bd60-0f4e-4e98-8f9e-846275e033c2",
+        "agent_id": "a2d3d2986edd8c02c",
+        "agent_type": "qc-behavioral",
+        "description": "qc-behavioral re-review PR 3730",
+        "ref": "",
+        "date": "2026-11-27",
+        "wall_seconds": 94,
+        "resumes": 0,
+        "outcome": "done",
+        "model": "claude-opus-5-5",
+        "models": {
+          "claude-opus-5-5": {
+            "api_calls": 10,
+            "input_tokens": 20,
+            "output_tokens": 5701,
+            "cache_read_input_tokens": 833293,
+            "cache_creation_input_tokens": 73073
+          }
+        },
+        "api_calls": 10,
+        "input_tokens": 20,
+        "output_tokens": 5701,
+        "cache_read_input_tokens": 833293,
+        "cache_creation_input_tokens": 73073
+      },
+      {
+        "kind": "dispatch",
+        "session": "d0b6bd60-0f4e-4e98-8f9e-846275e033c2",
+        "agent_id": "ab9149eb636ea12fb",
+        "agent_type": "qc-structural",
+        "description": "qc-structural on PR 3733",
+        "ref": "",
+        "date": "2026-11-27",
+        "wall_seconds": 55,
+        "resumes": 0,
+        "outcome": "NEEDS_REWORK",
+        "model": "claude-sonnet-5-5",
+        "models": {
+          "claude-sonnet-5-5": {
+            "api_calls": 8,
+            "input_tokens": 16,
+            "output_tokens": 5479,
+            "cache_read_input_tokens": 616010,
+            "cache_creation_input_tokens": 97465
+          }
+        },
+        "api_calls": 8,
+        "input_tokens": 16,
+        "output_tokens": 5479,
+        "cache_read_input_tokens": 616010,
+        "cache_creation_input_tokens": 97465
+      },
+      {
+        "kind": "dispatch",
+        "session": "d0b6bd60-0f4e-4e98-8f9e-846275e033c2",
+        "agent_id": "a8527304340883bb4",
+        "agent_type": "qc-structural",
+        "description": "qc-structural on PR 3734",
+        "ref": "",
+        "date": "2026-11-27",
+        "wall_seconds": 37,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-sonnet-5-5",
+        "models": {
+          "claude-sonnet-5-5": {
+            "api_calls": 7,
+            "input_tokens": 14,
+            "output_tokens": 3181,
+            "cache_read_input_tokens": 537094,
+            "cache_creation_input_tokens": 95972
+          }
+        },
+        "api_calls": 7,
+        "input_tokens": 14,
+        "output_tokens": 3181,
+        "cache_read_input_tokens": 537094,
+        "cache_creation_input_tokens": 95972
+      },
+      {
+        "kind": "dispatch",
+        "session": "d0b6bd60-0f4e-4e98-8f9e-846275e033c2",
+        "agent_id": "a41c789645f240715",
+        "agent_type": "qc-structural",
+        "description": "qc-structural on PR 3731",
+        "ref": "",
+        "date": "2026-11-27",
+        "wall_seconds": 34,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-sonnet-5-5",
+        "models": {
+          "claude-sonnet-5-5": {
+            "api_calls": 6,
+            "input_tokens": 12,
+            "output_tokens": 2727,
+            "cache_read_input_tokens": 463798,
+            "cache_creation_input_tokens": 79551
+          }
+        },
+        "api_calls": 6,
+        "input_tokens": 12,
+        "output_tokens": 2727,
+        "cache_read_input_tokens": 463798,
+        "cache_creation_input_tokens": 79551
+      },
+      {
+        "kind": "dispatch",
+        "session": "d0b6bd60-0f4e-4e98-8f9e-846275e033c2",
+        "agent_id": "a05e592ff19b255d8",
+        "agent_type": "qc-structural",
+        "description": "qc-structural re-review PR 3734 rebase",
+        "ref": "",
+        "date": "2026-11-27",
+        "wall_seconds": 36,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-sonnet-5-5",
+        "models": {
+          "claude-sonnet-5-5": {
+            "api_calls": 6,
+            "input_tokens": 12,
+            "output_tokens": 3084,
+            "cache_read_input_tokens": 413210,
+            "cache_creation_input_tokens": 86492
+          }
+        },
+        "api_calls": 6,
+        "input_tokens": 12,
+        "output_tokens": 3084,
+        "cache_read_input_tokens": 413210,
+        "cache_creation_input_tokens": 86492
+      },
+      {
+        "kind": "dispatch",
+        "session": "d0b6bd60-0f4e-4e98-8f9e-846275e033c2",
+        "agent_id": "a040c24a17116478d",
+        "agent_type": "qc-structural",
+        "description": "qc-structural re-review PR 3733",
+        "ref": "",
+        "date": "2026-11-27",
+        "wall_seconds": 27,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-sonnet-5-5",
+        "models": {
+          "claude-sonnet-5-5": {
+            "api_calls": 5,
+            "input_tokens": 10,
+            "output_tokens": 2368,
+            "cache_read_input_tokens": 342613,
+            "cache_creation_input_tokens": 91311
+          }
+        },
+        "api_calls": 5,
+        "input_tokens": 10,
+        "output_tokens": 2368,
+        "cache_read_input_tokens": 342613,
+        "cache_creation_input_tokens": 91311
+      },
+      {
+        "kind": "dispatch",
+        "session": "d0b6bd60-0f4e-4e98-8f9e-846275e033c2",
+        "agent_id": "a47cb43acb4611481",
+        "agent_type": "qc-structural",
+        "description": "qc-structural re-review PR 3730",
+        "ref": "",
+        "date": "2026-11-27",
+        "wall_seconds": 25,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-sonnet-5-5",
+        "models": {
+          "claude-sonnet-5-5": {
+            "api_calls": 5,
+            "input_tokens": 10,
+            "output_tokens": 2109,
+            "cache_read_input_tokens": 358805,
+            "cache_creation_input_tokens": 61294
+          }
+        },
+        "api_calls": 5,
+        "input_tokens": 10,
+        "output_tokens": 2109,
+        "cache_read_input_tokens": 358805,
+        "cache_creation_input_tokens": 61294
+      },
+      {
+        "kind": "dispatch",
+        "session": "d0b6bd60-0f4e-4e98-8f9e-846275e033c2",
+        "agent_id": "a5315149eb5e0c718",
+        "agent_type": "qc-structural",
+        "description": "qc-structural on PR 3730",
+        "ref": "",
+        "date": "2026-11-27",
+        "wall_seconds": 32,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-sonnet-5-5",
+        "models": {
+          "claude-sonnet-5-5": {
+            "api_calls": 4,
+            "input_tokens": 8,
+            "output_tokens": 2765,
+            "cache_read_input_tokens": 260301,
+            "cache_creation_input_tokens": 97952
+          }
+        },
+        "api_calls": 4,
+        "input_tokens": 8,
+        "output_tokens": 2765,
+        "cache_read_input_tokens": 260301,
+        "cache_creation_input_tokens": 97952
+      },
+      {
+        "kind": "dispatch",
+        "session": "d0b6bd60-0f4e-4e98-8f9e-846275e033c2",
+        "agent_id": "a0df16dcf3ad141bf",
+        "agent_type": "qc-structural",
+        "description": "qc-structural on PR 3738",
+        "ref": "",
+        "date": "2026-11-27",
+        "wall_seconds": 34,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-sonnet-5-5",
+        "models": {
+          "claude-sonnet-5-5": {
+            "api_calls": 4,
+            "input_tokens": 8,
+            "output_tokens": 2808,
+            "cache_read_input_tokens": 246634,
+            "cache_creation_input_tokens": 86636
+          }
+        },
+        "api_calls": 4,
+        "input_tokens": 8,
+        "output_tokens": 2808,
+        "cache_read_input_tokens": 246634,
+        "cache_creation_input_tokens": 86636
+      },
+      {
+        "kind": "dispatch",
+        "session": "d0b6bd60-0f4e-4e98-8f9e-846275e033c2",
+        "agent_id": "a87d2f475763ea3b4",
+        "agent_type": "qc-structural",
+        "description": "qc-structural re-review PR 3733 iter2",
+        "ref": "",
+        "date": "2026-11-27",
+        "wall_seconds": 23,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-sonnet-5-5",
+        "models": {
+          "claude-sonnet-5-5": {
+            "api_calls": 4,
+            "input_tokens": 8,
+            "output_tokens": 1797,
+            "cache_read_input_tokens": 244130,
+            "cache_creation_input_tokens": 84466
+          }
+        },
+        "api_calls": 4,
+        "input_tokens": 8,
+        "output_tokens": 1797,
+        "cache_read_input_tokens": 244130,
+        "cache_creation_input_tokens": 84466
+      }
+    ],
+    "sessions": []
+  },
+  "codex": {
+    "runs": 0,
+    "measured_runs": 0,
+    "rows": []
+  }
+}
