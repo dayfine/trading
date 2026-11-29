@@ -92,7 +92,7 @@ let _sleeve_decisions ~gate ~held_set ~make_entry ~portfolio_value ~state
     flags are off (R1). Pure. {!entries_from_candidates} partially applies it
     once per tick and hands that one closure both to {!_make_entry_fn} and to
     the {!walk_report}, so the walk and the top-N shadow cannot drift. *)
-let _stop_check ~config ~initial_stop_buffer ~bar_reader ~current_date
+let stop_check ~config ~initial_stop_buffer ~bar_reader ~current_date
     (cand : Screener.scored_candidate) =
   let trigger_at_suggested =
     config.sim_entry_trigger_at_suggested && config.enable_sim_entry_stoplimit
@@ -114,7 +114,7 @@ let _stop_check ~config ~initial_stop_buffer ~bar_reader ~current_date
     ~current_date cand
 
 (** Build the per-candidate entry constructor for a walk: the tick's
-    [stop_check] ({!_stop_check}), then sizing and the ticket
+    [stop_check] ({!stop_check}), then sizing and the ticket
     ({!Entry_audit_capture.entry_of_stop_check}) — together exactly
     {!Entry_audit_capture.make_entry_transition}. Factored out of
     {!entries_from_candidates} so that function stays under the function-length
@@ -159,12 +159,17 @@ let _prepare_candidates ~config ~initial_stop_buffer ~pending_entry_e ~held_set
     Resolved once and threaded to both consumers — the ticket builder and the
     [Demote_over_max] ordering pass — because the two agreeing on the width is
     [entry_stop_width_order.mli]'s stated contract. *)
-let _initial_stop_buffer ~config ~macro =
+let initial_stop_buffer_for ~config ~macro =
   match macro with
   | None -> config.initial_stop_buffer
   | Some (m : Macro.result) ->
       Stop_buffer_by_state.buffer_for config.initial_stop_buffer_by_macro_state
         ~fallback:config.initial_stop_buffer ~state:m.breadth_state
+
+let entry_stop_check ~config ~macro ~bar_reader ~current_date cand =
+  stop_check ~config
+    ~initial_stop_buffer:(initial_stop_buffer_for ~config ~macro)
+    ~bar_reader ~current_date cand
 
 (* The combined walk by default (bit-identical to the pre-sleeve path); under a
    reserved short sleeve, a long and a short walk sharing [state]'s
@@ -248,14 +253,14 @@ let entries_from_candidates ?sector_lookup
     ~get_price ~current_date ?(audit_recorder = Audit_recorder.noop) ?macro
     ?on_candidates_considered ?on_walk_report () =
   let held_set = String.Set.of_list (held_symbols portfolio) in
-  let initial_stop_buffer = _initial_stop_buffer ~config ~macro in
+  let initial_stop_buffer = initial_stop_buffer_for ~config ~macro in
   let candidates =
     _prepare_candidates ~config ~initial_stop_buffer ~pending_entry_e ~held_set
       ~bar_reader ~current_date candidates
   in
   let portfolio_value = Portfolio_view.portfolio_value portfolio ~get_price in
   let stop_check =
-    _stop_check ~config ~initial_stop_buffer ~bar_reader ~current_date
+    stop_check ~config ~initial_stop_buffer ~bar_reader ~current_date
   in
   let make_entry =
     _make_entry_fn ~config ~stop_check ~bar_reader ~current_date ~stop_states

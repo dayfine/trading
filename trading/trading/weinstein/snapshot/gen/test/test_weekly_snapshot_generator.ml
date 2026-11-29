@@ -388,7 +388,7 @@ let test_breakout_stop_below_entry _ =
    generator's overlay actually ran, not a no-op pass-through of
    [Screener.scored_candidate.suggested_stop].
 
-   Mutation check: removing the [_overlay_structural_stop] call from
+   Mutation check: removing the [_overlay_entry_stop] call from
    [generate] (or replacing it with [Fn.id]) makes [c.stop] equal exactly
    [c.entry *. 0.92] and [is_structural_and_stop_diverges] below goes red. *)
 let test_fallback_stop_differs_from_screener_flat_proxy _ =
@@ -421,7 +421,7 @@ let test_fallback_stop_differs_from_screener_flat_proxy _ =
    would fail.
 
    Mutation check: swap the [|>] pipe order in [generate] so
-   [_size_long] runs before [_overlay_structural_stop] -- [sized_risk_amount]
+   [_size_long] runs before [_overlay_entry_stop] -- [sized_risk_amount]
    is then computed from the screener's pre-overlay [suggested_stop], while
    [c.stop] displays the post-overlay value; the two diverge and this test
    goes red.
@@ -1104,75 +1104,19 @@ let _short_bar_reader () =
       (_index_symbol, _bars_for ~syn_config:_bearish_syn_config _index_symbol);
     ]
 
-(* Minimal candidate literal for direct {!Stop_recompute.for_candidate} tests.
-   [stop] is deliberately seeded LONG-shaped (below entry) so a short-side
-   overlay that forgot the side would leave a below-entry stop behind. *)
-let _mk_candidate ~symbol ~entry ~stop : Weekly_snapshot.candidate =
-  {
-    symbol;
-    score = 85.0;
-    grade = "A";
-    entry;
-    stop;
-    sector = "Test";
-    rationale = "test";
-    rs_vs_spy = None;
-    resistance_grade = None;
-    sized_shares = 0;
-    sized_position_value = 0.0;
-    sized_position_pct = 0.0;
-    sized_risk_amount = 0.0;
-    sizing_note = None;
-    stop_is_structural = false;
-    data_suspect = false;
-    reconciliation = Entry_reconciliation.Not_reconciled;
-    score_components = [];
-  }
-
-let _stops_cfg () =
-  let cfg =
-    Weinstein_strategy.default_config ~universe:[ "SHRT" ]
-      ~index_symbol:_index_symbol
-  in
-  (cfg.stops_config, cfg.initial_stop_buffer)
-
-(* CP1 / L1-short: the short-side overlay places the recomputed stop ABOVE
-   entry — the book's symmetric rule (stop above the prior rally high for
-   shorts). The seeded long-shaped stop (below entry) must not survive; a
-   side-mixup in the overlay would leave it below. *)
-let test_short_candidate_stop_recomputed_above_entry _ =
-  let stops_config, initial_stop_buffer = _stops_cfg () in
-  let bars = _bars_for ~syn_config:_bearish_syn_config _index_symbol in
-  let bar_reader = Bar_reader.of_in_memory_bars [ ("SHRT", bars) ] in
-  let entry =
-    List.last bars
-    |> Option.value_map ~default:100.0 ~f:(fun (b : Types.Daily_price.t) ->
-        b.close_price)
-  in
-  let c =
-    Weinstein_snapshot_gen.Stop_recompute.for_candidate ~stops_config
-      ~initial_stop_buffer ~bar_reader ~as_of:_as_of
-      ~side:Trading_base.Types.Short
-      (_mk_candidate ~symbol:"SHRT" ~entry ~stop:(entry *. 0.92))
-  in
-  assert_that c
-    (field
-       (fun (c : Weekly_snapshot.candidate) -> c.stop)
-       (gt (module Float_ord) entry))
-
 (* Issue #2084 Finding 2, SHORT side, pinned at the [generate] SEAM (not at the
-   [Stop_recompute.for_candidate] primitive): a real short candidate produced by
-   the screener cascade must carry the structural stop the short-side overlay
+   [Entry_stop_overlay] primitive): a real short candidate produced by the
+   screener cascade must carry the structural stop the short-side overlay
    computes, not the screener's flat [entry * (1 + short_stop_pct)] proxy.
 
-   The two assertions are chosen so that BOTH mutations of the overlay call site
-   in [weekly_snapshot_generator.generate] turn this test red:
+   The two assertions are chosen so that BOTH mutations of the overlay turn this
+   test red:
 
-   - Dropping [_overlay_structural_stop] (bare
+   - Dropping [_overlay_entry_stop] (bare
      [List.map result.short_candidates ~f:Snapshot_display.candidate_of_scored]):
      [stop_is_structural] stays [false] and [stop] becomes [entry * 1.08]
      (~329 here, far outside the asserted band) — the first matcher fails.
-   - Passing [~side:Long] instead of [~side:Short]: the long branch still finds
+   - Reading the candidate as [Long] instead of its own [side]: the long branch still finds
      a qualifying counter-move (so [stop_is_structural] stays [true]), but it
      returns the CORRECTION LOW rather than the rally high, placing the stop
      ~4% BELOW the trough instead of ~4% above the rally high — the band
@@ -1290,27 +1234,6 @@ let test_armed_spike_flags_short_candidate_and_warns _ =
                     else None)
                   (equal_to ());
               ]);
-       ])
-
-(* CP4: [for_candidate]'s documented "no resident daily bars -> candidate
-   returned unchanged" guard — [stop] and [stop_is_structural] untouched. *)
-let test_candidate_without_bars_unchanged _ =
-  let stops_config, initial_stop_buffer = _stops_cfg () in
-  let c =
-    Weinstein_snapshot_gen.Stop_recompute.for_candidate ~stops_config
-      ~initial_stop_buffer ~bar_reader:(Bar_reader.empty ()) ~as_of:_as_of
-      ~side:Trading_base.Types.Long
-      (_mk_candidate ~symbol:"GHOST" ~entry:50.0 ~stop:46.0)
-  in
-  assert_that c
-    (all_of
-       [
-         field
-           (fun (c : Weekly_snapshot.candidate) -> c.stop)
-           (float_equal 46.0);
-         field
-           (fun (c : Weekly_snapshot.candidate) -> c.stop_is_structural)
-           (equal_to false);
        ])
 
 (* ---- Live rename detection (issue #2083 fix 2) ---- *)
@@ -2222,12 +2145,8 @@ let suite =
          >:: test_zero_cap_leaves_candidates_unreconciled;
          "short candidate reconciled at the generate seam"
          >:: test_short_candidate_reconciled_at_generate_seam;
-         "short candidate stop recomputed above entry"
-         >:: test_short_candidate_stop_recomputed_above_entry;
          "short candidate overlay applied at the generate seam"
          >:: test_short_candidate_overlay_applied_at_generate_seam;
-         "candidate without bars returned unchanged"
-         >:: test_candidate_without_bars_unchanged;
          "metadata stamped onto the snapshot" >:: test_metadata_stamped;
          "live portfolio populates held positions"
          >:: test_live_portfolio_populates_held;

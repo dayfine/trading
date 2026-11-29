@@ -1421,6 +1421,20 @@ val stock_analysis_config_for : config:config -> Stock_analysis.config
     (default-off bit-identity + the [520] override landing on
     [resistance.min_history_bars]) without instrumenting the screener loop. *)
 
+val entry_stop_check :
+  config:config ->
+  macro:Macro.result option ->
+  bar_reader:Bar_reader.t ->
+  current_date:Core.Date.t ->
+  Screener.scored_candidate ->
+  Entry_stop_check.t
+(** The entry walk's own initial-stop check for one candidate, typed at this
+    module's re-declared {!config}: {!Entry_walk.stop_check} with the fallback
+    buffer {!Entry_walk.initial_stop_buffer_for} resolves from [macro] -- the
+    same two functions {!entries_from_candidates} composes per tick. Lets the
+    live weekly-picks generator place the stop the backtest would install
+    (#3726). Pure. *)
+
 val resolve_share_class_map : data_dir:string -> config -> config
 (** #3015: fill [config.share_class_groups] from the committed
     [data_dir / share_classes.sexp] when [max_one_share_class_per_issuer] is on

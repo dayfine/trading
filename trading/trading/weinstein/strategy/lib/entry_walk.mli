@@ -19,6 +19,49 @@ val held_symbols : Trading_strategy.Portfolio_view.t -> string list
     natural query on strategy state and the behaviour (exclude [Closed]) is
     worth pinning by direct unit test. *)
 
+val initial_stop_buffer_for :
+  config:Weinstein_strategy_config.config -> macro:Macro.result option -> float
+(** The fallback initial-stop multiplier a tick's entries are built with:
+    [config.initial_stop_buffer] unless
+    [config.initial_stop_buffer_by_macro_state] sets a width for [macro]'s
+    [breadth_state] ({!Stop_buffer_by_state}). An empty map or [macro = None]
+    resolves to the scalar. {!entries_from_candidates} resolves it once per tick
+    from its [?macro]; public so a caller outside the walk (the live
+    weekly-picks generator, #3726) can feed {!stop_check} the same buffer. *)
+
+val stop_check :
+  config:Weinstein_strategy_config.config ->
+  initial_stop_buffer:float ->
+  bar_reader:Bar_reader.t ->
+  current_date:Core.Date.t ->
+  Screener.scored_candidate ->
+  Entry_stop_check.t
+(** The walk's initial-stop check for one candidate:
+    {!Entry_stop_check.evaluate} with every stop knob read from [config] — the
+    E-anchored trigger (both StopLimit flags armed),
+    [stop_anchor_at_entry_base], [continuation_stop_at_pullback_low],
+    [require_structural_stop], the stop-width mode, the uncapped-trigger gate
+    entry ({!Entry_cap_stop_gate}) and the minimum stop distance
+    ({!Entry_stop_distance}). All default-off, so the check is bit-identical to
+    the pre-flag path when the flags are off (R1).
+
+    {!entries_from_candidates} partially applies this exact function once per
+    tick and hands the closure both to its entry builder and to the
+    {!walk_report}, so the walk and the top-N shadow cannot drift. Public so the
+    live weekly-picks generator places the stop the backtest would install
+    (#3726). Pure: reads [bar_reader] only; places nothing. *)
+
+val entry_stop_check :
+  config:Weinstein_strategy_config.config ->
+  macro:Macro.result option ->
+  bar_reader:Bar_reader.t ->
+  current_date:Core.Date.t ->
+  Screener.scored_candidate ->
+  Entry_stop_check.t
+(** {!stop_check} with the fallback buffer {!initial_stop_buffer_for} resolves
+    from [macro]: the same two functions {!entries_from_candidates} composes per
+    tick. Re-exported as {!Weinstein_strategy.entry_stop_check}. *)
+
 type walk_report = {
   long_cash_left_pct : float;
       (** The long side's spendable cash less the cost of every long ticket the

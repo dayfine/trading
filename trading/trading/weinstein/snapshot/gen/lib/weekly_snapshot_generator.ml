@@ -196,13 +196,13 @@ let _size_long ~(inputs : inputs) ~portfolio_value ~sizing_cash candidate =
     ~portfolio_value ~sizing_cash ~side:`Long
     ~placeholder:inputs.portfolio_is_placeholder candidate
 
-(* Issue #2084 Finding 2: overlays the real structural stop onto a screener
-   candidate, replacing its fixed-8% [suggested_stop] proxy — see
-   [Stop_recompute]. *)
-let _overlay_structural_stop ~(inputs : inputs) ~side candidate =
-  Stop_recompute.for_candidate ~stops_config:inputs.config.stops_config
-    ~initial_stop_buffer:inputs.config.initial_stop_buffer
-    ~bar_reader:inputs.bar_reader ~as_of:inputs.as_of ~side candidate
+(* Issue #2084 Finding 2 / #3726: replaces the screener's fixed-8%
+   [suggested_stop] proxy with the stop the backtest's entry walk would install
+   for this candidate, on the profile's full config and this week's macro — see
+   [Entry_stop_overlay]. *)
+let _overlay_entry_stop ~(inputs : inputs) ~macro scored candidate =
+  Entry_stop_overlay.apply ~config:inputs.config ~macro
+    ~bar_reader:inputs.bar_reader ~as_of:inputs.as_of scored candidate
 
 (* Issue #2103: classifies the candidate's CURRENT close against its (possibly
    weeks-stale) breakout entry — see [Entry_reconcile]. Must run BEFORE
@@ -214,7 +214,7 @@ let _reconcile_entry ~(inputs : inputs) ~side candidate =
     ~extension_max_pct:inputs.config.entry_extension_max_pct candidate
 
 (* Ranked long / short candidate lists, fully decorated — structural stop
-   overlay (#2084 F2), entry reconciliation (#2103, BOTH sides), fixed-risk
+   overlay (#2084 F2; the entry walk's own check since #3726), entry reconciliation (#2103, BOTH sides), fixed-risk
    sizing (longs only), then the post-sizing gates ([Candidate_gates]: the
    #3681 ADV-participation cap, the #2083 F3 spike flag) — plus their
    warnings: [(longs, shorts, warnings)].
@@ -222,7 +222,7 @@ let _reconcile_entry ~(inputs : inputs) ~side candidate =
    Reconciliation sits between the stop overlay and sizing on purpose: the stop
    it reconciles against must already be the structural one, and the class it
    produces is what sizing anchors the fill price to. *)
-let _build_candidates ~(inputs : inputs) ~(result : Screener.result)
+let _build_candidates ~(inputs : inputs) ~macro ~(result : Screener.result)
     ~portfolio_value ~sizing_cash =
   let sc = inputs.config.screening_config in
   let to_candidate =
@@ -232,14 +232,14 @@ let _build_candidates ~(inputs : inputs) ~(result : Screener.result)
   let longs =
     List.map result.buy_candidates ~f:(fun c ->
         to_candidate c
-        |> _overlay_structural_stop ~inputs ~side:Trading_base.Types.Long
+        |> _overlay_entry_stop ~inputs ~macro c
         |> _reconcile_entry ~inputs ~side:`Long
         |> _size_long ~inputs ~portfolio_value ~sizing_cash)
   in
   let shorts =
     List.map result.short_candidates ~f:(fun c ->
         to_candidate c
-        |> _overlay_structural_stop ~inputs ~side:Trading_base.Types.Short
+        |> _overlay_entry_stop ~inputs ~macro c
         |> _reconcile_entry ~inputs ~side:`Short)
   in
   Candidate_gates.apply ~config:inputs.config inputs.bar_reader
@@ -269,7 +269,7 @@ let generate (inputs : inputs) : Weekly_snapshot.t =
     sizing_cash +. Held_position_row.long_market_value held_positions
   in
   let long_candidates, short_candidates, spike_warnings =
-    _build_candidates ~inputs ~result ~portfolio_value ~sizing_cash
+    _build_candidates ~inputs ~macro ~result ~portfolio_value ~sizing_cash
   in
   (* Names that cleared every screener gate but were cut by the top-N cap
      (#2122 slice d): [grade_admitted - top_n_admitted] per side, floored at 0. *)
