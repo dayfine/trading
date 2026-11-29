@@ -194,6 +194,37 @@ let test_unarmed_anchor_keeps_structural_floor _ =
            (equal_to true);
        ])
 
+(* The overlay's trigger override: a profile with both trigger flags OFF (the
+   walk would then measure from the latest close, $95, where the entry-base
+   re-anchor is inert and the $40-region floor stands) still gets the stop of
+   the E-anchored ticket the live order is, the re-anchored stop just under the
+   $100 entry. Fails if the override is dropped (the overlay then returns the
+   flags-off walk stop, < $50). *)
+let test_trigger_flags_off_still_measured_at_entry _ =
+  let flags_on = _config ~stop_anchor_at_entry_base:true in
+  let flags_off =
+    {
+      flags_on with
+      sim_entry_trigger_at_suggested = false;
+      enable_sim_entry_stoplimit = false;
+    }
+  in
+  let bar_reader = _deep_floor_reader () in
+  let walk_flags_off = _walk_stop ~config:flags_off ~bar_reader in
+  assert_that
+    (_overlaid ~config:flags_off ~bar_reader, walk_flags_off)
+    (all_of
+       [
+         field
+           (fun ((c : Weekly_snapshot.candidate), _) -> c.stop)
+           (all_of
+              [
+                float_equal (_walk_stop ~config:flags_on ~bar_reader);
+                is_between (module Float_ord) ~low:94.0 ~high:99.0;
+              ]);
+         field (fun (_, off) -> off) (lt (module Float_ord) 50.0);
+       ])
+
 (* No resident daily bars: the display row comes back unchanged (the
    screener's proxy stop, [stop_is_structural] untouched), as before #3726. *)
 let test_candidate_without_bars_unchanged _ =
@@ -209,6 +240,8 @@ let suite =
          >:: test_armed_anchor_matches_walk_and_differs_from_old_path;
          "unarmed anchor keeps the structural floor"
          >:: test_unarmed_anchor_keeps_structural_floor;
+         "trigger flags off: stop still measured at the entry"
+         >:: test_trigger_flags_off_still_measured_at_entry;
          "candidate without bars returned unchanged"
          >:: test_candidate_without_bars_unchanged;
        ]
