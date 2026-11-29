@@ -196,27 +196,6 @@ let _size_long ~(inputs : inputs) ~portfolio_value ~sizing_cash candidate =
     ~portfolio_value ~sizing_cash ~side:`Long
     ~placeholder:inputs.portfolio_is_placeholder candidate
 
-(* Issue #2084 Finding 2 / #3726: replaces the screener's fixed-8%
-   [suggested_stop] proxy with the stop the backtest's entry walk would install
-   for this candidate, on the profile's full config and this week's macro — see
-   [Entry_stop_overlay] — and pairs the row with the walk's gate verdict for
-   [Record_skip_gate]. *)
-let _overlay_entry_stop ~(inputs : inputs) ~macro ~to_candidate scored =
-  let check =
-    Entry_stop_overlay.check ~config:inputs.config ~macro
-      ~bar_reader:inputs.bar_reader ~as_of:inputs.as_of scored
-  in
-  ( Record_skip_gate.verdict_of_check check,
-    Entry_stop_overlay.apply_check check (to_candidate scored) )
-
-(* Issue #3726: the screened rows of one side split into the ones the record
-   would place and the ones it would skip — see [Record_skip_gate]. *)
-let _screen_side ~(inputs : inputs) ~macro ~to_candidate ~side scored =
-  List.map scored ~f:(_overlay_entry_stop ~inputs ~macro ~to_candidate)
-  |> Record_skip_gate.partition
-       ~drop_threshold:(Record_skip_gate.drop_threshold inputs.config)
-       ~side
-
 (* Issue #2103: classifies the candidate's CURRENT close against its (possibly
    weeks-stale) breakout entry — see [Entry_reconcile]. Must run BEFORE
    [_size_long]: the class decides [Weekly_snapshot.expected_fill_price], which
@@ -245,7 +224,12 @@ let _build_candidates ~(inputs : inputs) ~macro ~(result : Screener.result)
     Snapshot_display.candidate_of_scored ~weights:sc.weights
       ~early_stage2_max_weeks:sc.early_stage2_max_weeks
   in
-  let screen = _screen_side ~inputs ~macro ~to_candidate in
+  (* Issue #2084 F2 / #3726: the walk-placed stop on every row, and the
+     record-would-skip split — see [Record_skip_gate.screen]. *)
+  let screen =
+    Record_skip_gate.screen ~config:inputs.config ~macro
+      ~bar_reader:inputs.bar_reader ~as_of:inputs.as_of ~to_candidate
+  in
   let longs, long_skips = screen ~side:`Long result.buy_candidates in
   let shorts, short_skips = screen ~side:`Short result.short_candidates in
   let longs =

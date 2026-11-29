@@ -297,18 +297,3 @@ let weaknesses (c : Weekly_snapshot.candidate) =
 
 let weakness_line c =
   match weaknesses c with [] -> None | ws -> Some (String.concat ~sep:"; " ws)
-
-let record_skip_title = "Screened, record would skip"
-
-let record_skip_columns =
-  [ "Symbol"; "Side"; "Entry"; "Stop"; "Stop distance"; "Reason" ]
-
-let record_skip_cells (s : Weekly_snapshot.screened_skip) =
-  [
-    s.symbol;
-    s.side;
-    Printf.sprintf "$%.2f" s.entry;
-    Printf.sprintf "$%.2f" s.stop;
-    Printf.sprintf "%.1f%%" (s.stop_distance_pct *. 100.0);
-    s.reason;
-  ]

@@ -184,13 +184,10 @@ let _record_skip_table skips =
   | [] -> _empty_marker
   | _ ->
       let row s =
-        "| "
-        ^ String.concat ~sep:" | " (Report_shared.record_skip_cells s)
-        ^ " |"
+        "| " ^ String.concat ~sep:" | " (Record_skip_table.cells s) ^ " |"
       in
       String.concat ~sep:"\n"
-        (_table_header Report_shared.record_skip_columns
-        :: List.map skips ~f:row)
+        (_table_header Record_skip_table.columns :: List.map skips ~f:row)
 
 let _sector_list sectors =
   match sectors with
@@ -239,7 +236,7 @@ let render ?(long_limit = default_long_display_limit)
           t.short_candidates ~limit:short_limit));
   Buffer.add_string buf "\n\n";
   Buffer.add_string buf
-    (_section ~title:Report_shared.record_skip_title
+    (_section ~title:Record_skip_table.title
        (_record_skip_table t.record_would_skip));
   Buffer.add_string buf "\n\n";
   Buffer.add_string buf

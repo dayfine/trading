@@ -70,3 +70,12 @@ let partition ~drop_threshold ~side rows =
       match skip_of ~drop_threshold ~side verdict c with
       | None -> First c
       | Some skip -> Second skip)
+
+let screen ~config ~macro ~bar_reader ~as_of ~to_candidate ~side scored =
+  List.map scored ~f:(fun s ->
+      let check =
+        Entry_stop_overlay.check ~config ~macro ~bar_reader ~as_of s
+      in
+      ( verdict_of_check check,
+        Entry_stop_overlay.apply_check check (to_candidate s) ))
+  |> partition ~drop_threshold:(drop_threshold config) ~side

@@ -1036,11 +1036,15 @@ let _short_syn_config : Synthetic_source.config =
       ];
   }
 
-(* Counter-rally spliced onto SHRT's final bars: 9 bars at +1.5%/bar is a ~13%
+(* Counter-rally spliced onto SHRT's final bars: 9 bars at +3%/bar is a ~30%
    rally off the trough, comfortably clearing the 8% [min_correction_pct] the
-   short-side support-floor primitive requires. *)
+   short-side support-floor primitive requires. It is also tall enough that the
+   stop placed above the rally high sits ABOVE the breakdown entry E (~$90),
+   while the last close stays below E: a smaller rally (the +1.5%/bar this
+   fixture used before #3747) put the stop ~$81, below a short's entry, which
+   [Record_skip_gate] rightly skips as "stop on wrong side of entry". *)
 let _rally_bars = 9
-let _rally_daily_gain = 0.015
+let _rally_daily_gain = 0.03
 
 (* Volume expansion on the breakdown leg (the 15 bars ending at the trough), so
    the weekly volume ratio reads [Strong] and the short candidate clears the
@@ -1115,7 +1119,7 @@ let _short_bar_reader () =
    - Dropping [_overlay_entry_stop] (bare
      [List.map result.short_candidates ~f:Snapshot_display.candidate_of_scored]):
      [stop_is_structural] stays [false] and [stop] becomes [entry * 1.08]
-     (~329 here, far outside the asserted band) — the first matcher fails.
+     (~$97 here, on the edge of the asserted band) — the first matcher fails.
    - Reading the candidate as [Long] instead of its own [side]: the long branch still finds
      a qualifying counter-move (so [stop_is_structural] stays [true]), but it
      returns the CORRECTION LOW rather than the rally high, placing the stop
@@ -1248,11 +1252,15 @@ let test_fallback_stop_moves_long_to_skip_section _ =
 
 (* ---- Spike-bar flag, SHORT side (issue #2083 fix 3) ---- *)
 
-(* SHRT's series with its LAST bar's close bumped 1.3x (the same [_sparsify_tail]
-   spike shape the long fixture uses), so the last-bar move vs the prior bar is
-   ~30% — well above the 8% arming below. The bump stays far under the (much
-   higher) 30-week MA, so SHRT remains the early-Stage-4 breakdown candidate
-   [_short_bars] was built to produce; only the spike flag's input changes. *)
+(* SHRT's series with its LAST bar's close cut to 0.7x, so the last-bar move vs
+   the prior bar is ~-30% — well above the 8% (absolute) arming below. The spike
+   is DOWNWARD and leaves the bar's high alone so the counter-rally ceiling, and
+   with it the short's stop, stay where [_short_bars] puts them (above entry,
+   inside the width gate). An upward 1.3x bump (this fixture before #3747)
+   lifted the high, and the stop above it landed ~39% from entry: a [Width Drop]
+   the record would skip. The cut keeps SHRT below its falling 30-week MA, so it
+   remains the early-Stage-4 breakdown candidate [_short_bars] was built to
+   produce; only the spike flag's input changes. *)
 let _short_spike_bars () =
   match List.rev (_short_bars ()) with
   | [] -> []
@@ -1260,9 +1268,9 @@ let _short_spike_bars () =
       List.rev
         ({
            last with
-           close_price = last.close_price *. 1.3;
-           adjusted_close = last.adjusted_close *. 1.3;
-           high_price = last.high_price *. 1.35;
+           close_price = last.close_price *. 0.7;
+           adjusted_close = last.adjusted_close *. 0.7;
+           low_price = last.low_price *. 0.65;
          }
         :: rest)
 

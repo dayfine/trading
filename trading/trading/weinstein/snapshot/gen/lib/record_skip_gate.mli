@@ -77,3 +77,18 @@ val partition :
   (walk_verdict option * Weekly_snapshot.candidate) list ->
   Weekly_snapshot.candidate list * Weekly_snapshot.screened_skip list
 (** [(kept, skipped)] by {!skip_of}, each in input order. *)
+
+val screen :
+  config:Weinstein_strategy.config ->
+  macro:Macro.result ->
+  bar_reader:Weinstein_strategy.Bar_reader.t ->
+  as_of:Core.Date.t ->
+  to_candidate:(Screener.scored_candidate -> Weekly_snapshot.candidate) ->
+  side:[ `Long | `Short ] ->
+  Screener.scored_candidate list ->
+  Weekly_snapshot.candidate list * Weekly_snapshot.screened_skip list
+(** One side of the generator's candidate pass: each screened candidate's
+    display row ([to_candidate]) with the walk-placed stop
+    ({!Entry_stop_overlay.check} + {!Entry_stop_overlay.apply_check}, so the
+    stop and the verdict come from one check), then {!partition} at
+    {!drop_threshold}[ config]. *)
