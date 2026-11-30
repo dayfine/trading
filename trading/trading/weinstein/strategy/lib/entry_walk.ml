@@ -191,6 +191,7 @@ type walk_report = {
   long_resting_reserved_pct : float;
   held : String.Set.t;
   stop_check : Screener.scored_candidate -> Entry_stop_check.t;
+  long_cap_cut : String.Set.t;
 }
 
 type 'config entries_fn =
@@ -213,8 +214,8 @@ type 'config entries_fn =
 
 (* [stop_check] is the closure the walk's own [make_entry] was built from; the
    held set is the walk's own, rebuilt from the same [portfolio]. *)
-let _walk_report ~config ~portfolio ~spendable ~stop_check ~portfolio_value
-    decisions =
+let _walk_report ~config ~portfolio ~spendable ~stop_check ~long_cap_cut
+    ~portfolio_value decisions =
   let long_cash_left_pct, long_resting_reserved_pct =
     Screening_notional.long_cash_fractions ~config ~portfolio ~spendable
       ~portfolio_value
@@ -225,6 +226,7 @@ let _walk_report ~config ~portfolio ~spendable ~stop_check ~portfolio_value
     long_resting_reserved_pct;
     held = String.Set.of_list (held_symbols portfolio);
     stop_check;
+    long_cap_cut;
   }
 
 (** Generate CreateEntering transitions for screener candidates. Tracks
@@ -254,14 +256,15 @@ let entries_from_candidates ?sector_lookup
     ?on_candidates_considered ?on_walk_report () =
   let held_set = String.Set.of_list (held_symbols portfolio) in
   let initial_stop_buffer = initial_stop_buffer_for ~config ~macro in
-  let candidates =
-    _prepare_candidates ~config ~initial_stop_buffer ~pending_entry_e ~held_set
-      ~bar_reader ~current_date candidates
-  in
-  let portfolio_value = Portfolio_view.portfolio_value portfolio ~get_price in
   let stop_check =
     stop_check ~config ~initial_stop_buffer ~bar_reader ~current_date
   in
+  let candidates, long_cap_cut =
+    _prepare_candidates ~config ~initial_stop_buffer ~pending_entry_e ~held_set
+      ~bar_reader ~current_date candidates
+    |> Entry_long_cap.apply ~config ~stop_check
+  in
+  let portfolio_value = Portfolio_view.portfolio_value portfolio ~get_price in
   let make_entry =
     _make_entry_fn ~config ~stop_check ~bar_reader ~current_date ~stop_states
       ~portfolio_value
@@ -290,6 +293,6 @@ let entries_from_candidates ?sector_lookup
       f (Entry_audit_emit.walk_decisions_of ~decisions));
   Option.iter on_walk_report ~f:(fun f ->
       f
-        (_walk_report ~config ~portfolio ~spendable ~stop_check ~portfolio_value
-           decisions));
+        (_walk_report ~config ~portfolio ~spendable ~stop_check ~long_cap_cut
+           ~portfolio_value decisions));
   kept

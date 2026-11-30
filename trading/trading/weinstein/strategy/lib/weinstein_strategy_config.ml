@@ -128,6 +128,7 @@ type config = {
   continuation_stop_at_pullback_low : bool; [@sexp.default false]
       (** See [.mli]. *)
   require_structural_stop : bool; [@sexp.default false]  (** See [.mli]. *)
+  cap_longs_after_stop_gate : bool; [@sexp.default false]  (** See [.mli]. *)
   sim_entry_fill_next_open : bool; [@sexp.default false]  (** See [.mli]. *)
   sim_exit_fill_next_open : bool; [@sexp.default true]  (** See [.mli]. *)
   sim_entry_stoplimit_fresh_bar_only : bool; [@sexp.default false]  (** .mli *)
@@ -260,6 +261,7 @@ let default_config ~universe ~index_symbol =
     stop_anchor_at_entry_base = false;
     continuation_stop_at_pullback_low = false;
     require_structural_stop = false;
+    cap_longs_after_stop_gate = false;
     sim_entry_fill_next_open = false;
     sim_exit_fill_next_open = true;
     sim_entry_stoplimit_fresh_bar_only = false;

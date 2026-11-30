@@ -119,6 +119,7 @@ let _rows ~outcome ~high_check =
       long_cash_left_pct = 0.5;
       long_resting_reserved_pct = 0.0;
       held = String.Set.empty;
+      long_cap_cut = String.Set.empty;
       stop_check =
         (fun (c : Screener.scored_candidate) ->
           if String.equal c.ticker "HIGH" then high_check

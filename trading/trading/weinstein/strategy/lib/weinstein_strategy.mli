@@ -295,6 +295,10 @@ module Entry_stop_width_order = Entry_stop_width_order
     two modes. Re-exposed so tests can pin the ordering independently of a full
     entry walk. See {!Entry_stop_width_order}. *)
 
+module Entry_long_cap = Entry_long_cap
+(** The long top-N cap after the walk's stop gate
+    ([config.cap_longs_after_stop_gate], default-off). *)
+
 module Entry_cap_stop_gate = Entry_cap_stop_gate
 (** The stop gate on the uncapped trigger
     ([config.entry_cap_stop_gate_on_uncapped], default-off): an attribution
@@ -1071,6 +1075,12 @@ type config = {
           [Audit_recorder.No_structural_stop]; [Support_floor] stops are
           unaffected. Both sides. Default [false] = off, bit-identical (R1). See
           [Weinstein_strategy_config.require_structural_stop]. *)
+  cap_longs_after_stop_gate : bool; [@sexp.default false]
+      (** Apply the long top-N cap ([max_buy_candidates]) after the entry walk's
+          stop gate instead of in the screener: only longs that pass the
+          initial-stop checks count toward it. Default [false] = off,
+          bit-identical (R1). See
+          [Weinstein_strategy_config.cap_longs_after_stop_gate]. *)
   sim_entry_fill_next_open : bool; [@sexp.default false]
       (** Next-bar-open fill realism for Market entries (Fix #1, plan
           [dev/plans/fill-model-faithfulness-2026-08-07.md] Workstream C). When

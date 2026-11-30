@@ -392,6 +392,8 @@ let _run_screener ?membership_at ?on_candidates ~config
       Screener.neutral_blocks_shorts = config.neutral_blocks_shorts;
       Screener.enable_slow_grind_short_gate =
         config.enable_slow_grind_short_gate;
+      Screener.max_buy_candidates =
+        Entry_long_cap.screener_max_buy_candidates config;
     }
   in
   let decline_is_slow_grind =
