@@ -94,6 +94,12 @@ inside each period). The confirmation passes only if both starts PASS or PAYS-WI
 
 ## Known confounds, stated in advance
 
+- **The cap also moves past the entry-assembly gates** (qc-behavioral on the flag PR): declining-MA (the record sets
+  `reject_declining_ma_long_entry true`), liquidity, recency and delisted. Today a top-20 long dropped there still
+  costs a slot; under C3 it does not. So C3 recovers slots lost to those gates as well as to the stop gate, and the
+  read credits "cap after the pre-walk gates", not the stop gate alone. Measure 3's placed entries are split by
+  whether S3 would have dropped the name at assembly or at the stop gate where the artifacts allow; otherwise this
+  is stated, not separated.
 - **One market history**; ≥ 4/5 is a consistency check, not a significance test.
 - **Cash-bound weeks:** when the book is invested, the cap rarely binds (744 of 1,099 open Fridays held 6+ positions
   in #3631); the lever acts mostly on empty or thin books, so its effect is concentrated in few windows.
