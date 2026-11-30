@@ -55,14 +55,18 @@ appended last, the repaired pit-v13 top-3000 schedule (`pit-v13/composition.md5`
   (for example a trades.csv formatting change), recorded before any C3 number is looked at.
 - **V6** on every C3 vs S3 pair at the same seed. A V6-failing seed is dropped; < 4 valid seeds = INVALID.
 - **Liveness:** C3 is live on a seed when it places at least 30 long entries that S3 does not (joined on symbol and
-  decision date in the two entries.tsv files); C3 is live if that holds on ≥ 3 of 5 seeds.
+  decision date in the two entries.tsv files); C3 is live if that holds on ≥ 3 of 5 seeds. The LIVE count measures divergence,
+  path effects included; it is never quoted as how often the lever acts (the cohort-A count on Fridays when S3
+  placed no long is that measure).
 
 **Validity outcomes.**
 - **DEAD** (liveness fails): no paired read. It is recorded as "the cap after the stop gate rarely changes a
   decision at this config", the line closes keep-as-axis, and the live-picks P1 question is answered "keep the
   picks matching the backtest".
 - **INVALID** (tripwire mismatch not waived as above, or fewer than 4 valid seeds): no read. The cause is diagnosed
-  and the affected seeds rerun with the same specs and rules; the rerun replaces them.
+  and the affected seeds rerun with the same specs and rules; the rerun replaces them. If the mismatch traces to a real
+  behaviour change at this build (a rerun would reproduce it), the route is a written addendum, committed before any
+  C3 cell runs, that re-bases the tripwire on the new control or stops the run.
 - **Four valid seeds:** the seed-count clauses scale to the valid seeds: "≥ 4/5 positive (negative)" becomes
   "4/4", "≥ 3 of 5" (liveness, trace) becomes "≥ 3 of 4", and medians are over the four.
 
@@ -97,18 +101,21 @@ Paired Δ = ln(C3_final / S3_final) at the same seed.
 - **HARM:** close, do-not-revive without a new mechanism argument; record that the cap acts as a brake.
 - Δ_BW is also reported with each of the three windows left out in turn (description, not a clause).
 
-A Δ inside the 0.45-log single-cell floor that is not traced to the lever's own trades is reported as no effect.
+A Δ inside the 0.45-log single-cell floor that is not traced to the lever's own trades is reported as no effect
+(description only: it moves no count or median the rule uses).
 **Trace test** (one conversion, fixed now):
 - Per round trip r of arm X, w_r = realized P&L of r ÷ arm X's NAV on r's entry date (equity curve), a fraction.
 - Cohort A = C3's long round trips whose (symbol, decision date) is not a placed S3 entry; cohort D (displaced) =
   S3's long round trips whose (symbol, decision date) is not a placed C3 entry. Joined via position_id to
   entries.tsv.
-- Net_k = Σ_A w − Σ_D w. Seed k is **traced** when Δ_k > 0 and Net_k ≥ 0.5 × Δ_k (both as fractions of NAV).
-- The trace passes when at least 3 seeds are traced (≥ 3 of the valid seeds, at most one fewer than the positive
-  seeds). Netting the displaced cohort is what lets the test fail: an arm-only gross sum alone is positive even on
+- Net_k = Σ_A w − Σ_D w. Seed k is **traced** when Δ_k > 0 and Net_k ≥ 0.5 × Δ_k, with Δ_k the log ratio as defined above (no
+  conversion; Σ w over round trips is, to first order, a log-scale sum).
+- The trace passes when at least 3 seeds are traced (3 of 4 with four valid seeds), whatever the number of
+  positive seeds. Netting the displaced cohort is what lets the test fail: an arm-only gross sum alone is positive even on
   seeds where Δ < 0 (universe-depth rerun RESULTS §1.7).
 - Limitation, stated now: both cohorts also hold trades that differ only because the capital path moved (rotation,
-  cash), not because of the cap; netting removes them only approximately. The analyst reports how many of cohort
+  cash), not because of the cap; netting removes them only approximately. Positions still open at the end are counted at
+  the final mark (w = unrealized P&L ÷ NAV at entry) in their cohort. The analyst reports how many of cohort
   A's entries came on Fridays when S3 placed no long, as the part most directly attributable to the lever.
 - The analyst walks the 5 largest-w names of cohort A against the bars.
 
