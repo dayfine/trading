@@ -48,8 +48,8 @@ cells, a logged tripwire result, preflights and extracts are skipped.
   gone, so there is no `trip` subcommand and no data stage but v13.
 - Spec checks: `gbc-S3-kK` body equals `udr-S3-kK` (minus header, name, description); `gbc-C3-kK` equals S3 plus exactly
   the one flag line. The guards also require the flag in the checkout (`git grep`).
-- Liveness: C3 is live on a seed when its placed long entries (`entries.tsv`) are at least 1.2 x S3's. The log line is
-  `LIVE kK C3: <c> placed long entries vs S3 <s> (live | NOT live)`; the rule is applied over five seeds (3 of 5) at read time.
+- Liveness: C3 is live on a seed when it places at least 30 long entries (`entries.tsv`) that S3 did not (symbol, decision
+  date). The log line is `LIVE kK C3: <n> placed long entries S3 did not place (live | NOT live; ...)`; the rule is applied over five seeds (3 of 5) at read time.
 - The two cells run one after the other (the tripwire gates C3), so PAR is only a memory report. A session takes about 5-6 h.
 - Guards (SC_SHA pin, image Id on relaunch), lock, preflight, extracts (`entries.tsv`, `nss.tsv`), V6, packprep, collect
   and publish are the model's.

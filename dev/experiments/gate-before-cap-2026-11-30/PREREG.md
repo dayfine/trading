@@ -46,11 +46,25 @@ appended last, the repaired pit-v13 top-3000 schedule (`pit-v13/composition.md5`
 ## Tripwire and validity
 
 - **Build tripwire (all seeds):** each `gbc-S3-kK` `trades.csv` md5 must equal the committed
-  `../universe-depth-rerun-2026-11-26/results/kK/udr-S3-kK-s0-trades.md5.txt`. A mismatch on any seed means the flag
-  PR (or anything else since 7671cf519) moved the control: stop, no read.
+  `../universe-depth-rerun-2026-11-26/results/kK/udr-S3-kK-s0-trades.md5.txt`. Those md5s were produced at
+  e7412f20c (the universe-depth rerun's SC_SHA). Strategy changes since then that a mismatch could come from:
+  #3746 (42ef1a77e, the entry walk's stop check exported for the picks; meant to be behaviour-preserving for the
+  backtest) and #3754 (5fd37382a, this flag; default off). A mismatch on any seed stops that session: no C3 cell,
+  no read. `chain.sh`'s `TRIPWIRE_WAIVE` escape exists for diagnosis only, is set only on the user's word, and a
+  waived seed counts as invalid for this read unless the mismatch is traced to a cause that cannot touch either arm
+  (for example a trades.csv formatting change), recorded before any C3 number is looked at.
 - **V6** on every C3 vs S3 pair at the same seed. A V6-failing seed is dropped; < 4 valid seeds = INVALID.
-- **Liveness:** C3 is live if, on ≥ 3 of 5 seeds, its placed long entries (entries.tsv) are at least 1.2× S3's.
-  A dead arm gets no read.
+- **Liveness:** C3 is live on a seed when it places at least 30 long entries that S3 does not (joined on symbol and
+  decision date in the two entries.tsv files); C3 is live if that holds on ≥ 3 of 5 seeds.
+
+**Validity outcomes.**
+- **DEAD** (liveness fails): no paired read. It is recorded as "the cap after the stop gate rarely changes a
+  decision at this config", the line closes keep-as-axis, and the live-picks P1 question is answered "keep the
+  picks matching the backtest".
+- **INVALID** (tripwire mismatch not waived as above, or fewer than 4 valid seeds): no read. The cause is diagnosed
+  and the affected seeds rerun with the same specs and rules; the rerun replaces them.
+- **Four valid seeds:** the seed-count clauses scale to the valid seeds: "≥ 4/5 positive (negative)" becomes
+  "4/4", "≥ 3 of 5" (liveness, trace) becomes "≥ 3 of 4", and medians are over the four.
 
 ## What is measured (per arm, median over seeds; whole run and 2000–08 / 2009–16 / 2017–26)
 
@@ -77,20 +91,36 @@ Paired Δ = ln(C3_final / S3_final) at the same seed.
 
 - **PASS:** the next step is the confirmation in A1 before any default or live-picks change.
 - **PAYS-WITH-RISK:** no default change; the read names where the cost sits (BW or DD) and goes to the user.
-- **INCONCLUSIVE:** the cap-after-gate line closes as a backtest lever; the live-picks P1 question
-  (`dev/notes/next-session-priorities-2026-11-29.md`) is answered "keep the picks matching the backtest".
-- **HARM:** close; record that the cap is a brake.
+- **INCONCLUSIVE:** the cap-after-gate line closes as a backtest lever, keep-as-axis (the flag stays, default off);
+  the live-picks P1 question (`dev/notes/next-session-priorities-2026-11-29.md`) is answered "keep the picks
+  matching the backtest".
+- **HARM:** close, do-not-revive without a new mechanism argument; record that the cap acts as a brake.
+- Δ_BW is also reported with each of the three windows left out in turn (description, not a clause).
 
 A Δ inside the 0.45-log single-cell floor that is not traced to the lever's own trades is reported as no effect.
-**Trace test:** on at least 3 of the seeds where Δ > 0, C3's entries that S3 did not make (joined on symbol and
-entry date) must sum to at least half of that seed's Δ in NAV % terms; the analyst walks the 5 largest by name
-against the bars. If the threshold is met but the trace fails, the verdict is INCONCLUSIVE. A confirmed bar defect
+**Trace test** (one conversion, fixed now):
+- Per round trip r of arm X, w_r = realized P&L of r ÷ arm X's NAV on r's entry date (equity curve), a fraction.
+- Cohort A = C3's long round trips whose (symbol, decision date) is not a placed S3 entry; cohort D (displaced) =
+  S3's long round trips whose (symbol, decision date) is not a placed C3 entry. Joined via position_id to
+  entries.tsv.
+- Net_k = Σ_A w − Σ_D w. Seed k is **traced** when Δ_k > 0 and Net_k ≥ 0.5 × Δ_k (both as fractions of NAV).
+- The trace passes when at least 3 seeds are traced (≥ 3 of the valid seeds, at most one fewer than the positive
+  seeds). Netting the displaced cohort is what lets the test fail: an arm-only gross sum alone is positive even on
+  seeds where Δ < 0 (universe-depth rerun RESULTS §1.7).
+- Limitation, stated now: both cohorts also hold trades that differ only because the capital path moved (rotation,
+  cash), not because of the cap; netting removes them only approximately. The analyst reports how many of cohort
+  A's entries came on Fridays when S3 placed no long, as the part most directly attributable to the lever.
+- The analyst walks the 5 largest-w names of cohort A against the bars.
+
+If the threshold is met but the trace fails, the verdict is INCONCLUSIVE. A confirmed bar defect
 in one of those 5 caps the verdict at INCONCLUSIVE and quarantines the name (rerun of the affected seeds only, same
 rules), as `../universe-depth-rerun-2026-11-26/PREREG.md` A2.
 
 **A1. Confirmation for a PASS.** C3 vs S3 with K=5 new seeds (k5–k9) from two fresh starts to the same end date:
 2009-03-02 and 2017-01-03, each judged on its own with the rule above (the Δ_BW clause applies to the BW windows
-inside each period). The confirmation passes only if both starts PASS or PAYS-WITH-RISK.
+inside each period). The confirmation passes only if both starts PASS or PAYS-WITH-RISK. A1 is a confirmation of
+this run, not the promotion grid: both starts overlap the 26-year window and use the same universe family, so a
+default flip would still need `dev/rules/promotion-confirmation.md`'s grid (including a second broad universe).
 
 ## Known confounds, stated in advance
 

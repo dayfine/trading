@@ -17,7 +17,7 @@
 #     TRIPWIRE_WAIVE keeps the original's escape). S3 runs first, the check, then C3. The NAV-scale v12 stage and its
 #     tripwire cell are gone: there is one data stage (v13) and no `trip` subcommand;
 #   - spec checks: gbc-S3-kK body == udr-S3-kK body; gbc-C3-kK == gbc-S3-kK plus exactly the one flag line;
-#   - liveness: C3 is live on a seed when its placed long entries are >= 1.2 x S3's (the LIVE line).
+#   - liveness: C3 is live on a seed when it places >= 30 long entries S3 does not (symbol, decision date; the LIVE line).
 # Kept as in the model: the SC_SHA and image-Id guards, the lock, PAR (memory guard), the v13 stage, the pit-v13 list
 # guards and the S3 expected counts, preflight, run_cell, the entries and nss extracts, V6, review-pack inputs
 # (packprep, README "Review pack"), collect (public / private split, equity curves private) and publish.
@@ -51,14 +51,14 @@
 #   sh chain.sh nss AUDIT       No_structural_stop skips per year from the audit's weekly decision record (no guards)
 #
 # TRIPWIRE_WAIVE="<reason>" continues past a mismatch and logs it (PREREG: a mismatch means stop; waive only on the
-# dispatcher's word). The mark-free tripwire evidence is the S3 cell's own trades.md5.txt beside the committed one.
+# user's word; a waived seed is invalid unless the cause is traced first). The mark-free tripwire evidence is the S3 cell's own trades.md5.txt beside the committed one.
 #
 # Resume: re-running `run K` skips each preflight whose PREFLIGHT_OK is logged, each cell with an .ok marker, a logged
 # TRIPWIRE MATCH / WAIVED, each extract and V6 log once written. A failed cell keeps only its .log and .rss, so the
 # relaunch re-runs it. The lock is an flock on a descriptor, so a killed run leaves no stale lock. A relaunch is pinned
 # to the first launch's HEAD and image Id (guards), so a rebuild is the same build the tripwire checked.
 #
-# Cell guard: CELL_TIMEOUT 28,000 s and CELL_GB 7 as in the model (S3 took 6,690-8,619 s at 6.1 GB peak RSS there).
+# Cell guard: CELL_TIMEOUT 28,000 s and CELL_GB 7 as in the model (the rerun's S3 took 6,267-8,095 s; C3 is unmeasured).
 # PAR = (MemTotal - 3) / 7 is reported and bounds memory; the two cells run one after the other because the tripwire
 # gates C3, so PAR does not parallelise them. A session: stage ~0.3 h, build, preflights ~0.2 h, two cells ~2-2.8 h
 # each plus the review-pack inputs ~0.2 h: about 5-6 h.
@@ -350,7 +350,8 @@ run_cell() { # $1 tag, $2 scenario name, $3 artifact dir, $4 spec file
 cell_ok() { [ -f "$ART/gbc-$1-k$2-s0.ok" ]; }
 
 # PREREG "Tripwire and validity": gbc-S3-kK's trades.csv md5 must equal the committed udr-S3-kK's. Hard gate, checked
-# between S3's cell and C3's: a mismatch means the flag PR (or anything else since 7671cf519) moved the control.
+# between S3's cell and C3's. The md5s were produced at e7412f20c; since then #3746 (42ef1a77e) and #3754 (5fd37382a)
+# touched the strategy, so a mismatch means one of them (or the stage) moved the control.
 tripwire() { # $1 seed
   t=gbc-S3-k$1-s0; tf=$(trip_file "$1"); want=$(cut -c1-32 "$tf")
   if logged "TRIPWIRE MATCH $t \|TRIPWIRE WAIVED for $t:"; then log "SKIP tripwire $t (done)"; return 0; fi
@@ -407,8 +408,8 @@ nss_extract() { # $1 trade_audit.sexp -> stdout TSV
     on && /^\(\(date [0-9]+-/ { y = substr($0, 8, 4); f[y]++; s[y] += gsub(/\(Skipped No_structural_stop\)/, "&") }
     END { for (y in f) printf "%s\t%d\t%d\n", y, s[y] + 0, f[y] }' | LC_ALL=C sort
 }
-# Placed long entries of an entries.tsv (the PREREG liveness count) and the stop-kind split of those entries.
-placed_longs() { awk -F'\t' '$4 == "placed" && $5 == "Long" { n++ } END { print n + 0 }' "$1"; }
+# Placed long entries of arm C3 ($2) that arm S3 ($1) did not place, joined on symbol and decision date (PREREG liveness).
+arm_only_longs() { awk -F'\t' 'FNR == 1 { f++ } $4 == "placed" && $5 == "Long" { k = $2 FS $3; if (f == 1) a[k] = 1; else if (!(k in a)) n++ } END { print n + 0 }' "$1" "$2"; }
 entries_line() { # $1 entries.tsv
   awk -F'\t' '$4 == "placed" { n++; if ($5 == "Long") l++; k[$7]++ } $4 == "skipped" { s++ } END {
       printf "placed %d (long %d) placed_Buffer_fallback %d (%.1f%%) skipped %d", n, l, k["Buffer_fallback"], (n ? 100 * k["Buffer_fallback"] / n : 0), s }' "$1"
@@ -426,9 +427,9 @@ reads() { # $1 seed: extracts, V6 (C3 vs S3) and C3 liveness, each skipped once 
     log "PAIR k$1 $arm vs $c: trades.csv $same; V6 $(tail -1 "$v")"
   done
   # PREREG liveness, per seed; applied over the five seeds at read time (live on >= 3 of 5)
-  ps=$(placed_longs "$ART/gbc-S3-k$1-s0-entries.tsv"); pc=$(placed_longs "$ART/gbc-C3-k$1-s0-entries.tsv")
-  lv=$(awk -v s="$ps" -v c="$pc" 'BEGIN { print (s > 0 && c >= 1.2 * s) ? "live" : "NOT live" }')
-  log "LIVE k$1 C3: $pc placed long entries vs S3 $ps ($lv; PREREG: live when >= 1.2 x S3's)"
+  ao=$(arm_only_longs "$ART/gbc-S3-k$1-s0-entries.tsv" "$ART/gbc-C3-k$1-s0-entries.tsv")
+  lv=$(awk -v a="$ao" 'BEGIN { print (a >= 30) ? "live" : "NOT live" }')
+  log "LIVE k$1 C3: $ao placed long entries S3 did not place ($lv; PREREG: live when >= 30)"
 }
 
 # ------------------------------------------------------------------------------------------------ review-pack inputs
@@ -512,11 +513,11 @@ dry_run() { # [$1 seed]
     echo "  1. stage v13 ($WH_NAME, $CA_NAME, $BARS_NAME; mmap handles $MMAP_HANDLES), then the list checks again"
     echo "  2. preflight to 2000-03-31: $(for a in $ARMS; do printf 'gbc-%s-k%s ' "$a" "$k"; done)(universe_size = union, n_symbols = loads, ABSENT = $EXPECT_ABSENT)"
     echo "  3. cells in order: gbc-S3-k$k-s0, then the TRIPWIRE, then gbc-C3-k$k-s0"
-    echo "     tripwire: gbc-S3-k$k-s0 trades.csv md5 must equal $(cut -c1-32 "$(trip_file "$k")") ($UDR/results/k$k/udr-S3-k$k-s0-trades.md5.txt); mismatch = stop (TRIPWIRE_WAIVE only on the dispatcher's word)"
+    echo "     tripwire: gbc-S3-k$k-s0 trades.csv md5 must equal $(cut -c1-32 "$(trip_file "$k")") ($UDR/results/k$k/udr-S3-k$k-s0-trades.md5.txt); mismatch = stop (TRIPWIRE_WAIVE only on the user's word)"
     for a in $ARMS; do s=$EXP/specs/gbc-$a-k$k.sexp; c=$(ctrl_of "$a"); pr=-; [ "$c" = - ] || pr="V6 vs gbc-$c-k$k-s0"
       printf '     cell gbc-%s-k%s-s0  spec %s  pit-v13 top-3000 (union %s, loads %s)  require_structural_stop %s  %s\n' \
         "$a" "$k" "$s" "$(universe_n "$REPO/$s")" "$(loaded_n "$REPO/$s")" "$(nss_of "$a")" "$pr"; done
-    echo "  4. extracts (entries, nss), V6 C3 vs S3, LIVE C3 (placed long entries >= 1.2 x S3's) -> review-pack inputs (trade_audit_report on $WH_NAME, audit.gz)"
+    echo "  4. extracts (entries, nss), V6 C3 vs S3, LIVE C3 (>= 30 long entries S3 did not place) -> review-pack inputs (trade_audit_report on $WH_NAME, audit.gz)"
     echo "     -> collect: public -> $EXP/results/k$k/ (this repo); private -> trading-results $EXP/results/k$k/"
   done
   echo "public kinds: actual.sexp summary.sexp params.sexp macro_trend.sexp entries.tsv nss.tsv absent.txt trades.md5.txt .rss .validator.log .v6diff-*.log chain log"
