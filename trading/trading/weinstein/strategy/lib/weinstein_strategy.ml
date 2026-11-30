@@ -55,6 +55,7 @@ module Entry_walk = Entry_walk
 module Entry_freeze = Entry_freeze
 module Entry_stop_width_order = Entry_stop_width_order
 module Entry_cap_stop_gate = Entry_cap_stop_gate
+module Entry_long_cap = Entry_long_cap
 module Entry_ticket_ttl = Entry_ticket_ttl
 module Split_ticket_cancel = Split_ticket_cancel
 module Exchange_calendar = Exchange_calendar

@@ -153,15 +153,31 @@ let _passed_over t =
         | Skipped reason -> Some { Audit_recorder.candidate = d.ranked; reason }
         | Placed -> None)
 
+(* The longs the walk's own cap cut ([cap_longs_after_stop_gate]) leave the top
+   N, so their rows read [Dropped_at_top_n] as if the screener had cut them.
+   Identity with the flag off: the set is empty. *)
+let _not_cut cut (c : Screener.scored_candidate) = not (Set.mem cut c.ticker)
+
+let _without_walk_cut ~(report : Entry_walk.walk_report)
+    (result : Screener.result) =
+  let cut = report.long_cap_cut in
+  if Set.is_empty cut then result
+  else
+    {
+      result with
+      buy_candidates = List.filter result.buy_candidates ~f:(_not_cut cut);
+    }
+
 let _drops t ~config ~macro_trend ~result ~date =
   if not t.enabled then []
   else
     let candidates = !(t.cascade) in
-    let drops = of_screen ~config ~macro_trend ~candidates ~result in
     match !(t.report) with
-    | None -> drops
+    | None -> of_screen ~config ~macro_trend ~candidates ~result
     | Some report ->
-        with_top_n ~config ~date ~candidates ~decisions:!(t.walk) ~report drops
+        let result = _without_walk_cut ~report result in
+        of_screen ~config ~macro_trend ~candidates ~result
+        |> with_top_n ~config ~date ~candidates ~decisions:!(t.walk) ~report
 
 let _long_cash_left_pct t =
   Option.map !(t.report) ~f:(fun (r : Entry_walk.walk_report) ->

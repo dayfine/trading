@@ -100,6 +100,10 @@ type walk_report = {
           buffer, bar reader and date: the same closure every entry of the walk
           was built from. Pure, so it can judge a candidate the walk never saw
           without placing anything. *)
+  long_cap_cut : Core.String.Set.t;
+      (** The longs the walk's own top-N cap cut before walking them
+          ({!Entry_long_cap.apply}, under [cap_longs_after_stop_gate]). Empty
+          with the flag off, where the screener's cap does the cutting. *)
 }
 (** What the [candidates.sexp] top-N view needs from one Friday's walk. Built
     only when {!entries_from_candidates} is given [?on_walk_report]. *)

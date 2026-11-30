@@ -1478,6 +1478,36 @@ type config = {
              baseline/golden} (R1). R2: axis-expressible as
           [((flag require_structural_stop) (values (true false)))]. R3:
           default-off until a ledger ACCEPT. *)
+  cap_longs_after_stop_gate : bool; [@sexp.default false]
+      (** Where the long top-N cap ([screening_config.max_buy_candidates])
+          applies. [false] (today): the screener caps its ranked longs before
+          the entry walk checks anything, so a top-N slot spent on a name the
+          stop gate turns away is lost. [true]: the screener hands the walk
+          every admitted long in the same ranked order (same seeded tiebreak),
+          and the walk counts a long toward the cap only once it passes the
+          initial-stop checks (an {!Entry_stop_check.decision} of [Width Admit]
+          or [Width Admit_sized_down], i.e. neither [Lacks_structural_stop] nor
+          [Width Drop]). Longs after the [max_buy_candidates]-th passer are not
+          walked, as a long past today's cap is not. Cash, sizing, held-name,
+          share-class and notional skips come after the stop check, so a passer
+          they skip still uses a slot: the cap limits candidates past the stop
+          gate, not fills. Shorts are unchanged. See {!Entry_long_cap}. The
+          walk's cap also counts only longs that survive [Entry_assembly] (the
+          declining-MA, liquidity, borrow, recency and delisted gates), so a
+          slot those gates waste today is recovered too.
+
+          The [candidates.sexp] trace reads the longs the walk's cap cut as
+          [Dropped_at_top_n]. Under [freeze_entry_at_first_breakout] every
+          admitted long is pinned, not only the top N.
+
+          {b Authority.} [docs/design/weinstein-book-reference.md] §5.1: when
+          the stop needs more than ~15 % risk, "prefer other candidates" — a
+          name turned away at the stop is replaced by the next candidate, not by
+          nothing. Where the cap applies is a dial; no spine item moves.
+
+          {b Default [false] = off, bit-identical} (R1). R2: axis-expressible as
+          [((flag cap_longs_after_stop_gate) (values (true false)))]. R3:
+          default-off until a ledger ACCEPT. *)
   sim_entry_fill_next_open : bool; [@sexp.default false]
       (** Next-bar-open fill realism for Market entries (Fix #1). Threaded from
           this config into the simulator dependencies by the backtest runner
