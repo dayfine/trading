@@ -67,10 +67,25 @@ let _no_floor_series =
 let _falling_series =
   _daily [ 105.0; 104.0; 103.0; 102.0; 101.0; 100.0; 99.0; 97.0; 95.0 ]
 
-(* A 21 % correction to 82 then 105: the structural stop sits ~22 % under the
+(* A 110 high, a 27 % dip to 80, then back to 105: the support floor is the dip
+   after the high (window extreme), so the structural stop sits ~24 % under the
    entry, past the 15 % width gate. *)
 let _wide_floor_series =
-  _daily [ 80.0; 90.0; 100.0; 104.0; 96.0; 88.0; 84.0; 82.0; 90.0; 98.0; 105.0 ]
+  _daily
+    [
+      90.0;
+      100.0;
+      110.0;
+      104.0;
+      96.0;
+      88.0;
+      82.0;
+      80.0;
+      86.0;
+      94.0;
+      100.0;
+      105.0;
+    ]
 
 let _no_floor = [ "NOFLOOR1"; "NOFLOOR2" ]
 let _floor = [ "FLOOR1"; "FLOOR2"; "FLOOR3" ]
