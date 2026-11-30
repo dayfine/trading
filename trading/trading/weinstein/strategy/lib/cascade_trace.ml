@@ -156,16 +156,16 @@ let _passed_over t =
 (* The longs the walk's own cap cut ([cap_longs_after_stop_gate]) leave the top
    N, so their rows read [Dropped_at_top_n] as if the screener had cut them.
    Identity with the flag off: the set is empty. *)
+let _not_cut cut (c : Screener.scored_candidate) = not (Set.mem cut c.ticker)
+
 let _without_walk_cut ~(report : Entry_walk.walk_report)
     (result : Screener.result) =
-  if Set.is_empty report.long_cap_cut then result
+  let cut = report.long_cap_cut in
+  if Set.is_empty cut then result
   else
     {
       result with
-      buy_candidates =
-        List.filter result.buy_candidates
-          ~f:(fun (c : Screener.scored_candidate) ->
-            not (Set.mem report.long_cap_cut c.ticker));
+      buy_candidates = List.filter result.buy_candidates ~f:(_not_cut cut);
     }
 
 let _drops t ~config ~macro_trend ~result ~date =
