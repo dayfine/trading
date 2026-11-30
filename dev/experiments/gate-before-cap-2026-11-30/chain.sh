@@ -222,7 +222,7 @@ spec_checks() { # $1 seed
   udr=$REPO/$UDR/specs/udr-S3-k$1.sexp; [ -s "$udr" ] || die "missing $udr"
   tf=$(trip_file "$1"); [ -s "$tf" ] || die "missing the tripwire md5 file $tf"
   case $(cut -c1-32 "$tf") in *[!0-9a-f]*|"") die "$tf does not start with a 32-hex md5" ;; esac
-  [ "$(cut -c1-32 "$tf" | tr -d '\n' | wc -c | tr -d ' ')" = 32 ] || die "$tf: md5 is not 32 characters"
+  [ "$(awk 'NR == 1 { print length(substr($0, 1, 32)) }' "$tf")" = 32 ] || die "$tf: md5 is not 32 characters"
   s3=$(spec_of S3 "$1"); c3=$(spec_of C3 "$1"); [ -s "$s3" ] && [ -s "$c3" ] || die "missing $s3 or $c3"
   grep -q "^((name \"gbc-S3-k$1\")" "$s3" || die "$s3: name is not gbc-S3-k$1"
   grep -q "^((name \"gbc-C3-k$1\")" "$c3" || die "$c3: name is not gbc-C3-k$1"
