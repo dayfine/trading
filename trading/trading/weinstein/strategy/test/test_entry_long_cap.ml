@@ -10,8 +10,9 @@
     Pinned: flag off, the walk caps nothing (the screener's cap is upstream) and
     every name is walked; flag on, the walk reaches past the failing names and
     walks exactly two stop-passers, cutting the third; a passer the cash check
-    turns away still uses a slot; shorts are never cut; and a config sexp
-    without the field reads [false]. *)
+    turns away still uses a slot; a long whose structural stop is past the 15 %
+    width gate ([WIDE]) is walked as [Stop_too_wide] without using a slot;
+    shorts are never cut; and a config sexp without the field reads [false]. *)
 
 open OUnit2
 open Core
@@ -66,6 +67,11 @@ let _no_floor_series =
 let _falling_series =
   _daily [ 105.0; 104.0; 103.0; 102.0; 101.0; 100.0; 99.0; 97.0; 95.0 ]
 
+(* A 21 % correction to 82 then 105: the structural stop sits ~22 % under the
+   entry, past the 15 % width gate. *)
+let _wide_floor_series =
+  _daily [ 80.0; 90.0; 100.0; 104.0; 96.0; 88.0; 84.0; 82.0; 90.0; 98.0; 105.0 ]
+
 let _no_floor = [ "NOFLOOR1"; "NOFLOOR2" ]
 let _floor = [ "FLOOR1"; "FLOOR2"; "FLOOR3" ]
 
@@ -73,7 +79,7 @@ let _bar_reader =
   Bar_reader.of_in_memory_bars
     (List.map _no_floor ~f:(fun t -> (t, _no_floor_series))
     @ List.map _floor ~f:(fun t -> (t, _floor_series))
-    @ [ ("FALLING", _falling_series) ])
+    @ [ ("FALLING", _falling_series); ("WIDE", _wide_floor_series) ])
 
 let _candidate ?(side = Trading_base.Types.Long) ticker :
     Screener.scored_candidate =
@@ -191,6 +197,7 @@ let _walk ?(cash = _ample_cash) ~cap_after candidates =
       | Placed -> "placed"
       | Skipped (No_structural_stop _) -> "no structural stop"
       | Skipped Insufficient_cash -> "insufficient cash"
+      | Skipped Stop_too_wide -> "stop too wide"
       | Skipped _ -> "other skip"
     in
     (d.ranked.ticker, outcome)
@@ -266,6 +273,29 @@ let test_cash_skipped_passer_uses_a_slot _ =
          field (fun (_, _, c) -> c) (equal_to [ "FLOOR3" ]);
        ])
 
+(** A long whose structural stop fails the width gate ([Width Drop]) does not
+    use a slot: ranked first, it is walked as [Stop_too_wide], the next two
+    passers are placed and the third is cut. *)
+let test_width_drop_does_not_use_a_slot _ =
+  let decisions, placed, report =
+    _walk ~cap_after:true (List.map ("WIDE" :: _floor) ~f:_candidate)
+  in
+  assert_that
+    (decisions, placed, Set.to_list report.long_cap_cut)
+    (all_of
+       [
+         field
+           (fun (d, _, _) -> d)
+           (equal_to
+              [
+                ("WIDE", "stop too wide");
+                ("FLOOR1", "placed");
+                ("FLOOR2", "placed");
+              ]);
+         field (fun (_, p, _) -> p) (equal_to [ "FLOOR1"; "FLOOR2" ]);
+         field (fun (_, _, c) -> c) (equal_to [ "FLOOR3" ]);
+       ])
+
 (** Shorts are never cut: a short ranked after the cap is reached is still
     walked, in its place. *)
 let test_shorts_are_not_cut _ =
@@ -325,6 +355,8 @@ let () =
            >:: test_flag_on_walks_exactly_cap_stop_passers;
            "a cash-skipped passer uses a slot"
            >:: test_cash_skipped_passer_uses_a_slot;
+           "a width-gate drop does not use a slot"
+           >:: test_width_drop_does_not_use_a_slot;
            "shorts are not cut" >:: test_shorts_are_not_cut;
            "screener cap" >:: test_screener_cap;
            "sexp default is off" >:: test_sexp_default_is_off;

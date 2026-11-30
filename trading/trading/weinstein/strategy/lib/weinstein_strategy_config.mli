@@ -1491,7 +1491,10 @@ type config = {
           walked, as a long past today's cap is not. Cash, sizing, held-name,
           share-class and notional skips come after the stop check, so a passer
           they skip still uses a slot: the cap limits candidates past the stop
-          gate, not fills. Shorts are unchanged. See {!Entry_long_cap}.
+          gate, not fills. Shorts are unchanged. See {!Entry_long_cap}. The
+          walk's cap also counts only longs that survive [Entry_assembly] (the
+          declining-MA, liquidity, borrow, recency and delisted gates), so a
+          slot those gates waste today is recovered too.
 
           The [candidates.sexp] trace reads the longs the walk's cap cut as
           [Dropped_at_top_n]. Under [freeze_entry_at_first_breakout] every

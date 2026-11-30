@@ -8,7 +8,9 @@
     cleared rows get their rank in the cap's order and nothing else does; the
     kept row gets its walk outcome (funded with its distance, a [Stop_too_wide]
     skip with the gate's distance, a held skip with none, or not reached); the
-    cut row gets the shadow. *)
+    cut row gets the shadow. Through {!Cascade_trace.record} with two slots: a
+    long the walk's own cap cut ([walk_report.long_cap_cut]) reads
+    [Dropped_at_top_n] with its shadow, and [Admitted] when nothing is cut. *)
 
 open OUnit2
 open Core
@@ -47,8 +49,8 @@ let _name ticker rating : Stock_analysis.t * Screener.sector_context =
 
 let _config = { Screener.default_config with max_buy_candidates = 1 }
 
-(* The screen's cascade input, its rows and its kept candidate. *)
-let _screen () =
+(* The screen under [config]: its cascade input and its result. *)
+let _screen_result ~config =
   let names =
     [
       _name "HIGH" Screener.Strong;
@@ -61,16 +63,20 @@ let _screen () =
       Hashtbl.set sector_map ~key:a.ticker ~data:s);
   let candidates = ref [] in
   let result =
-    Screener.screen_with_cooldown ~config:_config
-      ~macro_trend:Weinstein_types.Bullish ~sector_map
-      ~stocks:(List.map names ~f:fst) ~held_tickers:[] ~as_of:_as_of
+    Screener.screen_with_cooldown ~config ~macro_trend:Weinstein_types.Bullish
+      ~sector_map ~stocks:(List.map names ~f:fst) ~held_tickers:[] ~as_of:_as_of
       ~last_stop_out_dates:[]
       ~on_candidates:(fun cs -> candidates := cs)
       ()
   in
-  ( !candidates,
+  (!candidates, result)
+
+(* The screen's cascade input, its rows and its kept candidate. *)
+let _screen () =
+  let candidates, result = _screen_result ~config:_config in
+  ( candidates,
     Cascade_trace.of_screen ~config:_config ~macro_trend:Weinstein_types.Bullish
-      ~candidates:!candidates ~result,
+      ~candidates ~result,
     List.hd_exn result.buy_candidates )
 
 (* A stop check reporting [decision] at [distance]. *)
@@ -172,6 +178,99 @@ let test_unwalked_kept_row_is_not_reached _ =
        ~high_check:(_check (Width Stop_width_mode.Admit) 0.06))
     (equal_to (_with_high (1, "not reached", None)))
 
+(* Only [trend] and [breadth_state] are read by {!Cascade_trace.record}. *)
+let _macro : Macro.result =
+  {
+    index_stage =
+      {
+        stage = Weinstein_types.Stage2 { weeks_advancing = 8; late = false };
+        ma_value = 100.0;
+        ma_direction = Weinstein_types.Rising;
+        ma_slope_pct = 0.01;
+        transition = None;
+        above_ma_count = 8;
+      };
+    indicators = [];
+    trend = Weinstein_types.Bullish;
+    breadth_state = Weinstein_types.Bullish_breadth;
+    confidence = 0.8;
+    regime_changed = false;
+    rationale = [];
+  }
+
+(* Two screener slots, so HIGH and LOW both reach the walk. *)
+let _config_two = { _config with max_buy_candidates = 2 }
+
+let _phase_tag (d : AR.cascade_drop) =
+  match d.outcome.phase with
+  | Admitted -> "admitted"
+  | Dropped_at_top_n -> "dropped at top n"
+  | Dropped_at_macro | Dropped_at_breakout _ | Dropped_at_sector | Dropped_at_rs
+  | Dropped_at_grade ->
+      "dropped earlier"
+
+(* One captured Friday through {!Cascade_trace.record}: the walk placed HIGH and
+   its own cap cut [cut]; every stop check is buyable at 9%. Rows as
+   [(ticker, phase tag, top-N summary)]. *)
+let _recorded_rows ~cut =
+  let captured = ref None in
+  let recorder =
+    {
+      AR.noop with
+      capture_candidates = true;
+      record_cascade_summary = (fun e -> captured := Some e);
+    }
+  in
+  let t = Cascade_trace.create recorder in
+  let candidates, result = _screen_result ~config:_config_two in
+  let high =
+    List.find_exn result.buy_candidates ~f:(fun c ->
+        String.equal c.ticker "HIGH")
+  in
+  Option.iter (Cascade_trace.on_candidates t) ~f:(fun f -> f candidates);
+  Option.iter (Cascade_trace.on_walk_candidates t) ~f:(fun f ->
+      f [ { AR.ranked = high; outcome = Placed } ]);
+  Option.iter (Cascade_trace.on_walk_report t) ~f:(fun f ->
+      f
+        {
+          Entry_walk.long_cash_left_pct = 0.5;
+          long_resting_reserved_pct = 0.0;
+          held = String.Set.empty;
+          long_cap_cut = String.Set.of_list cut;
+          stop_check = (fun _ -> _check (Width Stop_width_mode.Admit) 0.09);
+        });
+  Cascade_trace.record t ~audit_recorder:recorder ~date:_as_of
+    ~config:_config_two ~macro:_macro ~result ~entered:1;
+  let drops =
+    Option.value_map !captured ~default:[] ~f:(fun (e : AR.cascade_event) ->
+        e.drops)
+  in
+  List.map drops ~f:(fun d ->
+      let ticker, top_n = _summary d in
+      (ticker, _phase_tag d, top_n))
+
+(** A long the walk's own cap cut ([cap_longs_after_stop_gate]) reads
+    [Dropped_at_top_n] with a buyable shadow, though the screener kept it. *)
+let test_walk_cap_cut_reads_dropped_at_top_n _ =
+  assert_that
+    (_recorded_rows ~cut:[ "LOW" ])
+    (equal_to
+       [
+         ("HIGH", "admitted", Some (1, "funded", Some 0.09));
+         ("LOW", "dropped at top n", Some (2, "shadow buyable", Some 0.09));
+         ("WEAK", "dropped earlier", None);
+       ])
+
+(** With nothing cut by the walk, the same kept long reads [Admitted]. *)
+let test_no_walk_cap_cut_reads_admitted _ =
+  assert_that (_recorded_rows ~cut:[])
+    (equal_to
+       [
+         ("HIGH", "admitted", Some (1, "funded", Some 0.09));
+         ("LOW", "admitted", Some (2, "not reached", None));
+         ("WEAK", "dropped earlier", None);
+       ])
+
 let () =
   run_test_tt_main
     ("cascade_top_n"
@@ -183,4 +282,8 @@ let () =
            >:: test_held_skip_carries_no_distance;
            "unwalked kept row is not reached"
            >:: test_unwalked_kept_row_is_not_reached;
+           "walk cap cut reads Dropped_at_top_n"
+           >:: test_walk_cap_cut_reads_dropped_at_top_n;
+           "no walk cap cut reads Admitted"
+           >:: test_no_walk_cap_cut_reads_admitted;
          ])
