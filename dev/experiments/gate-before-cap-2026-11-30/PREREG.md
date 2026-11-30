@@ -9,7 +9,7 @@ The screener cuts the ranked long list to `max_buy_candidates` (20) **before** t
 buys 0–3 names while lower-ranked names with a valid structural stop are never looked at. Does applying the cap
 **after** the stop gate (the walk takes the first 20 stop-passing longs in rank order) change 26-year return?
 
-The lever is `cap_longs_after_stop_gate` (default false; PR <FLAG-PR>, merged at <FLAG-SHA>). It changes which
+The lever is `cap_longs_after_stop_gate` (default false; PR #3754, merged at 5fd37382a). It changes which
 longs reach sizing; ranking, stops, sizing, cash and exits are unchanged. With the flag off the strategy is
 bit-identical to main before the PR (the S3 tripwire below checks this on all five seeds).
 

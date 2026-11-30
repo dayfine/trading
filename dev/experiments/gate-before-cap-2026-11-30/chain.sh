@@ -92,7 +92,8 @@ CELL_GB=7; MEM_RESERVE_GB=3
 DISK_MIN_GB=${DISK_MIN_GB:-8}
 # The model's NEED (#3510 shards, #3547 relocatable warehouse, #3695 participation gate, #3697 initial_cash, #3712,
 # #3727 the twin repair, #3734 the re-nest) + 7671cf519 (PREREG: the control md5s are those of this build or later)
-NEED="20824663d 8ee1ed797 e8e047ff9 c649c6dbf 6a6f89de8 96b4eb2b6 0890f9eb9 7671cf519"
+# + 5fd37382a (#3754, the flag)
+NEED="20824663d 8ee1ed797 e8e047ff9 c649c6dbf 6a6f89de8 96b4eb2b6 0890f9eb9 7671cf519 5fd37382a"
 ARMS="S3 C3"
 # final_prices.csv is private: the trade_audit_report HTML marks open positions with it (review-pack input).
 # equity_curve.csv is private too: PREREG measures 4 (Delta_BW) and the per-period split read the NAV paths from it.
