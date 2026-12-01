@@ -2,7 +2,7 @@
 
 The pre-registration is `PREREG.md` beside this file; it fixes the arms, the tripwire, liveness, the measures and the
 decision rule, and nothing here changes them. This file covers how the run is launched and where its outputs go.
-Nothing has run yet. `chain.sh` is derived from `../gate-before-cap-2026-11-30/chain.sh`.
+The run is done; the result is in `RESULTS.md`. `chain.sh` is derived from `../gate-before-cap-2026-11-30/chain.sh`.
 
 ## Files
 

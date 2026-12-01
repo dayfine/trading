@@ -1,0 +1,49 @@
+[12-01 06:48:20Z] score-floor run k2; SC_SHA=1033bbf106719c90e4d2df798b77331a941d5524 CELL_TIMEOUT=28000s
+[12-01 06:48:20Z] PULL image ghcr.io/dayfine/trading-ci:latest
+[12-01 06:48:27Z] HEAD=1033bbf10 image=ghcr.io/dayfine/trading-ci:latest sha256:11be20ea9dd4 mem=15G par=1
+[12-01 06:48:27Z] disk free 45G
+[12-01 06:48:30Z] SPEC CHECKS OK k2 (sf-S3-k2 body = udr-S3-k2 = gbc-S3-k2; sf-F95-k2 / sf-F96-k2 = S3 + ((screening_config ((min_score_override (95))))) / ((screening_config ((min_score_override (96))))); tripwire md5 85726141d5a8cb1dc5b1ddef6b919803 (= gbc-S3-k2); union 9583, loads 9598)
+[12-01 06:48:32Z] LIST CHECKS OK: composition.md5 140ae53e42ab75d812ebbe4350fd5688 (58 lists match); OK: pit_twin_cooccur_check: every vintage's twin drops hold, own and inherited, and the lists nest
+[12-01 06:48:32Z] BUILD
+[12-01 06:49:13Z] BUILD_DONE
+[12-01 06:49:13Z] IMAGE_PIN ghcr.io/dayfine/trading-ci:latest ghcr.io/dayfine/trading-ci@sha256:11be20ea9dd447c8c10f47bb5da5dabb4665faeb7483c165ba2a3dd5f3669213 sha256:11be20ea9dd4
+[12-01 06:49:13Z] disk free 44G
+[12-01 06:49:13Z] PULL warehouse v13pit-12710
+[12-01 06:56:09Z] PULL corpact corpact-2026-11-23
+[12-01 06:56:10Z] PULL bars data-20261123
+[12-01 06:56:40Z] TD v13: removed 0 dividends/splits files not in corpact-2026-11-23
+[12-01 06:56:40Z] STAGE OK v13: warehouse v13pit-12710 12710 entries, corpact corpact-2026-11-23, bars data-20261123, TD 16119 dividends.csv
+[12-01 06:56:42Z] LIST CHECKS OK: composition.md5 140ae53e42ab75d812ebbe4350fd5688 (58 lists match); OK: pit_twin_cooccur_check: every vintage's twin drops hold, own and inherited, and the lists nest
+[12-01 06:56:42Z] PREFLIGHT sf-S3-k2 (to 2000-03-31)
+[12-01 07:01:07Z] ABSENT sf-S3-k2: 4 of 9598 loadable names not in the v13pit-12710 manifest (art/sf-S3-k2-absent.txt; quarantine: DNGFF HLAN MDFI SYNI )
+[12-01 07:01:07Z] PREFLIGHT_OK sf-S3-k2 (265s, initial_cash=100000.00, universe_size=9583, n_symbols=9598 absent=4)
+[12-01 07:01:07Z] PREFLIGHT sf-F95-k2 (to 2000-03-31)
+[12-01 07:05:23Z] FLOOR sf-F95-k2: params.sexp carries ((screening_config ((min_score_override (95)))))
+[12-01 07:05:24Z] ABSENT sf-F95-k2: 4 of 9598 loadable names not in the v13pit-12710 manifest (art/sf-F95-k2-absent.txt; quarantine: DNGFF HLAN MDFI SYNI )
+[12-01 07:05:24Z] PREFLIGHT_OK sf-F95-k2 (257s, initial_cash=100000.00, universe_size=9583, n_symbols=9598 absent=4)
+[12-01 07:05:24Z] PREFLIGHT sf-F96-k2 (to 2000-03-31)
+[12-01 07:09:48Z] FLOOR sf-F96-k2: params.sexp carries ((screening_config ((min_score_override (96)))))
+[12-01 07:09:50Z] ABSENT sf-F96-k2: 4 of 9598 loadable names not in the v13pit-12710 manifest (art/sf-F96-k2-absent.txt; quarantine: DNGFF HLAN MDFI SYNI )
+[12-01 07:09:50Z] PREFLIGHT_OK sf-F96-k2 (266s, initial_cash=100000.00, universe_size=9583, n_symbols=9598 absent=4)
+[12-01 07:09:50Z] CELLS k2: S3, tripwire, F95, F96 in this order (PAR 1, unused: the tripwire gates the F arms)
+[12-01 07:09:50Z] RUN sf-S3-k2-s0 (stage v13)
+[12-01 09:17:58Z] RESULT sf-S3-k2-s0 => log_nav_ratio 1.9667 total_return_pct 614.73916361694683 max_drawdown_pct 32.095491321921457 peak_rss_kb=6048508 (wall 7688s)
+[12-01 09:17:58Z] disk free 37G
+[12-01 09:17:58Z] TRIPWIRE MATCH sf-S3-k2-s0 trades.csv md5 85726141d5a8cb1dc5b1ddef6b919803 = udr-S3-k2 (571 lines)
+[12-01 09:17:58Z] RUN sf-F95-k2-s0 (stage v13)
+[12-01 11:19:04Z] RESULT sf-F95-k2-s0 => log_nav_ratio 1.4694 total_return_pct 334.64611263711339 max_drawdown_pct 30.026291533300441 peak_rss_kb=6019232 (wall 7266s)
+[12-01 11:19:04Z] disk free 37G
+[12-01 11:19:04Z] RUN sf-F96-k2-s0 (stage v13)
+[12-01 13:15:45Z] RESULT sf-F96-k2-s0 => log_nav_ratio 0.9913 total_return_pct 169.46313868277269 max_drawdown_pct 28.771428265710032 peak_rss_kb=5973840 (wall 7001s)
+[12-01 13:15:45Z] disk free 37G
+[12-01 13:15:46Z] EXTRACT sf-S3-k2-s0: placed 682 (long 682) placed_Buffer_fallback 0 (0.0%) skipped 9041 | No_structural_stop skips 20595 | cascade 1335 Fridays, long_grade_admitted < 20 on 236, = 0 on 236
+[12-01 13:15:46Z] EXTRACT sf-F95-k2-s0: placed 511 (long 511) placed_Buffer_fallback 0 (0.0%) skipped 5718 | No_structural_stop skips 15226 | cascade 1335 Fridays, long_grade_admitted < 20 on 860, = 0 on 242
+[12-01 13:15:46Z] EXTRACT sf-F96-k2-s0: placed 335 (long 335) placed_Buffer_fallback 0 (0.0%) skipped 2549 | No_structural_stop skips 9398 | cascade 1335 Fridays, long_grade_admitted < 20 on 1190, = 0 on 265
+[12-01 13:15:47Z] PAIR k2 F95 vs S3: trades.csv differ; V6 exit=0
+[12-01 13:15:47Z] LIVE k2 F95: 379 placed long entries differ from S3 (275 S3-only, 104 F95-only; live; PREREG: live when >= 30)
+[12-01 13:15:47Z] PAIR k2 F96 vs S3: trades.csv differ; V6 exit=0
+[12-01 13:15:47Z] LIVE k2 F96: 515 placed long entries differ from S3 (431 S3-only, 84 F96-only; live; PREREG: live when >= 30)
+[12-01 13:15:47Z] PACKPREP k2: build trade_audit_report_bin
+[12-01 13:15:55Z] PACKPREP sf-S3-k2-s0: report yes, audit.gz 1 MB
+[12-01 13:15:58Z] PACKPREP sf-F95-k2-s0: report yes, audit.gz 0 MB
+[12-01 13:16:00Z] PACKPREP sf-F96-k2-s0: report yes, audit.gz 0 MB
