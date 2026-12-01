@@ -19,7 +19,7 @@ exposure.
 - Every losing trade costs about 0.8 % of NAV in both arms. C3 has 1.8× the losing trades and only 1.5× the winning ones.
 
 **Consequence, per the PREREG.** Close the line and do not revive it without a new mechanism argument. Record that the cap
-acts as a brake. The flag stays default-off.
+acts as a brake. The flag stays default-off until removed under experiment-flag-discipline Rule 4 (do-not-revive: eligible after 3 unused sessions).
 
 ## 1. The rule, applied as written (PREREG at d0083593d, unchanged since)
 
@@ -46,7 +46,7 @@ acts as a brake. The flag stays default-off.
 |---|---|---|---|---|---|---|---|---|---|
 | k0 | 2.6422 | 0.8675 | −1.7746 | 0.17 | 43.01 | 50.25 | +7.24 | 14.69 | 25.19 |
 | k1 | 2.2591 | 1.3274 | −0.9316 | 0.39 | 38.15 | 46.54 | +8.39 | 13.61 | 21.02 |
-| k2 | 1.9667 | 1.2067 | −0.7601 | 0.47 | 32.10 | 51.92 | +19.82 | 11.46 | 24.72 |
+| k2 | 1.9667 | 1.2067 | −0.7601 | 0.47 | 32.10 | 51.92 | +19.83 | 11.46 | 24.72 |
 | k3 | 1.8519 | 1.2227 | −0.6292 | 0.53 | 29.56 | 46.84 | +17.28 | 12.03 | 20.60 |
 | k4 | 2.0492 | 1.3567 | −0.6925 | 0.50 | 26.16 | 46.33 | +20.17 | 10.68 | 22.72 |
 | **median** | 2.0492 | 1.2227 | **−0.7601** | 0.47 | 32.10 | 46.84 | **+17.28** | 12.03 | 22.72 |
@@ -189,7 +189,7 @@ here uses the decision record instead.
 
 ## 2. Review packs (RV1, RV3)
 
-Rendered locally (`.sweep-output/gate-before-cap/review-{S3,C3}/render/`); all S3 parts and all C3 parts were read. The
+Pack sites committed privately to the results repo at `dev/experiments/gate-before-cap-2026-11-30/review-pack/{S3,C3}/site/` (commit 33591ee); rendered locally; all S3 parts and all C3 parts were read. The
 pack's `kK_nav.json` agrees with the private equity curve to within $0.50 a day.
 
 **What looked wrong.**
@@ -239,7 +239,7 @@ detector would flag any one-day NAV move above 10 % from a single position with 
 year-end since 2008.
 
 **What this design can claim.** At the record configuration on one market history, moving the 20-long cap from before the
-stop gate to after the pre-walk gates costs return and adds drawdown. The cost is traced to named mechanisms (§4) and is not
+stop gate to after the pre-walk gates costs return and adds drawdown. The cost is attributed to named mechanisms (§4) and is not
 a path artefact: the cohort split survives the perturbations in §4.6.
 
 **What it cannot claim.** That a cap after the gate is harmful at other book sizes or position counts (sizing and cash are
@@ -247,7 +247,7 @@ held at the record's values); that the gate itself helps (not varied); that the 
 assembly gates (§1.8); significance beyond "5/5 on one history".
 
 **Consequence (PREREG HARM row).** Close; do not revive without a new mechanism argument; record that the cap acts as a
-brake. `cap_longs_after_stop_gate` stays default-off. The live-picks question in `next-session-priorities-2026-11-29.md`
+brake. `cap_longs_after_stop_gate` stays default-off until removed (experiment-flag-discipline Rule 4). The live-picks question in `next-session-priorities-2026-11-29.md`
 ("should the live list fill from beyond the cap?"): the picks keep the cap before the gate.
 
 ## 4. Why C3 loses
@@ -429,7 +429,7 @@ still in k0 C3's 84.4 %-invested book of six, three C3-only, and ADMA was skippe
   about 115 trips (W1) and never in about 65 (W2). The screen's estimand was name-level forward return with no capital path:
   it cannot see that each fill takes cash a later winner needs, or that 0.8 %-of-NAV stop-outs pile up in a weak tape. A
   name-level screen of "more buyable names" is not evidence for a lever that admits more names.
-- **Path-noise floor** (untraced < 0.2 log = one draw): every |Δ| here is ≥ 0.63 and traced to named events.
+- **Path-noise floor** (untraced < 0.2 log = one draw): every |Δ| here is ≥ 0.63 and attributed to named events.
 - **Ledger.** Admission levers keyed on a regime label have lost before (deteriorating gate: rejected; index-stage veto:
   axis only; macro-suspend: dilutes). Turning this brake into an explicit "Neutral blocks longs" label falls in that class.
 
@@ -482,5 +482,5 @@ still in k0 C3's 84.4 %-invested book of six, three C3-only, and ADMA was skippe
 | open positions | private `open_positions.csv`, `final_prices.csv`; position_id from private `trade_audit.sexp.gz` |
 | the other arm's decision on a ticket; cancel reasons | private `trade_audit.sexp.gz` (`cascade_summaries`, `ticket_lifecycle`) |
 | applied splits | private `splits.csv` |
-| exposure and positions held | review pack `site/data/kK_nav.json` |
+| exposure and positions held | private `review-pack/<arm>/site/data/kK_nav.json` (results repo commit 33591ee) |
 | bar walk | local store `data/<X>/<Y>/<SYM>/{data,splits}.csv` |
