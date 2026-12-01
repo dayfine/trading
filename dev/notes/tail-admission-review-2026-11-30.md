@@ -306,3 +306,24 @@ Still open, or never tested in the form that matters:
 | Scale-in, reserve, admission windows | #1512, #1829–#1833, #1862, #1867 | `scale-in-v1-surface`, `continuation-add-v2-surface`, `cash-reserve-surface`, `early-stage2-window-surface`, `early-admission-deep-27y`, `cascade-w-early-stage2-reweight-top3000` |
 | Entry clock, do-not-chase | #2202, #2384, #2405, #2587 | `entry-rest-weeks-surface`, `entry-ticket-rescreen`, `entry-ticket-clock26-promotion`, `sim-entry-stoplimit-surface` |
 | Framing rules | — | `.claude/rules/weinstein-faithful-core.md`, `dev/rules/mechanism-validation-rigor.md`, `dev/rules/promotion-confirmation.md`, `.claude/rules/universe-discipline.md` |
+
+## Addendum: strong price-weight re-rank screen (2026-11-30, private screen)
+
+Question: does a score bonus large enough to beat real score differences (cap kept at 20, so the exposure brake stays) put
+materially more funded cheap names into the top 20? Offline re-rank of C3 k0's uncapped walked list (#3758), plan and rule
+committed first (private results repo c65cbcd, results 0a8eaf9). Rule: PROCEED only if some arm gains ≥ 250 cheap (≤ $14)
+stop-passers over 26y AND they double ≥ 5 pp more often than the passers they displace AND total passers in the top 20 rise
+≤ 10 %.
+
+| arm | cheap passers gained | passers displaced | passers in top 20 vs baseline | doubling: gained / displaced |
+|---|---|---|---|---|
+| W10 (+10 score ≤ $14, +5 $14–33) | 88 | 125 | +2.0 % | 16.9 % / 2.4 % |
+| W20 (+20 / +10) | 219 | 263 | +3.9 % | 16.2 % / 3.8 % |
+| WX (every ≤ $14 name first) | 1,111 | 871 | +18.9 % | 13.6 % / 6.8 % |
+
+**Rule outcome: CLOSE** (W10, W20 miss the count; WX breaks the brake). W20 is borderline and the miss is partly a data gap:
+scores exist only on the 698 Fridays where C3 placed a name (of 1,099), and on 57 % of Fridays C3's walk stopped before
+seeing every name, so all gains are lower bounds (scaled to all Fridays W20 is ~345). Unlike the mild tiebreak (~1 extra
+doubler), W20 gains 48 name-level doublers and displaces 10. Caveats: name-level outcomes, no cash, sizing or fill model
+(the law above: such screens over-predict); and a +20 weight ranks on price over relative strength (spine item 7) and needs
+a book argument. A clean retest needs one cell with the scored candidate list emitted on every Friday.
