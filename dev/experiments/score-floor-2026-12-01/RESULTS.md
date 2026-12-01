@@ -47,6 +47,10 @@ construction.
 
 ## 1. The rule, applied as written (PREREG at 1033bbf10, unchanged since)
 
+The PREREG's "Evidence before this run" figures (the C3-based cut scores, the 60 % / 88 % binding share, the S3 trip shares)
+are context only. The rule uses none of them, and no number in this read comes from them: measure 6 and the doubler counts
+are re-measured on this run's own artifacts (§1.7, §4.2).
+
 ### 1.1 Validity
 
 | check | k0 | k1 | k2 | k3 | k4 | source |
@@ -68,8 +72,9 @@ construction.
   `5e93d624a7a6`). The S3 tripwire matched on every seed, so the control reproduces on this image.
 - **Session record.**
   - `chain-k1.log` records `ABORT: pull-dir v13pit-12710` at 06:41:36Z and a relaunch at 06:41:47Z, before any cell ran.
-  - `chain-k0.log` starts at 07:55:24Z, about 75 minutes after the other four seeds. The dispatcher's record says k0's first
-    session aborted on an R2 download before any cell ran; that session's log is not committed.
+  - `chain-k0.log` starts at 07:55:24Z, 47–77 minutes after the other four seeds (k1–k4 started at 06:38 / 06:48 / 06:58 /
+    07:08Z). The dispatcher's record says k0's first session aborted on an R2 download before any cell ran; that session's
+    log is not committed.
   - Either way no cell had run, and the tripwire matched afterwards. All five seeds are valid.
 - **Runtime**, reported and not judged (RESULT lines): S3 6,309–8,304 s, F95 5,982–8,181 s, F96 5,898–7,791 s.
 
@@ -324,6 +329,30 @@ run:
 9. Breakout-volume Q4 bound 1,562.77. *Confirmed* as a data residue (SUPR_old2, D2).
 10. Trade-overlap card 354 / 138 / 39 (S3: 346 / 326 / 182), yearly spread about 0. *Confirmed* (§4.7).
 11. V13 includes HCSG 2010-10-05 (3:2 split basis). Pre-existing V13 display class (§7).
+12. Eras vs SPY: built 2000–02, eroded 2003–07, built 2008, eroded 2009–12, built 2013–15, eroded 2016–19, built 2020,
+    eroded 2021–26; the ratio ends at 0.67×. *Confirmed*, and placed against the paired read. Each leg's Δ vs S3 is taken
+    year-end to year-end from the private `equity_curve.csv` (median over seeds, seeds positive):
+    - 2003–07, "mostly in cash through rebounds" at 16 % invested: Δ −0.066 (0/5). *Confirmed*: the macro gate's cash, which
+      S3's pack also shows for 2003–05. The floor adds a small paired loss on top.
+    - 2009–12: Δ −0.401 (0/5). This is item 3.
+    - 2016–19, "holdings lagged … not an exposure effect": Δ −0.096 (1/5). *Refined*: the pack's phrase is about SPY. Against
+      S3 the leg is small, and 2016 belongs to the 2009–16 period where the loss sits.
+    - 2021–26, "holdings lagged … not an exposure effect": Δ −0.250 (0/5). *Refined*: this is a second paired loss site.
+      Within 2017–26 it is offset by 2017–20, where F95 gains on 4/5 seeds, so the period nets to −0.078 (2/5). Against S3 it
+      is partly exposure: F95 is 56.7 % invested on 2017–26 Bullish days against S3's 65.7 % (§4.1).
+13. Concentrated open gain before a drawdown: APPS at the 2021-03-12 peak (32.5 % of peak NAV, then −31.4 % to 2023-10-27),
+    and ADMA at the 2024-11-26 peak (27.8 %, then −19.4 % to 2026-03-20). *Confirmed*: these are the names S3 k0 holds at
+    the same peaks (udr §RV3 item 4). F95 holds APPS at the 2021 peak on 5/5 seeds against S3's 2/5, and ADMA at the 2024
+    peak on 5/5 against S3's 4/5. That is why every F95 seed's max DD runs from a 2021-02/03 peak to 2023-10-27 (§4.8). How
+    much of the 2021–26 paired loss is APPS's give-back is not traced.
+14. Gate reopen episodes, the 2009-05 "sat out the recovery" part (0 entries in 13 weeks). *Confirmed and shared*: S3 also
+    made 0 entries in those 13 weeks. Every arm held no position from 2009-04-30 to 2009-07-31, so NAV moved only by
+    interest, and Δ vs S3 over the window is 0.000 on every seed in both arms. The 2009 cost starts after it: from August to
+    December 2009 S3 entered 10–11 names (k0, k2) against F95's 1, Δ reaches −0.041 to −0.045 by the 2009 year-end, and
+    the bulk follows in 2010–12 (items 3–4). The 2010-08 and 2011-11 reopens are item 4 and §4.1. 2025-05 (12 entries,
+    invested and lagged) is the shared macro-path class that udr §RV3 item 9 records for S3.
+15. Ten trades made 1.53× the realised total (S3 k0: 1.28×), and the 115 A-grade trades made about 3.0× it. *Confirmed*:
+    the fat tail (`project_edge_is_the_fat_tail`), more concentrated with fewer trades.
 
 **F96 bullets** (k0 pack):
 1. Headline: +177 %, CAGR 3.9 %, max DD −27.7 %, Sharpe 0.24, 298 trades, PF 1.22, beats SPY in 7 of 27 years. *Confirmed*.
@@ -338,6 +367,41 @@ run:
 7. Faithfulness grade A on 253–255 of 298 trades (85 %), against S3's 74 %. *Confirmed*. The stricter floor makes entries more
    textbook and the book poorer (§5).
 8. Trade-overlap card 289 / 15 / 2; the seed-specific trades are all small losers. *Confirmed* (§4.7).
+9. Eras vs SPY: built 2000–02, eroded 2003–07, built 2008, eroded 2009–19, built 2020, eroded 2021–26; the ratio ends at
+   0.34×. *Confirmed*, placed against the paired read as for F95:
+   - 2003–07, cash through rebounds at 12 % invested: Δ −0.041 (2/5). *Confirmed*: this is the shared macro gate, and the
+     paired loss is near zero.
+   - 2009–19 is item 2.
+   - 2021–26, "holdings lagged while the market rose" at 41 % invested: Δ −0.438 (0/5). *Refined*: against S3 this is a real
+     loss, and it is exposure as much as picks. F96 is 41.7 % invested on 2017–26 Bullish days against S3's 65.7 % (§4.1).
+10. Concentrated open gain before a drawdown: APPS at the 2021-03-12 peak (32.5 % of peak NAV, then −27.7 % to 2025-03-04).
+    *Confirmed*: F96 holds APPS at that peak on 5/5 seeds against S3's 2/5. Every F96 seed's max DD runs from a 2021-02/03
+    peak to 2025-03-04 (k3: 2025-05-13; §4.8).
+11. Gate reopen episodes: 2009-05 "sat out the recovery". *Confirmed and shared*, exactly as F95 item 14: no arm held a
+    position, Δ over the window is 0.000, and from August to December 2009 F96 entered 1 name against S3's 10–11. The 2010-08
+    reopen (5 entries in 13 weeks, +0.0 %) is the F96 counterpart of F95 item 4. 2011-11 and 2025-05 are the shared
+    macro-path class.
+12. Worst three-year stretch 2023–2025, −0.5 % while SPY made +85.5 %. *Confirmed* as a paired loss: Δ over 2023–25 is
+    −0.557 (0/5), close to 2009–12's −0.530. F96 holds ADMA at the 2024-11-26 peak on 0/5 seeds against S3's 4/5, and its
+    2017–26 Bullish exposure is 41.7 % against 65.7 %. Both fit the loss; the split between them is not traced.
+13. Ten trades made 2.6× the realised total (F95 1.53×, S3 1.28×), and the 68 A-grade trades made about 4.8× it. Cash
+    interest is 0.82× the realised trade P&L. *Confirmed*: the fat tail, more concentrated still. Idle cash earns almost as
+    much as the trading does (interest is 23 % of final NAV, §4.1).
+
+**Pre-existing classes, both F arms** (k0 counts, F95 / F96 / S3). S3's pack prints the same bullets, which udr §RV3 items
+6–8 cover. Each count scales with the number of entries, and nothing here is new from the floor:
+- initial stop under 2 % below E: 12 / 13 / 13 trades;
+- E 10 % or more below the decision close: 7 / 7 / 13;
+- trail never raised with basis factor ≥ 1.05 (#2982): 66 / 40 / 85;
+- fill-week volume under 2×: 414 of 452 / 279 of 298 / 525 of 572;
+- filled from above: 62 / 50 / 111;
+- 4 % fallback stop: 0 / 0 / 0 (`require_structural_stop true`);
+- stop exits filled more than 0.5 % beyond the stop: 60 of 247 / 37 of 176 / 76 of 295 (24 / 21 / 26 %); D/F losers that
+  then moved ≥ 15 % the trade's way: 107 / 73 / 131;
+- Saturday fills: 0 / 0 / 0.
+
+The one difference is "2 sold at an open after the day the stop traded" in each F arm, against 0 in S3. It is *not traced*:
+two trades per arm, and it moves no rule quantity.
 
 **Seen by eye, not flagged by the pack:** the near-identical F96 seed panels (the tie collapse, §4.7). SK's flat,
 zero-volume bars (D1) were found in the bar walk, not in the pack.
