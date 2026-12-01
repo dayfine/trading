@@ -1,0 +1,36 @@
+[11-30 12:53:24Z] gate-before-cap run k4; SC_SHA=d0083593d75d6906312b21f1632bf621a279856a CELL_TIMEOUT=28000s
+[11-30 12:53:25Z] HEAD=d0083593d image=ghcr.io/dayfine/trading-ci:latest sha256:3f6295d1efe4 mem=15G par=1
+[11-30 12:53:25Z] disk free 46G
+[11-30 12:53:27Z] SPEC CHECKS OK k4 (gbc-S3-k4 body = udr-S3-k4; gbc-C3-k4 = S3 + ((cap_longs_after_stop_gate true)); tripwire md5 ba91c54a7670974fc28a615e90775b47; union 9583, loads 9598)
+[11-30 12:53:29Z] LIST CHECKS OK: composition.md5 140ae53e42ab75d812ebbe4350fd5688 (58 lists match); OK: pit_twin_cooccur_check: every vintage's twin drops hold, own and inherited, and the lists nest
+[11-30 12:53:29Z] BUILD
+[11-30 12:54:09Z] BUILD_DONE
+[11-30 12:54:09Z] disk free 45G
+[11-30 12:54:09Z] PULL warehouse v13pit-12710
+[11-30 13:01:49Z] PULL corpact corpact-2026-11-23
+[11-30 13:01:50Z] PULL bars data-20261123
+[11-30 13:02:24Z] TD v13: removed 0 dividends/splits files not in corpact-2026-11-23
+[11-30 13:02:24Z] STAGE OK v13: warehouse v13pit-12710 12710 entries, corpact corpact-2026-11-23, bars data-20261123, TD 16119 dividends.csv
+[11-30 13:02:27Z] LIST CHECKS OK: composition.md5 140ae53e42ab75d812ebbe4350fd5688 (58 lists match); OK: pit_twin_cooccur_check: every vintage's twin drops hold, own and inherited, and the lists nest
+[11-30 13:02:27Z] PREFLIGHT gbc-S3-k4 (to 2000-03-31)
+[11-30 13:07:07Z] ABSENT gbc-S3-k4: 4 of 9598 loadable names not in the v13pit-12710 manifest (art/gbc-S3-k4-absent.txt; quarantine: DNGFF HLAN MDFI SYNI )
+[11-30 13:07:07Z] PREFLIGHT_OK gbc-S3-k4 (280s, initial_cash=100000.00, universe_size=9583, n_symbols=9598 absent=4)
+[11-30 13:07:07Z] PREFLIGHT gbc-C3-k4 (to 2000-03-31)
+[11-30 13:12:33Z] FLAG gbc-C3-k4: params.sexp carries cap_longs_after_stop_gate true
+[11-30 13:12:34Z] ABSENT gbc-C3-k4: 4 of 9598 loadable names not in the v13pit-12710 manifest (art/gbc-C3-k4-absent.txt; quarantine: DNGFF HLAN MDFI SYNI )
+[11-30 13:12:34Z] PREFLIGHT_OK gbc-C3-k4 (327s, initial_cash=100000.00, universe_size=9583, n_symbols=9598 absent=4)
+[11-30 13:12:34Z] CELLS k4: S3, tripwire, C3 in this order (PAR 1, unused: the tripwire gates C3)
+[11-30 13:12:34Z] RUN gbc-S3-k4-s0 (stage v13)
+[11-30 15:30:23Z] RESULT gbc-S3-k4-s0 => log_nav_ratio 2.0492 total_return_pct 676.19878676545443 max_drawdown_pct 26.158832483024359 peak_rss_kb=6062432 (wall 8269s)
+[11-30 15:30:23Z] disk free 38G
+[11-30 15:30:23Z] TRIPWIRE MATCH gbc-S3-k4-s0 trades.csv md5 ba91c54a7670974fc28a615e90775b47 = udr-S3-k4 (585 lines)
+[11-30 15:30:23Z] RUN gbc-C3-k4-s0 (stage v13)
+[11-30 19:34:56Z] RESULT gbc-C3-k4-s0 => log_nav_ratio 1.3567 total_return_pct 288.33288621074405 max_drawdown_pct 46.330815383526229 peak_rss_kb=6825456 (wall 14673s)
+[11-30 19:34:56Z] disk free 38G
+[11-30 19:34:56Z] EXTRACT gbc-S3-k4-s0: placed 683 (long 683) placed_Buffer_fallback 0 (0.0%) skipped 9120 | No_structural_stop skips 20587
+[11-30 19:35:10Z] EXTRACT gbc-C3-k4-s0: placed 1318 (long 1318) placed_Buffer_fallback 0 (0.0%) skipped 150818 | No_structural_stop skips 239960
+[11-30 19:35:10Z] PAIR k4 C3 vs S3: trades.csv differ; V6 exit=0
+[11-30 19:35:10Z] LIVE k4 C3: 953 placed long entries S3 did not place (live; PREREG: live when >= 30)
+[11-30 19:35:10Z] PACKPREP k4: build trade_audit_report_bin
+[11-30 19:35:19Z] PACKPREP gbc-S3-k4-s0: report yes, audit.gz 1 MB
+[11-30 19:35:34Z] PACKPREP gbc-C3-k4-s0: report yes, audit.gz 13 MB
