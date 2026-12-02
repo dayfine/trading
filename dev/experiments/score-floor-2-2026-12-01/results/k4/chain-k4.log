@@ -1,0 +1,93 @@
+[12-01 19:47:45Z] score-floor-2 run k4; SC_SHA=e74bc1681eabca456e9408c3b9636db577649380 CELL_TIMEOUT=28000s
+[12-01 19:47:45Z] PULL image ghcr.io/dayfine/trading-ci:latest
+[12-01 19:47:57Z] HEAD=e74bc1681 image=ghcr.io/dayfine/trading-ci:latest sha256:11be20ea9dd4 mem=15G par=1
+[12-01 19:47:57Z] disk free 50G
+[12-01 19:48:03Z] SPEC CHECKS OK k4 (sf2-S3-k4 body = udr-S3-k4 = gbc-S3-k4 = sf-S3-k4; sf2-FN-k4 = S3 + ((screening_config ((min_score_override (N))))) for N in 85 86 90 91; tripwire md5 ba91c54a7670974fc28a615e90775b47 (= gbc-S3-k4); union 9583, loads 9598)
+[12-01 19:48:05Z] LIST CHECKS OK: composition.md5 140ae53e42ab75d812ebbe4350fd5688 (58 lists match); OK: pit_twin_cooccur_check: every vintage's twin drops hold, own and inherited, and the lists nest
+[12-01 19:48:05Z] BUILD
+[12-01 19:50:38Z] BUILD_DONE
+[12-01 19:50:38Z] IMAGE_PIN ghcr.io/dayfine/trading-ci:latest ghcr.io/dayfine/trading-ci@sha256:11be20ea9dd447c8c10f47bb5da5dabb4665faeb7483c165ba2a3dd5f3669213 sha256:11be20ea9dd4
+[12-01 19:50:38Z] disk free 50G
+[12-01 19:50:38Z] PULL warehouse v13pit-12710
+[12-01 19:59:15Z] PULL corpact corpact-2026-11-23
+[12-01 19:59:16Z] PULL bars data-20261123
+[12-01 19:59:57Z] TD v13: removed 0 dividends/splits files not in corpact-2026-11-23
+[12-01 19:59:57Z] STAGE OK v13: warehouse v13pit-12710 12710 entries, corpact corpact-2026-11-23, bars data-20261123, TD 16119 dividends.csv
+[12-01 19:59:59Z] LIST CHECKS OK: composition.md5 140ae53e42ab75d812ebbe4350fd5688 (58 lists match); OK: pit_twin_cooccur_check: every vintage's twin drops hold, own and inherited, and the lists nest
+[12-01 19:59:59Z] PREFLIGHT sf2-S3-k4 (to 2000-03-31)
+[12-01 20:04:15Z] ABSENT sf2-S3-k4: 4 of 9598 loadable names not in the v13pit-12710 manifest (art/sf2-S3-k4-absent.txt; quarantine: DNGFF HLAN MDFI SYNI )
+[12-01 20:04:15Z] PREFLIGHT_OK sf2-S3-k4 (256s, initial_cash=100000.00, universe_size=9583, n_symbols=9598 absent=4)
+[12-01 20:04:15Z] PREFLIGHT sf2-F85-k4 (to 2000-03-31)
+[12-01 20:08:29Z] FLOOR sf2-F85-k4: params.sexp carries ((screening_config ((min_score_override (85)))))
+[12-01 20:08:30Z] ABSENT sf2-F85-k4: 4 of 9598 loadable names not in the v13pit-12710 manifest (art/sf2-F85-k4-absent.txt; quarantine: DNGFF HLAN MDFI SYNI )
+[12-01 20:08:30Z] PREFLIGHT_OK sf2-F85-k4 (255s, initial_cash=100000.00, universe_size=9583, n_symbols=9598 absent=4)
+[12-01 20:08:30Z] PREFLIGHT sf2-F86-k4 (to 2000-03-31)
+[12-01 20:12:48Z] FLOOR sf2-F86-k4: params.sexp carries ((screening_config ((min_score_override (86)))))
+[12-01 20:12:49Z] ABSENT sf2-F86-k4: 4 of 9598 loadable names not in the v13pit-12710 manifest (art/sf2-F86-k4-absent.txt; quarantine: DNGFF HLAN MDFI SYNI )
+[12-01 20:12:49Z] PREFLIGHT_OK sf2-F86-k4 (259s, initial_cash=100000.00, universe_size=9583, n_symbols=9598 absent=4)
+[12-01 20:12:49Z] PREFLIGHT sf2-F90-k4 (to 2000-03-31)
+[12-01 20:17:00Z] FLOOR sf2-F90-k4: params.sexp carries ((screening_config ((min_score_override (90)))))
+[12-01 20:17:01Z] ABSENT sf2-F90-k4: 4 of 9598 loadable names not in the v13pit-12710 manifest (art/sf2-F90-k4-absent.txt; quarantine: DNGFF HLAN MDFI SYNI )
+[12-01 20:17:01Z] PREFLIGHT_OK sf2-F90-k4 (252s, initial_cash=100000.00, universe_size=9583, n_symbols=9598 absent=4)
+[12-01 20:17:01Z] PREFLIGHT sf2-F91-k4 (to 2000-03-31)
+[12-01 20:21:20Z] FLOOR sf2-F91-k4: params.sexp carries ((screening_config ((min_score_override (91)))))
+[12-01 20:21:22Z] ABSENT sf2-F91-k4: 4 of 9598 loadable names not in the v13pit-12710 manifest (art/sf2-F91-k4-absent.txt; quarantine: DNGFF HLAN MDFI SYNI )
+[12-01 20:21:22Z] PREFLIGHT_OK sf2-F91-k4 (261s, initial_cash=100000.00, universe_size=9583, n_symbols=9598 absent=4)
+[12-01 20:21:22Z] CELLS k4: S3, tripwire, F85, F86, F90, F91 in this order (PAR 1, unused: the tripwire gates the F arms)
+[12-01 20:21:22Z] RUN sf2-S3-k4-s0 (stage v13)
+[12-01 22:29:50Z] RESULT sf2-S3-k4-s0 => log_nav_ratio 2.0492 total_return_pct 676.19878676545443 max_drawdown_pct 26.158832483024359 peak_rss_kb=6062496 (wall 7708s)
+[12-01 22:29:50Z] disk free 43G
+[12-01 22:29:50Z] TRIPWIRE MATCH sf2-S3-k4-s0 trades.csv md5 ba91c54a7670974fc28a615e90775b47 = udr-S3-k4 (585 lines)
+[12-01 22:29:50Z] RUN sf2-F85-k4-s0 (stage v13)
+[12-02 00:36:11Z] RESULT sf2-F85-k4-s0 => log_nav_ratio 1.5709 total_return_pct 381.09651703747488 max_drawdown_pct 26.088718691940908 peak_rss_kb=6042444 (wall 7581s)
+[12-02 00:36:11Z] disk free 43G
+[12-02 00:36:11Z] RUN sf2-F86-k4-s0 (stage v13)
+[12-02 01:02:25Z] score-floor-2 run k4; SC_SHA=e74bc1681eabca456e9408c3b9636db577649380 CELL_TIMEOUT=28000s
+[12-02 01:02:25Z] IMAGE pinned at sha256:11be20ea9dd4; no pull
+[12-02 01:02:27Z] HEAD=e74bc1681 image=ghcr.io/dayfine/trading-ci:latest sha256:11be20ea9dd4 mem=15G par=1
+[12-02 01:02:27Z] disk free 43G
+[12-02 01:02:31Z] SPEC CHECKS OK k4 (sf2-S3-k4 body = udr-S3-k4 = gbc-S3-k4 = sf-S3-k4; sf2-FN-k4 = S3 + ((screening_config ((min_score_override (N))))) for N in 85 86 90 91; tripwire md5 ba91c54a7670974fc28a615e90775b47 (= gbc-S3-k4); union 9583, loads 9598)
+[12-02 01:02:33Z] LIST CHECKS OK: composition.md5 140ae53e42ab75d812ebbe4350fd5688 (58 lists match); OK: pit_twin_cooccur_check: every vintage's twin drops hold, own and inherited, and the lists nest
+[12-02 01:02:33Z] BUILD
+[12-02 01:03:23Z] BUILD_DONE
+[12-02 01:06:28Z] STAGE OK v13: warehouse v13pit-12710 12710 entries, corpact corpact-2026-11-23, bars data-20261123, TD 16119 dividends.csv
+[12-02 01:06:29Z] LIST CHECKS OK: composition.md5 140ae53e42ab75d812ebbe4350fd5688 (58 lists match); OK: pit_twin_cooccur_check: every vintage's twin drops hold, own and inherited, and the lists nest
+[12-02 01:06:29Z] SKIP preflight sf2-S3-k4 (done)
+[12-02 01:06:29Z] SKIP preflight sf2-F85-k4 (done)
+[12-02 01:06:29Z] SKIP preflight sf2-F86-k4 (done)
+[12-02 01:06:29Z] SKIP preflight sf2-F90-k4 (done)
+[12-02 01:06:29Z] SKIP preflight sf2-F91-k4 (done)
+[12-02 01:06:29Z] CELLS k4: S3, tripwire, F85, F86, F90, F91 in this order (PAR 1, unused: the tripwire gates the F arms)
+[12-02 01:06:29Z] SKIP sf2-S3-k4-s0 (done)
+[12-02 01:06:29Z] disk free 43G
+[12-02 01:06:29Z] SKIP tripwire sf2-S3-k4-s0 (done)
+[12-02 01:06:29Z] SKIP sf2-F85-k4-s0 (done)
+[12-02 01:06:29Z] disk free 43G
+[12-02 01:06:29Z] RUN sf2-F86-k4-s0 (stage v13)
+[12-02 02:49:24Z] RESULT sf2-F86-k4-s0 => log_nav_ratio 1.9213 total_return_pct 582.99213359843338 max_drawdown_pct 34.645564145507883 peak_rss_kb=6020012 (wall 6175s)
+[12-02 02:49:24Z] disk free 43G
+[12-02 02:49:24Z] RUN sf2-F90-k4-s0 (stage v13)
+[12-02 04:33:10Z] RESULT sf2-F90-k4-s0 => log_nav_ratio 1.6404 total_return_pct 415.73877698566275 max_drawdown_pct 33.91064339468052 peak_rss_kb=6009484 (wall 6226s)
+[12-02 04:33:10Z] disk free 42G
+[12-02 04:33:10Z] RUN sf2-F91-k4-s0 (stage v13)
+[12-02 06:16:52Z] RESULT sf2-F91-k4-s0 => log_nav_ratio 1.6952 total_return_pct 444.759925443216 max_drawdown_pct 32.384229850771504 peak_rss_kb=6062048 (wall 6222s)
+[12-02 06:16:52Z] disk free 42G
+[12-02 06:16:53Z] EXTRACT sf2-S3-k4-s0: placed 683 (long 683) placed_Buffer_fallback 0 (0.0%) skipped 9120 | No_structural_stop skips 20587 | cascade 1335 Fridays, long_grade_admitted < 20 on 236, = 0 on 236
+[12-02 06:16:54Z] EXTRACT sf2-F85-k4-s0: placed 645 (long 645) placed_Buffer_fallback 0 (0.0%) skipped 8137 | No_structural_stop skips 19118 | cascade 1335 Fridays, long_grade_admitted < 20 on 460, = 0 on 236
+[12-02 06:16:54Z] EXTRACT sf2-F86-k4-s0: placed 567 (long 567) placed_Buffer_fallback 0 (0.0%) skipped 7050 | No_structural_stop skips 17751 | cascade 1335 Fridays, long_grade_admitted < 20 on 637, = 0 on 237
+[12-02 06:16:55Z] EXTRACT sf2-F90-k4-s0: placed 560 (long 560) placed_Buffer_fallback 0 (0.0%) skipped 6947 | No_structural_stop skips 17445 | cascade 1335 Fridays, long_grade_admitted < 20 on 673, = 0 on 237
+[12-02 06:16:55Z] EXTRACT sf2-F91-k4-s0: placed 529 (long 529) placed_Buffer_fallback 0 (0.0%) skipped 6100 | No_structural_stop skips 15836 | cascade 1335 Fridays, long_grade_admitted < 20 on 805, = 0 on 239
+[12-02 06:16:56Z] PAIR k4 F85 vs S3: trades.csv differ; V6 exit=0
+[12-02 06:16:56Z] LIVE k4 F85: 236 placed long entries differ from S3 (137 S3-only, 99 F85-only; live; PREREG: live when >= 30)
+[12-02 06:16:56Z] PAIR k4 F86 vs S3: trades.csv differ; V6 exit=0
+[12-02 06:16:56Z] LIVE k4 F86: 330 placed long entries differ from S3 (223 S3-only, 107 F86-only; live; PREREG: live when >= 30)
+[12-02 06:16:57Z] PAIR k4 F90 vs S3: trades.csv differ; V6 exit=0
+[12-02 06:16:57Z] LIVE k4 F90: 331 placed long entries differ from S3 (227 S3-only, 104 F90-only; live; PREREG: live when >= 30)
+[12-02 06:16:57Z] PAIR k4 F91 vs S3: trades.csv differ; V6 exit=0
+[12-02 06:16:57Z] LIVE k4 F91: 368 placed long entries differ from S3 (261 S3-only, 107 F91-only; live; PREREG: live when >= 30)
+[12-02 06:16:57Z] PACKPREP k4: build trade_audit_report_bin
+[12-02 06:17:10Z] PACKPREP sf2-S3-k4-s0: report yes, audit.gz 1 MB
+[12-02 06:17:12Z] PACKPREP sf2-F85-k4-s0: report yes, audit.gz 1 MB
+[12-02 06:17:15Z] PACKPREP sf2-F86-k4-s0: report yes, audit.gz 0 MB
+[12-02 06:17:17Z] PACKPREP sf2-F90-k4-s0: report yes, audit.gz 0 MB
+[12-02 06:17:19Z] PACKPREP sf2-F91-k4-s0: report yes, audit.gz 0 MB

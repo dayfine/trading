@@ -1,0 +1,7 @@
+((total_return_pct 518.36913532158792) (total_trades 487)
+ (win_rate 37.577002053388092) (sharpe_ratio 0.41877487165931221)
+ (max_drawdown_pct 42.979854234347791) (avg_holding_days 86.215605749486656)
+ (open_positions_value 229569.22999999998) (unrealized_pnl 30216.346539002)
+ (sortino_ratio_annualized 0.78833221275803855)
+ (calmar_ratio 0.16565772590955186) (ulcer_index 15.818660412469256)
+ (force_liquidations_count 0) (crashed false) (crash_message ""))
