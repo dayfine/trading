@@ -24,9 +24,10 @@
 #
 # KEPT PUBLIC (never moved): paths under observatory/, _ledger/, specs/ or universe/ (run inputs);
 # paths listed in dev/experiments/privatize-keep.txt (exact path, or a
-# directory prefix ending in '/'); and any file whose exact path is named from
-# outside its own experiment dir by a non-markdown file (a test, check, chain
-# script, golden) -- those are inputs, not outputs.
+# directory prefix ending in '/'); and any file whose exact path is named by
+# a tracked file outside dev/experiments (a test, check, golden, or a note or
+# doc: markdown counts, since a writeup naming a table is a paper trail) or by
+# another experiment's .sh script (a chain input, not an output).
 #
 # IDEMPOTENT. Files already moved are not in the tree, so a re-run is a no-op.
 # REFUSES (exit 1, nothing changed) when a private copy exists with a

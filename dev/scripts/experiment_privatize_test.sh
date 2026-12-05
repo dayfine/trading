@@ -42,6 +42,8 @@ fresh() {
   seq 1 3000 > "$PUB/dev/experiments/e1/results/second.csv"
   echo "dev/experiments/e1/results/kept.sexp" > "$PUB/dev/experiments/privatize-keep.txt"
   echo "cat dev/experiments/e1/results/cited.txt" > "$PUB/trading/reader.sh"
+  mkdir -p "$PUB/dev/notes"; seq 1 2000 > "$PUB/dev/experiments/e1/results/noted.csv"
+  echo "see dev/experiments/e1/results/noted.csv" > "$PUB/dev/notes/w.md"
   gitq -C "$PUB" init -q . && gitq -C "$PUB" add -A && gitq -C "$PUB" commit -qm init
   git init -q --bare "$D/origin.git"
   git clone -q "$D/origin.git" "$PRIV" 2>/dev/null
@@ -81,7 +83,8 @@ expect "specs/, universe/, observatory/, _ledger/ stay" $?
 [ -f "$PUB/dev/experiments/e1/results/kept.sexp" ]
 expect "privatize-keep.txt entry stays" $?
 [ -f "$PUB/dev/experiments/e1/results/cited.txt" ]
-expect "file named by a script outside the experiment stays" $?
+
+expect "file named only by a markdown note outside dev/experiments stays" $?
 gitq -C "$PUB" status --porcelain | grep -q "^D  $BIG"
 expect "public removal is a staged git rm" $?
 
