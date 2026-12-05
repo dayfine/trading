@@ -215,8 +215,9 @@ _is_docs_only() {
 # "Results-only PRs") when every path is under dev/experiments/ (the ledger
 # included) and every file is an experiment artifact: sexp / csv / tsv /
 # sh / awk / log / rss / txt / json, md, or md5 (private-manifest.md5).
-# Tested AFTER _is_docs_only, so an experiment README-only change still classifies as docs-only. Any path
-# outside dev/experiments/, or any other extension (an .ml, a dune file, a
+# Tested AFTER _is_docs_only, so an experiment README-only change still
+# classifies as docs-only. Any path outside dev/experiments/, or any other
+# extension (an .ml, a dune file, a
 # golden under trading/test_data/), takes the full three gates -- the lane
 # exists because two container builds review a spec + writeup, not because
 # experiment dirs are exempt from code review.

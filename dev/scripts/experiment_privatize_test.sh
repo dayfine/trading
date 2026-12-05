@@ -83,7 +83,8 @@ expect "specs/, universe/, observatory/, _ledger/ stay" $?
 [ -f "$PUB/dev/experiments/e1/results/kept.sexp" ]
 expect "privatize-keep.txt entry stays" $?
 [ -f "$PUB/dev/experiments/e1/results/cited.txt" ]
-
+expect "file named by a script outside dev/experiments stays" $?
+[ -f "$PUB/dev/experiments/e1/results/noted.csv" ]
 expect "file named only by a markdown note outside dev/experiments stays" $?
 gitq -C "$PUB" status --porcelain | grep -q "^D  $BIG"
 expect "public removal is a staged git rm" $?
