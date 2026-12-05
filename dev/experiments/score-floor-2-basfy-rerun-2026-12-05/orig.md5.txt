@@ -1,0 +1,19 @@
+# md5  path: the original cells QCHECK compares against, in dayfine/trading-results (checked at e0c15e9)
+ec352e3f0fa4e3968c36fb8868d9d381  dev/experiments/score-floor-2-2026-12-01/results/k3/sf2-S3-k3-s0-trade_audit.sexp.gz
+85780064bfcde1df343891edcf16f2ac  dev/experiments/score-floor-2-2026-12-01/results/k3/sf2-S3-k3-s0-trades.csv
+8387102aec80294236170eb83729125f  dev/experiments/score-floor-2-2026-12-01/results/k3/sf2-S3-k3-s0-equity_curve.csv
+2afd43de04922bc943b774b82f4429ac  dev/experiments/score-floor-2-2026-12-01/results/k3/sf2-F85-k3-s0-trade_audit.sexp.gz
+cb9981bc12d19e3abf0802fe28847438  dev/experiments/score-floor-2-2026-12-01/results/k3/sf2-F85-k3-s0-trades.csv
+2bd99b691b5a5f04151a0357a637929c  dev/experiments/score-floor-2-2026-12-01/results/k3/sf2-F85-k3-s0-equity_curve.csv
+640422f7c4b2f7b56f784f35d1c50683  dev/experiments/score-floor-2-2026-12-01/results/k3/sf2-F86-k3-s0-trade_audit.sexp.gz
+48670d2d3ca11908d887d000d58d92d2  dev/experiments/score-floor-2-2026-12-01/results/k3/sf2-F86-k3-s0-trades.csv
+eb0e0c056d0640ef24d86ca208fe78c5  dev/experiments/score-floor-2-2026-12-01/results/k3/sf2-F86-k3-s0-equity_curve.csv
+638bf3504e8518516c91a58df8a1d294  dev/experiments/score-floor-2-2026-12-01/results/k4/sf2-S3-k4-s0-trade_audit.sexp.gz
+ba91c54a7670974fc28a615e90775b47  dev/experiments/score-floor-2-2026-12-01/results/k4/sf2-S3-k4-s0-trades.csv
+b54c851c3fb3ff9780a1895357b63fb7  dev/experiments/score-floor-2-2026-12-01/results/k4/sf2-S3-k4-s0-equity_curve.csv
+4938fefbba6eb9ebc10299c3aab56b99  dev/experiments/score-floor-2-2026-12-01/results/k4/sf2-F85-k4-s0-trade_audit.sexp.gz
+8661de7e7906cb0de35a2581d5a1d792  dev/experiments/score-floor-2-2026-12-01/results/k4/sf2-F85-k4-s0-trades.csv
+7da35a6dd390557cd774a97542ee114c  dev/experiments/score-floor-2-2026-12-01/results/k4/sf2-F85-k4-s0-equity_curve.csv
+1ec47d24246de91bb54cfee8591463bc  dev/experiments/score-floor-2-2026-12-01/results/k4/sf2-F86-k4-s0-trade_audit.sexp.gz
+fef17b9f580f849bb68002e0f43d36ce  dev/experiments/score-floor-2-2026-12-01/results/k4/sf2-F86-k4-s0-trades.csv
+431b2b634a44f44a46e64bb9dda2948e  dev/experiments/score-floor-2-2026-12-01/results/k4/sf2-F86-k4-s0-equity_curve.csv
