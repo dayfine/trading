@@ -1678,3 +1678,14 @@
  (deps _check_lib.sh (universe))
  (action
   (run sh %{dep:fetch_test_bars_test.sh})))
+
+; experiment_privatize test (2026-12-05): dev/scripts/experiment_privatize.sh
+; moves an experiment's long data files to the private trading-results repo
+; and leaves a md5 manifest; a wrong move deletes public data, so its test
+; runs in CI. Same shim + (universe) pattern as prior_cell_check_test_runner.sh.
+
+(rule
+ (alias runtest)
+ (deps _check_lib.sh (universe))
+ (action
+  (run sh %{dep:experiment_privatize_test_runner.sh})))

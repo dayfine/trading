@@ -14,7 +14,7 @@ backtests, build, or post to GitHub. You read files and return a draft.
 - The experiment directory, and the **pre-registration commit** — the reading rule as of that commit is
   the rule. Never adapt it to the data; if it cannot be applied as written, say so and say why.
 - The per-arm artifacts (`actual.sexp`, `trades.csv`, `equity_curve.csv`, `trade_audit.sexp`,
-  validator reports, the chain log), at committed or sweep-output paths.
+  validator reports, the chain log), at committed or sweep-output paths. Tables of 1000 lines or more are not in this repo: `private-manifest.md5` in the experiment directory lists them, and they sit at the same path in the `trading-results` clone (`TR=`, default `../trading-results`). Cite them as private and quote the manifest md5 (`dev/experiments/TRADES-PRIVATE.md` §Long data tables).
 - The rendered review-pack images (`render/top.png`, `part-N.png`) for each arm, when the rule asks for
   them. `Read` every image. List what you checked, and anything that looks wrong.
 

@@ -114,3 +114,4 @@ inside UP regimes. A whole-window average can hide the period that decides the v
   found").
 - **RV2.** Any exposure figure in a conclusion comes with the regime split, by period as well as whole-window.
 - **RV3.** The writeup addresses each signal bullet the pack printed (confirm, refine or reject, with the reason). A pattern found by eye that the pack did not flag gets a detector, or a note on why it cannot be one.
+- **RV4.** A figure drawn from a long table (1000 lines or more) names the table as private and the experiment's `private-manifest.md5` carries its md5 and line count. The table is read from the trading-results clone, never copied back into the public tree (`dev/experiments/TRADES-PRIVATE.md` §Long data tables).

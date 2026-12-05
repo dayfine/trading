@@ -206,3 +206,11 @@ Outside `dev/experiments/` (status as of 2026-11-17):
 
 - **Test fixture** `trading/devtools/checks/fixtures/review_pack/shorts/trade_audit.sexp`: its three real tickers and prices were replaced on 2026-11-17 with synthetic ones (BBB, CCC, DDD). The test reads only counts.
 - **Bar fixtures:** 650 EODHD daily bar files in `trading/test_data/<A-Z>/`, tracked by #3676.
+
+## Long data tables (>= 1000 lines) live here too
+
+User decision 2026-12-05: the long experiment tables are private as well. A data file (`*.tsv *.csv *.sexp *.txt *.log`) under `dev/experiments/<exp>/` with 1000 or more lines lives only in `dayfine/trading-results`, at the same repo-relative path. The public `<exp>/` keeps `private-manifest.md5`: a `#` header line, then one `md5  lines  path` line per moved file. Files stay in old commits; history is not rewritten.
+
+- **New output.** A chain publishes a table that long to trading-results only (its `publish` step) and adds the manifest line; the dispatcher's results PR carries the manifest, not the table. `sh dev/scripts/experiment_privatize.sh <exp-dir> [--dry-run]` does the copy, md5 check, manifest and `git rm` in one step (`TR=` names the clone, default `../trading-results`; `--copy-only` then `--require-pushed` when the private commit must be pushed before the public delete).
+- **Stays public.** `observatory/` (a live log read by `observatory_lane_check.sh`), `_ledger/`, any `specs/` dir (run inputs), files in `dev/experiments/privatize-keep.txt`, and any file whose exact path a test, check, golden or another experiment's script reads. The helper keeps these on its own.
+- **Traceability.** A number traces to a committed file in either repo. The public manifest md5 pins the private copy, so a reviewer with the clone checks `md5` against the manifest line; one without it can check everything that stayed public. `dev/scripts/prior_cell_check.sh` also searches the clone when `TR` or a sibling `trading-results` exists, and says when it does not.

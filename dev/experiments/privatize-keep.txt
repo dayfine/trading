@@ -1,0 +1,4 @@
+# Paths that stay public although they have >= 1000 lines (dev/scripts/experiment_privatize.sh).
+# One repo-relative path per line, or a directory prefix ending in '/'. '#' starts a comment.
+# Add a line with the reason when a test, check, golden or another experiment's chain reads the file.
+dev/experiments/short-setup-map-2026-10-12/results/membership.txt
