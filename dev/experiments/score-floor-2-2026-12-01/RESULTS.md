@@ -1,5 +1,5 @@
 # Score floor 2 (buy only score ≥ 85 / 86 / 90 / 91), K=5: result
-The run kit is in `README.md`, the pre-registration in `PREREG.md` (e74bc1681, #3773). Draft by `results-analyst`; reviewed by
+The long per-cell tables (`entries.tsv`, `cascade.tsv`, `macro_trend.sexp`) are in the private results repo at the same path; `private-manifest.md5` lists their md5s. The run kit is in `README.md`, the pre-registration in `PREREG.md` (e74bc1681, #3773). Draft by `results-analyst`; reviewed by
 `qc-results`. Price-bearing files and the F-arm review packs are in the private results repo at the same path (commit a5940ff).
 S3's `trades.csv` is byte-identical to the first score-floor run's S3 and to udr-S3 on every seed. S3's review pack is
 therefore the first run's (results repo 106d2bf, `dev/experiments/score-floor-2026-12-01/review-pack/S3/site/`).
@@ -1122,10 +1122,10 @@ Figures after each depth are open gain at the peak, as % of peak NAV (`kK_peaks.
 | log_nav, return, max DD, wall time; tripwire, V6, LIVE, FLOOR, image pin, relaunch record | `results/kK/chain-kK.log` |
 | final NAV, max DD, Ulcer, Sharpe, Calmar, CAGR, interest, concentration | `results/kK/sf2-<arm>-kK-s0-summary.sexp` |
 | V6 per pair | `results/kK/sf2-<arm>-kK-s0.v6diff-S3.log` |
-| placed per year, LIVE join, cohort join, S3's outcome on a ticket | `results/kK/sf2-<arm>-kK-s0-entries.tsv` |
-| floor reach (measure 6), list lengths, cap binding, Friday lists in traces | `results/kK/sf2-<arm>-kK-s0-cascade.tsv` |
+| placed per year, LIVE join, cohort join, S3's outcome on a ticket | private `results/kK/sf2-<arm>-kK-s0-entries.tsv` |
+| floor reach (measure 6), list lengths, cap binding, Friday lists in traces | private `results/kK/sf2-<arm>-kK-s0-cascade.tsv` |
 | `No_structural_stop` per year | `results/kK/sf2-<arm>-kK-s0-nss.tsv` |
-| macro read per Friday | `results/kK/sf2-<arm>-kK-s0-macro_trend.sexp` |
+| macro read per Friday | private `results/kK/sf2-<arm>-kK-s0-macro_trend.sexp` |
 | floor line | `results/kK/sf2-<arm>-kK-s0-params.sexp` |
 | ABSENT names | `results/kK/sf2-<arm>-kK-absent.txt` |
 | Δ_BW, period ln, yearly Δ, regime-day accrual, drawdown episodes, time under water, NAV at entry | private `results/kK/sf2-<arm>-kK-s0-equity_curve.csv` (a5940ff) |
