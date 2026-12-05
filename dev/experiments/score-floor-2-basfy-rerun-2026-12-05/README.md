@@ -37,7 +37,7 @@ Watch `.sweep-output/score-floor-2-basfy/chain.log` for `SCORE-FLOOR-2-BASFY kK 
 here.
 
 **Session length: about 6–6.5 h** (three cells in a row). The original walls of these six cells were S3 7,452 / 7,708 s,
-F85 7,318 / 7,581 s and F86 6,362 / 6,175 s (k3 / k4), which is 5.7 h and 5.9 h per seed. Add the stage (~0.15 h, more if
+F85 7,318 / 7,581 s and F86 6,362 / 6,175 s (k3 / k4), which is 5.9 h and 6.0 h per seed. Add the stage (~0.15 h, more if
 R2 retries), the build, three three-month preflights (~0.2–0.3 h), QCHECKs and packprep (minutes). `CELL_TIMEOUT`
 (28,000 s) is 3.6× the slowest. Brief the session to keep its Monitor and heartbeat alive for 8 h.
 

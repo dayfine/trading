@@ -30,9 +30,11 @@ becomes −0.2004 with 5/5 negative. So the clause applies: k3 and k4 are rerun 
      indices and sector ETFs through a separate path, held positions never consult it, and the tie order hashes
      (seed, date, ticker) per name, so it is independent of who else is listed (`universe_schedule.mli`,
      `screener_ranking.ml`).
-   - A name missing from every list is never staged, never screened, never bought and never held. That is how the four
-     `pit-v13/quarantine.txt` names are untradeable, and it is what "quarantined, as DNGFF, HLAN, MDFI and SYNI were"
-     (`../universe-depth-rerun-2026-11-26/PREREG.md` A2) needs.
+   - A name missing from every list is never staged, never screened, never bought and never held. The four
+     `pit-v13/quarantine.txt` names (DNGFF, HLAN, MDFI, SYNI) are untradeable by a different route: they stay in the
+     lists, but the warehouse has no bars for them, so they never load (the preflight expects them absent). Both routes
+     give the outcome "quarantined, as DNGFF, HLAN, MDFI and SYNI were" (`../universe-depth-rerun-2026-11-26/PREREG.md`
+     A2) needs: the name is never loaded.
    - No strategy, simulator or data change.
 2. **Cells: S3, F85 and F86 on k3 and k4, six in all** (`sf2q-<arm>-kK`). F90 and F91 are not rerun; see "Arms not
    rerun" below.
