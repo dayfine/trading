@@ -22,7 +22,7 @@
 # ENV  TR=<clone of trading-results> (default: sibling ../trading-results)
 #      TR_REF=<ref in TR to verify against with --require-pushed> (origin/main)
 #
-# KEPT PUBLIC (never moved): paths under observatory/, _ledger/ or specs/;
+# KEPT PUBLIC (never moved): paths under observatory/, _ledger/, specs/ or universe/ (run inputs);
 # paths listed in dev/experiments/privatize-keep.txt (exact path, or a
 # directory prefix ending in '/'); and any file whose exact path is named from
 # outside its own experiment dir by a non-markdown file (a test, check, chain
@@ -86,7 +86,7 @@ TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT INT TERM
 : > "$TMP/cands"; : > "$TMP/skipped"
 
 git -C "$ROOT" ls-files -- "$EXP" | grep -E '\.(tsv|csv|sexp|txt|log)$' | while IFS= read -r f; do
-  case "/$f" in */observatory/*|*/_ledger/*|*/specs/*) continue ;; esac
+  case "/$f" in */observatory/*|*/_ledger/*|*/specs/*|*/universe/*) continue ;; esac
   [ -f "$ROOT/$f" ] || continue
   case "$f" in *[\ \	]*) echo "$f (whitespace in path)" >> "$TMP/skipped"; continue ;; esac
   n=$(wc -l < "$ROOT/$f" | tr -d ' ')

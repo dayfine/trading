@@ -38,6 +38,7 @@ fresh() {
   seq 1 2000 > "$PUB/dev/experiments/e1/specs/spec.sexp"
   seq 1 2000 > "$PUB/dev/experiments/observatory/log.tsv"
   seq 1 2000 > "$PUB/dev/experiments/_ledger/ledger.sexp"
+  mkdir -p "$PUB/dev/experiments/e1/universe"; seq 1 2000 > "$PUB/dev/experiments/e1/universe/top.sexp"
   seq 1 3000 > "$PUB/dev/experiments/e1/results/second.csv"
   echo "dev/experiments/e1/results/kept.sexp" > "$PUB/dev/experiments/privatize-keep.txt"
   echo "cat dev/experiments/e1/results/cited.txt" > "$PUB/trading/reader.sh"
@@ -75,8 +76,8 @@ grep -qF "dev/experiments/e1/results/second.csv" "$MF"
 expect "second qualifying file is in the manifest" $?
 [ -f "$PUB/dev/experiments/e1/results/small.tsv" ]
 expect "file under threshold stays" $?
-[ -f "$PUB/dev/experiments/e1/specs/spec.sexp" ] && [ -f "$PUB/dev/experiments/observatory/log.tsv" ] && [ -f "$PUB/dev/experiments/_ledger/ledger.sexp" ]
-expect "specs/, observatory/, _ledger/ stay" $?
+[ -f "$PUB/dev/experiments/e1/universe/top.sexp" ] && [ -f "$PUB/dev/experiments/e1/specs/spec.sexp" ] && [ -f "$PUB/dev/experiments/observatory/log.tsv" ] && [ -f "$PUB/dev/experiments/_ledger/ledger.sexp" ]
+expect "specs/, universe/, observatory/, _ledger/ stay" $?
 [ -f "$PUB/dev/experiments/e1/results/kept.sexp" ]
 expect "privatize-keep.txt entry stays" $?
 [ -f "$PUB/dev/experiments/e1/results/cited.txt" ]
