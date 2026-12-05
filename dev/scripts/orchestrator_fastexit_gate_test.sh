@@ -1216,7 +1216,7 @@ check "one-argument verify call (no override, real system date) accepts a summar
 # `ls -t | head -1` idiom its sibling `_prior_summary_timestamp` had already
 # been fixed away from (#2605), and its callers in lead-orchestrator.md
 # Conditions 2/4 never passed the current-summary exclusion argument at
-# all. Scenarios 50-52 use dev/daily/2026-12-*.md dates -- strictly later
+# all. Scenarios 50-52 use dev/daily/2099-09-*.md dates -- strictly later
 # than every fixture date used anywhere else in this suite, including the
 # dynamic ${_today}/${_two_days_ago} files just above -- so the accumulated,
 # never-deleted, untracked dev/daily/ debris from scenarios 1-49 can never
@@ -1231,34 +1231,34 @@ check "one-argument verify call (no override, real system date) accepts a summar
 _reset_repo_no_drift
 (
   cd "$TMP_REPO"
-  cat > dev/daily/2026-12-01.md <<'MD'
-# Status - 2026-12-01 [run 1]
+  cat > dev/daily/2099-09-01.md <<'MD'
+# Status - 2099-09-01 [run 1]
 
 **Mode:** FULL
 MD
-  git add dev/daily/2026-12-01.md
-  GIT_AUTHOR_DATE="2026-12-01T00:00:00" GIT_COMMITTER_DATE="2026-12-01T00:00:00" \
-    git commit -q -m "ops: daily orchestrator summary 2026-12-01 [run 1]"
+  git add dev/daily/2099-09-01.md
+  GIT_AUTHOR_DATE="2099-09-01T00:00:00" GIT_COMMITTER_DATE="2099-09-01T00:00:00" \
+    git commit -q -m "ops: daily orchestrator summary 2099-09-01 [run 1]"
 )
 (
   cd "$TMP_REPO"
-  cat > dev/daily/2026-12-02.md <<'MD'
-# Status - 2026-12-02 [run 1]
+  cat > dev/daily/2099-09-02.md <<'MD'
+# Status - 2099-09-02 [run 1]
 
 **Mode:** FULL
 MD
   # Deliberately left UNCOMMITTED -- models a summary written before the
   # run's own commit-and-push step (the write-early escalation under
   # consideration; see issue #2887's Defect 1).
-  touch -t 202612020000 dev/daily/2026-12-02.md
+  touch -t 209909020000 dev/daily/2099-09-02.md
 )
-expected_prior_iso=$(cd "$TMP_REPO" && git log -1 --format='%cI' -- dev/daily/2026-12-01.md)
-with_arg_iso=$(cd "$TMP_REPO" && "$GATE" prior_summary_iso dev/daily/2026-12-02.md)
+expected_prior_iso=$(cd "$TMP_REPO" && git log -1 --format='%cI' -- dev/daily/2099-09-01.md)
+with_arg_iso=$(cd "$TMP_REPO" && "$GATE" prior_summary_iso dev/daily/2099-09-02.md)
 check "prior_summary_iso WITH the current-summary arg finds the true prior, never the current file" \
   "$expected_prior_iso" "$with_arg_iso"
 
 no_arg_iso=$(cd "$TMP_REPO" && "$GATE" prior_summary_iso)
-own_file_iso=$(cd "$TMP_REPO" && _file_iso_mtime dev/daily/2026-12-02.md)
+own_file_iso=$(cd "$TMP_REPO" && _file_iso_mtime dev/daily/2099-09-02.md)
 check "prior_summary_iso WITHOUT the current-summary arg selects the run's own just-written file instead (Defect 1 vacuity)" \
   "$own_file_iso" "$no_arg_iso"
 if [ "$no_arg_iso" = "$expected_prior_iso" ]; then _vacuous_ok=1; else _vacuous_ok=0; fi
@@ -1269,11 +1269,11 @@ check_bool "the no-arg result differs from the true prior -- proves the vacuity,
 # -- the exact shape `actions/checkout` produces, where every tracked file
 # gets one checkout-time mtime and real chronological ordering is lost.
 # Would FAIL against the pre-fix `ls -t | head -1` selector, which would
-# instead return dev/daily/2026-12-11.md (the newest MTIME, oldest date). --
+# instead return dev/daily/2099-09-11.md (the newest MTIME, oldest date). --
 _reset_repo_no_drift
 (
   cd "$TMP_REPO"
-  for d in 2026-12-11 2026-12-12 2026-12-13; do
+  for d in 2099-09-11 2099-09-12 2099-09-13; do
     cat > "dev/daily/${d}.md" <<MD
 # Status - ${d} [run 1]
 
@@ -1281,13 +1281,13 @@ _reset_repo_no_drift
 MD
   done
   # mtime order is the exact INVERSE of filename-date order.
-  touch -t 202612310000 dev/daily/2026-12-11.md   # oldest date, newest mtime
-  touch -t 202606150000 dev/daily/2026-12-12.md   # middle date, middle mtime
-  touch -t 202601010000 dev/daily/2026-12-13.md   # newest date, OLDEST mtime
+  touch -t 209912310000 dev/daily/2099-09-11.md   # oldest date, newest mtime
+  touch -t 209906150000 dev/daily/2099-09-12.md   # middle date, middle mtime
+  touch -t 209901010000 dev/daily/2099-09-13.md   # newest date, OLDEST mtime
 )
 selected=$(cd "$TMP_REPO" && _prior_summary_path "")
 check "the selector picks the highest-DATED file even though it has the oldest mtime" \
-  "dev/daily/2026-12-13.md" "$selected"
+  "dev/daily/2099-09-13.md" "$selected"
 
 # --- Scenario 52: the filename date always decides the comparison ahead of
 # any -runN suffix across different dates -- a later date's -run2 file is
@@ -1299,20 +1299,20 @@ check "the selector picks the highest-DATED file even though it has the oldest m
 # against.) -----------------------------------------------------------
 (
   cd "$TMP_REPO"
-  cat > dev/daily/2026-12-21.md <<'MD'
-# Status - 2026-12-21 [run 1]
+  cat > dev/daily/2099-09-21.md <<'MD'
+# Status - 2099-09-21 [run 1]
 
 **Mode:** FULL
 MD
-  cat > dev/daily/2026-12-22-run2.md <<'MD'
-# Status - 2026-12-22 [run 2]
+  cat > dev/daily/2099-09-22-run2.md <<'MD'
+# Status - 2099-09-22 [run 2]
 
 **Mode:** FULL
 MD
 )
 selected=$(cd "$TMP_REPO" && _prior_summary_path "")
 check "a later date's -run2 file sorts after an earlier date's bare file" \
-  "dev/daily/2026-12-22-run2.md" "$selected"
+  "dev/daily/2099-09-22-run2.md" "$selected"
 
 # =========================================================================
 # Behavioral-QC rework (CP4, issue #2887): `_prior_summary_path`'s own
@@ -1326,33 +1326,33 @@ check "a later date's -run2 file sorts after an earlier date's bare file" \
 # exclusion argument excludes nothing and Defect 1 (Scenario 50) recurs.
 # Extracting the formula into `current_summary_path` (this script, the
 # single source of truth all four Markdown call sites now share) makes it
-# directly pinnable. Scenarios 53-56 use dev/daily/2027-01-*.md dates --
+# directly pinnable. Scenarios 53-56 use dev/daily/2099-10-*.md dates --
 # strictly later than every date used above, so accumulated debris from
 # earlier scenarios can never be mistaken for the file under test.
 # =========================================================================
 
 # --- Scenario 53: no same-day summary at all -> the bare, unsuffixed path.
 _reset_repo_no_drift
-result=$(cd "$TMP_REPO" && "$GATE" current_summary_path 2027-01-05)
+result=$(cd "$TMP_REPO" && "$GATE" current_summary_path 2099-10-05)
 check "current_summary_path with no same-day summary returns the bare-date path" \
-  "dev/daily/2027-01-05.md" "$result"
+  "dev/daily/2099-10-05.md" "$result"
 
 # --- Scenario 54: one COMMITTED same-day summary (a genuine earlier run
 # today) -> the count includes it, so this run is -run2.
 (
   cd "$TMP_REPO"
-  cat > dev/daily/2027-01-06.md <<'MD'
-# Status - 2027-01-06 [run 1]
+  cat > dev/daily/2099-10-06.md <<'MD'
+# Status - 2099-10-06 [run 1]
 
 **Mode:** FULL
 MD
-  git add dev/daily/2027-01-06.md
-  GIT_AUTHOR_DATE="2027-01-06T00:00:00" GIT_COMMITTER_DATE="2027-01-06T00:00:00" \
-    git commit -q -m "ops: daily orchestrator summary 2027-01-06 [run 1]"
+  git add dev/daily/2099-10-06.md
+  GIT_AUTHOR_DATE="2099-10-06T00:00:00" GIT_COMMITTER_DATE="2099-10-06T00:00:00" \
+    git commit -q -m "ops: daily orchestrator summary 2099-10-06 [run 1]"
 )
-result=$(cd "$TMP_REPO" && "$GATE" current_summary_path 2027-01-06)
+result=$(cd "$TMP_REPO" && "$GATE" current_summary_path 2099-10-06)
 check "current_summary_path with one COMMITTED same-day summary returns -run2" \
-  "dev/daily/2027-01-06-run2.md" "$result"
+  "dev/daily/2099-10-06-run2.md" "$result"
 
 # --- Scenario 55: a write-early skeleton for THIS run already sits at the
 # bare-date path, UNCOMMITTED -- current_summary_path must still return the
@@ -1363,17 +1363,17 @@ check "current_summary_path with one COMMITTED same-day summary returns -run2" \
 # answer is RUN_COUNT=0 N=1).
 (
   cd "$TMP_REPO"
-  cat > dev/daily/2027-01-07.md <<'MD'
-# Status - 2027-01-07 [run 1]
+  cat > dev/daily/2099-10-07.md <<'MD'
+# Status - 2099-10-07 [run 1]
 
 **Mode:** FULL
 MD
   # Deliberately left UNCOMMITTED -- models Step 1 having already written
   # this run's own skeleton before this formula runs (write-early).
 )
-result=$(cd "$TMP_REPO" && "$GATE" current_summary_path 2027-01-07)
+result=$(cd "$TMP_REPO" && "$GATE" current_summary_path 2099-10-07)
 check "current_summary_path is NOT defeated by its own uncommitted write-early skeleton (issue #2887 CP4)" \
-  "dev/daily/2027-01-07.md" "$result"
+  "dev/daily/2099-10-07.md" "$result"
 
 # --- Scenario 56: one COMMITTED prior run PLUS this run's own uncommitted
 # write-early skeleton (already correctly named -run2) both present at
@@ -1382,24 +1382,24 @@ check "current_summary_path is NOT defeated by its own uncommitted write-early s
 # over-counting to -run3.
 (
   cd "$TMP_REPO"
-  cat > dev/daily/2027-01-08.md <<'MD'
-# Status - 2027-01-08 [run 1]
+  cat > dev/daily/2099-10-08.md <<'MD'
+# Status - 2099-10-08 [run 1]
 
 **Mode:** FULL
 MD
-  git add dev/daily/2027-01-08.md
-  GIT_AUTHOR_DATE="2027-01-08T00:00:00" GIT_COMMITTER_DATE="2027-01-08T00:00:00" \
-    git commit -q -m "ops: daily orchestrator summary 2027-01-08 [run 1]"
+  git add dev/daily/2099-10-08.md
+  GIT_AUTHOR_DATE="2099-10-08T00:00:00" GIT_COMMITTER_DATE="2099-10-08T00:00:00" \
+    git commit -q -m "ops: daily orchestrator summary 2099-10-08 [run 1]"
   # This run's own write-early skeleton for run 2, UNCOMMITTED.
-  cat > dev/daily/2027-01-08-run2.md <<'MD'
-# Status - 2027-01-08 [run 2]
+  cat > dev/daily/2099-10-08-run2.md <<'MD'
+# Status - 2099-10-08 [run 2]
 
 **Mode:** FULL
 MD
 )
-result=$(cd "$TMP_REPO" && "$GATE" current_summary_path 2027-01-08)
+result=$(cd "$TMP_REPO" && "$GATE" current_summary_path 2099-10-08)
 check "current_summary_path counts only the committed run, ignoring its own uncommitted run2 skeleton" \
-  "dev/daily/2027-01-08-run2.md" "$result"
+  "dev/daily/2099-10-08-run2.md" "$result"
 
 # --- Scenario 56b (harness item T3-ITA, 2026-09-25): a same-day file that
 # is intent-to-add (`git add -N`) rather than genuinely committed OR
@@ -1413,22 +1413,22 @@ check "current_summary_path counts only the committed run, ignoring its own unco
 # entirely -- immune regardless of what put the entry there.
 (
   cd "$TMP_REPO"
-  cat > dev/daily/2027-01-09.md <<'MD'
-# Status - 2027-01-09 [run 1]
+  cat > dev/daily/2099-10-09.md <<'MD'
+# Status - 2099-10-09 [run 1]
 
 **Mode:** FULL
 MD
-  git add -N dev/daily/2027-01-09.md
+  git add -N dev/daily/2099-10-09.md
 )
-result=$(cd "$TMP_REPO" && "$GATE" current_summary_path 2027-01-09)
+result=$(cd "$TMP_REPO" && "$GATE" current_summary_path 2099-10-09)
 check "current_summary_path is NOT defeated by an intent-to-add (git add -N) same-day file (harness item T3-ITA)" \
-  "dev/daily/2027-01-09.md" "$result"
+  "dev/daily/2099-10-09.md" "$result"
 
 # =========================================================================
 # H-SUMMARY-PATH-OPEN-PR: an OPEN (unmerged) same-day `ops/daily-<date>[-runK]`
 # PR owns its run number, so N = max(tracked count, highest open run) + 1.
 # The open-PR list is injected via ORCHESTRATOR_FASTEXIT_GATE_OPEN_PRS_JSON_FILE.
-# Dates 2027-03-* are later than every fixture above.
+# Dates 2099-12-* are later than every fixture above.
 # =========================================================================
 _prs_json() { # <outfile> <head-ref>...
   _pj_out=$1; shift
@@ -1452,70 +1452,70 @@ _PRS="$TMP_REPO/open-prs.json"
 
 # Scenario 61: open run1 PR + 0 tracked -> run2.
 _reset_repo_no_drift
-_prs_json "$_PRS" ops/daily-2027-03-01
-result=$(cd "$TMP_REPO" && ORCHESTRATOR_FASTEXIT_GATE_OPEN_PRS_JSON_FILE="$_PRS" "$GATE" current_summary_path 2027-03-01)
+_prs_json "$_PRS" ops/daily-2099-12-01
+result=$(cd "$TMP_REPO" && ORCHESTRATOR_FASTEXIT_GATE_OPEN_PRS_JSON_FILE="$_PRS" "$GATE" current_summary_path 2099-12-01)
 check "open ops/daily-<date> PR (run 1) with 0 tracked -> -run2" \
-  "dev/daily/2027-03-01-run2.md" "$result"
+  "dev/daily/2099-12-01-run2.md" "$result"
 
 # Scenario 62: open run3 PR + 2 tracked -> run4.
-_commit_daily 2027-03-02.md 2027-03-02-run2.md
-_prs_json "$_PRS" ops/daily-2027-03-02-run3
-result=$(cd "$TMP_REPO" && ORCHESTRATOR_FASTEXIT_GATE_OPEN_PRS_JSON_FILE="$_PRS" "$GATE" current_summary_path 2027-03-02)
+_commit_daily 2099-12-02.md 2099-12-02-run2.md
+_prs_json "$_PRS" ops/daily-2099-12-02-run3
+result=$(cd "$TMP_REPO" && ORCHESTRATOR_FASTEXIT_GATE_OPEN_PRS_JSON_FILE="$_PRS" "$GATE" current_summary_path 2099-12-02)
 check "open -run3 PR with 2 tracked -> -run4" \
-  "dev/daily/2027-03-02-run4.md" "$result"
+  "dev/daily/2099-12-02-run4.md" "$result"
 
 # Scenario 63: tracked only (merged), no open PR -> unchanged (tracked + 1).
-_commit_daily 2027-03-03.md
+_commit_daily 2099-12-03.md
 _prs_json "$_PRS"
-result=$(cd "$TMP_REPO" && ORCHESTRATOR_FASTEXIT_GATE_OPEN_PRS_JSON_FILE="$_PRS" "$GATE" current_summary_path 2027-03-03)
+result=$(cd "$TMP_REPO" && ORCHESTRATOR_FASTEXIT_GATE_OPEN_PRS_JSON_FILE="$_PRS" "$GATE" current_summary_path 2099-12-03)
 check "tracked only, no open PR -> unchanged (-run2)" \
-  "dev/daily/2027-03-03-run2.md" "$result"
+  "dev/daily/2099-12-03-run2.md" "$result"
 
 # Scenario 64: API failure (unreadable file / malformed JSON) -> unchanged.
-result=$(cd "$TMP_REPO" && ORCHESTRATOR_FASTEXIT_GATE_OPEN_PRS_JSON_FILE="$TMP_REPO/does-not-exist.json" "$GATE" current_summary_path 2027-03-03)
+result=$(cd "$TMP_REPO" && ORCHESTRATOR_FASTEXIT_GATE_OPEN_PRS_JSON_FILE="$TMP_REPO/does-not-exist.json" "$GATE" current_summary_path 2099-12-03)
 check "unreadable open-PR source falls back to tracked-only" \
-  "dev/daily/2027-03-03-run2.md" "$result"
+  "dev/daily/2099-12-03-run2.md" "$result"
 printf 'not json' > "$_PRS"
-result=$(cd "$TMP_REPO" && ORCHESTRATOR_FASTEXIT_GATE_OPEN_PRS_JSON_FILE="$_PRS" "$GATE" current_summary_path 2027-03-03)
+result=$(cd "$TMP_REPO" && ORCHESTRATOR_FASTEXIT_GATE_OPEN_PRS_JSON_FILE="$_PRS" "$GATE" current_summary_path 2099-12-03)
 check "malformed open-PR JSON falls back to tracked-only" \
-  "dev/daily/2027-03-03-run2.md" "$result"
+  "dev/daily/2099-12-03-run2.md" "$result"
 
 # Scenario 65: other-date PRs, unrelated heads and non-numeric suffixes ignored.
-_prs_json "$_PRS" ops/daily-2027-03-04 ops/daily-2027-03-03-run5x ops/daily-2027-03-03-summary feat/foo ops/daily-2027-03-030
-result=$(cd "$TMP_REPO" && ORCHESTRATOR_FASTEXIT_GATE_OPEN_PRS_JSON_FILE="$_PRS" "$GATE" current_summary_path 2027-03-03)
+_prs_json "$_PRS" ops/daily-2099-12-04 ops/daily-2099-12-03-run5x ops/daily-2099-12-03-summary feat/foo ops/daily-2099-12-030
+result=$(cd "$TMP_REPO" && ORCHESTRATOR_FASTEXIT_GATE_OPEN_PRS_JSON_FILE="$_PRS" "$GATE" current_summary_path 2099-12-03)
 check "other-date / malformed-suffix PR heads are ignored" \
-  "dev/daily/2027-03-03-run2.md" "$result"
+  "dev/daily/2099-12-03-run2.md" "$result"
 
 # Scenario 66: open PR number lower than tracked count -> tracked wins.
-_prs_json "$_PRS" ops/daily-2027-03-02-run2
-result=$(cd "$TMP_REPO" && ORCHESTRATOR_FASTEXIT_GATE_OPEN_PRS_JSON_FILE="$_PRS" "$GATE" current_summary_path 2027-03-02)
+_prs_json "$_PRS" ops/daily-2099-12-02-run2
+result=$(cd "$TMP_REPO" && ORCHESTRATOR_FASTEXIT_GATE_OPEN_PRS_JSON_FILE="$_PRS" "$GATE" current_summary_path 2099-12-02)
 check "open PR run below tracked count -> tracked count wins (-run3)" \
-  "dev/daily/2027-03-02-run3.md" "$result"
+  "dev/daily/2099-12-02-run3.md" "$result"
 
 # Scenario 66b: the maximum sits in the MIDDLE of the list, so both first-wins
 # and last-wins loops fail (GitHub lists open PRs newest first).
-_prs_json "$_PRS" ops/daily-2027-03-08-run2 ops/daily-2027-03-08-run4 ops/daily-2027-03-08
-result=$(cd "$TMP_REPO" && ORCHESTRATOR_FASTEXIT_GATE_OPEN_PRS_JSON_FILE="$_PRS" "$GATE" current_summary_path 2027-03-08)
+_prs_json "$_PRS" ops/daily-2099-12-08-run2 ops/daily-2099-12-08-run4 ops/daily-2099-12-08
+result=$(cd "$TMP_REPO" && ORCHESTRATOR_FASTEXIT_GATE_OPEN_PRS_JSON_FILE="$_PRS" "$GATE" current_summary_path 2099-12-08)
 check "several open heads -> highest run wins (-run5)" \
-  "dev/daily/2027-03-08-run5.md" "$result"
+  "dev/daily/2099-12-08-run5.md" "$result"
 
 # Scenario 66c: malformed heads on a date with 0 tracked summaries, so any
 # false hit (e.g. bare-prefix match counted as run 1) changes the answer.
-_prs_json "$_PRS" ops/daily-2027-03-060 ops/daily-2027-03-06-summary ops/daily-2027-03-06-run5x ops/daily-2027-03-06-run
-result=$(cd "$TMP_REPO" && ORCHESTRATOR_FASTEXIT_GATE_OPEN_PRS_JSON_FILE="$_PRS" "$GATE" current_summary_path 2027-03-06)
+_prs_json "$_PRS" ops/daily-2099-12-060 ops/daily-2099-12-06-summary ops/daily-2099-12-06-run5x ops/daily-2099-12-06-run
+result=$(cd "$TMP_REPO" && ORCHESTRATOR_FASTEXIT_GATE_OPEN_PRS_JSON_FILE="$_PRS" "$GATE" current_summary_path 2099-12-06)
 check "malformed heads with 0 tracked -> un-suffixed path" \
-  "dev/daily/2027-03-06.md" "$result"
+  "dev/daily/2099-12-06.md" "$result"
 
 # Scenario 66d: other-date heads (run-1 and run-K shapes) and the file/parse
 # fallbacks on 0-tracked dates, so any false hit changes the answer.
-_prs_json "$_PRS" ops/daily-2027-03-08-run4 ops/daily-2027-03-10
-result=$(cd "$TMP_REPO" && ORCHESTRATOR_FASTEXIT_GATE_OPEN_PRS_JSON_FILE="$_PRS" "$GATE" current_summary_path 2027-03-09)
-check "other-date heads with 0 tracked -> un-suffixed path" "dev/daily/2027-03-09.md" "$result"
-result=$(cd "$TMP_REPO" && ORCHESTRATOR_FASTEXIT_GATE_OPEN_PRS_JSON_FILE="$TMP_REPO/does-not-exist.json" "$GATE" current_summary_path 2027-03-07)
-check "unreadable open-PR source with 0 tracked -> un-suffixed path" "dev/daily/2027-03-07.md" "$result"
+_prs_json "$_PRS" ops/daily-2099-12-08-run4 ops/daily-2099-12-10
+result=$(cd "$TMP_REPO" && ORCHESTRATOR_FASTEXIT_GATE_OPEN_PRS_JSON_FILE="$_PRS" "$GATE" current_summary_path 2099-12-09)
+check "other-date heads with 0 tracked -> un-suffixed path" "dev/daily/2099-12-09.md" "$result"
+result=$(cd "$TMP_REPO" && ORCHESTRATOR_FASTEXIT_GATE_OPEN_PRS_JSON_FILE="$TMP_REPO/does-not-exist.json" "$GATE" current_summary_path 2099-12-07)
+check "unreadable open-PR source with 0 tracked -> un-suffixed path" "dev/daily/2099-12-07.md" "$result"
 printf 'not json' > "$_PRS"
-result=$(cd "$TMP_REPO" && ORCHESTRATOR_FASTEXIT_GATE_OPEN_PRS_JSON_FILE="$_PRS" "$GATE" current_summary_path 2027-03-07)
-check "malformed open-PR JSON with 0 tracked -> un-suffixed path" "dev/daily/2027-03-07.md" "$result"
+result=$(cd "$TMP_REPO" && ORCHESTRATOR_FASTEXIT_GATE_OPEN_PRS_JSON_FILE="$_PRS" "$GATE" current_summary_path 2099-12-07)
+check "malformed open-PR JSON with 0 tracked -> un-suffixed path" "dev/daily/2099-12-07.md" "$result"
 
 # Scenarios 67-69: the LIVE curl path (no injection file), via a fake `curl`
 # first on PATH. The fake prints $FAKE_CURL_BODY and exits $FAKE_CURL_RC, and
@@ -1541,24 +1541,24 @@ _live() { # <date> <env-cmd...> : run current_summary_path via the live curl bra
 
 # Scenario 67: live curl returns an open -run3 PR (and a lower one) -> run4,
 # against ORCHESTRATOR_FASTEXIT_GATE_REPO when GITHUB_REPOSITORY is unset.
-_prs_json "$_PRS" ops/daily-2027-03-05-run2 ops/daily-2027-03-05-run3 feat/x
-result=$(FAKE_CURL_BODY=$(cat "$_PRS") _live 2027-03-05 env -u GITHUB_REPOSITORY ORCHESTRATOR_FASTEXIT_GATE_REPO=o/r)
+_prs_json "$_PRS" ops/daily-2099-12-05-run2 ops/daily-2099-12-05-run3 feat/x
+result=$(FAKE_CURL_BODY=$(cat "$_PRS") _live 2099-12-05 env -u GITHUB_REPOSITORY ORCHESTRATOR_FASTEXIT_GATE_REPO=o/r)
 check "live curl path: highest open run (-run3) -> -run4" \
-  "dev/daily/2027-03-05-run4.md" "$result"
+  "dev/daily/2099-12-05-run4.md" "$result"
 check "live curl path: falls back to \$REPO when GITHUB_REPOSITORY unset" \
   "https://api.github.com/repos/o/r/pulls?state=open&per_page=100" "$(cat "$_FAKE_LOG")"
 
 # Scenario 68: live curl fails (HTTP error -> non-zero exit) -> tracked-only.
-result=$(FAKE_CURL_RC=22 _live 2027-03-05 env)
+result=$(FAKE_CURL_RC=22 _live 2099-12-05 env)
 check "live curl failure falls back to tracked-only (run 1)" \
-  "dev/daily/2027-03-05.md" "$result"
+  "dev/daily/2099-12-05.md" "$result"
 
 # Scenario 69: no GH_TOKEN and no injection -> tracked-only, curl never called.
 rm -f "$_FAKE_LOG"
 result=$(cd "$TMP_REPO" && env -u ORCHESTRATOR_FASTEXIT_GATE_OPEN_PRS_JSON_FILE -u GH_TOKEN \
-  PATH="$_FAKEBIN:$PATH" FAKE_CURL_LOG="$_FAKE_LOG" "$GATE" current_summary_path 2027-03-05)
+  PATH="$_FAKEBIN:$PATH" FAKE_CURL_LOG="$_FAKE_LOG" "$GATE" current_summary_path 2099-12-05)
 check "no GH_TOKEN -> tracked-only, no network call" \
-  "dev/daily/2027-03-05.md" "$result"
+  "dev/daily/2099-12-05.md" "$result"
 check "no GH_TOKEN -> curl not invoked" "absent" "$([ -e "$_FAKE_LOG" ] && echo present || echo absent)"
 
 # =========================================================================
@@ -1568,14 +1568,14 @@ check "no GH_TOKEN -> curl not invoked" "absent" "$([ -e "$_FAKE_LOG" ] && echo 
 # exclusion of the current run's own file, so a write-early skeleton --
 # freshly written, therefore the newest mtime by construction -- reads as
 # zero hours old and silently defeats the "first run of the day always
-# does a full pass" guarantee. Scenarios 57-60 use dev/daily/2027-02-*.md
+# does a full pass" guarantee. Scenarios 57-60 use dev/daily/2099-11-*.md
 # dates, later than every fixture used above.
 # =========================================================================
 
 # --- Scenario 57: no prior summary anywhere -> empty output (first run
 # ever), same "empty means no prior" contract as prior_summary_iso.
 mkdir -p "$TMP_REPO/no-daily-summary/dev/daily"
-result=$(cd "$TMP_REPO/no-daily-summary" && "$GATE" hours_since_prior_summary dev/daily/2027-02-01.md)
+result=$(cd "$TMP_REPO/no-daily-summary" && "$GATE" hours_since_prior_summary dev/daily/2099-11-01.md)
 check "hours_since_prior_summary with no prior summary anywhere returns empty" \
   "" "$result"
 
@@ -1586,17 +1586,17 @@ check "hours_since_prior_summary with no prior summary anywhere returns empty" \
 _reset_repo_no_drift
 (
   cd "$TMP_REPO"
-  cat > dev/daily/2027-02-01.md <<'MD'
-# Status - 2027-02-01 [run 1]
+  cat > dev/daily/2099-11-01.md <<'MD'
+# Status - 2099-11-01 [run 1]
 
 **Mode:** FULL
 MD
-  git add dev/daily/2027-02-01.md
+  git add dev/daily/2099-11-01.md
   GIT_AUTHOR_DATE="2020-01-01T00:00:00" GIT_COMMITTER_DATE="2020-01-01T00:00:00" \
-    git commit -q -m "ops: daily orchestrator summary 2027-02-01 [run 1]"
+    git commit -q -m "ops: daily orchestrator summary 2099-11-01 [run 1]"
   # This run's own write-early skeleton, UNCOMMITTED.
-  cat > dev/daily/2027-02-02.md <<'MD'
-# Status - 2027-02-02 [run 1]
+  cat > dev/daily/2099-11-02.md <<'MD'
+# Status - 2099-11-02 [run 1]
 
 **Mode:** FULL
 MD
@@ -1610,7 +1610,7 @@ check_bool "hours_since_prior_summary WITHOUT the current-summary arg reads near
 # correctly finds the true prior (committed 2020-01-01) and reports it as
 # comfortably >= 24 hours old -- proving the exclusion, not a coincidence
 # of "any old file", is what makes the escape hatch fire correctly.
-with_exclusion=$(cd "$TMP_REPO" && "$GATE" hours_since_prior_summary dev/daily/2027-02-02.md)
+with_exclusion=$(cd "$TMP_REPO" && "$GATE" hours_since_prior_summary dev/daily/2099-11-02.md)
 if [ "$with_exclusion" -ge 24 ]; then _excl_ok=0; else _excl_ok=1; fi
 check_bool "hours_since_prior_summary WITH the current-summary arg correctly finds the true (old) prior, >= 24h" \
   "$_excl_ok"
@@ -1621,15 +1621,15 @@ check_bool "hours_since_prior_summary WITH the current-summary arg correctly fin
 _reset_repo_no_drift
 (
   cd "$TMP_REPO"
-  cat > dev/daily/2027-02-10.md <<'MD'
-# Status - 2027-02-10 [run 1]
+  cat > dev/daily/2099-11-10.md <<'MD'
+# Status - 2099-11-10 [run 1]
 
 **Mode:** FULL
 MD
-  git add dev/daily/2027-02-10.md
-  git commit -q -m "ops: daily orchestrator summary 2027-02-10 [run 1]"
+  git add dev/daily/2099-11-10.md
+  git commit -q -m "ops: daily orchestrator summary 2099-11-10 [run 1]"
 )
-recent=$(cd "$TMP_REPO" && "$GATE" hours_since_prior_summary dev/daily/2027-02-11.md)
+recent=$(cd "$TMP_REPO" && "$GATE" hours_since_prior_summary dev/daily/2099-11-11.md)
 if [ "$recent" -lt 24 ]; then _recent_ok=0; else _recent_ok=1; fi
 check_bool "hours_since_prior_summary for a just-committed prior reads well under 24h" \
   "$_recent_ok"
