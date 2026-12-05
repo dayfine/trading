@@ -44,6 +44,15 @@ fresh() {
   echo "cat dev/experiments/e1/results/cited.txt" > "$PUB/trading/reader.sh"
   mkdir -p "$PUB/dev/notes"; seq 1 2000 > "$PUB/dev/experiments/e1/results/noted.csv"
   echo "see dev/experiments/e1/results/noted.csv" > "$PUB/dev/notes/w.md"
+  echo "dev/experiments/e1/results/market/" >> "$PUB/dev/experiments/privatize-keep.txt"
+  mkdir -p "$PUB/dev/experiments/e1/results/market" "$PUB/dev/experiments/e2"
+  seq 1 2000 > "$PUB/dev/experiments/e1/results/market/m1.csv"
+  seq 1 2000 > "$PUB/dev/experiments/e1/results/marketx.csv"
+  seq 1 2000 > "$PUB/dev/experiments/e1/results/chained.tsv"
+  seq 1 2000 > "$PUB/dev/experiments/e1/results/own.tsv"
+  echo "cat dev/experiments/e1/results/chained.tsv" > "$PUB/dev/experiments/e2/run.sh"
+  echo "cat dev/experiments/e1/results/own.tsv" > "$PUB/dev/experiments/e1/chain.sh"
+  for x in x.sexp x.txt x.log README.md y.json; do seq 1 2000 > "$PUB/dev/experiments/e1/results/$x"; done
   gitq -C "$PUB" init -q . && gitq -C "$PUB" add -A && gitq -C "$PUB" commit -qm init
   git init -q --bare "$D/origin.git"
   git clone -q "$D/origin.git" "$PRIV" 2>/dev/null
@@ -88,6 +97,15 @@ expect "file named by a script outside dev/experiments stays" $?
 expect "file named only by a markdown note outside dev/experiments stays" $?
 gitq -C "$PUB" status --porcelain | grep -q "^D  $BIG"
 expect "public removal is a staged git rm" $?
+R=dev/experiments/e1/results
+[ -f "$PUB/$R/market/m1.csv" ] && [ ! -f "$PUB/$R/marketx.csv" ] && [ -f "$PRIV/$R/marketx.csv" ]
+expect "keep-file directory prefix keeps its files, not a sibling sharing the name" $?
+[ -f "$PUB/$R/chained.tsv" ] && [ ! -f "$PUB/$R/own.tsv" ] && [ -f "$PRIV/$R/own.tsv" ]
+expect "another experiment's .sh keeps a file; the experiment's own .sh does not" $?
+[ ! -f "$PUB/$R/x.sexp" ] && [ ! -f "$PUB/$R/x.txt" ] && [ ! -f "$PUB/$R/x.log" ] && [ -f "$PRIV/$R/x.log" ]
+expect "sexp, txt and log data files move" $?
+[ -f "$PUB/$R/README.md" ] && [ -f "$PUB/$R/y.json" ] && [ ! -f "$PRIV/$R/README.md" ] && [ ! -f "$PRIV/$R/y.json" ]
+expect "a 1000+ line md or json file stays" $?
 
 echo "case 3: idempotent re-run"
 before=$(cat "$MF")
@@ -129,12 +147,50 @@ fresh c7
 run dev/experiments/e1 --threshold 3000 >/dev/null 2>&1
 [ -f "$PUB/$BIG" ] && [ ! -f "$PUB/dev/experiments/e1/results/second.csv" ]
 expect "--threshold 3000 moves only the 3000-line file" $?
+head -1 "$PUB/dev/experiments/e1/private-manifest.md5" | grep -qF ">= 3000 lines"
+expect "manifest header names the threshold used" $?
 
 echo "case 8: usage errors"
 fresh c8
 run >/dev/null 2>&1; [ "$?" = 2 ]; expect "no dir exits 2" $?
 run dev/notes >/dev/null 2>&1; [ "$?" = 2 ]; expect "dir outside dev/experiments exits 2" $?
 run dev/experiments/e1 --threshold x >/dev/null 2>&1; [ "$?" = 2 ]; expect "bad threshold exits 2" $?
+
+echo "case 9: refusal on a later file changes nothing"
+fresh c9
+S2=dev/experiments/e1/results/second.csv
+mkdir -p "$PRIV/dev/experiments/e1/results"; echo different > "$PRIV/$S2"
+run dev/experiments/e1 >/dev/null 2>&1; rc=$?
+[ "$rc" = 1 ]; expect "exit 1" $?
+[ ! -f "$PRIV/$BIG" ] && [ -f "$PUB/$BIG" ] && [ ! -f "$PUB/dev/experiments/e1/private-manifest.md5" ]
+expect "earlier file was not copied before the later refusal" $?
+
+echo "case 10: require-pushed compares md5 at the ref"
+fresh c10
+run dev/experiments/e1 --copy-only >/dev/null 2>&1
+gitq -C "$PRIV" add -A && gitq -C "$PRIV" commit -qm data && gitq -C "$PRIV" push -q origin HEAD:main 2>/dev/null
+echo stale > "$PRIV/$BIG"
+gitq -C "$PRIV" add -A && gitq -C "$PRIV" commit -qm stale && gitq -C "$PRIV" push -q origin HEAD:main 2>/dev/null
+cp "$PUB/$BIG" "$PRIV/$BIG"; gitq -C "$PRIV" fetch -q origin
+run dev/experiments/e1 --require-pushed >/dev/null 2>&1; rc=$?
+[ "$rc" = 1 ] && [ -f "$PUB/$BIG" ]
+expect "require-pushed refuses when the pushed md5 differs" $?
+
+echo "case 11: second run merges the manifest"
+fresh c11
+run dev/experiments/e1 --threshold 3000 >/dev/null 2>&1
+run dev/experiments/e1 >/dev/null 2>&1; rc=$?
+MF="$PUB/dev/experiments/e1/private-manifest.md5"
+expect "second run exits 0" $rc
+[ "$(grep -c "  dev/experiments/e1/results/second.csv$" "$MF")" = 1 ] && [ "$(grep -c "  $BIG$" "$MF")" = 1 ] && [ "$(grep -c '^#' "$MF")" = 1 ]
+expect "manifest keeps the earlier line, adds the new one, one header" $?
+grep -q '^# .*>= 1000 lines' "$MF"
+expect "header reflects the threshold of the run" $?
+
+echo "case 12: no clone"
+fresh c12
+(cd "$PUB" && TR="$D/nonexistent" sh dev/scripts/experiment_privatize.sh dev/experiments/e1 >/dev/null 2>&1); [ "$?" = 2 ]
+expect "missing trading-results clone exits 2" $?
 
 echo "experiment_privatize_test: $PASS passed, $FAIL failed"
 [ "$FAIL" = 0 ]

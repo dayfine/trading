@@ -58,7 +58,7 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 TR="${TR:-$ROOT/../trading-results}"
 TR_REF="${TR_REF:-origin/main}"
 KEEP_FILE="$ROOT/dev/experiments/privatize-keep.txt"
-MANIFEST_HEADER='# Files moved to dayfine/trading-results at the same path (>= 1000 lines). md5  lines  path'
+MANIFEST_HEADER="# Files moved to dayfine/trading-results at the same path (>= $THRESHOLD lines at the last run). md5  lines  path"
 
 # repo-relative experiment dir, no trailing slash
 EXP="${EXP#"$ROOT"/}"; EXP="${EXP%/}"
