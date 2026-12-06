@@ -2385,6 +2385,142 @@ let test_price_band_cascade_reads_config_edges _ =
     (equal_to ([ cheap ], [ List.hd_exn seeded ]))
 
 (* ------------------------------------------------------------------ *)
+(* score_tier_edges: coarse score tiers as the ranking key (plan B4)    *)
+(* ------------------------------------------------------------------ *)
+
+let _all_rankings =
+  [
+    Alphabetical;
+    Quality;
+    Quality_earliness;
+    Reverse_alphabetical;
+    Symbol_length;
+    Hash_order;
+    Seeded;
+    Price_band_seeded;
+  ]
+
+let _e2_edges = [ 85; 95; 105 ]
+
+(** Ticker order of [candidates] under [ranking] at seed [0] on [as_of], with
+    [score_tier_edges] passed only when given. *)
+let _tier_sort ?score_tier_edges ranking candidates =
+  List.sort candidates
+    ~compare:
+      (compare_for_ranking ~tiebreak_seed:0 ~as_of ?score_tier_edges ranking)
+  |> List.map ~f:(fun (c : scored_candidate) -> c.ticker)
+
+(* A score equal to an edge is in the tier above it; below every edge is tier 0
+   and at or above the last is [List.length edges]; no edges is tier 0. *)
+let test_score_tier_counts_edges_at_or_below _ =
+  assert_that
+    ( List.map
+        [ 0; 84; 85; 94; 95; 104; 105; 200 ]
+        ~f:(score_tier ~edges:_e2_edges),
+      score_tier ~edges:[] 90 )
+    (equal_to ([ 0; 0; 1; 1; 2; 2; 3; 3 ], 0))
+
+(* [[]] leaves the order byte-identical to the comparator without the argument,
+   under every ranking mode, on a list mixing distinct scores and ties. *)
+let test_score_tier_empty_edges_identical_order _ =
+  let candidates =
+    [
+      ranking_candidate ~ticker:"MMM" ~score:90 ~rs_norm:2.0 ~entry:6.0 ();
+      ranking_candidate ~ticker:"AB" ~score:75 ~rs_norm:9.0 ();
+      ranking_candidate ~ticker:"ZZZZ" ~score:90 ~weeks_advancing:2 ();
+      ranking_candidate ~ticker:"CCC" ~score:96 ();
+      ranking_candidate ~ticker:"BBB" ~score:75 ~entry:20.0 ();
+      ranking_candidate ~ticker:"Q" ~score:40 ();
+    ]
+  in
+  assert_that
+    (List.map _all_rankings ~f:(fun ranking ->
+         _tier_sort ~score_tier_edges:[] ranking candidates))
+    (equal_to
+       (List.map _all_rankings ~f:(fun ranking -> _tier_sort ranking candidates)))
+
+(* Tier boundaries: 95 outranks 94 and 85 outranks 84 (different tiers) even
+   when the tiebreak prefers the other name, while 94 vs 86 (one tier) goes to
+   the tiebreak. Alphabetical is the tiebreak so the expectation is readable. *)
+let test_score_tier_boundaries_order_tiers _ =
+  let candidates =
+    [
+      ranking_candidate ~ticker:"A84" ~score:84 ();
+      ranking_candidate ~ticker:"B85" ~score:85 ();
+      ranking_candidate ~ticker:"C94" ~score:94 ();
+      ranking_candidate ~ticker:"D95" ~score:95 ();
+      ranking_candidate ~ticker:"E86" ~score:86 ();
+    ]
+  in
+  assert_that
+    ( _tier_sort ~score_tier_edges:_e2_edges Alphabetical candidates,
+      _tier_sort Alphabetical candidates )
+    (equal_to
+       ( [ "D95"; "B85"; "C94"; "E86"; "A84" ],
+         [ "D95"; "C94"; "E86"; "B85"; "A84" ] ))
+
+(* Inside one tier the scores no longer order the names: the [Seeded] draw does,
+   exactly as it orders the same tickers when their scores are equal. The tier
+   above still leads and the tier below still trails. *)
+let test_score_tier_ties_inside_tier_go_to_seeded _ =
+  let in_tier =
+    List.mapi _seeded_tie_tickers ~f:(fun i ticker ->
+        ranking_candidate ~ticker ~score:(86 + i) ())
+  in
+  let candidates =
+    (ranking_candidate ~ticker:"TOP" ~score:99 () :: in_tier)
+    @ [ ranking_candidate ~ticker:"LOW" ~score:70 () ]
+  in
+  let draw = _seeded_sort ~seed:0 ~date:as_of (_seeded_tie_group ()) in
+  assert_that
+    (_tier_sort ~score_tier_edges:_e2_edges Seeded candidates)
+    (equal_to (("TOP" :: draw) @ [ "LOW" ]))
+
+(* Edges must be strictly ascending: the empty list, one edge and an ascending
+   list pass; a descending or repeated edge raises [Invalid_argument]. *)
+let test_score_tier_edges_validation _ =
+  let accepted edges =
+    Result.is_ok (Result.try_with (fun () -> check_score_tier_edges edges))
+  in
+  assert_that
+    (List.map [ []; [ 95 ]; _e2_edges; [ 95; 85 ]; [ 85; 85; 95 ] ] ~f:accepted)
+    (equal_to [ true; true; true; false; false ])
+
+(* The field parses from the config sexp (an overlay axis) and defaults to
+   [[]] in [default_config] and when omitted. *)
+let test_score_tier_field_parses_and_defaults _ =
+  let custom =
+    _config_with_fields ~drop:[ "score_tier_edges" ]
+      ~add:[ "(score_tier_edges (85 95 105))" ]
+  in
+  let omitted = _config_with_fields ~drop:[ "score_tier_edges" ] ~add:[] in
+  assert_that
+    ( default_config.score_tier_edges,
+      omitted.score_tier_edges,
+      custom.score_tier_edges )
+    (equal_to ([], [], _e2_edges))
+
+(* Cascade wiring: the screen reads [config.score_tier_edges], the cap admits
+   the same number of names with or without tiers, and mis-ordered edges fail
+   the screen instead of merging tiers silently. *)
+let test_score_tier_cascade_reads_config _ =
+  let stocks = _breakout_stocks _seeded_tie_tickers in
+  let admitted edges =
+    let config =
+      { cfg with score_tier_edges = edges; max_buy_candidates = 3 }
+    in
+    (screen_with_cooldown ~config ~macro_trend:Bullish
+       ~sector_map:(empty_sector_map ()) ~stocks ~held_tickers:[] ~as_of
+       ~last_stop_out_dates:[] ())
+      .buy_candidates |> List.length
+  in
+  assert_that
+    ( admitted [],
+      admitted _e2_edges,
+      Result.is_error (Result.try_with (fun () -> admitted [ 95; 85 ])) )
+    (equal_to (3, 3, true))
+
+(* ------------------------------------------------------------------ *)
 (* early_stage2_max_weeks: early-Stage2 window knob                     *)
 (* ------------------------------------------------------------------ *)
 
@@ -4373,6 +4509,19 @@ let suite =
          >:: test_price_band_fields_parse_and_default;
          "test_price_band_cascade_reads_config_edges"
          >:: test_price_band_cascade_reads_config_edges;
+         "test_score_tier_counts_edges_at_or_below"
+         >:: test_score_tier_counts_edges_at_or_below;
+         "test_score_tier_empty_edges_identical_order"
+         >:: test_score_tier_empty_edges_identical_order;
+         "test_score_tier_boundaries_order_tiers"
+         >:: test_score_tier_boundaries_order_tiers;
+         "test_score_tier_ties_inside_tier_go_to_seeded"
+         >:: test_score_tier_ties_inside_tier_go_to_seeded;
+         "test_score_tier_edges_validation" >:: test_score_tier_edges_validation;
+         "test_score_tier_field_parses_and_defaults"
+         >:: test_score_tier_field_parses_and_defaults;
+         "test_score_tier_cascade_reads_config"
+         >:: test_score_tier_cascade_reads_config;
          "test_score_long_window_controls_early_stage2_signal"
          >:: test_score_long_window_controls_early_stage2_signal;
          "test_long_score_components_decompose_the_score"

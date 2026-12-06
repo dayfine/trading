@@ -94,7 +94,8 @@ let ranking (config : WS.Weinstein_strategy_config.config) ~date ~walk drops =
   let sc = config.screening_config in
   let compare a b =
     Screener.compare_rankable ~tiebreak_seed:sc.tiebreak_seed ~as_of:date
-      ~price_band_edges:sc.ranking_price_band_edges sc.candidate_ranking
+      ~price_band_edges:sc.ranking_price_band_edges
+      ~score_tier_edges:sc.score_tier_edges sc.candidate_ranking
       (_rankable ~walk a) (_rankable ~walk b)
   in
   let on_side side =
