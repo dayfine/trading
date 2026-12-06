@@ -20,6 +20,7 @@ type scoring_weights = {
   w_strong_volume : int;
   w_adequate_volume : int;
   w_positive_rs : int;
+  w_positive_rs_flat : int option; [@sexp.default None]
   w_bullish_rs_crossover : int;
   w_clean_resistance : int;
   w_overhead_supply : int option; [@sexp.default None]
@@ -44,6 +45,7 @@ let default_scoring_weights =
     w_strong_volume = 20;
     w_adequate_volume = 10;
     w_positive_rs = 20;
+    w_positive_rs_flat = None;
     w_bullish_rs_crossover = 10;
     w_clean_resistance = 15;
     w_overhead_supply = None;
@@ -79,6 +81,11 @@ let _early_stage2_weight ~w =
     downside potential"). *)
 let _virgin_support_weight ~w =
   match w.w_virgin_support with Some v -> v | None -> w.w_clean_resistance
+
+(** [Positive_flat] RS weight: explicit [w_positive_rs_flat] when set, else the
+    historical [w_positive_rs / 2] (bit-identical to pre-field behaviour). *)
+let _positive_rs_flat_weight ~w =
+  match w.w_positive_rs_flat with Some v -> v | None -> w.w_positive_rs / 2
 
 (* #3069: the Ch. 3 continuation detector fired. [a.continuation] is [Some _]
    only when the strategy armed the detector. *)
@@ -142,7 +149,7 @@ let _rs_long_signal ~w ~(a : Stock_analysis.t) =
   | Some { trend = Positive_rising; _ } ->
       [ (w.w_positive_rs, "RS positive & rising") ]
   | Some { trend = Positive_flat; _ } ->
-      [ (w.w_positive_rs / 2, "RS positive") ]
+      [ (_positive_rs_flat_weight ~w, "RS positive") ]
   | Some { trend = Positive_declining; _ } | Some _ | None -> []
 
 (** Bearish RS signal for short setups. *)

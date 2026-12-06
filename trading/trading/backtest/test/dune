@@ -33,6 +33,7 @@
   test_share_class_overlays
   test_cash_yield_overlays
   test_seeded_tiebreak_overlays
+  test_rs_flat_points_overlays
   test_true_dollar_divisor
   test_panel_income_arming
   test_trailing_stop_ma_overlays
