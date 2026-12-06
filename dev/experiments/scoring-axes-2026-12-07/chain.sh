@@ -37,7 +37,7 @@
 # One data stage: warehouse v13pit-12710 (12,710 manifest entries, #3712), corpact-2026-11-23, bars data-20261123.
 #
 # Runs on the session host (POSIX sh) from the session's checkout at SC_SHA, the one main SHA all five sessions use
-# (named in the launch brief). Every OCaml step runs in $IMG (default ghcr.io/dayfine/trading-ci:latest) with the
+# (the main commit at launch, which contains this kit and #3786 and #3787; named in the launch brief). Every OCaml step runs in $IMG (default ghcr.io/dayfine/trading-ci:latest) with the
 # checkout mounted at /w. Everything is written under .sweep-output/scoring-axes/ (gitignored, inside the mount); TMPDIR
 # points there too. Launch (a session's background task is killed at 2 h, so detach):
 #   SC_SHA=<sha> setsid nohup sh dev/experiments/scoring-axes-2026-12-07/chain.sh run K \
@@ -76,8 +76,8 @@
 # relaunch re-runs it. The lock is an flock on a descriptor, so a killed run leaves no stale lock. A relaunch is pinned
 # to the first launch's HEAD and to the image of the first successful build (guards).
 #
-# Cell guard: CELL_TIMEOUT 28,000 s and CELL_GB 7 as in the model. score-floor-2's S3 cells took 6,309-8,304 s at
-# 5.97-6.06 GB peak RSS; the arms here keep the cap of 20 and the walk, so take S3's walls for them. E0 also writes the
+# Cell guard: CELL_TIMEOUT 28,000 s and CELL_GB 7 as in the model. the first score-floor run's S3 cells took 6,309-8,304 s at
+# 5.97-6.06 GB peak RSS (score-floor-2's sf2-S3: 6,518-7,826 s); the arms here keep the cap of 20 and the walk, so take S3's walls for them. E0 also writes the
 # candidate log (plan: about 2-2.5 h on cloud). A session runs its cells one after the other (the tripwire gates the
 # rest): k0, k1, k2 seven cells (about 12-16 h), k3, k4 six (about 10.5-14 h), plus the stage, the build, the
 # preflights (~0.5 h) and the review-pack inputs. There is no session-wide time limit in this script.
@@ -455,9 +455,8 @@ preflight() { # $1 seed
     [ "$(tr '\n' ' ' < "$ART/$t-absent.txt" | sed 's/ $//')" = "$EXPECT_ABSENT" ] \
       || die "preflight $name: absent names '$(tr '\n' ' ' < "$ART/$t-absent.txt")', expected '$EXPECT_ABSENT'"
     if [ "$c" = E0 ]; then [ -s "$po/$name/candidates.sexp" ] || die "preflight $name: --emit-candidates wrote no candidates.sexp"
-      # three months may hold no top-N-view row (a blocked tape); then only rows that exist must pass
-      pc=$(parts_check "$po/$name/candidates.sexp") || case $pc in "0 top-N-view rows"*) log "PARTS WARN preflight $name: no top-N-view row in three months" ;;
-        *) die "preflight $name: parts check FAILED: $pc" ;; esac
+      # zero parsed rows is fatal too: it is how a parser mismatch with the merged candidates.sexp shape shows
+      pc=$(parts_check "$po/$name/candidates.sexp") || die "preflight $name: parts check FAILED: $pc"
       log "PARTS preflight $name: $pc"; fi
     rm_root "$po"; log "PREFLIGHT_OK $name ($(( $(date +%s) - t0 ))s, initial_cash=$ic, universe_size=$us, n_symbols=$nsy absent=$na)"
   done

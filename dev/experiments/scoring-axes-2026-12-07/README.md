@@ -20,8 +20,8 @@ guards abort unless HEAD declares `w_positive_rs_flat`, `score_tier_edges`, `rs_
 
 ## Launch (one cloud session per seed, K = 0..4)
 
-All five sessions run at the same SC_SHA: the main commit that merges this kit after the four flag PRs (or a later main
-commit named in the launch brief). A session whose HEAD is not SC_SHA, or whose SC_SHA is not on `origin/main`, aborts in
+All five sessions run at the same SC_SHA: the main commit at launch, which contains this kit and #3786 and #3787 (named
+in the launch brief). A session whose HEAD is not SC_SHA, or whose SC_SHA is not on `origin/main`, aborts in
 the guards. The session needs a `dayfine/trading-results` checkout at `../trading-results` (or `TR=<path>`) for
 `publish`. Pull the image first, then detach, since a background task dies at 2 h:
 
@@ -50,7 +50,7 @@ as its brief and the same SC_SHA.
 | k1, k2 | S3u, S3, RC, RG, RL13, T4, T2 | about 12–16 h |
 | k3, k4 | S3, RC, RG, RL13, T4, T2 | about 10.5–14 h |
 
-score-floor-2's cells took 1.75–2.3 h each (S3 6,309–8,304 s); add the stage (~0.15 h, more if R2 retries), the
+The first score-floor run's S3 cells took 6,309–8,304 s and score-floor-2's 6,518–7,826 s (1.75–2.3 h each); add the stage (~0.15 h, more if R2 retries), the
 build, the preflights (~0.5 h) and the review-pack inputs (minutes). `CELL_TIMEOUT` (28,000 s per cell) is 3.4× the
 slowest cell seen; the script has no session-wide limit. Brief each session to keep its Monitor and heartbeat alive for
 17 h. A relaunch resumes: finished cells, a logged tripwire, preflights and extracts are skipped.

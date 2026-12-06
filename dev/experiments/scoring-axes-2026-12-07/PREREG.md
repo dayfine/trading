@@ -29,8 +29,7 @@ As score-floor-2's arm S3 (`../score-floor-2-2026-12-01/PREREG.md`, e74bc1681), 
 below. Record spec `udr-S3-kK` (26 years, 2000-01-01 → 2026-06-26, `tiebreak_seed` K, `Seeded` tie order),
 `initial_cash` 100,000, the live-size lines of `dev/weekly-picks/live-size-overrides.sexp` appended last, the repaired
 pit-v13 top-3000 yearly schedule (`pit-v13/composition.md5` md5 `140ae53e42ab75d812ebbe4350fd5688`), warehouse
-`v13pit-12710`, `corpact-2026-11-23`, bars `data-20261123`. One build (SC_SHA, the main commit that merges this kit
-after #3784–#3787) for all cells; the cells of a seed run on one image. No sp500 cell anywhere
+`v13pit-12710`, `corpact-2026-11-23`, bars `data-20261123`. One build (SC_SHA, the main commit at launch, which contains this kit and #3786 and #3787) for all cells; the cells of a seed run on one image. No sp500 cell anywhere
 (`.claude/rules/universe-discipline.md`).
 
 **BASFY is quarantined on every seed.** The bar store has a one-bar 0.25× print for BASFY on 2017-10-06 (#3775), which
@@ -87,19 +86,21 @@ reference for later runs on these lists. A mismatch stops that session: no furth
 the score-floor-2 PREREG (diagnosis only, on the user's word; a waived seed is invalid unless traced first).
 
 - **V6** on every arm vs S3 pair at the same seed. A V6-failing pair drops that seed from that arm's read; fewer than 4
-  valid seeds for an arm = that arm INVALID.
+  valid seeds for an arm = that arm UNDERPOWERED (below).
 - **Image:** the cells of a seed run on one image (pinned by Id after the first successful build). Seeds may differ in
   image; each seed's tripwire checks that its image reproduces the control.
 - **Validity outcomes (per arm)** are score-floor-2's, unchanged: DEAD (liveness fails: no paired read, keep-as-axis),
-  INVALID (tripwire mismatch not waived, or fewer than 4 valid seeds: diagnose and rerun the affected seeds with the same
+  INVALID (tripwire mismatch not waived: diagnose and rerun the affected seeds with the same
   specs and rules; an addendum before any cell of any seed runs, or a fresh pre-registration after), and four valid seeds
-  (the seed-count clauses scale: 4/4, ≥ 3 of 4, medians over four).
+  (the seed-count clauses scale: 4/4, ≥ 3 of 4, medians over four). **Seed-count readings, fixed by the dispatcher before any cell runs:** with 4 valid seeds, NO-HARM's "at most 3/5 negative" becomes at most 2/4 negative; with fewer than 4 valid seeds the arm is UNDERPOWERED and gets no verdict.
 
 ## Liveness (per arm; applied over the five seeds at read time)
 
 Common to every arm: at least 30 placed long entries differ from S3 (both directions, `entries.tsv`, symbol and
 decision date) on ≥ 3 of 5 seeds (`LIVE` lines), and the arm's override present in its `params.sexp` and absent from
 S3's (preflight, a hard gate). Per arm, from the plan:
+
+**Arm-level count:** an arm is LIVE if its liveness proxy (the common `LIVE` count, and for RG the `RGGATE` proxy and for RL13 the `RLLABEL` check below) fires on at least 3 of its valid seeds; otherwise it is NOT LIVE and the return rule is not applied.
 
 - **RC:** the common clauses.
 - **RG:** the plan asks for "a non-zero `Rs_declining` count in `cascade.tsv`". `trade_audit.sexp`'s cascade summary has
@@ -160,7 +161,7 @@ All five arms here are E1 or E2, so each is read by the do-no-harm rule:
 
 | verdict | condition (checked in this order) |
 |---|---|
-| DEAD / INVALID | liveness fails / tripwire mismatch not waived, or < 4 valid seeds |
+| DEAD / INVALID / UNDERPOWERED | NOT LIVE / tripwire mismatch not waived / fewer than 4 valid seeds (no verdict) |
 | PASS | median Δ ≥ +0.20, ≥ 4/5 positive, median ΔDD ≤ +3 pp, median Δ_BW ≥ −0.10, **and** the trace test passes |
 | HARM | median Δ ≤ −0.20 and ≥ 4/5 negative |
 | **NO-HARM** | median Δ ≥ −0.10, at most 3/5 negative, median ΔDD ≤ +3 pp, median Δ_BW ≥ −0.10 |
@@ -168,10 +169,7 @@ All five arms here are E1 or E2, so each is read by the do-no-harm rule:
 
 **Tie structure (plan §3; applies to RC, RG, T4 and T2).** `Seeded` permutes only equal scores. The record band
 (SD 0.20) and the +0.20 bar were measured on today's lattice. Arms that add ties give the seed more to permute, so their
-own path SD may be wider. Each read reports the arm's across-seed SD beside S3's; an arm whose SD exceeds 1.5× S3's is
-read against its own SD and capped at INCONCLUSIVE on the return clauses (it can then be HARM, INCONCLUSIVE, DEAD or
-INVALID, not PASS or NO-HARM). The plan names E1-RC and E2; RG carries RC's weights, so it adds the same ties and the
-clause applies to it too. RL13 adds no ties.
+own path SD may be wider. Each read reports the arm's across-seed SD beside S3's; the arm-vs-S3 SD ratio is reported for every arm. **Reading fixed by the dispatcher before any cell runs:** the PASS, HARM and NO-HARM bars are fixed as written whatever an arm's spread; the SD ratio is descriptive only and never rescales a bar or caps a row (this replaces the plan's "read against its own SD and capped at INCONCLUSIVE"). RL13 adds no ties.
 
 The floor clause (a Δ_k inside the 0.45-log single-cell floor not traced to the arm's own trades is reported as no
 effect, description only), the trace test (cohorts A and D by (symbol, decision date), w_r = P&L ÷ NAV at entry, open
@@ -230,7 +228,7 @@ expected row for a null arm, so a NO-HARM is not a multiplicity event.
 
 - **One market history;** ≥ 4/5 seeds is a consistency check, not five samples (plan §6).
 - **The RL confound:** the same lookback defines the crossover (30 points), so RL13 changes two parts at once (above).
-- **Tie structure:** RC, RG, T4 and T2 widen the seed's reach (the SD clause above).
+- **Tie structure:** RC, RG, T4 and T2 widen the seed's reach (the SD ratio is reported, descriptive only).
 - **RG nests RC;** RG vs RC is the gate alone, and is description.
 - **The BASFY quarantine** removes one name from every arm and the control alike, so the pairs stay same-universe; S3
   on k0–k2 differs from the record control by BASFY's skip-Friday substitutions (above).
