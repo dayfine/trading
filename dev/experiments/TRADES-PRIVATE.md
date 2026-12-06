@@ -5,6 +5,7 @@ Per-trade CSVs that carry entry and exit prices (`entry_price`/`exit_price` or `
 - 2026-11-16, #3665 (trading-results 477a85e): the 18 `rt-freshness-*-2026-08-20` arm files.
 - 2026-11-17 (trading-results e0252b2): the 709 files listed below by directory, copied from main at 777f09ed4 and checked byte-identical before the delete.
 - 2026-11-17 (trading-results 3ccfce9, 0d2eec7): 515 position and mark files (open positions, forced liquidations, trade audits, final marks), listed under §Position files below.
+- 2026-12-05 (trading-results e0c15e9): 436 long data tables (1000 lines or more, 2.66M lines) from 40 experiment dirs, each dir now carries `private-manifest.md5`; 241 files were copied in that commit, the other 195 were already there byte-identical. Kept public: `observatory/`, `_ledger/`, `specs/` and `universe/` dirs, and the files in `privatize-keep.txt`.
 - 2026-11-17 (trading-results a5753f7, dca23d2, 96f047f): 493 run tables that carry a price or close in every row (equity curves, bar and close dumps, per-event tables, trade-row dumps, order tickets and follow logs), listed under §Run tables below.
 
 Trade files with returns only (`ret`, `spy_ret`, `excess`; no price column) stay public. New experiment and lane output follows the same split: price-bearing files to trading-results, mark-free files here (`dev/experiments/observatory/README.md` §Lane).
