@@ -112,18 +112,38 @@ val price_band : edges:float list -> float -> int
     to an edge is in the band above it. Order-independent, so the edges need not
     be sorted. Pure. *)
 
+val score_tier : edges:int list -> int -> int
+(** [score_tier ~edges score] is the number of [edges] at or below [score]: [0]
+    below every edge, [List.length edges] at or above all of them. A score equal
+    to an edge is in the tier above it ([(85 95 105)]: 84 is tier 0, 85 and 94
+    tier 1, 95 tier 2, 105 tier 3). Pure. *)
+
+val check_score_tier_edges : int list -> unit
+(** [check_score_tier_edges edges] returns unit when [edges] is strictly
+    ascending (the empty list and a single edge included), and raises
+    [Invalid_argument] naming the edges otherwise, so a mistyped overlay fails
+    at the first screen instead of silently merging tiers. *)
+
 val compare_rankable :
   ?tiebreak_seed:int ->
   ?as_of:Core.Date.t ->
   ?price_band_edges:float list ->
+  ?score_tier_edges:int list ->
   candidate_ranking ->
   rankable ->
   rankable ->
   int
-(** [compare_rankable ?tiebreak_seed ?as_of ?price_band_edges ranking a b] is
-    the total order the cascade sorts and caps by: primary key [score]
-    descending, then the [ranking] tiebreak among equal scores (see
+(** [compare_rankable ?tiebreak_seed ?as_of ?price_band_edges ?score_tier_edges
+     ranking a b] is the total order the cascade sorts and caps by: primary key
+    [score] descending, then the [ranking] tiebreak among equal keys (see
     {!candidate_ranking}). Pure.
+
+    [score_tier_edges] (default [[]]) coarsens the primary key: when non-empty
+    it is {!score_tier} of the score instead of the score itself, so two
+    candidates in one tier are ordered by the [ranking] tiebreak (under the
+    default [Seeded], the seeded draw) whatever their scores (plan
+    [dev/plans/scoring-axes-2026-12-06.md] B4/E2). [[]] is exactly the
+    historical score order.
 
     [tiebreak_seed] (default [0]) and [as_of] (the screen date; default absent,
     hashed as an empty date) are read only by [Seeded] and [Price_band_seeded];

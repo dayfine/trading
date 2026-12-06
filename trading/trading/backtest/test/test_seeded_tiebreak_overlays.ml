@@ -77,6 +77,19 @@ let test_price_band_axis_resolves_via_overlay_validator _ =
          equal_to (Screener.Price_band_seeded, [ 5.0; 10.0; 20.0 ]);
        ])
 
+(* The default-off [score_tier_edges] key (plan B4) resolves through the same
+   [Overlay_validator] path; the default config keeps [[]] (the raw score). *)
+let test_score_tier_edges_resolve_via_overlay_validator _ =
+  let edges (c : Weinstein_strategy.config) =
+    c.screening_config.score_tier_edges
+  in
+  assert_that
+    [
+      edges (_default_config ());
+      edges (_after [ "((screening_config ((score_tier_edges (85 95 105)))))" ]);
+    ]
+    (elements_are [ equal_to []; equal_to [ 85; 95; 105 ] ])
+
 let suite =
   "seeded_tiebreak_overlays"
   >::: [
@@ -85,6 +98,8 @@ let suite =
          >:: test_seeded_axis_resolves_via_overlay_validator;
          "Price_band_seeded + edges resolve via Overlay_validator"
          >:: test_price_band_axis_resolves_via_overlay_validator;
+         "score_tier_edges resolve via Overlay_validator"
+         >:: test_score_tier_edges_resolve_via_overlay_validator;
        ]
 
 let () = run_test_tt_main suite

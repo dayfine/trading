@@ -175,6 +175,18 @@ type config = {
            (ranking_price_band_edges (5 10 20)))))] through
           [Overlay_validator.apply_overrides], so both the mode and the edges
           are [Variant_matrix] [Key] axes. *)
+  score_tier_edges : int list; [@sexp.default []]
+      (** Coarse score tiers as the ranking key (plan
+          [dev/plans/scoring-axes-2026-12-06.md] B4, experiment E2). When
+          non-empty, candidates sort by {!score_tier} (the number of edges at or
+          below the score) descending instead of the raw score, and the
+          [candidate_ranking] tiebreak decides inside a tier. Applies to the
+          long and short caps alike; the candidate set, gates and caps are
+          unchanged. Edges must be strictly ascending: the screen raises
+          [Invalid_argument] otherwise ({!check_score_tier_edges}). Default:
+          [[]], the raw score, so the default order is unchanged. Reachable as
+          [((screening_config ((score_tier_edges (85 95 105)))))] through
+          [Overlay_validator.apply_overrides]. *)
   min_score_override : int option; [@sexp.default None]
       (** Optional numeric score floor that, when [Some n], replaces the
           {!min_grade} filter with a strict [score >= n] gate on the cascade
@@ -638,26 +650,29 @@ val compare_for_ranking :
   ?tiebreak_seed:int ->
   ?as_of:Core.Date.t ->
   ?price_band_edges:float list ->
+  ?score_tier_edges:int list ->
   candidate_ranking ->
   scored_candidate ->
   scored_candidate ->
   int
-(** [compare_for_ranking ?tiebreak_seed ?as_of ?price_band_edges ranking a b] is
-    the total order the cascade uses to sort and cap candidates: primary key
-    [score] descending, then the [ranking] tiebreak among equal scores.
-    [Alphabetical] tiebreaks by [ticker] (historical behaviour); [Quality]
-    tiebreaks by RS magnitude (descending), then [weeks_advancing] (ascending =
-    earlier), then volume ratio (descending), then [ticker] (ascending);
-    [Seeded] tiebreaks by a hash of [(tiebreak_seed, as_of, ticker)], then
-    [ticker] (issue #3404); [Price_band_seeded] tiebreaks by the price band of
-    [suggested_entry] (ascending), then as [Seeded]. [tiebreak_seed] (default
-    [0]) and [as_of] are read only by [Seeded] and [Price_band_seeded];
-    [price_band_edges] (default {!default_price_band_edges}) only by
-    [Price_band_seeded]. The cascade passes [config.tiebreak_seed],
-    [config.ranking_price_band_edges] and, in {!screen_with_cooldown}, its
-    [~as_of]; {!screen} has no date and hashes it as empty. Exposed so the
-    ordering contract is unit-testable in isolation of the cascade pipeline.
-    Pure. *)
+(** [compare_for_ranking ?tiebreak_seed ?as_of ?price_band_edges
+     ?score_tier_edges ranking a b] is the total order the cascade uses to sort
+    and cap candidates: primary key [score] descending, then the [ranking]
+    tiebreak among equal scores. [Alphabetical] tiebreaks by [ticker]
+    (historical behaviour); [Quality] tiebreaks by RS magnitude (descending),
+    then [weeks_advancing] (ascending = earlier), then volume ratio
+    (descending), then [ticker] (ascending); [Seeded] tiebreaks by a hash of
+    [(tiebreak_seed, as_of, ticker)], then [ticker] (issue #3404);
+    [Price_band_seeded] tiebreaks by the price band of [suggested_entry]
+    (ascending), then as [Seeded]. [tiebreak_seed] (default [0]) and [as_of] are
+    read only by [Seeded] and [Price_band_seeded]; [price_band_edges] (default
+    {!default_price_band_edges}) only by [Price_band_seeded]. [score_tier_edges]
+    (default [[]]) replaces the score by its {!score_tier} as the primary key
+    when non-empty (see {!config.score_tier_edges}). The cascade passes
+    [config.tiebreak_seed], [config.ranking_price_band_edges],
+    [config.score_tier_edges] and, in {!screen_with_cooldown}, its [~as_of];
+    {!screen} has no date and hashes it as empty. Exposed so the ordering
+    contract is unit-testable in isolation of the cascade pipeline. Pure. *)
 
 val rank_survivors :
   config:config ->

@@ -45,6 +45,7 @@ type config = {
   tiebreak_seed : int; [@sexp.default 0]
   ranking_price_band_edges : float list;
       [@sexp.default default_price_band_edges]
+  score_tier_edges : int list; [@sexp.default []]
   min_score_override : int option; [@sexp.default None]
   max_score_override : int option; [@sexp.default None]
   volume_ratio_exclude_range : volume_ratio_band option; [@sexp.default None]
@@ -72,6 +73,7 @@ let default_config =
     candidate_ranking = Seeded;
     tiebreak_seed = 0;
     ranking_price_band_edges = default_price_band_edges;
+    score_tier_edges = [];
     min_score_override = None;
     max_score_override = None;
     volume_ratio_exclude_range = None;
@@ -166,9 +168,11 @@ let _rankable_of_candidate (c : scored_candidate) : Screener_ranking.rankable =
     tiebreak among equal scores (see {!Screener_ranking.candidate_ranking}).
     Adapts each candidate to {!Screener_ranking.rankable} and delegates. Exposed
     so the ordering contract is unit-testable in isolation of the cascade. *)
-let compare_for_ranking ?tiebreak_seed ?as_of ?price_band_edges ranking a b =
+let compare_for_ranking ?tiebreak_seed ?as_of ?price_band_edges
+    ?score_tier_edges ranking a b =
   Screener_ranking.compare_rankable ?tiebreak_seed ?as_of ?price_band_edges
-    ranking (_rankable_of_candidate a) (_rankable_of_candidate b)
+    ?score_tier_edges ranking (_rankable_of_candidate a)
+    (_rankable_of_candidate b)
 
 (** The long side's whole admission answer for one screen call: the
     breadth-resolution macro gate {!longs_admitted_by_breadth} {b and} the
@@ -231,9 +235,11 @@ let _prepare_candidates ~stocks ~held_set ~cooldown_set ~sector_map ~is_member =
     stays within the 50-line linter cap. *)
 let _evaluate_candidates ~config ~decline_is_slow_grind ~longs_admitted
     ~candidates ~macro_trend ~as_of =
+  check_score_tier_edges config.score_tier_edges;
   let compare =
     compare_for_ranking ~tiebreak_seed:config.tiebreak_seed ?as_of
-      ~price_band_edges:config.ranking_price_band_edges config.candidate_ranking
+      ~price_band_edges:config.ranking_price_band_edges
+      ~score_tier_edges:config.score_tier_edges config.candidate_ranking
   in
   let buy_candidates =
     Screener_candidate_eval.evaluate_longs ~weights:config.weights

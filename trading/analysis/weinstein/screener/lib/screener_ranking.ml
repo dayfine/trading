@@ -24,6 +24,18 @@ let default_price_band_edges = [ 8.0; 14.0; 33.0 ]
 let price_band ~edges price =
   List.count edges ~f:(fun edge -> Float.(edge <= price))
 
+let score_tier ~edges score = List.count edges ~f:(fun edge -> edge <= score)
+
+let rec _strictly_ascending = function
+  | a :: (b :: _ as rest) -> a < b && _strictly_ascending rest
+  | [] | [ _ ] -> true
+
+let check_score_tier_edges edges =
+  if not (_strictly_ascending edges) then
+    invalid_arg
+      (sprintf "score_tier_edges must be strictly ascending, got (%s)"
+         (String.concat ~sep:" " (List.map edges ~f:Int.to_string)))
+
 (** Continuous relative-strength magnitude for the [Quality] tiebreak.
 
     Uses the Mansfield zero-line position ([current_normalized]) the RS analysis
@@ -183,9 +195,16 @@ let _tiebreak ~seed_key ~price_band_edges ranking a b =
   | Price_band_seeded ->
       _price_band_seeded_cmp ~seed_key ~edges:price_band_edges a b
 
+(** The primary sort key: the raw [score] when [score_tier_edges] is empty (the
+    historical order, untouched), else its {!score_tier}. *)
+let _rank_key ~score_tier_edges score =
+  match score_tier_edges with [] -> score | edges -> score_tier ~edges score
+
 let compare_rankable ?(tiebreak_seed = 0) ?as_of
-    ?(price_band_edges = default_price_band_edges) ranking a b =
-  let by_score = Int.compare b.score a.score in
+    ?(price_band_edges = default_price_band_edges) ?(score_tier_edges = [])
+    ranking a b =
+  let key r = _rank_key ~score_tier_edges r.score in
+  let by_score = Int.compare (key b) (key a) in
   if by_score <> 0 then by_score
   else
     _tiebreak
