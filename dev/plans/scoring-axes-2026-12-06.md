@@ -35,6 +35,18 @@ All read the gate-funnel pool file and the record trips the note's screens used.
 | P3 | Note C3: entry weight of doublers against all record trips; Σw re-weighted to equal dollars at the same deployed total. Also yields the record's median entry weight | E3, if doublers are not entered smaller |
 | P4 | Note C1 + C2: buyable top-20 rows by stop-distance tercile against the gate-funnel Rule 2 bar, then binding arithmetic (Fridays with two or more buyable names and a cash skip × the doubler gap, path-aware) against +0.20 | E4, if the arithmetic is under the bar |
 
+### Pre-step results (2026-12-06, aggregate; scripts and per-row work files stay private)
+
+| id | numbers | arms |
+|---|---|---|
+| P1 | Pooled rising↔flat flip rate 23.2 %/wk at lookback 4 (rebuild reproduces the screen: top 20 78.8 % crossover, 143 of 683 funded rows pivotal); 16.5 % at 8; 14.8 % at 13, both halves (bar ≤ 15.3 %). A longer lookback makes the step pivotal for more funded rows (157 at 8, 181 at 13), not fewer, and raises the crossover share. | RL8 CANCEL (misses by 1.2 pp); RL13 KEEP (narrowly) |
+| P2 | Random draws inside each tier and a cash-walk replay (replay of the run's own order: 688 funded vs 683 actual). A fresh seed at today's scores re-draws 66 tickets. T4: top-20 overlap 80.6 %, 130 funded re-drawn, buyable share 6.19 % (run 6.11 %). T2: overlap 60.4 %, 293 re-drawn, buyable share 7.73 %. | T4 KEEP; T2 KEEP — T2 loosens the exposure governor, so its read looks at the bear windows |
+| P3 | S3 k0–k4, 2,869 trips, 41 doublers (12 distinct events): median entry weight 8.58 % all vs 8.96 % doublers (higher in 3 of 5 seeds); 18.9 % vs 19.5 % at the 14 % cap; equal-dollar re-weighting lifts doublers' Σw·return by 4 %. Doublers are not entered smaller. | E3 (Q07, QM) CANCEL; B5 not built |
+| P4 | C1: narrow tercile vs rest, ride −1.2 pp (H1) / +1.6 pp (H2), monster 1.14× (H1) — fails the Rule 2 bar. C2: narrow-first changes the funded set on 65 of 252 binding Fridays (68 in, 100 out); record trip-doubler rate flat by tercile (1.42 / 1.24 / 1.59 %) → about −0.05 to 0 log, under +0.20. Using the pool's monster flag instead gives +0.13 to +0.41 log on 11 monsters; discounted (record converts narrow-stop monsters to doublers at about a third the wide-stop rate). | E4 (W) CANCEL; B6 not built. Outcome-measure choice parked for the user |
+
+**The wave after pre-steps.** One shared S3 baseline (5 cells) serves both experiments, so the run is 30 K=5 cells plus E0:
+E1 = RC, RG, RL13 (15 cells) and E2 = T4, T2 (10 cells), all against the same S3 seeds.
+
 ## 3. Experiments
 
 Common to E1–E3, unchanged from `dev/experiments/score-floor-2-2026-12-01/PREREG.md`: control S3 (`udr-S3-kK`: record
