@@ -63,14 +63,39 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 # the filename — the name-glob version reached 7 of 363 files, ~2% of the
 # corpus, while claiming to search the directory. It is 3.6 MB; grep -F over it
 # is instant, so there is no reason to filter by name at all.
+# The private results repo (dayfine/trading-results) holds the long and
+# price-bearing artifacts at the SAME repo-relative paths (see
+# dev/scripts/experiment_privatize.sh). Search its dev/experiments too when a
+# clone is present, and say so when it is not: a "no prior record" over the
+# public tree alone is weaker than it reads.
+# Clone location: $TR, else a sibling of this checkout, else a sibling of the
+# main checkout (this script may run from a linked worktree).
+if [ -z "${TR:-}" ]; then
+  COMMON=$(git -C "$ROOT" rev-parse --git-common-dir 2>/dev/null || true)
+  for cand in "$ROOT/../trading-results" "$COMMON/../../trading-results"; do
+    if [ -d "$cand/dev/experiments" ]; then TR="$cand"; break; fi
+  done
+fi
+TR_NOTE="private results repo not searched (no clone found; set TR=<trading-results clone>)"
+SEARCH_TR=0
+if [ -n "${TR:-}" ] && [ -d "$TR/dev/experiments" ]; then
+  TR=$(cd "$TR" && pwd); SEARCH_TR=1; TR_NOTE="private results repo searched: $TR"
+fi
+
 HITS=$( { find "$ROOT/dev/experiments" -type f \
             \( -name '*results*.txt' -o -name '*results*.md' \
                -o -name 'actual.sexp' \) 2>/dev/null
           find "$ROOT/dev/notes" -type f -name '*.md' 2>/dev/null
+          if [ "$SEARCH_TR" = 1 ]; then
+            find "$TR/dev/experiments" -type f \
+              \( -name '*results*.txt' -o -name '*results*.md' \
+                 -o -name 'actual.sexp' \) 2>/dev/null
+          fi
         } | xargs grep -l -F -- "$NEEDLE" 2>/dev/null | sort)
 
 if [ -z "$HITS" ]; then
   echo "no prior record of '$NEEDLE' under dev/experiments/ or dev/notes/"
+  echo "($TR_NOTE)"
   echo "(absence here is not proof — uncommitted .sweep-output/ is not searched)"
   exit 0
 fi
@@ -78,7 +103,10 @@ fi
 echo "PRIOR RECORD FOUND for '$NEEDLE' — read these before running or claiming:"
 echo
 for f in $HITS; do
-  rel=${f#"$ROOT"/}
+  case "$f" in
+    "$ROOT"/*) rel=${f#"$ROOT"/} ;;
+    *) rel="[private] ${f#"$TR"/}" ;;
+  esac
   echo "  $rel"
   if [ "$SHOW_METRICS" = 1 ]; then
     grep -F -- "$NEEDLE" "$f" \
@@ -86,6 +114,7 @@ for f in $HITS; do
       | sed 's/^/      /'
   fi
 done
+echo "($TR_NOTE)"
 echo
 echo "If a prior file already carries the metric you were about to call"
 echo "unmeasured, the honest statement is which metrics it DOES carry and which"

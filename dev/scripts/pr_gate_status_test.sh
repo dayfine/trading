@@ -1039,6 +1039,14 @@ case "$row" in
   *)                               got=no ;;
 esac
 check "#3596 e2e (gh): ... and dispatches qc-results, not the structural/behavioral pair" yes "$got"
+# A results PR that carries private-manifest.md5 (the long tables moved to
+# trading-results) is still results-only: the .md5 extension is allowlisted.
+GATE_FILES=$( { printf 'dev/experiments/k5-2026-11-13/README.md\n'
+                printf 'dev/experiments/k5-2026-11-13/private-manifest.md5\n'
+                _numbered_files dev/experiments/k5-2026-11-13/results/arm 3 /trades.csv; } )
+export GATE_FILES
+row=$(_gh_row)
+check "private-manifest.md5 keeps a results PR in the one-gate lane (STRUCT=skip)" skip "$(printf '%s' "$row" | awk '{print $3}')"
 # One non-allowlisted file (a .png under dev/experiments/) at position 121, on
 # the second page: the PR takes the three gates.
 GATE_FILES=$( { printf 'dev/experiments/k5-2026-11-13/README.md\n'

@@ -1,0 +1,17 @@
+# Paths that stay public although they have >= 1000 lines (dev/scripts/experiment_privatize.sh).
+# One repo-relative path per line, or a directory prefix ending in '/'. '#' starts a comment.
+# Add a line with the reason when a test, check, golden or another experiment's chain reads the file.
+dev/experiments/short-setup-map-2026-10-12/results/membership.txt
+# Read from another experiment's script by a fixed path (cross-experiment inputs):
+# rep-trade-audit-2026-08-26/run_dissection.sh and run_truth_split.sh
+dev/experiments/instrumented-record-2026-08-23/results/feat-p1.csv
+dev/experiments/instrumented-record-2026-08-23/results/feat-p2eject.csv
+dev/experiments/instrumented-record-2026-08-23/results/instr-null-floorkind.tsv
+# fresh-eyes-dated-2026-10-18/scripts/day.sh ($E0/results/market)
+dev/experiments/fresh-eyes-2026-10-13/results/market/
+# price-band-binding analyst_checks.sh ($T/k0) and price-band-confirm chain.sh (macro_trend preflight)
+dev/experiments/price-band-tiebreak-2026-11-13/results/k0/pb-P-k0-s0-entries.tsv
+dev/experiments/price-band-tiebreak-2026-11-13/results/k0/pb-S-k0-s0-macro_trend.sexp
+# breadth-fix-rb1 analysis/run.sh reads $a-rb1-26-s0-v12-macro_trend.sexp for a in N, O
+dev/experiments/breadth-fix-rb1-2026-10-11/results/N-rb1-26-s0-v12-macro_trend.sexp
+dev/experiments/breadth-fix-rb1-2026-10-11/results/O-rb1-26-s0-v12-macro_trend.sexp
