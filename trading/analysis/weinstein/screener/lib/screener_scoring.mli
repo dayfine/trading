@@ -53,6 +53,27 @@ type scoring_weights = {
   w_positive_rs : int;
       (** Weight for positive RS trend (Positive_rising or Bullish_crossover).
           Default: 20. *)
+  w_positive_rs_flat : int option; [@sexp.default None]
+      (** Long-side weight for [Positive_flat] RS (above the Mansfield zero
+          line, neither rising nor a fresh crossover). [None] (default) keeps
+          the historical [w_positive_rs / 2] (10 at the defaults) —
+          bit-identical to pre-field behaviour. [Some v] decouples it: [Some 20]
+          scores rising and flat the same, removing the 10-point rising/flat
+          step that rests on a label that flips about 23 % a week
+          ([dev/plans/scoring-axes-2026-12-06.md] B2 / E1-RC).
+
+          Affects {b only} the long [Positive_flat] arm: [Bullish_crossover],
+          [Positive_rising] and [Positive_declining] score as before, the
+          rationale label stays ["RS positive"], and the short side's
+          [Negative_improving] keeps [w_positive_rs / 2].
+
+          {b Why [@sexp.default None] and not [@sexp.option]:} same reason as
+          [w_early_stage2] — [Overlay_validator] derives valid override
+          key-paths from the serialized base config, so a [None]-omitted field
+          cannot be targeted by an overlay spec. Default-off per
+          [dev/rules/experiment-flag-discipline.md]. Book licence: §4.4
+          (territory and direction are separate reads), §4.8 (the book narrows
+          by elimination and never adds points). *)
   w_bullish_rs_crossover : int;
       (** Additional weight for RS crossing from negative to positive. Default:
           10. *)
@@ -135,6 +156,7 @@ type scoring_weights = {
     - [w_strong_volume]
     - [w_adequate_volume]
     - [w_positive_rs]
+    - [w_positive_rs_flat]
     - [w_bullish_rs_crossover]
     - [w_clean_resistance]
     - [w_overhead_supply]

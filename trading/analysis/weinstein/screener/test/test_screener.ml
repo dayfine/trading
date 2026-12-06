@@ -2942,6 +2942,101 @@ let test_positive_declining_scores_no_rs_points _ =
     (rs_points Positive_flat, rs_points Positive_declining)
     (equal_to (default_scoring_weights.w_positive_rs / 2, 0))
 
+(* ------------------------------------------------------------------ *)
+(* w_positive_rs_flat — configurable RS-flat points (B2)                *)
+(* ------------------------------------------------------------------ *)
+
+(* The five long-side RS states every B2 pin walks, in a fixed order so a
+   failure names the state by position. *)
+let _rs_states : Weinstein_types.rs_trend list =
+  [
+    Bullish_crossover;
+    Positive_rising;
+    Positive_flat;
+    Positive_declining;
+    Negative_improving;
+  ]
+
+(* The long-side RS [(label, points)] components for each of [_rs_states] under
+   [weights]; the RS level (1.05) is identical across states, so any difference
+   is attributable to the trend alone. *)
+let _rs_long_components weights =
+  let sector = make_sector "Tech" in
+  List.map _rs_states ~f:(fun trend ->
+      long_score_components ~weights ~sector
+        (_long_stock_with_rs ~trend (Some 1.05))
+      |> List.filter ~f:(fun (label, _) -> String.is_prefix label ~prefix:"RS "))
+
+(* [None] (the default) reproduces today's points for all five states: 30
+   crossover, 20 rising, 10 flat ([w_positive_rs / 2]), 0 declining, 0
+   negative. Absolute literals, so a drift of the fallback is caught here. *)
+let test_w_positive_rs_flat_none_preserves_points _ =
+  assert_that
+    (_rs_long_components default_scoring_weights)
+    (equal_to
+       [
+         [ ("RS bullish crossover", 30) ];
+         [ ("RS positive & rising", 20) ];
+         [ ("RS positive", 10) ];
+         [];
+         [];
+       ])
+
+(* [Some 20] scores flat the same as rising and touches nothing else: the other
+   four states and the flat arm's label are unchanged. *)
+let test_w_positive_rs_flat_some_equalises_rising_and_flat _ =
+  assert_that
+    (_rs_long_components
+       { default_scoring_weights with w_positive_rs_flat = Some 20 })
+    (equal_to
+       [
+         [ ("RS bullish crossover", 30) ];
+         [ ("RS positive & rising", 20) ];
+         [ ("RS positive", 20) ];
+         [];
+         [];
+       ])
+
+(* The field is long-only: the short side's [Negative_improving] arm keeps
+   [w_positive_rs / 2] whatever [w_positive_rs_flat] says. *)
+let test_w_positive_rs_flat_leaves_short_side _ =
+  let sector = make_sector "Tech" in
+  let short_rs weights =
+    short_score_components ~weights ~sector
+      (_long_stock_with_rs ~trend:Negative_improving (Some 0.9))
+    |> List.filter ~f:(fun (label, _) -> String.is_prefix label ~prefix:"RS ")
+  in
+  assert_that
+    ( short_rs default_scoring_weights,
+      short_rs { default_scoring_weights with w_positive_rs_flat = Some 20 } )
+    (equal_to ([ ("RS negative", 10) ], [ ("RS negative", 10) ]))
+
+(* Override-resolution contract, as for [w_early_stage2]: the field is present
+   in the serialized default (so an overlay spec can target
+   [screening_config.weights.w_positive_rs_flat]), a sexp missing it parses to
+   [None], and [Some v] round-trips. *)
+let test_w_positive_rs_flat_sexp_present_and_roundtrips _ =
+  let default_str =
+    Sexp.to_string (sexp_of_scoring_weights default_scoring_weights)
+  in
+  let parsed_missing =
+    scoring_weights_of_sexp
+      (Sexp.of_string
+         "((w_stage2_breakout 30)(w_strong_volume 20)(w_adequate_volume \
+          10)(w_positive_rs 20)(w_bullish_rs_crossover 10)(w_clean_resistance \
+          15)(w_sector_strong 10)(w_late_stage2_penalty -15))")
+  in
+  let roundtrip =
+    scoring_weights_of_sexp
+      (sexp_of_scoring_weights
+         { default_scoring_weights with w_positive_rs_flat = Some 20 })
+  in
+  assert_that
+    ( String.is_substring default_str ~substring:"w_positive_rs_flat",
+      parsed_missing.w_positive_rs_flat,
+      roundtrip.w_positive_rs_flat )
+    (equal_to (true, None, Some 20))
+
 (* Short admission: [Positive_declining] does NOT block, though [Positive_flat]
    at the same level does. Ch. 7's short-selling criterion 4 draws exactly that
    line: "While it's OK if the relative strength is above the zero line on the
@@ -4388,6 +4483,14 @@ let suite =
          >:: test_positive_declining_scores_no_rs_points;
          "Positive_declining: does not block shorts"
          >:: test_positive_declining_does_not_block_shorts;
+         "w_positive_rs_flat: None preserves today's RS points"
+         >:: test_w_positive_rs_flat_none_preserves_points;
+         "w_positive_rs_flat: Some 20 equalises rising and flat"
+         >:: test_w_positive_rs_flat_some_equalises_rising_and_flat;
+         "w_positive_rs_flat: short side unchanged"
+         >:: test_w_positive_rs_flat_leaves_short_side;
+         "w_positive_rs_flat: sexp present and round-trips"
+         >:: test_w_positive_rs_flat_sexp_present_and_roundtrips;
          "G2 trace: survivor counts match cascade_diagnostics"
          >:: test_trace_survivor_counts_match_cascade_diagnostics;
          "G2 trace: fixture exercises both a survivor and a drop"
