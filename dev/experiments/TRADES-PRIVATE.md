@@ -5,6 +5,7 @@ Per-trade CSVs that carry entry and exit prices (`entry_price`/`exit_price` or `
 - 2026-11-16, #3665 (trading-results 477a85e): the 18 `rt-freshness-*-2026-08-20` arm files.
 - 2026-11-17 (trading-results e0252b2): the 709 files listed below by directory, copied from main at 777f09ed4 and checked byte-identical before the delete.
 - 2026-11-17 (trading-results 3ccfce9, 0d2eec7): 515 position and mark files (open positions, forced liquidations, trade audits, final marks), listed under §Position files below.
+- 2026-12-05 (trading-results e0c15e9): 436 long data tables (1000 lines or more, 2.66M lines) from 40 experiment dirs, each dir now carries `private-manifest.md5`; 241 files were copied in that commit, the other 195 were already there byte-identical. Kept public: `observatory/`, `_ledger/`, `specs/` and `universe/` dirs, and the files in `privatize-keep.txt`.
 - 2026-11-17 (trading-results a5753f7, dca23d2, 96f047f): 493 run tables that carry a price or close in every row (equity curves, bar and close dumps, per-event tables, trade-row dumps, order tickets and follow logs), listed under §Run tables below.
 
 Trade files with returns only (`ret`, `spy_ret`, `excess`; no price column) stay public. New experiment and lane output follows the same split: price-bearing files to trading-results, mark-free files here (`dev/experiments/observatory/README.md` §Lane).
@@ -206,3 +207,11 @@ Outside `dev/experiments/` (status as of 2026-11-17):
 
 - **Test fixture** `trading/devtools/checks/fixtures/review_pack/shorts/trade_audit.sexp`: its three real tickers and prices were replaced on 2026-11-17 with synthetic ones (BBB, CCC, DDD). The test reads only counts.
 - **Bar fixtures:** 650 EODHD daily bar files in `trading/test_data/<A-Z>/`, tracked by #3676.
+
+## Long data tables (>= 1000 lines) live here too
+
+User decision 2026-12-05: the long experiment tables are private as well. A data file (`*.tsv *.csv *.sexp *.txt *.log`) under `dev/experiments/<exp>/` with 1000 or more lines lives only in `dayfine/trading-results`, at the same repo-relative path. The public `<exp>/` keeps `private-manifest.md5`: a `#` header line, then one `md5  lines  path` line per moved file. Files stay in old commits; history is not rewritten.
+
+- **New output.** The convention for future kits: a chain publishes a table that long to trading-results only (in its `publish` step, which no kit has for this yet) and adds the manifest line; the dispatcher's results PR carries the manifest, not the table. `sh dev/scripts/experiment_privatize.sh <exp-dir> [--dry-run]` does the copy, md5 check, manifest and `git rm` in one step (`TR=` names the clone, default `../trading-results`; `--copy-only` then `--require-pushed` when the private commit must be pushed before the public delete).
+- **Stays public.** `observatory/` (a live log read by `observatory_lane_check.sh`), `_ledger/`, any `specs/` or `universe/` dir (run inputs), files in `dev/experiments/privatize-keep.txt`, and any file whose exact path is named by a tracked file outside `dev/experiments/` (a test, check, golden, note or doc, markdown included) or by another experiment's `.sh` script. The helper keeps these on its own.
+- **Traceability.** A number traces to a committed file in either repo. The public manifest md5 pins the private copy, so a reviewer with the clone checks `md5` against the manifest line; one without it can check everything that stayed public. `dev/scripts/prior_cell_check.sh` also searches the clone when `TR` or a sibling `trading-results` exists, and says when it does not.

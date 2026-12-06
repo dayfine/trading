@@ -6,6 +6,8 @@
 # test that cannot fail is not a test — see dev/scripts/pr_gate_status_test.sh,
 # where three cases turned out to be vacuous for exactly that reason.
 set -u
+# A TR left in the caller's environment would change what the fixture searches.
+unset TR
 
 SCRIPT="$(cd "$(dirname "$0")" && pwd)/prior_cell_check.sh"
 PASS=0
@@ -99,6 +101,32 @@ check "dev/notes/ is searched" 1 "some-read-2026-01-01.md" \
   sh "$S" 88.8888888888
 check "*results*.md is searched" 1 "deep-results.md" \
   sh "$S" 99.9999999999
+
+# 12-14. The private results repo (trading-results) is searched when present
+#      and the output says whether it was. A \"no prior record\" that silently
+#      skipped the private tree would read stronger than it is.
+PRIV="$FIXTURE-private"
+mkdir -p "$PRIV/dev/experiments/sample-2026-01-01/results"
+cat > "$PRIV/dev/experiments/sample-2026-01-01/results/private-results.txt" <<'EOF'
+private-only table => return 66.6666666666 | trades 9
+EOF
+SIB=$(mktemp -d)
+trap 'rm -rf "$FIXTURE" "$PRIV" "$SIB"' EXIT INT TERM
+check "no clone: output says the private repo was not searched" 0 "private results repo not searched" \
+  sh "$S" 66.6666666666
+check "TR clone: private-only draw is found" 1 "[private] dev/experiments/sample-2026-01-01/results/private-results.txt" \
+  env TR="$PRIV" sh "$S" 66.6666666666
+check "TR clone: output says the private repo was searched" 1 "private results repo searched" \
+  env TR="$PRIV" sh "$S" 66.6666666666
+
+# 15. TR unset: the clone is found as a sibling of this checkout ($ROOT/../trading-results).
+mkdir -p "$SIB/checkout/dev/scripts" "$SIB/checkout/dev/experiments" "$SIB/trading-results/dev/experiments/sib-2026-01-01"
+cp "$SCRIPT" "$SIB/checkout/dev/scripts/"
+echo "sibling-only table => return 55.5555555555" > "$SIB/trading-results/dev/experiments/sib-2026-01-01/results.txt"
+check "sibling clone, TR unset: private-only draw is found" 1 "[private] dev/experiments/sib-2026-01-01/results.txt" \
+  sh "$SIB/checkout/dev/scripts/prior_cell_check.sh" 55.5555555555
+check "sibling clone, TR unset: output says searched" 1 "private results repo searched" \
+  sh "$SIB/checkout/dev/scripts/prior_cell_check.sh" 55.5555555555
 
 echo
 echo "prior_cell_check_test: $PASS passed, $FAIL failed"

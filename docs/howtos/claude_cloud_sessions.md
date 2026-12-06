@@ -31,7 +31,7 @@ Every brief that runs Docker must tell the session to start it, in these words:
 universe-depth sessions stopped at setup because the brief only said "run `docker info`, stop if it fails", and one
 session's own attempt to start the daemon was refused by the permission classifier. Sessions given the exact command started it.
 Sessions do not get `dayfine/trading-results`: add it with the session's `add_repo` tool (push access), then
-`git clone --depth 1`.
+`git clone --depth 1`. By convention for future kits, a chain's `publish` step writes the long tables (1000 lines or more) there at the same repo-relative path, and the results PR carries only `private-manifest.md5` for them (`dev/experiments/TRADES-PRIVATE.md` §Long data tables; `dev/scripts/experiment_privatize.sh` does the move for a finished directory).
 
 What it does not get: `data/` (2.1 GB of bars), the snapshot warehouse
 (`/tmp/snap_top3000_pit_v*`), `.sweep-output/` artifacts, and the Weinstein book,
