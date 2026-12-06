@@ -77,7 +77,7 @@
 # to the first launch's HEAD and to the image of the first successful build (guards).
 #
 # Cell guard: CELL_TIMEOUT 28,000 s and CELL_GB 7 as in the model. the first score-floor run's S3 cells took 6,309-8,304 s at
-# 5.97-6.06 GB peak RSS (score-floor-2's sf2-S3: 6,518-7,826 s); the arms here keep the cap of 20 and the walk, so take S3's walls for them. E0 also writes the
+# 6.02-6.06 GB peak RSS (score-floor-2's sf2-S3: 6,518-7,826 s); the arms here keep the cap of 20 and the walk, so take S3's walls for them. E0 also writes the
 # candidate log (plan: about 2-2.5 h on cloud). A session runs its cells one after the other (the tripwire gates the
 # rest): k0, k1, k2 seven cells (about 12-16 h), k3, k4 six (about 10.5-14 h), plus the stage, the build, the
 # preflights (~0.5 h) and the review-pack inputs. There is no session-wide time limit in this script.
