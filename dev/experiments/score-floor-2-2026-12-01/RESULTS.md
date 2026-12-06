@@ -48,8 +48,9 @@ tickets S3 could not fund, and those earn about nothing per trip.
   |---|---|---|---|
   | cohort A (added trips) | −0.43 to −0.52 % of NAV | 33–38 % | 0.6–1.4 % |
   | cohort D, below the floor | −0.10 to +0.03 % | 43–50 % | 1.6–3.4 % |
-- **Less exposure where it pays.** Mean invested share, median over seeds (original cells; not available on the rerun basis, §4.1):
-- **Less exposure where it pays.** Mean invested share, median over seeds:
+  Details in §4.3.
+- **Less exposure where it pays.** Mean invested share, median over seeds (S3/F85/F86 on the rerun basis, identical at
+  one decimal to the original cells; F90/F91 original cells):
   | tape | S3 | F85 | F86 | F90 | F91 |
   |---|---|---|---|---|---|
   | Bullish | 63.8 % | 60.2 % | 57.5 % | 55.4 % | 53.0 % |
@@ -465,8 +466,10 @@ private `sf2q-<arm>-kK-s0-{trades.csv,equity_curve.csv,entries.tsv,open_position
   +0.041); D unchanged. F86 A 73, +0.478, 1 (outside 69, +0.512); D 160, +0.803, 2 (inside 23, +0.395; outside 137, +0.408).
   Net by decision window, median: F85 W2 −0.164, W3 −0.298, outside −0.151; F86 W1 +0.022, W2 −0.147, W3 −0.292, outside
   +0.135 (3/5 positive). Net by entry year: unchanged at two decimals except F85 2018 +0.06 and F86 2017 −0.06.
-- **Measure 5** (exposure by regime) cannot be restated: it reads the pack's `kK_nav.json`, and no pack was rendered for
-  the rerun cells (§2, §4.1).
+- **Measure 5** (rerun; exposure by regime, from the rerun packs' `kK_nav.json`, §2): S3 / F85 / F86 invested share by
+  read in force, whole run, Bullish 63.8 / 60.2 / 57.5, Neutral 42.1 / 34.4 / 31.4, Bearish 17.6 / 16.8 / 16.0; inside BW
+  Bearish 13.9 / 13.9 / 14.2, outside BW 34.3 / 28.9 / 24.9. Every cell equals the original at one decimal except F85
+  2017–26 (all days 56.0, was 56.3; Bullish 62.4, was 62.5). Positions held 5.16 / 4.88 / 4.54, unchanged (§4.1).
 - T-bill interest as % of final NAV (rerun): S3 8.0–10.1, F85 10.3–13.4, F86 10.2–12.4. HHI unchanged.
 **Original cells, every seed and arm** (F90/F91 stand on these; S3/F85/F86 superseded where the block above differs):
 | measure | whole run | 2000–08 | 2009–16 | 2017–26 |
@@ -572,10 +575,10 @@ QCHECK PASS sf2q-F86-k4-s0: Fm=none (none), Ef=none; identical whole run (every 
 entry-date reads (§1.3) and the §4 descriptions are restated for F85 and F86 with k3/k4 from these cells. They use the same
 analysis code as the original read, which reproduces every original figure it was checked against, and read only the
 committed public files and the private halves in `dayfine/trading-results` (acdba58, 95d4d14). Each section's "Rerun
-basis" block gives the restated figures; the original tables follow it. **Not available on the rerun basis:** anything
-read from the pack's `kK_nav.json` or `kK_peaks.json` (invested share, positions held, Friday-only exposure, Friday state
-in the traces, open gain at peaks). Those files are written by the review-pack render, and no pack was rendered for the
-rerun cells; each section says so where it applies. Nothing restated moves a row: the trace is a PASS clause only, and no
+basis" block gives the restated figures; the original tables follow it. Figures read from the pack's `kK_nav.json` or
+`kK_peaks.json` (invested share, positions held, Friday-only exposure, Friday state in the traces, open gain at peaks)
+come from the rerun packs for S3 and F85 (§2, results repo 832c3b5); F86's rerun cells are byte-identical to its
+originals, so its original pack (a5940ff) serves both bases. Nothing restated moves a row: the trace is a PASS clause only, and no
 restated description reverses an original reading.
 - **Bar walk of the rerun cohorts** (same code, five largest-|w| trips of A and D per arm and seed: 39 trips on 39 names):
   no new defect. BASFY is gone; every flagged name is a known class from §1.6 (ATML, BMCH, FOSL, INVX, KSL, NAVBQ, ODSY,
@@ -584,8 +587,8 @@ restated description reverses an original reading.
 ## 2. Review packs (RV1, RV3)
 **Scope.**
 - The packs are for the **original** cells (k0..k4 of each F arm, rendered at results repo a5940ff,
-  `dev/experiments/score-floor-2-2026-12-01/review-pack/{F85,F86,F90,F91}/site/`). **No packs were rendered for the BASFY
-  rerun cells;** the rerun's validity rests on QCHECK (§1.9).
+  `dev/experiments/score-floor-2-2026-12-01/review-pack/{F85,F86,F90,F91}/site/`). The BASFY rerun cells have their own
+  packs, read below under "Rerun packs".
 - Every image was read: top plus every part. F85 top + 27 parts, F86 top + 26, F90 top + 26, F91 top + 25 (including F91
   parts 24–25, missing from the first draft). No render failures; every image md5 distinct. The read was done by an
   image-reading sub-agent in the dispatcher's session; its notes are summarised here.
@@ -643,6 +646,58 @@ restated description reverses an original reading.
 - Hindsight "Top-5 / net %" outliers where net P&L is near zero: F91 1,304 (2000), 2,349 (2007), 1,934 (2015); F86 and
   F90 about −4,400 to −5,400 for 2024.
 - Peak-gain basis guard looks past the peak (D4): F86 k0 TRMB "n/a" at 2004-02-18; also NEOG, WING/MTW, PH.
+
+**Rerun packs (S3 and F85, seeds k3 and k4).**
+- **Built and committed.** `chain.sh pack S3` and `pack F85` (host-only, `--no-container`, from the private halves at
+  acdba58 / 95d4d14), pushed to results repo 832c3b5 at
+  `dev/experiments/score-floor-2-basfy-rerun-2026-12-05/review-pack/{S3,F85}/site/`. Headers read run 2983bfa89, pack
+  7aac70fd3. F86 has no rerun pack: its sf2q cells are byte-identical to its sf2 cells (QCHECK, `cmp`), so the original F86
+  pack (a5940ff) is its pack on both bases. Each pack's `kK_nav.json` agrees with the rerun equity curve within $0.50.
+- **Read in full, by the dispatcher's session (no sub-agent):** S3 top + 27 parts, F85 top + 26 parts, every image opened.
+  The standard S3 render left parts 10–13 and 26–27 blank: a capture failure on the 39,364 px page, not missing data. Those
+  sections (validator, diagnostics, faithfulness, seeds, review agenda) were re-captured from the same `inline.html` with the
+  sections already read hidden, and read. The F85 render (38,146 px) had no blank part.
+- **Bad bars.** None new. BASFY is absent from both packs (2017's worst trade is IRWD −$4k in S3 k3, STRP −$4k in F85 k3).
+  No daily NAV move exceeds ±8 % on any rerun seed (largest +7.9 %, F85 k3 on 2024-08-09). The worst post-2017 trip is
+  TGOPY −22.1 %; the best are APPS +526 %, ADMA +300 % and CLS +231 %, the known winners of every arm. V13 lists the same
+  split-basis names as the original packs (WTRG, PH, OKE, NEOG, HCSG, GGG, CBSH) plus FLO 2013-01-03 (16.54 against a
+  23.82–24.82 bar, 2:3, a later-split basis), all before the 2017 divergence; NLC is the known V16 case. Nothing enters
+  the BASFY bound, and no verdict row can move.
+- **What differs from the original S3 / F85 packs** (k3 / k4):
+  - S3: +566 % / +726 % against +537 % / +676 %; max DD 29.6 % / 26.1 % (unchanged / 26.2 %); 587 / 582 trades (k4 was
+    584). The NAV ratios match the measured BASFY effect (+0.044 / +0.063 log).
+  - F85: +398 % / +441 %; max DD 25.0 % / 25.0 %; 538 / 551 trades.
+  - Peak composition: S3 k3 2021-04-12 APPS $199,964 (33.6 % of peak NAV), down 29.6 % to 2023-10-27; S3 k3 2024-12-11
+    ADMA 19.2 % and MMYT 15.9 %, down 24.5 % to 2026-06-23 (still below). F85 k3 2024-07-16 CLS 22.2 %, ADMA 15.0 %, and
+    2024-11-11 ADMA 26.8 %, down 22.4 % (still below).
+  - F85 eras: built 2008 to 2.01×, eroded 2017–26 from 1.33× to 0.62× ("mostly in cash through rebounds", DOWN days
+    +6.6 % vs +84.9 % at 16 % invested; UP days +93.6 % vs +170.0 % at 64 % invested). Worst three years 2019–21, +39.9 %
+    against +99.9 %. Average invested 49 % of NAV and 4.8 positions (S3: 52 %, 5.1).
+  - Seeds: S3's k3-only trades are led by APPS $123k, F85's k4-only by LGND $26k and BMCH $26k; trade overlap 453 / 263
+    (S3) and 450 / 189 (F85).
+- **Oddities, all present in the original packs:**
+  - SUPR_old2 2015-02-20 tops the breakout-volume quartile at 1,562.77×, the known zero-volume base (D2).
+  - JBLU 2010-06-14 is F85's one stop exit filled 2–5 days after the breach (−15.4 %, −$2k), the same trip as in every
+    original F85 seed.
+  - The "Concentrated gains at NAV peak" bullets read n/a for MTW (S3 k3, 2018-01-26) and PH, WING, MTW (F85 k3): the D4
+    basis guard.
+  - HUB 2021-10-15 (S3 k3, F85 k4; +$1.5k) prints its levels on a reverse-split price scale (25,631.9 and 31,500). The
+    trade is small, and the same trip is on the original S3 k0.
+- **Cosmetic:** the same as the original packs (below): SPY scaled to $1M against a $100k NAV (D3); raw y-axis labels
+  (`28000000.00`); the trade-overlap card and the missed-winners reasons clipped on the right. New: the standard render
+  of the S3 page blanks on capture.
+- **Signal bullets (RV3) of the rerun packs, where they differ from the originals:**
+  1. S3 k3 tiles +566 %, CAGR 7.4 %, DD −29.6 %, Sharpe 0.44, 587 trades, win 39.9 %, PF 1.44, 12 of 27 years beating SPY.
+     *Confirmed* (`summary.sexp` k3, 565.69 %). F85 k3 +398 %, CAGR 6.2 %, DD −25.0 %, Sharpe 0.38, 538 trades, win
+     38.5 %, PF 1.33, 9 of 27 years. *Confirmed*.
+  2. S3 "eroded 2009–2019 (1.93→1.07×) mostly in cash through rebounds", "eroded 2025–26 (1.26→0.83×): holdings lagged",
+     ends 0.83× SPY. *Confirmed*; it is S3's own path and no floor reading rests on it.
+  3. F85 "eroded 2017–2026 (1.33→0.62×)", ending 0.62× SPY. *Refined:* the cash share of that leg is the floor's (F85
+     invested 56.0 % against S3's 60.2 % over 2017–26, §4.1), and ln(F85/S3) over 2017–26 is −0.119 on the rerun basis
+     (§1.7).
+  4. S3 and F85 seed spreads +566 / +726 % and +398 / +441 %. *Confirmed*; the remaining seeds are on the original cells.
+  5. "Ten trades made $419k of the $263k realised total" (F85 k3). *Confirmed* as the fat-tail shape of §4.2.
+  6. Reopen table, 14 reopens, 2009-05 sat out, 2025-05 invested and lagged: unchanged from the originals.
 
 **Signal bullets (RV3), read from the k0 packs of the original cells.**
 **S3 bullets.**
@@ -811,7 +866,7 @@ restated description reverses an original reading.
 | F90 | −0.437 (0.65×) | 5/5 | 1.8 pp | every year-end 2010–25 |
 | F91 | −0.531 (0.59×) | 5/5 | 2.1 pp | every year-end 2010–25 |
 | F86 | −0.191 (0.83×) | 5/5 | 0.8 pp | never (median 0.009 log above the HARM line) |
-- Over 26 years those losses are economically large, apart from F86.
+- Over 26 years those losses are economically large. F86's is smaller but not nil: 0.83× S3's final NAV at the median, below S3 on 5/5 seeds.
 - F86 sits inside the 0.45 single-cell floor on every seed.
 **What this design can claim.** At the record configuration (live size 100k, pit-v13 top-3000, 2000–2026), a strict
 screener floor at 85, 90 or 91 costs return. The cost is attributed (§4):
@@ -846,15 +901,17 @@ The HARM rows survive several checks (§4.7):
 ## 4. Why the floors lose
 **Basis of this section.** The rerun PREREG restates §4 for F85 and F86 with k3/k4 from the BASFY rerun (§1.9). Each
 subsection opens with a "Rerun basis" block computed with the same code as the original figures; tables after it are the
-original cells (F90/F91 stand on them). Two inputs exist only for the original cells: the pack's `kK_nav.json` (daily
-invested share and position count) and `kK_peaks.json` (open gain at each peak). They are written when a review pack is
-rendered, and no pack was rendered for the rerun cells (§2). Figures that need them are marked "not available on the
-rerun basis" below instead of being carried over.
+original cells (F90/F91 stand on them). Figures from the pack's `kK_nav.json` (daily invested share and position count)
+and `kK_peaks.json` (open gain at each peak) read the rerun packs for S3 and F85 k3/k4 (§2, results repo 832c3b5) and
+F86's original pack, whose cells are byte-identical. The rerun packs' `kK_nav.json` agrees with the rerun equity curves
+within $0.50 on every day.
 ### 4.1 The book: fewer positions, less exposure in Bullish and Neutral tapes
 **Rerun basis.**
-- **Invested share, positions held, the Friday-only perturbation: not available on the rerun basis** (they need
-  `kK_nav.json`). The table below is the original cells for every seed. F86's cells are byte-identical, so its column is
-  exact on either basis; S3 and F85 differ from their originals only from 2017-08-25 (k4) / 2017-09-08 (k3) on (QCHECK).
+- **Invested share, positions held, the Friday-only perturbation** (rerun packs): every S3 / F85 / F86 median in the table
+  below is unchanged at one decimal except F85 2017–26, all days 56.0 (was 56.3) and Bullish 62.4 (was 62.5). Positions
+  held 5.16 / 4.88 / 4.54 and the Friday-only read (Bullish 64.2 / 60.4 / 57.6, Neutral 40.7 / 33.3 / 30.7, Bearish
+  18.4 / 17.8 / 16.9) are unchanged. S3 and F85 differ from their originals only from 2017-08-25 (k4) / 2017-09-08 (k3) on
+  (QCHECK), and k3/k4 are not the median seeds of most cells.
 - **Position HHI** is unchanged; **T-bill interest as % of final NAV:** S3 8.0–10.1; F85 10.3–13.4; F86 10.2–12.4.
 - **Where ln(F/S3) accrues** (equity curves only, so restated; rows that change):
   | arm | slice | Bullish | Neutral | Bearish |
@@ -1001,7 +1058,9 @@ The F arms also gain doublers S3 lacks:
 | F85 (308) | 144 (Σw +0.727) | 125 (−0.282) | 23 (−0.166) | 13 (−0.097) | 3 (−0.030) | — |
 | F86 (364) | 167 (+1.909) | 147 (+0.402) | 26 (−0.008) | 19 (+0.076) | 3 (−0.030) | Share_class_held 2 (−0.018) |
 - **86–87 % of F85's and F86's A are tickets S3 could not fund** (87–90 % across all four arms on the originals).
-- **S3's and the F arm's invested share on those Fridays: not available on the rerun basis** (`kK_nav.json`).
+- **On the Fridays S3 recorded no long** (rerun packs; p10 / p50 / p90): S3 was 87.0 / 94.6 / 99.1 % invested beside
+  F85's A and 82.8 / 94.5 / 99.0 % beside F86's, with 8.5–9 positions at the median; F85 held 42.1 / 81.9 / 91.2 % and
+  F86 41.0 / 78.8 / 90.3 %. Within 0.4 pp of the originals; F85's own median moves 82.3 → 81.9.
 - **A against the part of D below the floor:** F85 A 308, +0.050 %, −0.446 %, 34.1 %, 2 (0.6 %) against D 351 (unchanged),
   ahead 5/5 / 5/5 / 5/5. F86 A 364, +0.640 %, −0.465 %, 38.2 %, 5 (1.4 %) against D 587, +0.587 %, −0.045 %, 46.3 %,
   12 (2.0 %), ahead 2/5 / 5/5 / 5/5.
@@ -1077,9 +1136,10 @@ differences) + residual. The residual is interest on idle cash and compounding.
   invested share included.
 - **MMYT, APPS, MSTR (2020–23):** the lists, placements and skips on k3/k4 are the same on the rerun cells as in the
   tables below (`cascade.tsv`, `entries.tsv`): MMYT placed by S3 on every seed and by no floor; APPS placed by S3 on k3
-  only, skipped for cash by F85 on k3/k4, placed by F86; MSTR placed only on k0/k1. **The invested and positions columns
-  for S3 and F85 on k3/k4 are not available on the rerun basis** (`kK_nav.json`); the ranges below are the originals.
-  F86's are exact.
+  only, skipped for cash by F85 on k3/k4, placed by F86; MSTR placed only on k0/k1. **Invested and positions on k3/k4
+  (rerun packs):** equal to the originals at one decimal except S3 at APPS, 77.8 / 98.8 % (was 77.6 / 98.9), and F85 at
+  MSTR, 57.1 / 67.1 % (was 57.0 / 67.2); position counts are unchanged. The APPS table below carries the rerun values;
+  F86's are exact on either basis.
 - **BASFY (f):** not in any rerun cell.
 **Original cells.**
 Friday state is from `cascade.tsv`, `entries.tsv` and the pack's `kK_nav.json`; w is from the private trades.csv.
@@ -1105,12 +1165,12 @@ Friday state is from `cascade.tsv`, `entries.tsv` and the pack's `kK_nav.json`; 
 **c. APPS, decided 2020-06-12 (Bullish), score 101.** This is the F85-against-F86 lever.
 | arm | list | placed | invested | positions |
 |---|---|---|---|---|
-| S3 | 205–206 | APPS + DECK on k0/k3; DECK on k1, where APPS was skipped for `Insufficient_cash`; nothing on k2/k4 | 77.6–98.9 % | 7–9 |
+| S3 | 205–206 | APPS + DECK on k0/k3; DECK on k1, where APPS was skipped for `Insufficient_cash`; nothing on k2/k4 | 77.8–98.8 % | 7–9 |
 | F85 | 54 | APPS on k0; DECK on k1–k4 (APPS skipped for cash) | 85.0–92.3 % | 8–9 |
 | F86 | 35 | APPS + DECK on every seed | 68.4–76.6 % | 6–7 |
 | F90 | 30 | APPS + DECK on every seed | 61.6–69.8 % | 5–6 |
 | F91 | 27 | APPS + DECK on every seed | 61.4–69.9 % | 5–6 |
-- S3's k2/k4 have no `entries.tsv` row for APPS (97.9–98.9 % invested, 9 positions). The first read's trace 4.5d calls
+- S3's k2/k4 have no `entries.tsv` row for APPS (97.9–98.8 % invested, 9 positions). The first read's trace 4.5d calls
   them cash skips.
 - F85 is holding TEAM on every seed (score 85, decided 2020-05-01, w +0.82 %) and AKAM on k0/k4 (score 85).
 - APPS returned +526 %, w +37.0 %.
@@ -1184,7 +1244,8 @@ in one, the 86–89 winners' absence in the other.
 - Two reopen tickets removed from S3 (log-compounded): F85 −0.091 (1/5 positive), F86 +0.143 (4/5).
 - Symmetric tail removal: F85 −0.168 (1/5, k3 +0.029), F86 −0.237 (1/5, k3 +0.036).
 - SK removed: F85 median −0.344 (5/5 negative), F86 −0.110 (4/5). No row moves.
-- Exposure by each Friday's own read: not available on the rerun basis (`kK_nav.json`).
+- Exposure by each Friday's own read (rerun packs): S3 / F85 / F86 Bullish 64.2 / 60.4 / 57.6, Neutral 40.7 / 33.3 / 30.7,
+  Bearish 18.4 / 17.8 / 16.9, unchanged from the originals.
 **Original cells.**
 1. **The two reopen tickets** (asymmetric: ODSY and MMYT removed from S3 only; log-compounded).
    - F85 −0.104 (1/5 positive), F86 +0.184 (4/5), F90 −0.101 (1/5), F91 −0.200 (1/5).
@@ -1219,8 +1280,10 @@ in one, the 86–89 winners' absence in the other.
 ### 4.9 The drawdown picture: deeper where APPS is held into 2021, longer under water
 **Rerun basis.**
 - **Depths** (equity curve): S3 k3 29.6 %, 2021-04-12→2023-10-27; S3 k4 26.1 %, 2021-11-17→2022-11-17; F85 k3 25.0 %,
-  2021-06-01→2023-10-27; F85 k4 25.0 %, 2021-06-01→2022-11-17. F86 unchanged. **The open-gain composition at each peak is
-  not available on the rerun basis** (`kK_peaks.json`); the table's figures after each depth are the originals.
+  2021-06-01→2023-10-27; F85 k4 25.0 %, 2021-06-01→2022-11-17. F86 unchanged. **Open gain at the peak** (rerun packs'
+  `kK_peaks.json`, % of peak NAV): S3 k3 APPS 33.6, ADNT 5.3, AN 5.1; S3 k4 VICR 6.6, ON 2.8; F85 k3 ADNT 10.0, AN 8.4,
+  CCJ 7.8; F85 k4 ADNT 10.7, AN 9.2, FCNCA 4.7. The same names and shares as the originals (S3 k3 is identical; S3 k4's
+  depth is 26.1 against 26.2, F85 k4's 25.0 against 26.1).
 - **F86 on k3 / k4 against the rerun S3:** F86 starts 2021-04-12 ahead by +0.118 / +0.376 log (originals +0.162 / +0.439)
   and falls 36.3 / 34.6 % to 2022-11-17 against S3's 29.1 / 21.6 %. On k3 F86's new trips in 2021-01→2022-11 still lose:
   A −0.103 (BKE, HOPE, LNTH, ARDX, HPE) against D +0.004.
@@ -1300,7 +1363,7 @@ Figures after each depth are open gain at the peak, as % of peak NAV (`kK_peaks.
 2. **F86's row is settled.** The PREREG's bar-walk rerun (BASFY quarantined on k3/k4, §1.9) was run; F86 reads
    INCONCLUSIVE at median −0.191, 5/5 negative. Path noise (law 3) means the rerun is itself one draw; nothing further is
    proposed for this row.
-3. **Register BASFY as a finding and repair the store.**
+3. **Repair the store for BASFY (filed as #3775, kind/finding).**
    - It sits in the shared control (S3 = the record at live size) on k3/k4 and understates those seeds by 0.044 / 0.063 log (rerun, §1.9).
    - Earlier reads whose variant lacked BASFY carry that bias in the variant's favour on k3/k4: udr-U4 and sf F95/F96.
    - gbc-C3 holds BASFY, so it cancels there.
@@ -1322,7 +1385,7 @@ Figures after each depth are open gain at the peak, as % of peak NAV (`kK_peaks.
     - w −5.54 / −5.68 % in S3 k3/k4 and −5.56 / −5.62 % in F85 k3/k4.
     - It is in D for F86, F90 and F91 on k3/k4.
   - **Effect.** S3 k3/k4 were 0.044 / 0.063 log low (measured by the rerun, §1.9). F86's median on the rerun is −0.191.
-  - **Registry.** It is not in `dev/findings/registry.sexp`. It affects the record's k3/k4 in udr, gbc and sf as well.
+  - **Registry.** Filed as #3775 (kind/finding). It affects the record's k3/k4 in udr, gbc and sf as well.
 - **D2. SK and SUPR_old2: the first read's suspect zero-volume class (D1, D2), recurring.**
   - SK (D, every arm, k0/k2–k4): 8 zero-volume days in the hold. Bounded in §1.6.
   - SUPR_old2 (A, F85 k1): 36 zero-volume days in the hold. Immaterial.
@@ -1381,7 +1444,7 @@ Figures after each depth are open gain at the peak, as % of peak NAV (`kK_peaks.
 | open positions | private `open_positions.csv`, `final_prices.csv`; position_id from private `trade_audit.sexp.gz` |
 | score components, re-admission class, recipes | private `trade_audit.sexp.gz` (`cascade_rationale`, `cascade_summaries`, `ticket_lifecycle`) |
 | validator counts | private `sf2-<arm>-kK-s0-validator.sexp.md`; exits in `sf2-<arm>-kK-s0.validator.log` |
-| exposure, positions, HHI, Friday state in traces | private `review-pack/<arm>/site/data/kK_nav.json` (a5940ff) |
+| exposure, positions, HHI, Friday state in traces | private `review-pack/<arm>/site/data/kK_nav.json` (a5940ff); S3/F85 k3/k4 rerun: `score-floor-2-basfy-rerun-2026-12-05/review-pack/{S3,F85}/site/data/kK_{nav,peaks}.json` (832c3b5) |
 | peak-gain attributions, n/a | private `review-pack/<arm>/site/data/kK_peaks.json`; `dev/lib/review_pack/peak_gain.awk` |
 | pack bullets | private `review-pack/{F85,F86,F90,F91}/site/` (a5940ff); S3: `../score-floor-2026-12-01/review-pack/S3/site/` (106d2bf) |
 | first-run F95/F96 figures | `../score-floor-2026-12-01/RESULTS.md`; `results/kK/sf-<arm>-kK-s0-summary.sexp` |
