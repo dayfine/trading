@@ -120,7 +120,8 @@ let _diagnostics ~long_top_n : Screener.cascade_diagnostics =
 
 let test_signals_project_field_for_field _ =
   assert_that
-    (CL.signals_of_alternative _alternative)
+    (CL.signals_of_alternative ~analysis:_stock_analysis
+       { _alternative with score_components = [ ("Stage 2 breakout", 71) ] })
     (equal_to
        ({
           score = 71;
@@ -130,6 +131,9 @@ let test_signals_project_field_for_field _ =
           rs_value = Some 1.31;
           volume_ratio = Some 2.4;
           sector_name = "Technology";
+          score_components = [ ("Stage 2 breakout", 71) ];
+          rs_trend = None;
+          resistance_quality = None;
         }
          : CL.signals))
 
@@ -153,7 +157,7 @@ let _row ~symbol ~outcome : CL.candidate =
     side = Trading_base.Types.Long;
     outcome;
     breakout_gate = None;
-    signals = CL.signals_of_alternative _alternative;
+    signals = CL.signals_of_alternative ~analysis:_stock_analysis _alternative;
     rank = None;
     walk = None;
     shadow = None;
@@ -504,10 +508,14 @@ let test_both_signal_projections_agree _ =
           };
     }
   in
+  let alternative =
+    { _alternative with score_components = [ ("Stage 2 breakout", 71) ] }
+  in
   assert_that
-    (CL.signals_of_analysis ~analysis ~sector_name:_alternative.sector_name
-       ~score:_alternative.score ~grade:_alternative.grade)
-    (equal_to (CL.signals_of_alternative _alternative))
+    (CL.signals_of_analysis ~analysis ~sector_name:alternative.sector_name
+       ~score:alternative.score ~grade:alternative.grade
+       ~score_components:alternative.score_components)
+    (equal_to (CL.signals_of_alternative ~analysis alternative))
 
 (* ------------------------------------------------------------------ *)
 (* G3 — the breakout sub-reason (#2533)                                 *)

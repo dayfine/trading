@@ -111,16 +111,46 @@ type signals = {
       (** Breakout-bar volume / 4-week average, [None] when no breakout volume
           event was classified. *)
   sector_name : string;  (** Empty string when unknown. *)
+  score_components : (string * int) list; [@sexp.list]
+      (** The score's parts: the screener's own [(label, points)] decomposition
+          ({!Screener.long_score_components} /
+          {!Screener.short_score_components}), whose points sum to [score].
+          Omitted from the file when empty — rows written before the field
+          existed, and runs whose recorder was given no scoring config. *)
+  rs_trend : Weinstein_types.rs_trend option; [@sexp.option]
+      (** RS trend at decision time (the input of the RS score part), [None]
+          when the candidate carried no RS analysis. *)
+  resistance_quality : Weinstein_types.overhead_quality option; [@sexp.option]
+      (** Overhead-resistance grade at decision time (the input of the supply
+          score part), [None] when no resistance was mapped. *)
 }
 [@@deriving sexp, eq]
 (** Decision-time signals for one candidate.
 
-    Deliberately field-for-field the decision-time subset of
-    {!Trade_audit.alternative_candidate}: the two must stay projectable onto
-    each other so a reader can join a candidate row against the funded path's
-    near-miss rows without a schema translation. {!signals_of_alternative} is
-    that projection, and it is the only way this record is built — which is what
-    keeps the two from drifting. *)
+    The first seven fields are field-for-field the decision-time subset of
+    {!Trade_audit.alternative_candidate}, and [score_components] is that
+    record's own breakdown: the two must stay projectable onto each other so a
+    reader can join a candidate row against the funded path's near-miss rows
+    without a schema translation. {!signals_of_alternative} is that projection,
+    and it is the only way an entry-walk row is built — which is what keeps the
+    two from drifting. [rs_trend] / [resistance_quality] (scoring-axes plan E0)
+    are read off the candidate's analysis, the source the funded
+    [entry_decision]'s fields of the same name use.
+
+    All three later fields are additive and optional on disk, so a
+    [candidates.sexp] written before them still parses. *)
+
+type score_parts =
+  side:Trading_base.Types.position_side ->
+  sector:Screener.sector_context ->
+  Stock_analysis.t ->
+  (string * int) list
+(** How a cascade row's [score_components] are computed — the screener's
+    decomposition under the run's scoring weights (see
+    [Trade_audit_recorder.of_collector]'s [?screening_config]). *)
+
+val no_score_parts : score_parts
+(** Always [[]]: the parts when no scoring config was supplied. *)
 
 (** The buyability {b shadow} of a [Dropped_at_top_n] row: what the entry walk's
     own initial-stop check says about a name the screener's top-N cap cut before
@@ -254,9 +284,12 @@ type week = {
 type t = week list [@@deriving sexp]
 (** On-disk payload of [<scenario_dir>/candidates.sexp]. *)
 
-val signals_of_alternative : Trade_audit.alternative_candidate -> signals
-(** Project a near-miss row onto {!signals}, field-for-field. Every [signals]
-    value on an {b entry-walk} row comes through here, so the candidate log and
+val signals_of_alternative :
+  analysis:Stock_analysis.t -> Trade_audit.alternative_candidate -> signals
+(** Project a near-miss row onto {!signals}, field-for-field (including its
+    [score_components]); [rs_trend] / [resistance_quality] come off [analysis],
+    the near-miss's own decision-time analysis. Every [signals] value on an
+    {b entry-walk} row comes through here, so the candidate log and
     [trade_audit.sexp]'s [alternatives_considered] cannot disagree about a
     candidate's decision-time signals. *)
 
@@ -265,6 +298,7 @@ val signals_of_analysis :
   sector_name:string ->
   score:int ->
   grade:Weinstein_types.grade ->
+  score_components:(string * int) list ->
   signals
 (** The same projection for a {b cascade} row, whose candidate never reached the
     entry walk and so has no [alternative_candidate] to read from — the score
@@ -303,32 +337,34 @@ val weeks_in_window : collector option -> start_date:Date.t -> t
     teardown regardless of whether capture was on. *)
 
 val week_of :
-  date:Date.t ->
-  alternatives:Trade_audit.alternative_candidate list ->
-  drops:Weinstein_strategy.Audit_recorder.cascade_drop list ->
-  tickets_placed:int ->
-  long_cash_left_pct:float option ->
-  long_resting_reserved_pct:float option ->
+  ?score_parts:score_parts ->
+  alternative_of:
+    (Weinstein_strategy.Audit_recorder.alternative_input ->
+    Trade_audit.alternative_candidate) ->
+  Weinstein_strategy.Audit_recorder.cascade_event ->
   week
-(** Assemble one screened Friday's row set.
+(** Assemble one screened Friday's row set from its cascade event.
 
-    [alternatives] are the candidates the {i entry walk} passed over (G1),
-    already projected by the caller (which owns the near-miss projection);
-    [drops] are the candidates the {i cascade} evaluated (G2), each carrying the
-    phase that dropped it and, on the rows that cleared the cascade, the top-N
-    view ([cascade_drop.top_n]) that becomes [rank] / [walk] / [shadow]. The
-    week's [tickets_placed], [long_cash_left_pct] and
-    [long_resting_reserved_pct] are copied through.
+    The event's [candidates] are the names the {i entry walk} passed over (G1),
+    projected by [alternative_of] (the caller owns the near-miss projection, so
+    this file and [trade_audit.sexp] cannot disagree about a candidate's
+    signals), with [rs_trend] / [resistance_quality] read off each candidate's
+    analysis. Its [drops] are the candidates the {i cascade} evaluated (G2),
+    each carrying the phase that dropped it and, on the rows that cleared the
+    cascade, the top-N view ([cascade_drop.top_n]) that becomes [rank] / [walk]
+    / [shadow]; [?score_parts] (default {!no_score_parts}) fills their
+    [score_components]. The event's [entered] (as [tickets_placed]),
+    [long_cash_left_pct] and [long_resting_reserved_pct] are copied through.
 
     Emitted even when both are empty: a Friday that funded nothing is still a
     screened Friday, and eliding it would make "no week" and "no candidates"
     indistinguishable.
 
-    {b A non-empty [drops] supersedes [alternatives].} The cascade population
+    {b A non-empty [drops] supersedes [candidates].} The cascade population
     already contains the entry walk's top-N as its [Admitted] tail, so emitting
     both would double-count those names under two different outcome
-    vocabularies. [alternatives] remains the sole source when no cascade trace
-    was captured — which is what keeps a G1-only caller working unchanged. *)
+    vocabularies. [candidates] remains the sole source when no cascade trace was
+    captured — which is what keeps a G1-only caller working unchanged. *)
 
 (** {1 Emission} *)
 

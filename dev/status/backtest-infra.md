@@ -1,6 +1,6 @@
 # Status: Backtest Infrastructure
 
-## Last updated: 2026-11-22
+## Last updated: 2026-12-06
 
 ## Status
 IN_PROGRESS
@@ -18,6 +18,22 @@ landed 2026-04-25. Continuous perf monitoring + benchmark-suite work
 moved to its own track at `dev/status/backtest-perf.md`. The 12-step
 incremental-indicators refactor (the follow-on architecture for
 Tier 3) tracked separately at `dev/status/incremental-indicators.md`.
+
+## 2026-12-06 — score parts in `candidates.sexp` and `trade_audit.sexp` (scoring-axes plan B1, for E0)
+
+- [x] **Which part of the score drives the tiers?** `Candidate_log.signals`
+  gains `score_components` (the screener's own `long_score_components` /
+  `short_score_components` decomposition, summing to `score`), `rs_trend` and
+  `resistance_quality`, all omitted from the file when empty so older
+  `candidates.sexp` files still parse. The audit's
+  `entry_decision.cascade_score_components` and
+  `alternative_candidate.score_components`, written `[]` until now, are filled.
+  `Trade_audit_recorder.of_collector ?screening_config` supplies the weights;
+  `Panel_runner` passes the run's `screening_config`. Logging only.
+  Verify: `test_score_components_log.ml` (parts per row kind and side, config
+  threading, sexp shape) and `test_trade_audit_capture.ml` (real run: cleared
+  rows and funded audit rows carry parts summing to the score; `trades.csv` /
+  `equity_curve.csv` byte-identical with capture on and off). Next: E0 cell.
 
 ## 2026-11-22 — scenario `initial_cash` field (#3696)
 

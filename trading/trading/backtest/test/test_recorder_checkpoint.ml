@@ -295,6 +295,9 @@ let _week date : CL.week =
               rs_value = None;
               volume_ratio = None;
               sector_name = "Tech";
+              score_components = [ ("Early Stage2", 70) ];
+              rs_trend = Some Weinstein_types.Positive_rising;
+              resistance_quality = Some Weinstein_types.Clean;
             };
           rank = Some 1;
           walk = Some { result = CL.Funded; stop_distance_pct = Some 0.06 };

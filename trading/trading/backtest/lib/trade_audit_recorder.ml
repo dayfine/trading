@@ -81,10 +81,9 @@ let _weeks_advancing_of_stage : Weinstein_types.stage -> int option = function
 
 (** Project a near-miss into a {!Trade_audit.alternative_candidate}, sourcing
     the same decision-time features the funded {!_entry_decision_of_event} reads
-    from the candidate's [Screener.scored_candidate]. [score_components] mirrors
-    the funded path's [cascade_score_components] ceiling (empty until the
-    screener exposes per-component contributions). *)
-let _alternative_of_event (alt : AR.alternative_input) :
+    from the candidate's [Screener.scored_candidate]. [score_components] is the
+    same decomposition the funded path's [cascade_score_components] carries. *)
+let _alternative_of_event ~score_parts (alt : AR.alternative_input) :
     Trade_audit.alternative_candidate =
   let cand = alt.candidate in
   let analysis = cand.analysis in
@@ -101,12 +100,14 @@ let _alternative_of_event (alt : AR.alternative_input) :
     volume_ratio =
       Option.map analysis.volume ~f:(fun (v : Volume.result) -> v.volume_ratio);
     sector_name = cand.sector.sector_name;
-    score_components = [];
+    score_components = Score_parts.of_candidate score_parts cand;
   }
 
 (** Translate one {!AR.entry_event} into a {!Trade_audit.entry_decision}. Pure
-    projection — every field is derived from the event. *)
-let _entry_decision_of_event (e : AR.entry_event) : Trade_audit.entry_decision =
+    projection — every field is derived from the event (and the score parts from
+    the run's scoring config). *)
+let _entry_decision_of_event ~score_parts (e : AR.entry_event) :
+    Trade_audit.entry_decision =
   let cand = e.candidate in
   let analysis = cand.analysis in
   {
@@ -135,10 +136,7 @@ let _entry_decision_of_event (e : AR.entry_event) : Trade_audit.entry_decision =
     sector_rating = cand.sector.rating;
     cascade_score = cand.score;
     cascade_grade = cand.grade;
-    cascade_score_components = [];
-    (* PR-3 will split the screener's score into per-component contributions.
-       Until then the [rationale] string list conveys the contributing signals
-       in human-readable form. *)
+    cascade_score_components = Score_parts.of_candidate score_parts cand;
     cascade_rationale = cand.rationale;
     side = cand.side;
     suggested_entry = cand.suggested_entry;
@@ -154,7 +152,8 @@ let _entry_decision_of_event (e : AR.entry_event) : Trade_audit.entry_decision =
     initial_position_value = e.initial_position_value;
     initial_risk_dollars = e.initial_risk_dollars;
     ticket_lifecycle = Some (_ticket_lifecycle_of_event e);
-    alternatives_considered = List.map e.alternatives ~f:_alternative_of_event;
+    alternatives_considered =
+      List.map e.alternatives ~f:(_alternative_of_event ~score_parts);
   }
 
 (** Translate one {!AR.exit_event} into a {!Trade_audit.exit_decision}.
@@ -212,20 +211,16 @@ let _cascade_summary_of_event (e : AR.cascade_event) :
       List.map e.decisions ~f:Trade_audit_enum_hops.weekly_decision_of_event;
   }
 
-(** One cascade event as a [candidates.sexp] week. The near-miss projection is
-    {!_alternative_of_event}, the one [trade_audit.sexp] uses, so the two cannot
-    disagree about a candidate's signals; the G2 rows ride through untranslated
-    ({!Candidate_log.week_of} owns the on-disk mapping and supersede rule). *)
-let _candidate_week_of (e : AR.cascade_event) =
-  Candidate_log.week_of ~date:e.date
-    ~alternatives:(List.map e.candidates ~f:_alternative_of_event)
-    ~drops:e.drops ~tickets_placed:e.entered
-    ~long_cash_left_pct:e.long_cash_left_pct
-    ~long_resting_reserved_pct:e.long_resting_reserved_pct
+(* The near-miss projection is [_alternative_of_event], the one
+   [trade_audit.sexp] uses, so the two artefacts cannot disagree. *)
+let _candidate_week ~score_parts e =
+  Candidate_log.week_of ~score_parts
+    ~alternative_of:(_alternative_of_event ~score_parts)
+    e
 
-let _record_candidate_week ~candidate_log e =
+let _record_candidate_week ~score_parts ~candidate_log e =
   Option.iter candidate_log ~f:(fun c ->
-      Candidate_log.record c (_candidate_week_of e))
+      Candidate_log.record c (_candidate_week ~score_parts e))
 
 (* Issue #2974: the entry-decision event is the only place the Weinstein
    strategy's installed initial stop surfaces (the simulator's [EntryComplete]
@@ -265,13 +260,16 @@ let _record_reissue ~trade_audit ~stop_log (e : AR.reissue_event) =
       Stop_log.record_installed_stop log ~position_id:e.reissued_position_id
         ~symbol:entry.symbol ~level:entry.installed_stop)
 
-let of_collector ?candidate_log ?stop_log ~(trade_audit : Trade_audit.t)
+let of_collector ?candidate_log ?stop_log ?screening_config
+    ~(trade_audit : Trade_audit.t)
     ~(force_liquidation_log : Force_liquidation_log.t) () : AR.t =
+  let score_parts = Score_parts.of_config screening_config in
   {
     capture_candidates = Option.is_some candidate_log;
     record_entry =
       (fun event ->
-        Trade_audit.record_entry trade_audit (_entry_decision_of_event event);
+        Trade_audit.record_entry trade_audit
+          (_entry_decision_of_event ~score_parts event);
         _record_installed_stop ~stop_log event);
     record_exit =
       (fun event ->
@@ -280,7 +278,7 @@ let of_collector ?candidate_log ?stop_log ~(trade_audit : Trade_audit.t)
       (fun event ->
         Trade_audit.record_cascade_summary trade_audit
           (_cascade_summary_of_event event);
-        _record_candidate_week ~candidate_log event);
+        _record_candidate_week ~score_parts ~candidate_log event);
     record_force_liquidation =
       Force_liquidation_log.record force_liquidation_log;
     record_fill_volume =

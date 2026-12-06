@@ -29,8 +29,19 @@ type signals = {
   rs_value : float option;
   volume_ratio : float option;
   sector_name : string;
+  score_components : (string * int) list; [@sexp.list]
+  rs_trend : Weinstein_types.rs_trend option; [@sexp.option]
+  resistance_quality : Weinstein_types.overhead_quality option; [@sexp.option]
 }
 [@@deriving sexp, eq]
+
+type score_parts =
+  side:Trading_base.Types.position_side ->
+  sector:Screener.sector_context ->
+  Stock_analysis.t ->
+  (string * int) list
+
+let no_score_parts ~side:_ ~sector:_ _ = []
 
 type shadow_verdict =
   | Buyable of float
@@ -74,8 +85,16 @@ type t = week list [@@deriving sexp]
 (* Field-for-field. Deliberately exhaustive on the source record's decision-time
    subset rather than a partial copy: if [Trade_audit.alternative_candidate]
    gains or renames one of these, this projection stops compiling, which is the
-   drift alarm. *)
-let signals_of_alternative (a : Trade_audit.alternative_candidate) : signals =
+   drift alarm. [rs_trend] / [resistance_quality] are not on the near-miss
+   record, so they come off the candidate's own analysis. *)
+let _rs_trend (analysis : Stock_analysis.t) =
+  Option.map analysis.rs ~f:(fun (r : Rs.result) -> r.trend)
+
+let _resistance_quality (analysis : Stock_analysis.t) =
+  Option.map analysis.resistance ~f:(fun (r : Resistance.result) -> r.quality)
+
+let signals_of_alternative ~analysis (a : Trade_audit.alternative_candidate) :
+    signals =
   {
     score = a.score;
     grade = a.grade;
@@ -84,16 +103,22 @@ let signals_of_alternative (a : Trade_audit.alternative_candidate) : signals =
     rs_value = a.rs_value;
     volume_ratio = a.volume_ratio;
     sector_name = a.sector_name;
+    score_components = a.score_components;
+    rs_trend = _rs_trend analysis;
+    resistance_quality = _resistance_quality analysis;
   }
 
 (* Mirrors [Trade_audit_recorder]'s near-miss extraction, on the same source
    fields, so a cascade row and an entry-walk row describe a candidate
    identically. *)
 let signals_of_analysis ~(analysis : Stock_analysis.t) ~sector_name ~score
-    ~grade =
+    ~grade ~score_components =
   {
     score;
     grade;
+    score_components;
+    rs_trend = _rs_trend analysis;
+    resistance_quality = _resistance_quality analysis;
     stage = analysis.stage.stage;
     weeks_advancing =
       (match analysis.stage.stage with
@@ -121,7 +146,8 @@ let weeks_in_window collector ~start_date =
   | None -> []
   | Some c -> filter_from (weeks c) ~start_date
 
-let _candidate_of_alternative (a : Trade_audit.alternative_candidate) =
+let _candidate_of_alternative ((a : Trade_audit.alternative_candidate), analysis)
+    =
   {
     symbol = a.symbol;
     side = a.side;
@@ -129,7 +155,7 @@ let _candidate_of_alternative (a : Trade_audit.alternative_candidate) =
        pre-top-N drops is a separate concern. *)
     outcome = Admitted;
     breakout_gate = None;
-    signals = signals_of_alternative a;
+    signals = signals_of_alternative ~analysis a;
     rank = None;
     walk = None;
     shadow = None;
@@ -196,7 +222,8 @@ let _top_n_fields : Weinstein_strategy.Audit_recorder.Top_n.t option -> _ =
 (* A G2 cascade row: its candidate never reached the entry walk, so the signals
    come off the analysis plus the screener's own trace rather than an
    [alternative_candidate]. *)
-let _candidate_of_drop (d : Weinstein_strategy.Audit_recorder.cascade_drop) =
+let _candidate_of_drop ~(score_parts : score_parts)
+    (d : Weinstein_strategy.Audit_recorder.cascade_drop) =
   let outcome, breakout_gate = _outcome_of_phase d.outcome.phase in
   let rank, walk, shadow = _top_n_fields d.top_n in
   {
@@ -206,25 +233,30 @@ let _candidate_of_drop (d : Weinstein_strategy.Audit_recorder.cascade_drop) =
     breakout_gate;
     signals =
       signals_of_analysis ~analysis:d.analysis ~sector_name:d.sector.sector_name
-        ~score:d.outcome.score ~grade:d.outcome.grade;
+        ~score:d.outcome.score ~grade:d.outcome.grade
+        ~score_components:(score_parts ~side:d.side ~sector:d.sector d.analysis);
     rank;
     walk;
     shadow;
   }
 
-let week_of ~date ~alternatives ~drops ~tickets_placed ~long_cash_left_pct
-    ~long_resting_reserved_pct =
+let _walk_row ~alternative_of
+    (alt : Weinstein_strategy.Audit_recorder.alternative_input) =
+  _candidate_of_alternative (alternative_of alt, alt.candidate.analysis)
+
+let week_of ?(score_parts = no_score_parts) ~alternative_of
+    (e : Weinstein_strategy.Audit_recorder.cascade_event) =
   let candidates =
-    match drops with
-    | [] -> List.map alternatives ~f:_candidate_of_alternative
-    | drops -> List.map drops ~f:_candidate_of_drop
+    match e.drops with
+    | [] -> List.map e.candidates ~f:(_walk_row ~alternative_of)
+    | drops -> List.map drops ~f:(_candidate_of_drop ~score_parts)
   in
   {
-    date;
+    date = e.date;
     candidates;
-    tickets_placed = Some tickets_placed;
-    long_cash_left_pct;
-    long_resting_reserved_pct;
+    tickets_placed = Some e.entered;
+    long_cash_left_pct = e.long_cash_left_pct;
+    long_resting_reserved_pct = e.long_resting_reserved_pct;
   }
 
 let _candidates_path ~scenario_dir =

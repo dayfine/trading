@@ -310,16 +310,6 @@ let _setup_hybrid (input : input) ~ca ~strategy_choice ~snapshot_dir ~manifest
   let active_through_for = _active_through_for_of_panels ~daily_panels in
   (strategy, adapter, final_close_prices, daily_panels, active_through_for)
 
-(* Bundle of recorder collectors threaded through one backtest. Extracted
-   so [run] stays under the 50-line linter cap. *)
-type _recorders = {
-  stop_log : Stop_log.t;
-  trade_audit : Trade_audit.t;
-  force_liquidation_log : Force_liquidation_log.t;
-  stale_hold_log : Trading_simulation.Stale_hold.Log.t;
-  audit_recorder : Weinstein_strategy.Audit_recorder.t;
-}
-
 type step_hook_setup =
   stop_log:Stop_log.t ->
   trade_audit:Trade_audit.t ->
@@ -331,36 +321,10 @@ type step_hook_setup =
 (* Bind the run's recorders into the caller's step hook, yielding the per-step
    callback the step loop takes. [None] in, [None] out — the loop then runs its
    pre-#2502 path. *)
-let _bind_step_hook ~(r : _recorders) setup =
+let _bind_step_hook ~(r : Panel_recorders.t) setup =
   Option.map setup ~f:(fun f ->
       f ~stop_log:r.stop_log ~trade_audit:r.trade_audit
         ~force_liquidation_log:r.force_liquidation_log)
-
-let _create_recorders ?candidate_log
-    ?(restored : Backtest_checkpoint.state option) () : _recorders =
-  let stop_log, trade_audit, force_liquidation_log =
-    match restored with
-    | None ->
-        ( Stop_log.create (),
-          Trade_audit.create (),
-          Force_liquidation_log.create () )
-    | Some s ->
-        ( Stop_log.restore s.stop_log,
-          Trade_audit.restore s.trade_audit,
-          Force_liquidation_log.restore s.force_liquidation_log )
-  in
-  let stale_hold_log = Trading_simulation.Stale_hold.Log.create () in
-  let audit_recorder =
-    Trade_audit_recorder.of_collector ?candidate_log ~stop_log ~trade_audit
-      ~force_liquidation_log ()
-  in
-  {
-    stop_log;
-    trade_audit;
-    force_liquidation_log;
-    stale_hold_log;
-    audit_recorder;
-  }
 
 (* Build the simulator's per-trade post-fill adjustment from the optional
    [cost_model]. [None] returns [None] — the simulator stays on its
@@ -392,9 +356,9 @@ let _finish_panels ~daily_panels ~n_all_symbols ~shared_panels =
    stays within the function-length limit. [active_through_for] is the run's
    delisting-marker lookup (always supplied);
    [prune_universe_by_active_through] is the separate Win #4 prune opt-in. *)
-let _build_sim input ~r ~(ca : Panel_corporate_actions.t) ~start_date
-    ~warmup_start ~end_date ~initial_cash ~commission ?slippage_bps ?cost_model
-    ~active_through_for ~prune_universe_by_active_through ~strategy
+let _build_sim input ~(r : Panel_recorders.t) ~(ca : Panel_corporate_actions.t)
+    ~start_date ~warmup_start ~end_date ~initial_cash ~commission ?slippage_bps
+    ?cost_model ~active_through_for ~prune_universe_by_active_through ~strategy
     ~market_data_adapter () =
   let on_trade_fill = _on_trade_fill_of_cost_model cost_model in
   let effective_commission, effective_slippage_bps =
@@ -409,9 +373,9 @@ let _build_sim input ~r ~(ca : Panel_corporate_actions.t) ~start_date
 
 (* The Fill-phase step loop inside its trace span, with the caller's step hook
    bound to this run's recorders (extracted to keep [run] short). *)
-let _run_steps ~r ~trace ~gc_trace ~cache_sampler ~progress_emitter
-    ~warmup_start ~end_date ~on_step_setup ~on_friday ?resume_date
-    ~n_all_symbols sim =
+let _run_steps ~(r : Panel_recorders.t) ~trace ~gc_trace ~cache_sampler
+    ~progress_emitter ~warmup_start ~end_date ~on_step_setup ~on_friday
+    ?resume_date ~n_all_symbols sim =
   let progress_acc =
     Loop.build_progress_acc ~progress_emitter ~warmup_start ~end_date
   in
@@ -433,7 +397,10 @@ let _checkpointing (input : input) ~checkpoint ~strategy_choice ~window ~costs
       ~manifest ~candidate_log
   in
   let restored = Option.map resumed ~f:snd in
-  let r = _create_recorders ?candidate_log ?restored () in
+  let r =
+    Panel_recorders.create ?candidate_log ?restored
+      ~screening_config:input.config.screening_config ()
+  in
   let strategy_state, on_friday =
     Panel_checkpoint.hooks ~resumed:restored ~checkpoint ~strategy_choice
       ~config:input.config ~window ~costs ~manifest ~stop_log:r.stop_log
