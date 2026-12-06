@@ -1078,7 +1078,7 @@ The F arms also gain doublers S3 lacks:
 - **87–90 % of every arm's A are tickets S3 could not fund.** These are the cash-skips plus the Fridays with no long.
   - On those Fridays S3 was 83.0–89.5 / 94.5–95.7 / 99.1–99.2 % invested (p10 / p50 / p90), with 9 positions at the
     median.
-  - The F arm on the same Fridays held 40.1–42.9 / 78.8–82.3 / 89.5–91.2 %.
+  - The F arm on the same Fridays held 40.1–42.9 / 77.2–82.3 / 89.5–91.2 %.
 - **A against the part of D below the floor** (pooled per-trip w):
   | arm | A: n, mean, median, win, doublers | D below floor: n, mean, median, win, doublers | D ahead of A per seed (mean / median / win) |
   |---|---|---|---|
