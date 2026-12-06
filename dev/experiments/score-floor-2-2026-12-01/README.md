@@ -116,6 +116,8 @@ logged tripwire result, preflights and extracts are skipped.
 As in the first kit, per arm:
 - **Public**, `results/kK/` here: `actual.sexp`, `summary.sexp`, `params.sexp`, `macro_trend.sexp`, `entries.tsv`,
   `nss.tsv`, `cascade.tsv`, `absent.txt`, the `trades.csv` md5, `.rss`, validator and V6 logs, `chain-kK.log`.
+  *Update (#3776, after #3778/#3779):* `macro_trend.sexp`, `entries.tsv` and `cascade.tsv` are no longer public; they
+  live only in `dayfine/trading-results` at the same path, listed with their md5s in `private-manifest.md5`.
 - **Private**, `dayfine/trading-results` at the same path: `trades.csv`, `equity_curve.csv`, `open_positions.csv`,
   `final_prices.csv`, `splits.csv`, `force_liquidations.sexp`, validator reports, cell logs, and the review-pack inputs
   (`trade_audit_report.md/.html`, `trade_audit.sexp.gz`).

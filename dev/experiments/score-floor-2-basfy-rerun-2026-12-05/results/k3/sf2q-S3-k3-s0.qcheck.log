@@ -1,0 +1,8 @@
+QCHECK sf2q-S3-k3-s0 vs the original sf2-S3-k3-s0 (PREREG addendum)
+B (BASFY in the original's top-N list): 2002-02-01 2006-03-31 2008-04-18 2010-07-30 2010-10-08 2012-09-07 2017-08-25
+Bp (first BASFY placed): 2017-08-25; Ef (original BASFY fill): 2017-09-08
+Fm (first placed-set difference): 2017-09-15; cause: on or after the BASFY decision 2017-08-25
+Fa (first decision-list difference, description): 2002-02-01
+identical before 2017-09-08: 4606 equity rows, 348 closed trips, 357 entries identical
+round trips only in the original: 223; only in this cell: 223
+result: PASS

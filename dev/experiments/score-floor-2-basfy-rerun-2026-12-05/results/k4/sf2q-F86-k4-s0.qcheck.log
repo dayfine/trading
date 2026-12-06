@@ -1,0 +1,8 @@
+QCHECK sf2q-F86-k4-s0 vs the original sf2-F86-k4-s0 (PREREG addendum)
+B (BASFY in the original's top-N list): 2002-02-01 2006-03-24 2008-04-18 2010-07-30 2010-10-08 2012-09-07
+Bp (first BASFY placed): none; Ef (original BASFY fill): none
+Fm (first placed-set difference): none; cause: none
+Fa (first decision-list difference, description): 2002-02-01
+identical whole run (every round trip less position_id, and equity_curve.csv byte-identical)
+round trips only in the original: 0; only in this cell: 0
+result: PASS

@@ -1,0 +1,54 @@
+[12-05 23:17:19Z] score-floor-2-basfy run k3; SC_SHA=2983bfa8914b16c9795b87b5b8b83f735a8439c3 CELL_TIMEOUT=28000s
+[12-05 23:17:19Z] PULL image ghcr.io/dayfine/trading-ci@sha256:11be20ea9dd447c8c10f47bb5da5dabb4665faeb7483c165ba2a3dd5f3669213
+[12-05 23:17:28Z] HEAD=2983bfa89 image=ghcr.io/dayfine/trading-ci@sha256:11be20ea9dd447c8c10f47bb5da5dabb4665faeb7483c165ba2a3dd5f3669213 sha256:11be20ea9dd4 mem=15G par=1; trading/ = e74bc1681's
+[12-05 23:17:28Z] disk free 50G
+[12-05 23:17:28Z] ORIGINALS OK k3 (trading-results e0c15e99b; 9 files match orig.md5.txt)
+[12-05 23:17:30Z] LIST CHECKS OK: composition.md5 140ae53e42ab75d812ebbe4350fd5688 (58 lists match); OK: pit_twin_cooccur_check: every vintage's twin drops hold, own and inherited, and the lists nest
+[12-05 23:17:30Z] QLISTS OK: 27 lists under .sweep-output/score-floor-2-basfy/qlists/composition match qlists.md5.txt (20 had BASFY, deleted; 7 copied)
+[12-05 23:17:33Z] SPEC CHECKS OK k3 (sf2q-ARM-k3 = sf2-ARM-k3 with the 27 lists under ../../../.sweep-output/score-floor-2-basfy/qlists/composition, ARM in S3 F85 F86; sf2-S3-k3 body = udr-S3-k3; union 9582, loads 9597, no BASFY)
+[12-05 23:17:33Z] BUILD
+[12-05 23:18:02Z] BUILD_DONE
+[12-05 23:18:02Z] IMAGE_PIN ghcr.io/dayfine/trading-ci@sha256:11be20ea9dd447c8c10f47bb5da5dabb4665faeb7483c165ba2a3dd5f3669213 ghcr.io/dayfine/trading-ci@sha256:11be20ea9dd447c8c10f47bb5da5dabb4665faeb7483c165ba2a3dd5f3669213 sha256:11be20ea9dd4
+[12-05 23:18:02Z] disk free 49G
+[12-05 23:18:02Z] PULL warehouse v13pit-12710
+[12-05 23:30:00Z] PULL corpact corpact-2026-11-23
+[12-05 23:30:02Z] PULL bars data-20261123
+[12-05 23:30:38Z] TD v13: removed 0 dividends/splits files not in corpact-2026-11-23
+[12-05 23:30:38Z] STAGE OK v13: warehouse v13pit-12710 12710 entries, corpact corpact-2026-11-23, bars data-20261123, TD 16119 dividends.csv
+[12-05 23:30:39Z] LIST CHECKS OK: composition.md5 140ae53e42ab75d812ebbe4350fd5688 (58 lists match); OK: pit_twin_cooccur_check: every vintage's twin drops hold, own and inherited, and the lists nest
+[12-05 23:30:40Z] QLISTS OK: 27 lists under .sweep-output/score-floor-2-basfy/qlists/composition match qlists.md5.txt (20 had BASFY, deleted; 7 copied)
+[12-05 23:30:40Z] PREFLIGHT sf2q-S3-k3 (to 2000-03-31)
+[12-05 23:33:54Z] ABSENT sf2q-S3-k3: 4 of 9597 loadable names not in the v13pit-12710 manifest (art/sf2q-S3-k3-absent.txt; quarantine: DNGFF HLAN MDFI SYNI + BASFY by list)
+[12-05 23:33:54Z] PREFLIGHT_OK sf2q-S3-k3 (194s, initial_cash=100000.00, universe_size=9582, n_symbols=9597 absent=4)
+[12-05 23:33:54Z] PREFLIGHT sf2q-F85-k3 (to 2000-03-31)
+[12-05 23:37:03Z] FLOOR sf2q-F85-k3: params.sexp carries ((screening_config ((min_score_override (85)))))
+[12-05 23:37:04Z] ABSENT sf2q-F85-k3: 4 of 9597 loadable names not in the v13pit-12710 manifest (art/sf2q-F85-k3-absent.txt; quarantine: DNGFF HLAN MDFI SYNI + BASFY by list)
+[12-05 23:37:04Z] PREFLIGHT_OK sf2q-F85-k3 (190s, initial_cash=100000.00, universe_size=9582, n_symbols=9597 absent=4)
+[12-05 23:37:04Z] PREFLIGHT sf2q-F86-k3 (to 2000-03-31)
+[12-05 23:40:14Z] FLOOR sf2q-F86-k3: params.sexp carries ((screening_config ((min_score_override (86)))))
+[12-05 23:40:15Z] ABSENT sf2q-F86-k3: 4 of 9597 loadable names not in the v13pit-12710 manifest (art/sf2q-F86-k3-absent.txt; quarantine: DNGFF HLAN MDFI SYNI + BASFY by list)
+[12-05 23:40:15Z] PREFLIGHT_OK sf2q-F86-k3 (191s, initial_cash=100000.00, universe_size=9582, n_symbols=9597 absent=4)
+[12-05 23:40:15Z] CELLS k3: S3, QCHECK, F85, F86 in this order (PAR 1, unused: the QCHECK gates the F arms)
+[12-05 23:40:15Z] RUN sf2q-S3-k3-s0 (stage v13)
+[12-06 01:17:50Z] RESULT sf2q-S3-k3-s0 => log_nav_ratio 1.8957 total_return_pct 565.6937324337631 max_drawdown_pct 29.558842492346667 peak_rss_kb=6056616 (wall 5855s)
+[12-06 01:17:50Z] disk free 42G
+[12-06 01:17:51Z] QCHECK PASS sf2q-S3-k3-s0: Fm=2017-09-15 (on or after the BASFY decision 2017-08-25), Ef=2017-09-08; identical before 2017-09-08: 4606 equity rows, 348 closed trips, 357 entries identical; trips orig-only 223, here-only 223
+[12-06 01:17:51Z] RUN sf2q-F85-k3-s0 (stage v13)
+[12-06 02:53:44Z] RESULT sf2q-F85-k3-s0 => log_nav_ratio 1.6046 total_return_pct 397.57180340140093 max_drawdown_pct 24.993222641666939 peak_rss_kb=6033308 (wall 5753s)
+[12-06 02:53:44Z] disk free 42G
+[12-06 02:53:44Z] QCHECK PASS sf2q-F85-k3-s0: Fm=2017-10-27 (on or after the BASFY decision 2017-08-25), Ef=2017-09-08; identical before 2017-09-08: 4606 equity rows, 317 closed trips, 327 entries identical; trips orig-only 210, here-only 208
+[12-06 02:53:44Z] RUN sf2q-F86-k3-s0 (stage v13)
+[12-06 04:28:05Z] RESULT sf2q-F86-k3-s0 => log_nav_ratio 1.8544 total_return_pct 538.80680853116814 max_drawdown_pct 36.26145506753879 peak_rss_kb=6040572 (wall 5661s)
+[12-06 04:28:05Z] disk free 42G
+[12-06 04:28:06Z] QCHECK PASS sf2q-F86-k3-s0: Fm=none (none), Ef=none; identical whole run (every round trip less position_id, and equity_curve.csv byte-identical); trips orig-only 0, here-only 0
+[12-06 04:28:06Z] EXTRACT sf2q-S3-k3-s0: placed 700 (long 700) placed_Buffer_fallback 0 (0.0%) skipped 9398 | No_structural_stop skips 20601 | cascade 1335 Fridays, long_grade_admitted < 20 on 236, = 0 on 236
+[12-06 04:28:07Z] EXTRACT sf2q-F85-k3-s0: placed 631 (long 631) placed_Buffer_fallback 0 (0.0%) skipped 8120 | No_structural_stop skips 19110 | cascade 1335 Fridays, long_grade_admitted < 20 on 461, = 0 on 236
+[12-06 04:28:07Z] EXTRACT sf2q-F86-k3-s0: placed 571 (long 571) placed_Buffer_fallback 0 (0.0%) skipped 7096 | No_structural_stop skips 17749 | cascade 1335 Fridays, long_grade_admitted < 20 on 639, = 0 on 237
+[12-06 04:28:07Z] PAIR k3 F85 vs S3: trades.csv differ; V6 exit=0
+[12-06 04:28:07Z] LIVE k3 F85: 215 placed long entries differ from S3 (142 S3-only, 73 F85-only; live; PREREG: live when >= 30)
+[12-06 04:28:08Z] PAIR k3 F86 vs S3: trades.csv differ; V6 exit=0
+[12-06 04:28:08Z] LIVE k3 F86: 281 placed long entries differ from S3 (205 S3-only, 76 F86-only; live; PREREG: live when >= 30)
+[12-06 04:28:08Z] PACKPREP k3: build trade_audit_report_bin
+[12-06 04:28:14Z] PACKPREP sf2q-S3-k3-s0: report yes, audit.gz 1 MB
+[12-06 04:28:17Z] PACKPREP sf2q-F85-k3-s0: report yes, audit.gz 1 MB
+[12-06 04:28:19Z] PACKPREP sf2q-F86-k3-s0: report yes, audit.gz 0 MB
