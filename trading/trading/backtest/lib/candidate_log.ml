@@ -240,19 +240,23 @@ let _candidate_of_drop ~(score_parts : score_parts)
     shadow;
   }
 
-let week_of ?(score_parts = no_score_parts) ~date ~alternatives ~drops
-    ~tickets_placed ~long_cash_left_pct ~long_resting_reserved_pct () =
+let _walk_row ~alternative_of
+    (alt : Weinstein_strategy.Audit_recorder.alternative_input) =
+  _candidate_of_alternative (alternative_of alt, alt.candidate.analysis)
+
+let week_of ?(score_parts = no_score_parts) ~alternative_of
+    (e : Weinstein_strategy.Audit_recorder.cascade_event) =
   let candidates =
-    match drops with
-    | [] -> List.map alternatives ~f:_candidate_of_alternative
+    match e.drops with
+    | [] -> List.map e.candidates ~f:(_walk_row ~alternative_of)
     | drops -> List.map drops ~f:(_candidate_of_drop ~score_parts)
   in
   {
-    date;
+    date = e.date;
     candidates;
-    tickets_placed = Some tickets_placed;
-    long_cash_left_pct;
-    long_resting_reserved_pct;
+    tickets_placed = Some e.entered;
+    long_cash_left_pct = e.long_cash_left_pct;
+    long_resting_reserved_pct = e.long_resting_reserved_pct;
   }
 
 let _candidates_path ~scenario_dir =

@@ -79,26 +79,6 @@ let _weeks_advancing_of_stage : Weinstein_types.stage -> int option = function
   | Stage2 { weeks_advancing; _ } -> Some weeks_advancing
   | Stage1 _ | Stage3 _ | Stage4 _ -> None
 
-(** The screener's own [(label, points)] decomposition of a candidate's score
-    under [screening_config]'s weights — the same signal lists the cascade
-    summed into [score] (never re-derived here). [[]] without a config. *)
-let _score_parts (screening_config : Screener.config option) :
-    Candidate_log.score_parts =
- fun ~side ~sector analysis ->
-  match screening_config with
-  | None -> []
-  | Some sc -> (
-      match side with
-      | Trading_base.Types.Long ->
-          Screener.long_score_components
-            ~early_stage2_max_weeks:sc.early_stage2_max_weeks
-            ~weights:sc.weights ~sector analysis
-      | Trading_base.Types.Short ->
-          Screener.short_score_components ~weights:sc.weights ~sector analysis)
-
-let _parts_of_candidate ~score_parts (cand : Screener.scored_candidate) =
-  score_parts ~side:cand.side ~sector:cand.sector cand.analysis
-
 (** Project a near-miss into a {!Trade_audit.alternative_candidate}, sourcing
     the same decision-time features the funded {!_entry_decision_of_event} reads
     from the candidate's [Screener.scored_candidate]. [score_components] is the
@@ -120,7 +100,7 @@ let _alternative_of_event ~score_parts (alt : AR.alternative_input) :
     volume_ratio =
       Option.map analysis.volume ~f:(fun (v : Volume.result) -> v.volume_ratio);
     sector_name = cand.sector.sector_name;
-    score_components = _parts_of_candidate ~score_parts cand;
+    score_components = Score_parts.of_candidate score_parts cand;
   }
 
 (** Translate one {!AR.entry_event} into a {!Trade_audit.entry_decision}. Pure
@@ -156,7 +136,7 @@ let _entry_decision_of_event ~score_parts (e : AR.entry_event) :
     sector_rating = cand.sector.rating;
     cascade_score = cand.score;
     cascade_grade = cand.grade;
-    cascade_score_components = _parts_of_candidate ~score_parts cand;
+    cascade_score_components = Score_parts.of_candidate score_parts cand;
     cascade_rationale = cand.rationale;
     side = cand.side;
     suggested_entry = cand.suggested_entry;
@@ -231,23 +211,16 @@ let _cascade_summary_of_event (e : AR.cascade_event) :
       List.map e.decisions ~f:Trade_audit_enum_hops.weekly_decision_of_event;
   }
 
-(** One cascade event as a [candidates.sexp] week. The near-miss projection is
-    {!_alternative_of_event}, the one [trade_audit.sexp] uses, so the two cannot
-    disagree about a candidate's signals; the G2 rows ride through untranslated
-    ({!Candidate_log.week_of} owns the on-disk mapping and supersede rule). *)
-let _candidate_week_of ~score_parts (e : AR.cascade_event) =
-  let alternative (alt : AR.alternative_input) =
-    (_alternative_of_event ~score_parts alt, alt.candidate.analysis)
-  in
-  Candidate_log.week_of ~score_parts ~date:e.date
-    ~alternatives:(List.map e.candidates ~f:alternative)
-    ~drops:e.drops ~tickets_placed:e.entered
-    ~long_cash_left_pct:e.long_cash_left_pct
-    ~long_resting_reserved_pct:e.long_resting_reserved_pct ()
+(* The near-miss projection is [_alternative_of_event], the one
+   [trade_audit.sexp] uses, so the two artefacts cannot disagree. *)
+let _candidate_week ~score_parts e =
+  Candidate_log.week_of ~score_parts
+    ~alternative_of:(_alternative_of_event ~score_parts)
+    e
 
 let _record_candidate_week ~score_parts ~candidate_log e =
   Option.iter candidate_log ~f:(fun c ->
-      Candidate_log.record c (_candidate_week_of ~score_parts e))
+      Candidate_log.record c (_candidate_week ~score_parts e))
 
 (* Issue #2974: the entry-decision event is the only place the Weinstein
    strategy's installed initial stop surfaces (the simulator's [EntryComplete]
@@ -290,7 +263,7 @@ let _record_reissue ~trade_audit ~stop_log (e : AR.reissue_event) =
 let of_collector ?candidate_log ?stop_log ?screening_config
     ~(trade_audit : Trade_audit.t)
     ~(force_liquidation_log : Force_liquidation_log.t) () : AR.t =
-  let score_parts = _score_parts screening_config in
+  let score_parts = Score_parts.of_config screening_config in
   {
     capture_candidates = Option.is_some candidate_log;
     record_entry =

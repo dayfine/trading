@@ -338,35 +338,33 @@ val weeks_in_window : collector option -> start_date:Date.t -> t
 
 val week_of :
   ?score_parts:score_parts ->
-  date:Date.t ->
-  alternatives:(Trade_audit.alternative_candidate * Stock_analysis.t) list ->
-  drops:Weinstein_strategy.Audit_recorder.cascade_drop list ->
-  tickets_placed:int ->
-  long_cash_left_pct:float option ->
-  long_resting_reserved_pct:float option ->
-  unit ->
+  alternative_of:
+    (Weinstein_strategy.Audit_recorder.alternative_input ->
+    Trade_audit.alternative_candidate) ->
+  Weinstein_strategy.Audit_recorder.cascade_event ->
   week
-(** Assemble one screened Friday's row set.
+(** Assemble one screened Friday's row set from its cascade event.
 
-    [alternatives] are the candidates the {i entry walk} passed over (G1),
-    already projected by the caller (which owns the near-miss projection), each
-    paired with its decision-time analysis; [?score_parts] (default
-    {!no_score_parts}) fills each cascade row's [score_components]; [drops] are
-    the candidates the {i cascade} evaluated (G2), each carrying the phase that
-    dropped it and, on the rows that cleared the cascade, the top-N view
-    ([cascade_drop.top_n]) that becomes [rank] / [walk] / [shadow]. The week's
-    [tickets_placed], [long_cash_left_pct] and [long_resting_reserved_pct] are
-    copied through.
+    The event's [candidates] are the names the {i entry walk} passed over (G1),
+    projected by [alternative_of] (the caller owns the near-miss projection, so
+    this file and [trade_audit.sexp] cannot disagree about a candidate's
+    signals), with [rs_trend] / [resistance_quality] read off each candidate's
+    analysis. Its [drops] are the candidates the {i cascade} evaluated (G2),
+    each carrying the phase that dropped it and, on the rows that cleared the
+    cascade, the top-N view ([cascade_drop.top_n]) that becomes [rank] / [walk]
+    / [shadow]; [?score_parts] (default {!no_score_parts}) fills their
+    [score_components]. The event's [entered] (as [tickets_placed]),
+    [long_cash_left_pct] and [long_resting_reserved_pct] are copied through.
 
     Emitted even when both are empty: a Friday that funded nothing is still a
     screened Friday, and eliding it would make "no week" and "no candidates"
     indistinguishable.
 
-    {b A non-empty [drops] supersedes [alternatives].} The cascade population
+    {b A non-empty [drops] supersedes [candidates].} The cascade population
     already contains the entry walk's top-N as its [Admitted] tail, so emitting
     both would double-count those names under two different outcome
-    vocabularies. [alternatives] remains the sole source when no cascade trace
-    was captured — which is what keeps a G1-only caller working unchanged. *)
+    vocabularies. [candidates] remains the sole source when no cascade trace was
+    captured — which is what keeps a G1-only caller working unchanged. *)
 
 (** {1 Emission} *)
 
