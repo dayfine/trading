@@ -1443,6 +1443,10 @@ module Rs_trend_depth = Rs_trend_depth
     {!Weinstein_strategy_config.config}: build its [config] with
     {!Weinstein_strategy_config.default_config}. See {!Rs_trend_depth}. *)
 
+module Survivor_analysis = Survivor_analysis
+(** The screen's Phase-2 analysis of one survivor, typed at
+    {!Weinstein_strategy_config.config}. See {!Survivor_analysis}. *)
+
 val entry_stop_check :
   config:config ->
   macro:Macro.result option ->

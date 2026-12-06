@@ -11,8 +11,9 @@
     would be clamped back to the old window if nothing grew the history.
 
     This module grows it for RS {b only}: when the floor exceeds
-    [lookback_bars], the screen reads one deeper benchmark view per Friday and
-    one deeper stock view per Phase-2 survivor, and swaps the RS callbacks onto
+    [lookback_bars], the screen's Phase-2 analyzer
+    ({!Survivor_analysis.analyzer}) reads one deeper benchmark view per Friday
+    and one deeper stock view per survivor, and swaps the RS callbacks onto
     them. Stage, volume, breakout and resistance keep the standard window, so an
     [rs_trend_lookback] arm moves the RS label alone. At the default
     ([rs_trend_lookback = None]) no extra view is read and the callbacks are
@@ -23,7 +24,10 @@ val rs_config : config:Weinstein_strategy_config.config -> Rs.config
     [enable_positive_declining = config.enable_rs_positive_declining] and
     [trend_lookback = config.rs_trend_lookback] when set ([None] keeps
     {!Rs.default_config}'s 4). The screen's [Stock_analysis.config] carries this
-    record (via [Weinstein_strategy.stock_analysis_config_for]). *)
+    record (via [Weinstein_strategy.stock_analysis_config_for]).
+
+    @raise Invalid_argument
+      when [config.rs_trend_lookback = Some n] with [n < 1]. *)
 
 val extra_depth : config:Weinstein_strategy_config.config -> int option
 (** [extra_depth ~config] is

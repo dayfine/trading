@@ -133,47 +133,6 @@ let _stock_analysis_config_for ~(config : Weinstein_strategy_config.config) :
         };
     }
 
-(** Stage 4-5 PR-A Phase 2: build the full [Stock_analysis.callbacks] bundle
-    (Stage / Rs / Volume / Resistance) for a survivor and run
-    [Stock_analysis.analyze_with_callbacks]. This is the load-bearing allocation
-    site: prior to PR-A it ran for every loaded symbol; now it runs only for
-    survivors of [_survives_phase1]. The [prior_stage] passed here is the value
-    Phase 1 captured before any [prior_stages] update — matches the pre-PR-A
-    semantics where every per-symbol analysis on a given Friday saw the same
-    "previous Friday" snapshot. *)
-let _full_analysis_of_survivor ~stock_analysis_config ~resistance_lookback_bars
-    ~rs_deep ~bar_reader ~index_view
-    ( ticker,
-      (stock_view : Snapshot_runtime.Snapshot_bar_views.weekly_view),
-      prior_stage,
-      (_stage_result : Stage.result) ) =
-  let as_of_date = stock_view.dates.(stock_view.n - 1) in
-  (* Resistance-history feed: when armed (> 0), fetch a second, deeper weekly
-     view for the resistance/support callbacks only. Survivors-only, so the
-     extra view is fetched for the small Phase-1-surviving fraction. *)
-  let resistance_stock =
-    if resistance_lookback_bars <= 0 then None
-    else
-      Some
-        (Bar_reader.weekly_view_for bar_reader ~symbol:ticker
-           ~n:resistance_lookback_bars ~as_of:as_of_date)
-  in
-  let callbacks =
-    Panel_callbacks.stock_analysis_callbacks_of_weekly_views
-      ?ma_cache:(Bar_reader.ma_cache bar_reader)
-      ?resistance_stock ~stock_symbol:ticker
-      ?weekly_sidetable:
-        (Bar_reader.weekly_sidetable_for bar_reader ~symbol:ticker)
-      ~snapshot_cb:(Bar_reader.snapshot_callbacks bar_reader)
-      ~sketch_warehouse:(Bar_reader.sketch_warehouse bar_reader)
-      ~sidetable_basis:(Bar_reader.sidetable_basis bar_reader)
-      ~config:stock_analysis_config ~stock:stock_view ~benchmark:index_view ()
-    (* B3: RS-only deeper views when [rs_trend_lookback] outgrows the window. *)
-    |> Rs_trend_depth.apply rs_deep ~bar_reader ~symbol:ticker ~as_of:as_of_date
-  in
-  Stock_analysis.analyze_with_callbacks ~config:stock_analysis_config ~ticker
-    ~callbacks ~prior_stage ~as_of_date
-
 (** Win #4: drop symbols from [universe] whose [active_through_for] returns
     [Some d] with [Core.Date.(d < fold_start_date)]. [None] symbols (no
     delisting marker — still trading or unknown) pass through unchanged.
@@ -452,10 +411,8 @@ let screen_universe ?active_through_for ?fold_start_date ?membership_at
   let stock_analysis_config = _stock_analysis_config_for ~config in
   (* Bind Phase-2 closure outside the pipeline (depth-5 ceiling). *)
   let analyze =
-    _full_analysis_of_survivor ~stock_analysis_config
-      ~resistance_lookback_bars:config.resistance_lookback_bars
-      ~rs_deep:(Rs_trend_depth.prepare ~config ~bar_reader ~as_of:current_date)
-      ~bar_reader ~index_view
+    Survivor_analysis.analyzer ~config ~stock_analysis_config ~bar_reader
+      ~index_view ~current_date
   in
   let stocks =
     classified |> List.filter ~f:_phase1_of

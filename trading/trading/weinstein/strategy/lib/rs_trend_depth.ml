@@ -1,11 +1,17 @@
 open Core
 
+(* A lookback below 1 would index past the RS history ([n < 0]) or never see a
+   crossover ([0]); reject it as a spec error. *)
+let _trend_lookback = function
+  | None -> Rs.default_config.trend_lookback
+  | Some n when n < 1 ->
+      invalid_argf "rs_trend_lookback must be >= 1, got %d" n ()
+  | Some n -> n
+
 let rs_config ~(config : Weinstein_strategy_config.config) : Rs.config =
   {
     Rs.default_config with
-    trend_lookback =
-      Option.value config.rs_trend_lookback
-        ~default:Rs.default_config.trend_lookback;
+    trend_lookback = _trend_lookback config.rs_trend_lookback;
     enable_positive_declining = config.enable_rs_positive_declining;
   }
 

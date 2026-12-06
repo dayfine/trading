@@ -3,12 +3,11 @@
     history the screen reads grows with it so the label is computed over the
     requested span rather than clamped back to the standard window.
 
-    Runs through the panel path the screen uses ([Bar_reader.weekly_view_for] ->
-    {!Panel_callbacks.stock_analysis_callbacks_of_weekly_views} ->
-    {!Rs_trend_depth.apply} -> {!Stock_analysis.analyze_with_callbacks}), with
-    the [Stock_analysis.config] taken from
+    Runs the screen's own Phase-2 analyzer ({!Survivor_analysis.analyzer}, the
+    function [screen_universe] binds per Friday), with the
+    [Stock_analysis.config] taken from
     {!Weinstein_strategy.stock_analysis_config_for}, so both the config thread
-    and the depth are under test. *)
+    and the depth wiring are under test. *)
 
 open OUnit2
 open Core
@@ -75,35 +74,31 @@ let _depth_config rs_trend_lookback =
     Weinstein_strategy_config.rs_trend_lookback;
   }
 
-(* The screen's Phase-2 RS label for "LATE" at [rs_trend_lookback = lookback]. [deepen] = false
-   skips {!Rs_trend_depth.apply}, reproducing a screen that threads the
-   lookback but reads only the standard [lookback_bars] window. *)
-let _trend ?(deepen = true) lookback =
+(* The screen's own Phase-2 analysis of "LATE" ({!Survivor_analysis.analyzer},
+   the function [screen_universe] binds), with the screen's
+   [Stock_analysis.config] at [rs_trend_lookback = lookback]. [~clamp:true]
+   hands the analyzer the default config instead, reproducing a screen that
+   threads the lookback into the classifier but never reads the deeper history:
+   it fails the pin below exactly as dropping [Rs_trend_depth.prepare] or
+   [Rs_trend_depth.apply] from the analyzer would. *)
+let _analysis ?(clamp = false) lookback =
   let config = _config lookback in
   let reader = _reader () in
   let view_for s =
     Bar_reader.weekly_view_for reader ~symbol:s ~n:config.lookback_bars
       ~as_of:_as_of
   in
-  let analysis_config = Weinstein_strategy.stock_analysis_config_for ~config in
-  let standard =
-    Panel_callbacks.stock_analysis_callbacks_of_weekly_views
-      ~config:analysis_config ~stock:(view_for "LATE")
-      ~benchmark:(view_for _index_symbol) ()
+  let analyze =
+    Survivor_analysis.analyzer
+      ~config:(_depth_config (if clamp then None else lookback))
+      ~stock_analysis_config:
+        (Weinstein_strategy.stock_analysis_config_for ~config)
+      ~bar_reader:reader ~index_view:(view_for _index_symbol)
+      ~current_date:_as_of
   in
-  let callbacks =
-    if deepen then
-      Rs_trend_depth.apply
-        (Rs_trend_depth.prepare ~config:(_depth_config lookback)
-           ~bar_reader:reader ~as_of:_as_of)
-        ~bar_reader:reader ~symbol:"LATE" ~as_of:_as_of standard
-    else standard
-  in
-  let analysis =
-    Stock_analysis.analyze_with_callbacks ~config:analysis_config ~ticker:"LATE"
-      ~callbacks ~prior_stage:None ~as_of_date:_as_of
-  in
-  Option.map analysis.Stock_analysis.rs ~f:(fun r -> r.Rs.trend)
+  analyze ("LATE", view_for "LATE", None, ())
+
+let _trend (a : Stock_analysis.t) = Option.map a.rs ~f:(fun r -> r.Rs.trend)
 
 (* [None] keeps {!Rs.default_config} (lookback 4, positive-declining off), and
    [Some 13] reaches the classifier's [trend_lookback] through the production
@@ -130,17 +125,43 @@ let test_extra_depth_grows_with_lookback _ =
          Rs_trend_depth.extra_depth ~config:(_depth_config l)))
     (equal_to [ None; None; None; Some 60; Some _n_bars ])
 
-(* The pin that fails if the history is clamped. [Some 13] with the deeper view
-   classifies on the entry 13 back ([Bullish_crossover]); the same config read
-   over the standard window alone clamps to a 4-entry span and reports
-   [Positive_rising], which is also what the default lookback reports. *)
+(* The pin that fails if the history is clamped, through the screen's own
+   analyzer. [Some 13] classifies on the entry 13 back ([Bullish_crossover]);
+   the same lookback without the deeper history clamps to a 4-entry span and
+   reports [Positive_rising], which is also what the default lookback reports.
+   Deleting the [prepare] or [apply] step from {!Survivor_analysis} turns the
+   first element into [Positive_rising]. *)
 let test_lookback_13_classifies_on_the_13_back_entry _ =
   assert_that
-    (_trend (Some _lookback), _trend ~deepen:false (Some _lookback), _trend None)
+    (List.map ~f:_trend
+       [
+         _analysis (Some _lookback);
+         _analysis ~clamp:true (Some _lookback);
+         _analysis None;
+       ])
     (equal_to
-       ( Some Weinstein_types.Bullish_crossover,
-         Some Weinstein_types.Positive_rising,
-         Some Weinstein_types.Positive_rising ))
+       [
+         Some Weinstein_types.Bullish_crossover;
+         Some Weinstein_types.Positive_rising;
+         Some Weinstein_types.Positive_rising;
+       ])
+
+(* The deeper history moves the RS label only: the stage and the newest
+   normalized RS (an SMA-52 read at the newest bar) are the same as at the
+   default lookback. *)
+let test_deeper_rs_leaves_other_reads_unchanged _ =
+  let reads (a : Stock_analysis.t) =
+    (a.stage.stage, Option.map a.rs ~f:(fun r -> r.Rs.current_normalized))
+  in
+  assert_that
+    (reads (_analysis (Some _lookback)))
+    (equal_to (reads (_analysis None)))
+
+(* A lookback below 1 is a spec error, not a silent mis-label. *)
+let test_lookback_below_one_rejected _ =
+  assert_raises (Invalid_argument "rs_trend_lookback must be >= 1, got 0")
+    (fun () ->
+      Weinstein_strategy.stock_analysis_config_for ~config:(_config (Some 0)))
 
 (* The default config reads no extra view: [prepare] is [None]. *)
 let test_default_prepares_nothing _ =
@@ -160,6 +181,10 @@ let suite =
          >:: test_lookback_13_classifies_on_the_13_back_entry;
          "default config prepares no extra view"
          >:: test_default_prepares_nothing;
+         "deeper RS leaves stage and current RS unchanged"
+         >:: test_deeper_rs_leaves_other_reads_unchanged;
+         "rs_trend_lookback below 1 is rejected"
+         >:: test_lookback_below_one_rejected;
        ]
 
 let () = run_test_tt_main suite

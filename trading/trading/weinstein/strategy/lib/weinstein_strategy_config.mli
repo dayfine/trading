@@ -2203,18 +2203,21 @@ type config = {
           entries back ({!Rs.config.trend_lookback}). [None] (default) keeps
           {!Rs.default_config}'s [4] — bit-identical to before the field
           existed. Threaded by {!Rs_trend_depth.rs_config} (called from
-          [Weinstein_strategy_screening._rs_config_for]); pinned end-to-end by
-          [test_rs_trend_lookback.ml].
+          [Weinstein_strategy_screening._rs_config_for]).
+          [test_rs_trend_lookback.ml] runs the screen's own Phase-2 analyzer
+          ({!Survivor_analysis.analyzer}) on a late-crossing fixture: [Some 13]
+          labels it [Bullish_crossover], the default [Positive_rising]. Values
+          below [1] raise [Invalid_argument].
 
           {b History grows with it.} The label needs
           {!Rs.min_aligned_bars_for_trend} weekly bars ([rs_ma_period + N]), and
           an under-sized view clamps silently to a shorter span. When that floor
-          exceeds [lookback_bars], the screen reads a deeper stock and benchmark
-          view for RS only ({!Rs_trend_depth}); stage, volume, breakout and
-          resistance keep the [lookback_bars] window, so the knob moves the RS
-          label alone. The same lookback also defines the crossover (a zone
-          change across the span), so a longer window can label more names
-          [Bullish_crossover] (plan E1's stated confound).
+          exceeds [lookback_bars], the screen's Phase-2 analyzer reads a deeper
+          stock and benchmark view for RS only ({!Rs_trend_depth}); stage,
+          volume, breakout and resistance keep the [lookback_bars] window, so
+          the knob moves the RS label alone. The same lookback also defines the
+          crossover (a zone change across the span), so a longer window can
+          label more names [Bullish_crossover] (plan E1's stated confound).
 
           {b Scope.} The weekly-report path
           ([Report_analysis_config.of_strategy_config]) inherits the lookback
