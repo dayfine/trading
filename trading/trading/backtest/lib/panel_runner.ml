@@ -337,7 +337,8 @@ let _bind_step_hook ~(r : _recorders) setup =
         ~force_liquidation_log:r.force_liquidation_log)
 
 let _create_recorders ?candidate_log
-    ?(restored : Backtest_checkpoint.state option) () : _recorders =
+    ?(restored : Backtest_checkpoint.state option) ~screening_config () :
+    _recorders =
   let stop_log, trade_audit, force_liquidation_log =
     match restored with
     | None ->
@@ -351,8 +352,8 @@ let _create_recorders ?candidate_log
   in
   let stale_hold_log = Trading_simulation.Stale_hold.Log.create () in
   let audit_recorder =
-    Trade_audit_recorder.of_collector ?candidate_log ~stop_log ~trade_audit
-      ~force_liquidation_log ()
+    Trade_audit_recorder.of_collector ?candidate_log ~stop_log ~screening_config
+      ~trade_audit ~force_liquidation_log ()
   in
   {
     stop_log;
@@ -433,7 +434,10 @@ let _checkpointing (input : input) ~checkpoint ~strategy_choice ~window ~costs
       ~manifest ~candidate_log
   in
   let restored = Option.map resumed ~f:snd in
-  let r = _create_recorders ?candidate_log ?restored () in
+  let r =
+    _create_recorders ?candidate_log ?restored
+      ~screening_config:input.config.screening_config ()
+  in
   let strategy_state, on_friday =
     Panel_checkpoint.hooks ~resumed:restored ~checkpoint ~strategy_choice
       ~config:input.config ~window ~costs ~manifest ~stop_log:r.stop_log

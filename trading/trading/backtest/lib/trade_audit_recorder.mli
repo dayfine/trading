@@ -10,6 +10,7 @@
 val of_collector :
   ?candidate_log:Candidate_log.collector ->
   ?stop_log:Stop_log.t ->
+  ?screening_config:Screener.config ->
   trade_audit:Trade_audit.t ->
   force_liquidation_log:Force_liquidation_log.t ->
   unit ->
@@ -38,6 +39,16 @@ val of_collector :
     pre-#2490 recorder. The candidate weeks accumulate in their own collector
     rather than on [Trade_audit.t], so [trade_audit.sexp]'s on-disk shape does
     not move.
+
+    [?screening_config] (scoring-axes plan, E0) is the run's screener config,
+    read only for its scoring weights and [early_stage2_max_weeks]. When given,
+    every candidate's score is broken into its parts with
+    {!Screener.long_score_components} / {!Screener.short_score_components} — the
+    same signal lists the cascade summed, so the parts sum to the row's score —
+    and written to [entry_decision.cascade_score_components],
+    [alternative_candidate.score_components] and, under capture, each
+    {!Candidate_log.signals.score_components}. When absent all three stay [[]].
+    Logging only: nothing the strategy reads changes.
 
     [?stop_log] (issue #2974) routes the two stop facts only the strategy knows
     into the per-trade stop log: [record_entry] additionally books the event's

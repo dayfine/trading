@@ -367,6 +367,57 @@ let test_capture_run_shadows_cut_names _ =
         && Option.value_map c.rank ~default:false ~f:(fun r -> r >= 2)))
     (gt (module Int_ord) 0)
 
+(* ------------------------------------------------------------------ *)
+(* Score parts (scoring-axes plan B1 / E0)                              *)
+(* ------------------------------------------------------------------ *)
+
+let _parts_sum parts = List.sum (module Int) parts ~f:snd
+
+(** E0's liveness check, through the real runner: every row that cleared the
+    cascade ([Admitted] / [Dropped_at_top_n]) carries non-empty score parts that
+    sum to its score — so [Panel_runner] hands the recorder the run's scoring
+    config. The capture run is the one the no-trade-change pin above compares,
+    so the parts move no trade. *)
+let test_capture_rows_carry_score_parts _ =
+  let _, weeks = _written_run ~capture:true in
+  let cleared =
+    List.concat_map weeks ~f:(fun (w : Candidate_log.week) -> w.candidates)
+    |> List.filter ~f:(fun (c : Candidate_log.candidate) ->
+        match c.outcome with
+        | Admitted | Dropped_at_top_n -> true
+        | Dropped_at_macro | Dropped_at_breakout | Dropped_at_sector
+        | Dropped_at_rs | Dropped_at_grade ->
+            false)
+  in
+  assert_that cleared
+    (all_of
+       [
+         field List.length (gt (module Int_ord) 0);
+         each
+           (field
+              (fun (c : Candidate_log.candidate) ->
+                ( List.is_empty c.signals.score_components,
+                  _parts_sum c.signals.score_components = c.signals.score ))
+              (equal_to (false, true)));
+       ])
+
+(** The funded rows of [trade_audit.sexp] carry their score parts too, summing
+    to [cascade_score] — filled on a default run, with no capture flag. *)
+let test_audit_entries_carry_score_parts _ =
+  let result = _run_scenario () in
+  assert_that result.audit
+    (all_of
+       [
+         field List.length (gt (module Int_ord) 0);
+         each
+           (field
+              (fun (r : Backtest.Trade_audit.audit_record) ->
+                ( List.is_empty r.entry.cascade_score_components,
+                  _parts_sum r.entry.cascade_score_components
+                  = r.entry.cascade_score ))
+              (equal_to (false, true)));
+       ])
+
 let suite =
   "Trade_audit_capture"
   >::: [
@@ -397,6 +448,10 @@ let suite =
          >:: test_capture_run_carries_the_top_n_view;
          "top-N view: the capture run shadows cut names"
          >:: test_capture_run_shadows_cut_names;
+         "score parts: capture rows carry them"
+         >:: test_capture_rows_carry_score_parts;
+         "score parts: audit entries carry them"
+         >:: test_audit_entries_carry_score_parts;
        ]
 
 let () = run_test_tt_main suite
