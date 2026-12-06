@@ -30,6 +30,7 @@
   test_macro_inputs
   test_panel_callbacks
   test_rs_trend_live
+  test_rs_trend_lookback
   test_reserve_resting_ticket_cash
   test_share_class_gate
   test_adv_participation

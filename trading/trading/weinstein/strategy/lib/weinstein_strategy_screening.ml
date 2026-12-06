@@ -67,13 +67,9 @@ let _classify_stage_for_screening ~config ~bar_reader ~prior_stages
     Some (ticker, stock_view, prior_stage, stage_result)
 
 (** The screen pass's [Rs.config]: {!Rs.default_config} plus
-    [Weinstein_strategy_config.enable_rs_positive_declining] (default [false] ⇒
-    byte-identical). Top-level to keep the caller's literal one level deep. *)
-let _rs_config_for ~(config : Weinstein_strategy_config.config) : Rs.config =
-  {
-    Rs.default_config with
-    enable_positive_declining = config.enable_rs_positive_declining;
-  }
+    [enable_rs_positive_declining] and [rs_trend_lookback] (both default off ⇒
+    byte-identical). See {!Rs_trend_depth.rs_config}. *)
+let _rs_config_for = Rs_trend_depth.rs_config
 
 (** Build the per-screen-pass [Stock_analysis.config]. Differs from
     {!Stock_analysis.default_config} only by (a) toggling the continuation
@@ -146,7 +142,7 @@ let _stock_analysis_config_for ~(config : Weinstein_strategy_config.config) :
     semantics where every per-symbol analysis on a given Friday saw the same
     "previous Friday" snapshot. *)
 let _full_analysis_of_survivor ~stock_analysis_config ~resistance_lookback_bars
-    ~bar_reader ~index_view
+    ~rs_deep ~bar_reader ~index_view
     ( ticker,
       (stock_view : Snapshot_runtime.Snapshot_bar_views.weekly_view),
       prior_stage,
@@ -172,6 +168,8 @@ let _full_analysis_of_survivor ~stock_analysis_config ~resistance_lookback_bars
       ~sketch_warehouse:(Bar_reader.sketch_warehouse bar_reader)
       ~sidetable_basis:(Bar_reader.sidetable_basis bar_reader)
       ~config:stock_analysis_config ~stock:stock_view ~benchmark:index_view ()
+    (* B3: RS-only deeper views when [rs_trend_lookback] outgrows the window. *)
+    |> Rs_trend_depth.apply rs_deep ~bar_reader ~symbol:ticker ~as_of:as_of_date
   in
   Stock_analysis.analyze_with_callbacks ~config:stock_analysis_config ~ticker
     ~callbacks ~prior_stage ~as_of_date
@@ -455,8 +453,9 @@ let screen_universe ?active_through_for ?fold_start_date ?membership_at
   (* Bind Phase-2 closure outside the pipeline (depth-5 ceiling). *)
   let analyze =
     _full_analysis_of_survivor ~stock_analysis_config
-      ~resistance_lookback_bars:config.resistance_lookback_bars ~bar_reader
-      ~index_view
+      ~resistance_lookback_bars:config.resistance_lookback_bars
+      ~rs_deep:(Rs_trend_depth.prepare ~config ~bar_reader ~as_of:current_date)
+      ~bar_reader ~index_view
   in
   let stocks =
     classified |> List.filter ~f:_phase1_of

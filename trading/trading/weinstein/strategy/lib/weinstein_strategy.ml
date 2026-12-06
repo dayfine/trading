@@ -38,6 +38,7 @@ module Breadth_bars = Breadth_bars
 module Breadth_series_cache = Breadth_series_cache
 module Macro_inputs = Macro_inputs
 module Panel_callbacks = Panel_callbacks
+module Rs_trend_depth = Rs_trend_depth
 module Resistance_sketch_reader = Resistance_sketch_reader
 module Weekly_sidetable_reader = Weekly_sidetable_reader
 module Weekly_ma_cache = Weekly_ma_cache

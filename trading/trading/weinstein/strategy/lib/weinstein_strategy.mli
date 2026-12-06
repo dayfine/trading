@@ -1265,6 +1265,13 @@ type config = {
           [test_rs_trend_live.positive_declining_needs_the_flag], which sets
           {i this} field rather than [Rs.config]'s. See
           [Weinstein_strategy_config.enable_rs_positive_declining]. *)
+  rs_trend_lookback : int option; [@sexp.default None]
+      (** B3: the RS trend lookback in weekly RS-history entries. [None] keeps
+          {!Rs.default_config}'s [4] (bit-identical, R1); [Some n] threads [n]
+          into [Rs.config.trend_lookback] and, when [rs_ma_period + n] exceeds
+          [lookback_bars], reads deeper stock and benchmark views for RS only
+          ({!Rs_trend_depth}). See
+          [Weinstein_strategy_config.rs_trend_lookback]. *)
   entry_max_bar_age_days : int; [@sexp.default 0]
       (** #2672 guard 1 of 3: when [> 0], drops an entry candidate whose most
           recent daily bar is more than this many calendar days before the
@@ -1430,6 +1437,28 @@ val stock_analysis_config_for : config:config -> Stock_analysis.config
     Public for testability — lets unit tests pin the R2-searchability threading
     (default-off bit-identity + the [520] override landing on
     [resistance.min_history_bars]) without instrumenting the screener loop. *)
+
+(** {!Rs_trend_depth} typed at this module's re-declared {!config}: the RS trend
+    lookback's extra history (B3). Public for testability. *)
+module Rs_trend_depth : sig
+  type t = Rs_trend_depth.t
+
+  val extra_depth : config:config -> int option
+  (** See {!Rs_trend_depth.extra_depth}. *)
+
+  val prepare :
+    config:config -> bar_reader:Bar_reader.t -> as_of:Core.Date.t -> t option
+  (** See {!Rs_trend_depth.prepare}. *)
+
+  val apply :
+    t option ->
+    bar_reader:Bar_reader.t ->
+    symbol:string ->
+    as_of:Core.Date.t ->
+    Stock_analysis.callbacks ->
+    Stock_analysis.callbacks
+  (** See {!Rs_trend_depth.apply}. *)
+end
 
 val entry_stop_check :
   config:config ->

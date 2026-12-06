@@ -153,6 +153,7 @@ type config = {
   stop_width_size_down_max_pct : float; [@sexp.default 0.0]  (** See [.mli]. *)
   volume_confirm_at_fill : bool; [@sexp.default false]  (** See [.mli]. *)
   enable_rs_positive_declining : bool; [@sexp.default false]  (** See [.mli]. *)
+  rs_trend_lookback : int option; [@sexp.default None]  (** See [.mli]. *)
   entry_max_bar_age_days : int; [@sexp.default 0]  (** See [.mli]. *)
   stale_exit_without_prior_bar : bool; [@sexp.default false]  (** See [.mli]. *)
   entry_ticket_macro_suspend : Entry_ticket_suspend_mode.t;
@@ -168,7 +169,6 @@ type config = {
 }
 [@@deriving sexp]
 
-(* Top-level: keeps [default_config] a flat literal. *)
 let _default_indices index_symbol = { primary = index_symbol; global = [] }
 
 (* Keeps the [screening_config] field line identical to its pre-#3666 text, so
@@ -282,6 +282,7 @@ let default_config ~universe ~index_symbol =
     stop_width_size_down_max_pct = 0.0;
     volume_confirm_at_fill = false;
     enable_rs_positive_declining = false;
+    rs_trend_lookback = None;
     entry_max_bar_age_days = 0;
     stale_exit_without_prior_bar = false;
     entry_ticket_macro_suspend = Entry_ticket_suspend_mode.Off;

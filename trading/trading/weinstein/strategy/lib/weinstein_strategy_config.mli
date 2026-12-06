@@ -2197,6 +2197,35 @@ type config = {
           [((flag enable_rs_positive_declining) (values (true false)))]. R3: no
           default flip without a ledger ACCEPT plus a confirmation grid — this
           PR claims no performance result whatsoever. *)
+  rs_trend_lookback : int option; [@sexp.default None]
+      (** RS trend lookback, in weekly RS-history entries: the classifier labels
+          the trend by comparing the newest normalized RS with the one this many
+          entries back ({!Rs.config.trend_lookback}). [None] (default) keeps
+          {!Rs.default_config}'s [4] — bit-identical to before the field
+          existed. Threaded by {!Rs_trend_depth.rs_config} (called from
+          [Weinstein_strategy_screening._rs_config_for]); pinned end-to-end by
+          [test_rs_trend_lookback.ml].
+
+          {b History grows with it.} The label needs
+          {!Rs.min_aligned_bars_for_trend} weekly bars ([rs_ma_period + N]), and
+          an under-sized view clamps silently to a shorter span. When that floor
+          exceeds [lookback_bars], the screen reads a deeper stock and benchmark
+          view for RS only ({!Rs_trend_depth}); stage, volume, breakout and
+          resistance keep the [lookback_bars] window, so the knob moves the RS
+          label alone. The same lookback also defines the crossover (a zone
+          change across the span), so a longer window can label more names
+          [Bullish_crossover] (plan E1's stated confound).
+
+          {b Scope.} The weekly-report path
+          ([Report_analysis_config.of_strategy_config]) inherits the lookback
+          but reads its own [lookback_bars]-deep view, so there a lookback above
+          4 clamps; sector RS uses [Sector.default_config] and is unaffected.
+
+          Plan: [dev/plans/scoring-axes-2026-12-06.md] B3 / E1 arms RL8, RL13.
+          Book licence: §4.4 reads RS direction but gives no lookback for
+          "trending", so this is a numeric-threshold dial (spine item 7
+          untouched). Default-off per [dev/rules/experiment-flag-discipline.md];
+          overlay: [((rs_trend_lookback (8)))]. *)
   entry_max_bar_age_days : int; [@sexp.default 0]
       (** {b #2672 guard 1 of 3 — entry recency.} When [> 0], an entry candidate
           whose most recent {b daily} bar is dated more than this many calendar
