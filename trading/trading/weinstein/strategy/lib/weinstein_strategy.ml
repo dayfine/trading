@@ -38,6 +38,8 @@ module Breadth_bars = Breadth_bars
 module Breadth_series_cache = Breadth_series_cache
 module Macro_inputs = Macro_inputs
 module Panel_callbacks = Panel_callbacks
+module Rs_trend_depth = Rs_trend_depth
+module Survivor_analysis = Survivor_analysis
 module Resistance_sketch_reader = Resistance_sketch_reader
 module Weekly_sidetable_reader = Weekly_sidetable_reader
 module Weekly_ma_cache = Weekly_ma_cache
@@ -124,11 +126,6 @@ let _handle_stop_out_transition ~last_stop_out_dates ~positions ~current_date
           Hashtbl.set last_stop_out_dates ~key:symbol ~data:current_date
       | None -> ())
   | _ -> ()
-
-(* Stamp the cooldown table for one position-id, no-op when the position has
-   already been pruned. Extracted from [_record_force_exit] so the nested
-   match against [_symbol_of_position_id] doesn't push depth past the linter's
-   max-5 ceiling. *)
 
 (** Record stage3 / laggard force-exit dates into [last_stop_out_dates] when the
     corresponding reentry cooldown knob is enabled. Re-uses the existing
