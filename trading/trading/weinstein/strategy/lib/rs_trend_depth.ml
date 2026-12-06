@@ -18,14 +18,17 @@ type t = {
   benchmark : Snapshot_runtime.Snapshot_bar_views.weekly_view;
 }
 
-let prepare ~(config : Weinstein_strategy_config.config) ~bar_reader ~as_of =
-  Option.map (extra_depth ~config) ~f:(fun depth ->
-      {
-        depth;
-        benchmark =
-          Bar_reader.weekly_view_for bar_reader ~symbol:config.indices.primary
-            ~n:depth ~as_of;
-      })
+(* The deeper context at [depth]: the primary index's weekly view. *)
+let _at_depth ~(config : Weinstein_strategy_config.config) ~bar_reader ~as_of
+    depth =
+  let symbol = config.indices.primary in
+  let benchmark =
+    Bar_reader.weekly_view_for bar_reader ~symbol ~n:depth ~as_of
+  in
+  { depth; benchmark }
+
+let prepare ~config ~bar_reader ~as_of =
+  Option.map (extra_depth ~config) ~f:(_at_depth ~config ~bar_reader ~as_of)
 
 let apply deep ~bar_reader ~symbol ~as_of (callbacks : Stock_analysis.callbacks)
     =

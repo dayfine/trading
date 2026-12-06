@@ -65,10 +65,21 @@ let _config rs_trend_lookback =
     rs_trend_lookback;
   }
 
-(* The screen's Phase-2 RS label for "LATE" under [config]. [deepen] = false
+(* The same config typed at {!Weinstein_strategy_config.config}, which is what
+   {!Rs_trend_depth} takes. *)
+let _depth_config rs_trend_lookback =
+  {
+    (Weinstein_strategy_config.default_config ~universe:[ "LATE" ]
+       ~index_symbol:_index_symbol)
+    with
+    Weinstein_strategy_config.rs_trend_lookback;
+  }
+
+(* The screen's Phase-2 RS label for "LATE" at [rs_trend_lookback = lookback]. [deepen] = false
    skips {!Rs_trend_depth.apply}, reproducing a screen that threads the
    lookback but reads only the standard [lookback_bars] window. *)
-let _trend ?(deepen = true) config =
+let _trend ?(deepen = true) lookback =
+  let config = _config lookback in
   let reader = _reader () in
   let view_for s =
     Bar_reader.weekly_view_for reader ~symbol:s ~n:config.lookback_bars
@@ -83,7 +94,8 @@ let _trend ?(deepen = true) config =
   let callbacks =
     if deepen then
       Rs_trend_depth.apply
-        (Rs_trend_depth.prepare ~config ~bar_reader:reader ~as_of:_as_of)
+        (Rs_trend_depth.prepare ~config:(_depth_config lookback)
+           ~bar_reader:reader ~as_of:_as_of)
         ~bar_reader:reader ~symbol:"LATE" ~as_of:_as_of standard
     else standard
   in
@@ -115,7 +127,7 @@ let test_config_threads_lookback _ =
 let test_extra_depth_grows_with_lookback _ =
   assert_that
     (List.map [ None; Some 2; Some 4; Some 8; Some _lookback ] ~f:(fun l ->
-         Rs_trend_depth.extra_depth ~config:(_config l)))
+         Rs_trend_depth.extra_depth ~config:(_depth_config l)))
     (equal_to [ None; None; None; Some 60; Some _n_bars ])
 
 (* The pin that fails if the history is clamped. [Some 13] with the deeper view
@@ -124,9 +136,7 @@ let test_extra_depth_grows_with_lookback _ =
    [Positive_rising], which is also what the default lookback reports. *)
 let test_lookback_13_classifies_on_the_13_back_entry _ =
   assert_that
-    ( _trend (_config (Some _lookback)),
-      _trend ~deepen:false (_config (Some _lookback)),
-      _trend (_config None) )
+    (_trend (Some _lookback), _trend ~deepen:false (Some _lookback), _trend None)
     (equal_to
        ( Some Weinstein_types.Bullish_crossover,
          Some Weinstein_types.Positive_rising,
@@ -135,8 +145,8 @@ let test_lookback_13_classifies_on_the_13_back_entry _ =
 (* The default config reads no extra view: [prepare] is [None]. *)
 let test_default_prepares_nothing _ =
   assert_that
-    (Rs_trend_depth.prepare ~config:(_config None) ~bar_reader:(_reader ())
-       ~as_of:_as_of)
+    (Rs_trend_depth.prepare ~config:(_depth_config None)
+       ~bar_reader:(_reader ()) ~as_of:_as_of)
     is_none
 
 let suite =

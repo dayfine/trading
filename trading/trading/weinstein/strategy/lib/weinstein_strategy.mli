@@ -1438,27 +1438,10 @@ val stock_analysis_config_for : config:config -> Stock_analysis.config
     (default-off bit-identity + the [520] override landing on
     [resistance.min_history_bars]) without instrumenting the screener loop. *)
 
-(** {!Rs_trend_depth} typed at this module's re-declared {!config}: the RS trend
-    lookback's extra history (B3). Public for testability. *)
-module Rs_trend_depth : sig
-  type t = Rs_trend_depth.t
-
-  val extra_depth : config:config -> int option
-  (** See {!Rs_trend_depth.extra_depth}. *)
-
-  val prepare :
-    config:config -> bar_reader:Bar_reader.t -> as_of:Core.Date.t -> t option
-  (** See {!Rs_trend_depth.prepare}. *)
-
-  val apply :
-    t option ->
-    bar_reader:Bar_reader.t ->
-    symbol:string ->
-    as_of:Core.Date.t ->
-    Stock_analysis.callbacks ->
-    Stock_analysis.callbacks
-  (** See {!Rs_trend_depth.apply}. *)
-end
+module Rs_trend_depth = Rs_trend_depth
+(** RS trend lookback and its RS-only deeper views (B3). Typed at
+    {!Weinstein_strategy_config.config}: build its [config] with
+    {!Weinstein_strategy_config.default_config}. See {!Rs_trend_depth}. *)
 
 val entry_stop_check :
   config:config ->

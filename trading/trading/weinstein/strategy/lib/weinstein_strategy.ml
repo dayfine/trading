@@ -126,11 +126,6 @@ let _handle_stop_out_transition ~last_stop_out_dates ~positions ~current_date
       | None -> ())
   | _ -> ()
 
-(* Stamp the cooldown table for one position-id, no-op when the position has
-   already been pruned. Extracted from [_record_force_exit] so the nested
-   match against [_symbol_of_position_id] doesn't push depth past the linter's
-   max-5 ceiling. *)
-
 (** Record stage3 / laggard force-exit dates into [last_stop_out_dates] when the
     corresponding reentry cooldown knob is enabled. Re-uses the existing
     [Screener.screen_with_cooldown] gate (which keys on [last_stop_out_dates])
