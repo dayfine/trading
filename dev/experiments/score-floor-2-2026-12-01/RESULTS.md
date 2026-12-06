@@ -3,25 +3,29 @@ The long per-cell tables (`entries.tsv`, `cascade.tsv`, `macro_trend.sexp`) are 
 `qc-results`. Price-bearing files and the F-arm review packs are in the private results repo at the same path (commit a5940ff).
 S3's `trades.csv` is byte-identical to the first score-floor run's S3 and to udr-S3 on every seed. S3's review pack is
 therefore the first run's (results repo 106d2bf, `dev/experiments/score-floor-2026-12-01/review-pack/S3/site/`).
-**Result: HARM for F85, F90 and F91; INCONCLUSIVE for F86.**
+**Result: HARM for F85, F90 and F91; INCONCLUSIVE for F86.** F85 and F86 use the BASFY rerun cells for k3/k4 (§1.9);
+F90 and F91 stand on the original cells (rerun PREREG, "Arms not rerun").
 | arm (score floor) | Δ = ln(F/S3), k0 to k4 | median Δ | final NAV vs S3 (range) | CAGR given up (range) | seeds above S3 |
 |---|---|---|---|---|---|
-| F85 (≥ 85) | −0.437, −0.593, −0.383, −0.281, −0.478 | **−0.437** | 0.65× (0.55–0.75×) | 1.8 pp (1.1–2.4) | 0/5 |
-| F86 (≥ 86) | −0.360, −0.203, −0.147, +0.003, −0.128 | **−0.147** | 0.86× (0.70–1.00×) | 0.6 pp (−0.01 to 1.49) | 1/5 (k3, level) |
+| F85 (≥ 85) | −0.437, −0.593, −0.383, −0.291, −0.424 | **−0.424** | 0.65× (0.55–0.75×) | 1.7 pp (1.2–2.4) | 0/5 |
+| F86 (≥ 86) | −0.360, −0.203, −0.147, −0.041, −0.191 | **−0.191** | 0.83× (0.70–0.96×) | 0.8 pp (0.2–1.5) | 0/5 |
 | F90 (≥ 90) | −0.617, −0.437, −0.477, −0.242, −0.409 | **−0.437** | 0.65× (0.54–0.78×) | 1.8 pp (1.0–2.6) | 0/5 |
 | F91 (≥ 91) | −0.898, −0.566, −0.531, −0.218, −0.354 | **−0.531** | 0.59× (0.41–0.80×) | 2.1 pp (0.9–3.7) | 0/5 |
-- **F86's median clears neither row.** HARM needs ≤ −0.20 and PASS needs ≥ +0.20.
-- **The curve, description only** (with the first run's arms). Median Δ at floors 85 / 86 / 90 / 91 / 95 / 96 is −0.437 /
-  −0.147 / −0.437 / −0.531 / −0.497 / −1.024. Of the 30 same-seed pairs at the six tested floors, one is above S3, by 0.003
-  log.
+- **F86's median clears neither row.** HARM needs ≤ −0.20 with ≥ 4/5 negative: F86 is 5/5 negative, but its median,
+  −0.191, is 0.009 log above the line. PASS needs ≥ +0.20.
+- **Superseded k3/k4 values** (original cells, whose S3 carries the BASFY bad print, §7 D1): F85 −0.281 / −0.478 (median
+  −0.437); F86 +0.003 / −0.128 (median −0.147, 1/5 positive).
+- **The curve, description only** (with the first run's arms). Median Δ at floors 85 / 86 / 90 / 91 / 95 / 96 is −0.424 /
+  −0.191 / −0.437 / −0.531 / −0.497 / −1.024. Of the 30 same-seed pairs at the six tested floors, none is above S3; the
+  one level pair of the original read (F86 k3 +0.003) was the BASFY-flattered cell.
 - **Drawdown.** Median ΔDD is −1.58 pp (F85), +5.79 (F86), +4.83 (F90) and +4.01 (F91).
   - Every cell's deepest drawdown starts at the 2021 peak.
   - F86, F90 and F91 hold APPS into that peak on all five seeds; S3 holds it on two.
   - They also hold fewer, larger positions (§4.9).
 - **Where the loss sits.** In NAV terms it is mostly outside the bear-and-reopen windows.
   - Δ_BW median: −0.160 / −0.116 / −0.084 / −0.070 (F85 / F86 / F90 / F91).
-  - Δ_rest median: −0.256 / −0.028 / −0.389 / −0.453.
-  - By decision date, the tickets decided inside the 2009 and 2022–23 windows carry −0.40 to −0.47 of each arm's Net. Their
+  - Δ_rest median: −0.256 / −0.076 / −0.389 / −0.453 (F86's was −0.028 on the original k3/k4).
+  - By decision date (original cells; the trace is not restated for the rerun, §1.9), the tickets decided inside the 2009 and 2022–23 windows carry −0.40 to −0.47 of each arm's Net. Their
     gains accrue after the windows close (§1.3).
 **Why.** Every floor tested removes the whole tier below 85, where the record's reopen winners sit. The cash it frees buys
 tickets S3 could not fund, and those earn about nothing per trip.
@@ -91,10 +95,9 @@ tickets S3 could not fund, and those earn about nothing per trip.
   - `min_score_override` stays at its default, `None`.
   - Values below 85, and the points between the tested floors, stay untested.
   - No live-picks change.
-- **F86 is within a hair of HARM** once a confirmed data defect in S3 is bounded (BASFY; §1.6 and §7 D1).
-  - At a flat clean exit, F86's median moves to −0.186.
-  - It reaches −0.200 only at an exit no stop achieves.
-  - §1.6 gives that reading and its limits.
+- **F86 is measured, not bounded.** The BASFY bound of §1.6 reached F86's HARM line, so k3/k4 were rerun with BASFY
+  quarantined, as the PREREG's bar-walk clause requires (§1.9). On the rerun F86 is 5/5 negative with median −0.191:
+  INCONCLUSIVE, 0.009 log from HARM, which is far inside path noise.
 ## 1. The rule, applied as written (PREREG at e74bc1681, unchanged since)
 The PREREG's expectation tables are context only:
 - C3's bound shares;
@@ -127,14 +130,15 @@ The rule uses neither of them. Every number below is re-measured on this run's o
   behaves the same way:
   - same HEAD;
   - "IMAGE pinned … no pull";
-  - every guard re-passed, the tripwire included;
+  - every guard re-passed except the tripwire, which logs `SKIP tripwire … (done)`: its earlier MATCH was carried over,
+    not re-run;
   - finished cells skipped;
   - the in-progress cell restarted from zero.
   No RESULT line is duplicated. The flock means the earlier process had died. The sessions started on 12-01 at 18:50:38Z
   (k0), 19:03:08Z (k1), 19:17:55Z (k2), 19:32:12Z (k3) and 19:47:45Z (k4).
-  | seed | cell restarted | interrupted (UTC) | relaunched (12-02, UTC) | finished (12-02, UTC) | cell wall |
+  | seed | cell restarted | start of the interrupted cell (UTC) | relaunched (12-02, UTC) | finished (12-02, UTC) | cell wall |
   |---|---|---|---|---|---|
-  | k0 | F86 | started 12-01 23:40:11 | 00:45:21 and 01:35:40 | 03:18:52 | 5,964 s |
+  | k0 | F86 | 12-01 23:40:11 | 00:45:21 and 01:35:40 | 03:18:52 | 5,964 s |
   | k1 | F90 | 12-02 00:47:32 | 01:19:52 | 03:32:16 | 7,678 s |
   | k2 | F90 | 12-02 01:54:43 | 02:21:51 | 04:15:56 | 6,539 s |
   | k3 | F86 | 12-02 00:10:09 | 01:03:20 | 02:53:40 | 6,362 s |
@@ -149,18 +153,27 @@ The rule uses neither of them. Every number below is re-measured on this run's o
 | k0 | 2.6422 | 2.2049 | −0.4373 | 0.65 | 43.01 | 42.22 | −0.79 | 14.69 | 14.97 |
 | k1 | 2.2591 | 1.6665 | −0.5925 | 0.55 | 38.15 | 33.44 | −4.71 | 13.61 | 13.14 |
 | k2 | 1.9667 | 1.5839 | −0.3829 | 0.68 | 32.10 | 30.52 | −1.58 | 11.46 | 11.59 |
-| k3 | 1.8519 | 1.5708 | −0.2811 | 0.75 | 29.56 | 24.99 | −4.57 | 12.03 | 11.18 |
-| k4 | 2.0492 | 1.5709 | −0.4783 | 0.62 | 26.16 | 26.09 | −0.07 | 10.68 | 11.00 |
-| **median** | 2.0492 | 1.5839 | **−0.4373** | 0.65 | 32.10 | 30.52 | **−1.58** | 12.03 | 11.59 |
+| k3 (rerun) | 1.8957 | 1.6046 | −0.2911 | 0.75 | 29.56 | 24.99 | −4.57 | 12.00 | 11.19 |
+| k4 (rerun) | 2.1120 | 1.6881 | −0.4239 | 0.65 | 26.13 | 25.00 | −1.13 | 10.73 | 10.76 |
+| **median** | 2.1120 | 1.6881 | **−0.4239** | 0.65 | 32.10 | 30.52 | **−1.58** | 12.00 | 11.59 |
+| ~~k3 original~~ (superseded: BASFY) | 1.8519 | 1.5708 | −0.2811 | 0.75 | 29.56 | 24.99 | −4.57 | 12.03 | 11.18 |
+| ~~k4 original~~ (superseded: BASFY) | 2.0492 | 1.5709 | −0.4783 | 0.62 | 26.16 | 26.09 | −0.07 | 10.68 | 11.00 |
+| ~~original median~~ | 2.0492 | 1.5839 | −0.4373 | 0.65 | 32.10 | 30.52 | −1.58 | 12.03 | 11.59 |
 **F86 vs S3**
 | seed | S3 | F86 | Δ | F86/S3 | S3 max DD | F86 max DD | ΔDD | S3 Ulcer | F86 Ulcer |
 |---|---|---|---|---|---|---|---|---|---|
 | k0 | 2.6422 | 2.2819 | −0.3603 | 0.70 | 43.01 | 42.41 | −0.60 | 14.69 | 15.17 |
 | k1 | 2.2591 | 2.0559 | −0.2032 | 0.82 | 38.15 | 42.58 | +4.43 | 13.61 | 15.62 |
 | k2 | 1.9667 | 1.8195 | −0.1472 | 0.86 | 32.10 | 37.89 | +5.79 | 11.46 | 14.07 |
-| k3 | 1.8519 | 1.8544 | +0.0026 | 1.00 | 29.56 | 36.26 | +6.70 | 12.03 | 13.75 |
-| k4 | 2.0492 | 1.9213 | −0.1279 | 0.88 | 26.16 | 34.65 | +8.49 | 10.68 | 13.05 |
-| **median** | 2.0492 | 1.9213 | **−0.1472** | 0.86 | 32.10 | 37.89 | **+5.79** | 12.03 | 14.07 |
+| k3 (rerun) | 1.8957 | 1.8544 | −0.0412 | 0.96 | 29.56 | 36.26 | +6.70 | 12.00 | 13.75 |
+| k4 (rerun) | 2.1120 | 1.9213 | −0.1906 | 0.83 | 26.13 | 34.65 | +8.52 | 10.73 | 13.05 |
+| **median** | 2.1120 | 1.9213 | **−0.1906** | 0.83 | 32.10 | 37.89 | **+5.79** | 12.00 | 14.07 |
+| ~~k3 original~~ (superseded: BASFY) | 1.8519 | 1.8544 | +0.0026 | 1.00 | 29.56 | 36.26 | +6.70 | 12.03 | 13.75 |
+| ~~k4 original~~ (superseded: BASFY) | 2.0492 | 1.9213 | −0.1279 | 0.88 | 26.16 | 34.65 | +8.49 | 10.68 | 13.05 |
+| ~~original median~~ | 2.0492 | 1.9213 | −0.1472 | 0.86 | 32.10 | 37.89 | +5.79 | 12.03 | 14.07 |
+
+F86's own cells are byte-identical between the original and the rerun on k3 and k4 (QCHECK, §1.9): F86 never held
+BASFY, so only the S3 side of the pair moved.
 **F90 vs S3**
 | seed | S3 | F90 | Δ | F90/S3 | S3 max DD | F90 max DD | ΔDD | S3 Ulcer | F90 Ulcer |
 |---|---|---|---|---|---|---|---|---|---|
@@ -180,25 +193,25 @@ The rule uses neither of them. Every number below is re-measured on this run's o
 | k4 | 2.0492 | 1.6952 | −0.3541 | 0.70 | 26.16 | 32.38 | +6.22 | 10.68 | 12.65 |
 | **median** | 2.0492 | 1.6935 | **−0.5314** | 0.59 | 32.10 | 33.23 | **+4.01** | 12.03 | 12.75 |
 - **Sources.** `results/kK/sf2-<arm>-kK-s0-summary.sexp`. log_nav is cross-checked against the RESULT lines; they agree to
-  ±0.0001.
+  ±0.0001. F85/F86 k3/k4 rows: `../score-floor-2-basfy-rerun-2026-12-05/results/kK/sf2q-<arm>-kK-s0-summary.sexp`.
 - **CAGR, k0..k4.**
   | arm | k0 | k1 | k2 | k3 | k4 |
   |---|---|---|---|---|---|
-  | S3 | 10.49 | 8.90 | 7.71 | 7.24 | 8.04 |
-  | F85 | 8.68 | 6.49 | 6.16 | 6.11 | 6.11 |
+  | S3 (k3/k4 rerun for the F85/F86 pairs) | 10.49 | 8.90 | 7.71 | 7.42 (orig 7.24) | 8.30 (orig 8.04) |
+  | F85 | 8.68 | 6.49 | 6.16 | 6.24 (orig 6.11) | 6.58 (orig 6.11) |
   | F86 | 9.00 | 8.07 | 7.11 | 7.25 | 7.52 |
   | F90 | 7.94 | 7.12 | 5.79 | 6.26 | 6.39 |
   | F91 | 6.81 | 6.60 | 5.57 | 6.36 | 6.61 |
-- **Median Sharpe / Calmar:** S3 0.48 / 0.24; F85 0.38 / 0.21; F86 0.44 / 0.20; F90 0.38 / 0.18; F91 0.40 / 0.20.
+- **Median Sharpe / Calmar** (F85/F86 pairs on the rerun S3): S3 0.50 / 0.24; F85 0.38 / 0.21; F86 0.44 / 0.20. On the original S3 (the F90/F91 pairs): S3 0.48 / 0.24; F90 0.38 / 0.18; F91 0.40 / 0.20.
 **The decision rows.**
-- **F85: HARM.** Median −0.437 ≤ −0.20, and 5/5 seeds negative.
+- **F85: HARM.** Median −0.424 ≤ −0.20, and 5/5 seeds negative (on the originals: −0.437, 5/5).
 - **F90: HARM.** Median −0.437, 5/5 negative.
 - **F91: HARM.** Median −0.531, 5/5 negative.
 - **F86: INCONCLUSIVE.**
-  - The median of −0.147 is above −0.20, so HARM fails.
-  - PASS fails on every return clause: the median is below +0.20, and only 1/5 seeds is positive.
-  - PASS would also fail on ΔDD (+5.79 pp > +3), Δ_BW (−0.116 < −0.10) and the trace test (0/5).
-**End date.** These are year-end medians of Δ; "HARM-shaped" means a median ≤ −0.20 with at least 4/5 seeds negative.
+  - The median of −0.191 is above −0.20, so HARM fails, although 5/5 seeds are negative (on the originals: −0.147, 4/5).
+  - PASS fails on every return clause: the median is below +0.20, and no seed is positive.
+  - PASS would also fail on ΔDD (+5.79 pp > +3), Δ_BW (−0.116 < −0.10) and the trace test (0/5 on the originals).
+**End date.** These are year-end medians of Δ; "HARM-shaped" means a median ≤ −0.20 with at least 4/5 seeds negative. F85 and F86 are re-measured with the rerun k3/k4 (private `sf2q-*-equity_curve.csv`); every statement below holds on both bases.
 - **F85.**
   - About level through 2009 (−0.06 to 0.00).
   - HARM-shaped at 13 year-ends: 2010–18, 2020 and 2023–25.
@@ -213,7 +226,7 @@ The rule uses neither of them. Every number below is re-measured on this run's o
   - HARM-shaped at every year-end from 2010 to 2025 (−0.31 to −0.56).
 - **In every arm, the cost starts with the 2009–10 reopen.** 2010 alone moves the median by −0.23 to −0.27 (F85 −0.06 →
   −0.30; F86 +0.14 → −0.09; F90 +0.01 → −0.26; F91 −0.08 → −0.31).
-**Cross-seed pairings (25 per arm, description).** F is above S3 in 3 of 25 pairings (F85), 9 (F86), 2 (F90) and 0 (F91).
+**Cross-seed pairings (25 per arm, description).** F is above S3 in 3 of 25 pairings (F85, rerun S3), 6 (F86, rerun S3; 9 on the originals), 2 (F90) and 0 (F91).
 F91's best seed (1.7439) is below S3's worst (1.8519). The first run had 0 for both F95 and F96.
 ### 1.3 Bear-and-reopen windows (BW), Δ_rest, leave-one-window-out
 **Convention.** This is the convention of score-floor `RESULTS.md` §1.3, which follows gate-before-cap RESULTS §1.3.
@@ -229,18 +242,23 @@ F91's best seed (1.7439) is below S3's worst (1.8519). The first run had 0 for b
 | k0 | +0.000 | −0.042 | −0.139 | −0.181 | −0.256 | −0.181 | −0.139 | −0.042 |
 | k1 | +0.000 | −0.045 | −0.115 | −0.160 | −0.433 | −0.160 | −0.115 | −0.045 |
 | k2 | +0.000 | −0.056 | −0.107 | −0.164 | −0.219 | −0.164 | −0.107 | −0.056 |
-| k3 | +0.000 | −0.036 | −0.114 | −0.149 | −0.132 | −0.149 | −0.114 | −0.036 |
-| k4 | +0.000 | −0.053 | −0.104 | −0.157 | −0.321 | −0.157 | −0.104 | −0.053 |
+| k3 (rerun) | +0.000 | −0.036 | −0.114 | −0.150 | −0.141 | −0.150 | −0.114 | −0.036 |
+| k4 (rerun) | +0.000 | −0.053 | −0.098 | −0.151 | −0.272 | −0.151 | −0.098 | −0.053 |
 | **median** | +0.000 | −0.045 | −0.114 | **−0.160** | **−0.256** | −0.160 | −0.114 | −0.045 |
+| ~~k3 original~~ (BASFY) | +0.000 | −0.036 | −0.114 | −0.149 | −0.132 | −0.149 | −0.114 | −0.036 |
+| ~~k4 original~~ (BASFY) | +0.000 | −0.053 | −0.104 | −0.157 | −0.321 | −0.157 | −0.104 | −0.053 |
 **F86**
 | seed | W1 | W2 | W3 | Δ_BW | Δ_rest | without W1 | without W2 | without W3 |
 |---|---|---|---|---|---|---|---|---|
 | k0 | +0.023 | −0.040 | −0.117 | −0.134 | −0.226 | −0.157 | −0.094 | −0.017 |
 | k1 | +0.023 | −0.007 | −0.092 | −0.076 | −0.128 | −0.099 | −0.068 | +0.016 |
 | k2 | +0.024 | −0.068 | −0.075 | −0.120 | −0.028 | −0.143 | −0.052 | −0.044 |
-| k3 | +0.000 | +0.023 | −0.138 | −0.116 | +0.118 | −0.116 | −0.138 | +0.023 |
-| k4 | +0.012 | −0.039 | −0.087 | −0.114 | −0.014 | −0.126 | −0.075 | −0.027 |
-| **median** | +0.023 | −0.039 | −0.092 | **−0.116** | **−0.028** | −0.126 | −0.075 | −0.017 |
+| k3 (rerun) | +0.000 | +0.023 | −0.139 | −0.116 | +0.075 | −0.116 | −0.139 | +0.023 |
+| k4 (rerun) | +0.012 | −0.039 | −0.087 | −0.115 | −0.076 | −0.127 | −0.076 | −0.028 |
+| **median** | +0.023 | −0.039 | −0.092 | **−0.116** | **−0.076** | −0.127 | −0.076 | −0.017 |
+| ~~k3 original~~ (BASFY) | +0.000 | +0.023 | −0.138 | −0.116 | +0.118 | −0.116 | −0.138 | +0.023 |
+| ~~k4 original~~ (BASFY) | +0.012 | −0.039 | −0.087 | −0.114 | −0.014 | −0.126 | −0.075 | −0.027 |
+| ~~original median~~ | +0.023 | −0.039 | −0.092 | −0.116 | −0.028 | −0.126 | −0.075 | −0.017 |
 **F90**
 | seed | W1 | W2 | W3 | Δ_BW | Δ_rest | without W1 | without W2 | without W3 |
 |---|---|---|---|---|---|---|---|---|
@@ -286,16 +304,18 @@ F91's best seed (1.7439) is below S3's worst (1.8519). The first run had 0 for b
   - Outside the windows, F86's Net is positive on 3/5 seeds.
 ### 1.4 Floor clause
 - **Seeds inside the 0.45-log single-cell floor:**
-  - F85 k0, k2 and k3 (−0.437, −0.383, −0.281);
+  - F85 k0, k2, k3 and k4 (−0.437, −0.383, −0.291, −0.424; rerun k3/k4; on the originals k4 −0.478 was outside);
   - all five F86 seeds;
   - F90 k1, k3 and k4 (−0.437, −0.242, −0.409);
   - F91 k3 and k4 (−0.218, −0.354).
 - **The clause moves no count.** It makes an untraced Δ inside the floor description only, and HARM reads the raw Δ. The
-  counts the rule uses are therefore unchanged: 0/5 positive for F85, F90 and F91, and 1/5 for F86.
+  counts the rule uses are therefore unchanged: 0/5 positive for F85, F86 (rerun; 1/5 on the originals), F90 and F91.
 - **Mirror sense.** Every negative Δ is accounted for by the floor's own trades: Net ≤ 0.5Δ on every negative seed of every
-  arm (§1.5).
-- **F86 k3 is the exception.** Δ is +0.003 and Net is −0.098, so it is traced in neither sense. It is reported as no effect.
+  arm (§1.5; original cells).
+- **F86 k3 on the original cells was the exception.** Δ was +0.003 and Net −0.098, traced in neither sense and reported as no effect. On the rerun Δ is −0.041; Net is not re-measured for the rerun pairs (§1.9).
 ### 1.5 Trace test
+*On the original cells for every seed (not restated for the rerun pairs, §1.9). The trace is a PASS clause only; no arm
+meets PASS's return clauses on either basis.*
 **Method.**
 - w = realised P&L ÷ the arm's own NAV on the entry date.
 - Inputs: private `trades.csv` and `equity_curve.csv`, joined on position_id to `entries.tsv`.
@@ -394,21 +414,28 @@ F91's best seed (1.7439) is below S3's worst (1.8519). The first run had 0 for b
     | date | 2017-10-05 | 2017-12-29 | 2018-01-19 (high) | 2018-06-29 | 2018-12-31 |
     |---|---|---|---|---|---|
     | path | 1.045 | 1.083 | 1.183 | 0.978 | 0.719 |
-  - At about 7.5 % of NAV, the best possible clean exit (at the highest close) is w′ ≈ +1.37 %.
-  | arm | S3 corrected at w′ = 0 (flat exit) | at w′ = +1.37 % (best exit) | row |
+  - Position size at entry: 7.49 % of NAV in S3 k3 (257 × 101.45 on $348,201) and 7.68 % in S3 k4 (332 × 101.45 on
+    $438,659), from the private `trades.csv` and `equity_curve.csv`. (The first draft said "about 7.5 %" for both.)
+  - The clean exits bracket: the entry stop of 88.25 (−13 %) gives w′ ≈ −1.0 %; the highest close (1.1832× entry,
+    2018-01-19) gives w′ = +1.37 % (k3) / +1.41 % (k4). The flat exit is therefore not the lower end; it is shown because
+    the low end only moves F86 further from HARM.
+  | arm | S3 corrected at w′ = 0 (flat exit) | at the high-close exit (w′ +1.37 / +1.41 %) | row |
   |---|---|---|---|
-  | F86 | k3 −0.054, k4 −0.186; median −0.186, 5/5 negative | k3 −0.068, k4 −0.200; median −0.200 | INCONCLUSIVE at any exit a stop gives; on the line only at the high-close exit |
+  | F86 | k3 −0.054, k4 −0.186; median −0.186, 5/5 negative | k3 −0.068, k4 −0.2004; median −0.2004, 5/5 negative | the bound crosses the HARM line |
   | F90 | median −0.466 | — | HARM |
   | F91 | median −0.531 | — | HARM |
-- **Reading.**
-  - The rule asks for a rerun "only if the bound could move the verdict row."
-  - The BASFY bound reaches the HARM line only at an exit at the clean path's highest close, which neither a stop nor a
-    rotation produces. At a flat exit it leaves F86 0.014 log inside INCONCLUSIVE.
-  - Two other known defects work the other way: SK (§7 D2), and BKE in F86's A on k2–k4 (+0.020 each).
-  - With BKE bounded too, the F86 median is −0.166 (flat exit) to −0.180 (best exit).
-  - **This read does not call for a rerun.** But the margin is a hundredth of a log, far inside path noise. qc-results
-    should check the reading, and §6 lists the rerun as an option.
+- **Reading (corrected after qc-results).**
+  - The rule asks for a rerun "only if the bound could move the verdict row." At the high-close exit the bound puts F86's
+    median at −0.2004 with 5/5 negative, which is the HARM row. So the bound could move the row, and the clause requires
+    the rerun before the verdict is written.
+  - The first draft skipped the rerun by arguing that no stop achieves the high-close exit and by offsetting the bound with
+    BKE and SK. Neither argument is in the PREREG, and neither BKE (#3174, the record's own ex-dividend stop behaviour)
+    nor SK (unconfirmed) is a confirmed D-side bar defect. That reading is withdrawn.
+  - The rerun was run with BASFY quarantined on k3/k4 (§1.9). F86's row is written from it: median −0.191, 5/5 negative,
+    INCONCLUSIVE. The realized correction (S3 +0.044 / +0.063 log on k3 / k4) is a new path, not the bound.
 ### 1.7 Measures 1–8 (per arm, median over seeds; S3 / F85 / F86 / F90 / F91)
+*Measures 1–8 below are on the original cells for every seed, so F85/F86 k3/k4 still carry the BASFY-bearing S3. The rerun
+PREREG asks for them to be restated on the rerun basis; that restatement is not in this revision (§1.9, "Not restated").*
 | measure | whole run | 2000–08 | 2009–16 | 2017–26 |
 |---|---|---|---|---|
 | ln(end/start) | 2.049 / 1.584 / 1.921 / 1.640 / 1.694 | 0.371 / 0.352 / 0.566 / 0.405 / 0.334 | 1.033 / 0.696 / 0.676 / 0.610 / 0.643 | 0.732 / 0.534 / 0.680 / 0.643 / 0.708 |
@@ -464,31 +491,118 @@ F91's best seed (1.7439) is below S3's worst (1.8519). The first run had 0 for b
 - **Nested arms on one control.** Each kink in the curve is a named set of trips (§4.6), not an independent estimate.
 - **Points chosen after the first read.** As the PREREG says, between-arm reads carry no verdict.
 - **BW is inherited** from gate-before-cap; nothing in this run was tuned to it.
+### 1.9 BASFY rerun (k3/k4, BASFY quarantined)
+**Why.** qc-results on #3776 found that §1.6's own bound reached F86's HARM line (median −0.2004 at the high-close exit),
+so the PREREG's bar-walk clause required a rerun of the affected seeds with the name quarantined before F86's row was
+written. Kit and addendum: `../score-floor-2-basfy-rerun-2026-12-05/` (`PREREG.md`, `chain.sh`, `make_specs.sh`,
+`qlists.md5.txt`, `orig.md5.txt`). Each rerun cell is the original spec with BASFY removed from every `universe_schedule`
+list; nothing else changes. Same source (`git diff --quiet e74bc1681 HEAD -- trading/`) and the same pinned image
+`sha256:11be20ea9dd4`. Six cells: S3, F85, F86 on k3 and k4 (`sf2q-<arm>-kK`).
+
+**QCHECK** (replaces the tripwire; `results/kK/sf2q-<arm>-kK-s0.qcheck.log` in the rerun kit):
+```
+QCHECK PASS sf2q-S3-k3-s0: Fm=2017-09-15 (on or after the BASFY decision 2017-08-25), Ef=2017-09-08; identical before 2017-09-08: 4606 equity rows, 348 closed trips, 357 entries identical; trips orig-only 223, here-only 223
+QCHECK PASS sf2q-F85-k3-s0: Fm=2017-10-27 (on or after the BASFY decision 2017-08-25), Ef=2017-09-08; identical before 2017-09-08: 4606 equity rows, 317 closed trips, 327 entries identical; trips orig-only 210, here-only 208
+QCHECK PASS sf2q-F86-k3-s0: Fm=none (none), Ef=none; identical whole run (every round trip less position_id, and equity_curve.csv byte-identical); trips orig-only 0, here-only 0
+QCHECK PASS sf2q-S3-k4-s0: Fm=2017-08-25 (a BASFY Friday), Ef=2017-09-08; identical before 2017-08-25: 4596 equity rows, 343 closed trips, 350 entries identical; trips orig-only 228, here-only 226
+QCHECK PASS sf2q-F85-k4-s0: Fm=2017-08-25 (a BASFY Friday), Ef=2017-09-08; identical before 2017-08-25: 4596 equity rows, 323 closed trips, 331 entries identical; trips orig-only 217, here-only 216
+QCHECK PASS sf2q-F86-k4-s0: Fm=none (none), Ef=none; identical whole run (every round trip less position_id, and equity_curve.csv byte-identical); trips orig-only 0, here-only 0
+```
+- All six PASS. S3 and F85 are identical to their originals before 2017-09-08 (k3) and 2017-08-25 (k4); F86 is identical
+  for the whole run on both seeds, because F86 never held BASFY. So the rerun moves only the S3 side of F86's pairs.
+- **PAIR / LIVE** (chain logs): V6 exit 0 on all four F pairs (`sf2q-<arm>-kK-s0.v6diff-S3.log`: "V6 | 0 | 0 | agree").
+  LIVE: F85 k3 215 (142 / 73), k4 223 (132 / 91); F86 k3 281 (205 / 76), k4 330 (223 / 107). All ≥ 30.
+- Validators exit 0 on all six cells; universe_size 9,582 (BASFY removed); the same four names ABSENT.
+
+**Results** (`sf2q-<arm>-kK-s0-summary.sexp`; RESULT lines agree):
+| cell | final NAV | ln(NAV/100k) | max DD % | Δ vs S3 | ΔDD pp | Δ_BW | Δ_rest |
+|---|---|---|---|---|---|---|---|
+| S3 k3 | 665,693.73 | 1.8957 | 29.56 | — | — | — | — |
+| F85 k3 | 497,571.80 | 1.6046 | 24.99 | −0.2911 | −4.57 | −0.150 | −0.141 |
+| F86 k3 | 638,806.81 | 1.8544 | 36.26 | −0.0412 | +6.70 | −0.116 | +0.075 |
+| S3 k4 | 826,443.08 | 2.1120 | 26.13 | — | — | — | — |
+| F85 k4 | 540,899.86 | 1.6881 | 25.00 | −0.4239 | −1.13 | −0.151 | −0.272 |
+| F86 k4 | 682,992.13 | 1.9213 | 34.65 | −0.1906 | +8.52 | −0.115 | −0.076 |
+Δ_BW from the private `equity_curve.csv` with §1.3's code, which reproduces the original cells' figures exactly.
+
+**The rows, per the rerun PREREG** (k0–k2 original pairs, k3/k4 rerun pairs):
+- **F85:** −0.437, −0.593, −0.383, −0.291, −0.424; median −0.424, 5/5 negative → **HARM** (unchanged row). Median ΔDD
+  −1.58 pp, Δ_BW −0.160.
+- **F86:** −0.360, −0.203, −0.147, −0.041, −0.191; median −0.191, 5/5 negative → HARM fails on the median (needs ≤ −0.20)
+  → **INCONCLUSIVE**. Median ΔDD +5.79 pp, Δ_BW −0.116; PASS fails on every clause.
+- **F90 and F91 were not rerun.** In their pairs the only BASFY position is S3's fake −74 % exit, which raises their k3/k4
+  Δ; correcting it can only lower them. Their k0–k2 already fix the medians at ≤ −0.437 (F90) and ≤ −0.531 (F91), and
+  their original k3/k4 are negative. The bound cannot move either row, so the clause does not call for a rerun.
+- No further defect was found by this revision's pack read (§2) that would enter the bound.
+
+**Not restated.** The rerun PREREG also asks for measures 1–8, the trace and the added descriptions (§1.5, §1.7, §4) to
+be restated for F85/F86 on the rerun basis. This revision restates the decision inputs (Δ, ΔDD, Δ_BW, Δ_rest), the
+year-end medians and the cross-seed counts; §1.5, §1.7 and §4 still read the original k3/k4 cells. None of them enters
+F85's or F86's row (the trace is a PASS clause only).
 ## 2. Review packs (RV1, RV3)
 **Scope.**
-- Pack sites are committed privately at `dev/experiments/score-floor-2-2026-12-01/review-pack/{F85,F86,F90,F91}/site/`
-  (results repo a5940ff).
-- **This read did not look at every image.**
-  - The render worktree was removed before the read.
-  - The four image-reading sub-agents stopped at the rate limit. Their transcripts held the rendered images, which were
-    recovered from there.
-  - 18 images were read directly:
-    - F85: top, part-1, part-2, part-26.
-    - F86: top, part-1 to part-6, part-25.
-    - F90: part-1 (which carries the top tiles), part-2, part-25.
-    - F91: part-1 (top tiles), part-2, part-3.
-  - Not read: the remaining parts. F91 parts 24–25 were never captured and are unavailable.
-  - Every bullet below comes from an image read. Bullets on unread parts are not addressed.
-- The recovered sets show no duplicate part (md5).
-- `inline.html` is 49.3 / 47.1 / 46.8 / 45.1 MB (F85 / F86 / F90 / F91).
-- Headers read run e74bc1681, pack 1ddcfae2d.
-- The pack's `kK_nav.json` agrees with the private equity curve within $0.50 on all 6,659 days.
-**What looked wrong.**
-- **SPY scaling (D3, #3760).** All four packs say "both start at $1M", but NAV starts at $100k. The Eras ratio charts
-  therefore read 10× low: F86's ends at 0.12 against its bullet's 1.21×, and F91's at 0.07 against 0.71×.
-- **Peak-gain basis guard (D4).** F86 k0 shows "n/a for 1 position" at the 2004-02-18 peak. The position is TRMB, held
-  2003-11-24 → 2004-03-15, whose 3:2 split on 2004-03-05 came after the peak. The same class appears at F86 k1 NEOG
-  (2017-11-30), F85 WING/MTW (2018-01-26) and PH (2007-10-12).
+- The packs are for the **original** cells (k0..k4 of each F arm, rendered at results repo a5940ff,
+  `dev/experiments/score-floor-2-2026-12-01/review-pack/{F85,F86,F90,F91}/site/`). **No packs were rendered for the BASFY
+  rerun cells;** the rerun's validity rests on QCHECK (§1.9).
+- Every image was read: top plus every part. F85 top + 27 parts, F86 top + 26, F90 top + 26, F91 top + 25 (including F91
+  parts 24–25, missing from the first draft). No render failures; every image md5 distinct. The read was done by an
+  image-reading sub-agent in the dispatcher's session; its notes are summarised here.
+- `inline.html` is 49.3 / 47.1 / 46.8 / 45.1 MB (F85 / F86 / F90 / F91). Headers read run e74bc1681, pack 1ddcfae2d. The
+  pack's `kK_nav.json` agrees with the private equity curve within $0.50 on all 6,659 days.
+
+**Bad bars (#3775).**
+- No new BASFY-style one-bar spike in any pack.
+- V13 (entry price outside the day's bar) lists the same names in every arm: WTRG 2003-11-21, PH 2007-04-04, OKE
+  2013-09-18, NEOG 2017-09-05, HCSG 2010-10-05, GGG 2000-11-16, CBSH 2005-07-13 (F91 lists only PH, OKE, NEOG, HCSG).
+  The entry/bar ratios are later-split-basis shapes, not spikes (PH 58.98 vs ~88, 2:3; NEOG 52.79 vs ~69.7, 3:4; GGG
+  24.33 vs ~36.3, 2:3; HCSG 15.74 vs ~23.3, 2:3; WTRG 20.18 vs ~25, 4:5). This is the known V13 split-basis display
+  class (OKE is the spin-off case of §1.6), not a new defect. The pack's "Prices" note says it excludes these from flags,
+  yet V13 still lists them: a pack inconsistency. NLC (no bar on its exit date, F85 and F86) is the known V16 case (§7).
+- SATL (2026-04-01 → 2026-06-24, in the give-backs of F85, F86 and F90: peak open +88 %, exit −12.0 %, grade D, yet
+  faithfulness A / 100.0) was the one candidate shape for a spike. Checked against the bar store
+  (`data/S/L/SATL/data.csv`, 2026-03-25 → 2026-06-26): no close-to-close move beyond ×1.3 or ×0.77; the high is 12.00 on
+  2026-05-26 on 15.1 M shares. A real round trip; clean.
+- The V7 lists (19–28 hits) are short-history names (WDR, TRW1, TRNO, TOELY, MTRJY, MSTR, MNT, MHX, LULU, LENXQ), not bad
+  bars. V9, V10, V14, V18, V21, V22 and V23 counts are similar across arms (§7).
+
+**What the remaining parts showed, per arm.**
+- **F85.** Headline +807 % vs SPY +706 %, CAGR 8.7 %, max DD −42.2 %, 538 trades. NAV peaks are concentrated: MSTR 32.8 %
+  and APPS 23.2 % at 2021-02-09, ADMA 26.7 % at 2024-11-11. 14 reopens (2009-05 sat out, 2011-11 lagged, 2025-05
+  invested and lagged). Flat stretch k0 2021-02-09 → 2024-11-08, 1,368 days at −42.2 %. Faithfulness scorecard: bear
+  defense 68.3, selection 99.6, volume 83.9, stop/risk 90.5, riding winners 86.1, portfolio 100, recovery 63.1; the
+  per-trade table (parts 15–26) runs F to A with no anomaly. Trade overlap 378 in every seed; largest seed-varying trades
+  APPS, MSTR, CLS, LGND, BMCH. Consistent with the bullets below and §4.
+- **F86.** +880 %, CAGR 9.0 %, max DD −42.4 %, 492 trades. At the 2004-02-18 peak HLIT carries $22,657 of open gain (the
+  TRMB "n/a" is D4). 64 of 262 stop exits filled more than 0.5 % beyond the stop; worst three years 2017–19 (+16.0 % vs
+  +52.4 %). Winners ADMA, MSTR, CLS, APPS; give-backs SATL (above) and OKLO. Conformance R2 84.2 %, R6 92.1 %, R8 88.8 %.
+  Failing checks: screen-week volume 71/492, stop within 15 % 26/492, macro week 10/492, fill at/above trigger 10/10 (the
+  V13 names). Scorecard bear defense 65.7, recovery 53.6. Overlap 369 / 193 / 70; seed-varying MSTR, CLS, LGND, SKX,
+  IART.
+- **F90.** +658 %, CAGR 7.9 %, max DD −43.3 %, 490 trades; ten eras ending eroded 2025–26 at 0.94× SPY. Trail never raised
+  on 69 k0 trades; fill-week volume under 2× on 446/490; 65 of 261 stop exits more than 0.5 % beyond. Yearly 2020 +66.6 %,
+  2022 −18.6 %, 2024 +44.3 %. Winners ADMA, MSTR, CLS, APPS; losers TGOPY, FN. V13 pairs as listed above. Flat stretch k0
+  1,367 days at −43.3 %. Scorecard bear 65.5, selection 99.6, recovery 53.6. Overlap 366 / 190 / 63.
+- **F91.** +472 %, CAGR 6.8 %, max DD −32.6 %, 471 trades. Eras built 2000–02, eroded 2003–06, built 2007–08, eroded
+  2009–19 (to 0.99×), built 2020, eroded 2021–26 (to 0.71×). Peaks APPS 32.6 % (2021-03-12), CLS/ADMA 2024, no MSTR.
+  Initial stop under 2 % on 11 trades; fill-week volume under 2× on 430/471; 63 of 262 stop exits beyond 0.5 %. Yearly
+  2020 +50.4 %, 2022 −18.8 %, 2024 +35.1 %, 2025 −4.7 %. Conformance R1 100 %, R2 82.9 %, R6 92.4 %, R8 88.6 %. Hindsight
+  "All" top-5 124.04; hard-stop actual $335k vs 8 % $339k / 15 % $336k. Grades k0 A357/B18/C91/D1/F4; scorecard bear 68.4,
+  selection 100, recovery 48.8; per-trade table F to A with no anomaly. Parts 24–25: seeds chart and yearly-by-seed
+  (spreads 2013 15.5, 2023 12.1, 2024 23.5); overlap 350 / 172 / 51; seed-varying CLS, LGND, SKX, IART, TREX.
+- Nothing in the parts read in this revision contradicts a bullet below or §4, and none of it is a new defect that would
+  enter the BASFY bound.
+
+**Cosmetic pack issues (all four packs unless stated).**
+- SPY scaling: "both start at $1M" while NAV starts at $100k, so Eras ratio charts read 10× low (D3, #3760).
+- Seeds chart: k0 and k3 share one colour (orange), and the y-axis prints raw values such as 28000000.00.
+- The Trade overlap card and its tables are clipped at the right edge.
+- The missed-winners miss-reason text is clipped on the right (F90, F91).
+- The screener-score Q2 label reads "95.00–95.00" (F86, F90).
+- Hindsight "Top-5 / net %" outliers where net P&L is near zero: F91 1,304 (2000), 2,349 (2007), 1,934 (2015); F86 and
+  F90 about −4,400 to −5,400 for 2024.
+- Peak-gain basis guard looks past the peak (D4): F86 k0 TRMB "n/a" at 2004-02-18; also NEOG, WING/MTW, PH.
+
+**Signal bullets (RV3), read from the k0 packs of the original cells.**
 **S3 bullets.**
 - S3 is byte-identical to sf-S3 and udr-S3. Its bullets are addressed in `../universe-depth-rerun-2026-11-26/RESULTS.md`
   §RV3 and `../score-floor-2026-12-01/RESULTS.md` §2; none changes.
@@ -648,13 +762,13 @@ F91's best seed (1.7439) is below S3's worst (1.8519). The first run had 0 for b
    - D/F losers: 114.
    - V13: 4 (6 skipped).
 ## 3. Verdict
-**HARM for F85, F90 and F91; INCONCLUSIVE for F86.**
+**HARM for F85, F90 and F91; INCONCLUSIVE for F86** (F85/F86 k3/k4 from the BASFY rerun, §1.9).
 | arm | median Δ (final NAV vs S3) | seeds negative | CAGR given up | HARM-shaped |
 |---|---|---|---|---|
-| F85 | −0.437 (0.65×) | 5/5 | 1.8 pp | 13 year-ends from 2010 |
+| F85 | −0.424 (0.65×) | 5/5 | 1.7 pp | 13 year-ends from 2010 |
 | F90 | −0.437 (0.65×) | 5/5 | 1.8 pp | every year-end 2010–25 |
 | F91 | −0.531 (0.59×) | 5/5 | 2.1 pp | every year-end 2010–25 |
-| F86 | −0.147 (0.86×) | 4/5 (k3 level) | 0.6 pp | never |
+| F86 | −0.191 (0.83×) | 5/5 | 0.8 pp | never (median 0.009 log above the HARM line) |
 - Over 26 years those losses are economically large, apart from F86.
 - F86 sits inside the 0.45 single-cell floor on every seed.
 **What this design can claim.** At the record configuration (live size 100k, pit-v13 top-3000, 2000–2026), a strict
@@ -665,7 +779,7 @@ screener floor at 85, 90 or 91 costs return. The cost is attributed (§4):
 - **The freed cash buys S3's cash-skips,** which earn about nothing per trip.
 - **The shorter list leaves Bullish and Neutral tapes under-invested.**
 The HARM rows survive several checks (§4.7):
-- the SK and BASFY bounds;
+- the SK bound and the BASFY rerun (§1.6, §1.9);
 - every end date from 2010;
 - removing the top two winners from both cohorts.
 **What it cannot claim.**
@@ -674,8 +788,8 @@ The HARM rows survive several checks (§4.7):
 - **That score 85 is a harmful tier.** Its own trips net about zero. F85's extra cost over F86 is cash crowd-out on three
   tickets, not something in the tier.
 - **That F86 is neutral.**
-  - Its median is −0.147, with one seed of five level with S3.
-  - A data defect in S3 (BASFY) flatters it by about 0.04 on the median.
+  - Its median is −0.191 with 5/5 seeds negative, 0.009 log short of the HARM line. The original cells read −0.147
+    (1/5 level), flattered by the BASFY print in S3 (§1.6, §1.9).
   - The floor clause makes every F86 seed "no effect" at single-cell resolution.
 - **Anything about floors below 85 or between the tested points.** Six points are not a surface (check 5).
 - **Significance beyond "5/5 on one history".** The reopen tickets that carry the HARMs (ODSY, MMYT) are the same events on
@@ -913,7 +1027,7 @@ INVX returned +93.3 %, w +12.4 % on every F86 seed.
 **f. BASFY, decided 2017-08-25, score 85 (a data defect).**
 - S3 and F85 hold it on k3/k4; F86, F90 and F91 cannot (85 is below their floors).
 - It stopped out on the 2017-10-06 bad print at −74.0 %, w −5.5 to −5.7 % (§7 D1).
-- It is a fake loss in the control that flatters F86/F90/F91 on k3/k4 by about 0.057 each (§1.6).
+- It is a fake loss in the control that flatters F86/F90/F91 on k3/k4 (S3 rerun: +0.044 / +0.063 log; §1.6, §1.9).
 ### 4.6 Between floors (description only)
 | comparison | k0 | k1 | k2 | k3 | k4 | median | positive |
 |---|---|---|---|---|---|---|---|
@@ -957,8 +1071,8 @@ in one, the 86–89 winners' absence in the other.
 3. **F86 against F85 without APPS, INVX and HLIT:** reverses on 5/5 (§4.6).
 4. **Exposure by each Friday's own read:** the same picture (§4.1).
 5. **End date:** HARM-shaped every year-end 2010–25 for F90 and F91, 13 year-ends for F85; F86 never (§1.2).
-6. **Cross-seed pairings** above S3: F85 3/25, F86 9/25, F90 2/25, F91 0/25 (§1.2).
-7. **Defect bounds:** SK, BASFY and BKE (§1.6). No HARM row moves.
+6. **Cross-seed pairings** above S3: F85 3/25, F86 6/25 (9/25 on the original S3), F90 2/25, F91 0/25 (§1.2).
+7. **Defect bounds and the BASFY rerun:** SK and BKE bounded (§1.6); BASFY rerun on k3/k4 (§1.9). No HARM row moves.
 8. **BW leave-one-out:** median Δ_BW stays within −0.160 to +0.020 (§1.3).
 ### 4.8 Seeds
 - **SD of ln(final/initial):** S3 0.311; F85 0.274; F86 0.188; F90 0.209; F91 0.121. The first run had F95 0.088 and F96
@@ -1044,15 +1158,11 @@ Figures after each depth are open gain at the peak, as % of peak NAV (`kK_peaks.
    - The mechanism (every floor ≥ 85 removes the reopen re-admissions; between mass points it filters single draws) predicts
      harm for the untested values. Testing them would be mapping, not a lever.
    - The knob stays at `None`.
-2. **Settle F86's row.**
-   - Repair BASFY's 2017-10-06 bar, then rerun S3 k3/k4 (F86 does not hold BASFY).
-   - It needs a PREREG addendum, because the S3 tripwire md5 changes by design.
-   - Two cloud cells, about 2 h each.
-   - It can only relabel F86 between INCONCLUSIVE and HARM, and so decide whether the "four HARMs" axis-closing proposal
-     becomes available. No knob changes either way.
-   - Path noise (law 3) means the rerun is itself one draw.
+2. **F86's row is settled.** The PREREG's bar-walk rerun (BASFY quarantined on k3/k4, §1.9) was run; F86 reads
+   INCONCLUSIVE at median −0.191, 5/5 negative. Path noise (law 3) means the rerun is itself one draw; nothing further is
+   proposed for this row.
 3. **Register BASFY as a finding and repair the store.**
-   - It sits in the shared control (S3 = the record at live size) on k3/k4 and understates those seeds by about 0.057 log.
+   - It sits in the shared control (S3 = the record at live size) on k3/k4 and understates those seeds by 0.044 / 0.063 log (rerun, §1.9).
    - Earlier reads whose variant lacked BASFY carry that bias in the variant's favour on k3/k4: udr-U4 and sf F95/F96.
    - gbc-C3 holds BASFY, so it cancels there.
    - No earlier verdict changes sign, because the corrections push away from PASS.
@@ -1072,7 +1182,7 @@ Figures after each depth are open gain at the peak, as % of peak NAV (`kK_peaks.
     - Decided 2017-08-25, score 85, entered 2017-09-08, stopped out 2017-10-06 at −74.0 %.
     - w −5.54 / −5.68 % in S3 k3/k4 and −5.56 / −5.62 % in F85 k3/k4.
     - It is in D for F86, F90 and F91 on k3/k4.
-  - **Effect.** S3 k3/k4 are about 0.057 log low. F86's median would be −0.186 to −0.200 (§1.6).
+  - **Effect.** S3 k3/k4 were 0.044 / 0.063 log low (measured by the rerun, §1.9). F86's median on the rerun is −0.191.
   - **Registry.** It is not in `dev/findings/registry.sexp`. It affects the record's k3/k4 in udr, gbc and sf as well.
 - **D2. SK and SUPR_old2: the first read's suspect zero-volume class (D1, D2), recurring.**
   - SK (D, every arm, k0/k2–k4): 8 zero-volume days in the hold. Bounded in §1.6.
@@ -1087,9 +1197,8 @@ Figures after each depth are open gain at the peak, as % of peak NAV (`kK_peaks.
 - **D5. Session record.**
   - **Relaunches.** Five in-session relaunches, one per seed: F86 on k0 (twice), k3 and k4; F90 on k1 and k2 (§1.1). All
     clean.
-  - **The pack read.** The render worktree was removed before the read. The pack images were recovered from the image
-    readers' transcripts after those sub-agents hit the rate limit, and 18 images were read.
-  - **Missing images.** F91 parts 24–25 were never captured.
+  - **The pack read.** The first draft read 18 images (render worktree removed, image readers rate-limited). This revision
+    reads every image of all four packs, F91 parts 24–25 included (§2).
 - **D6. KSL: a stop fill below the bar's low (F85 k1, A).**
   - Fill/low is 0.9994, and w is −1.3 %.
   - Immaterial, but a fill outside the bar's range. It was not traced to the fill code or checked against the validator set.
@@ -1138,3 +1247,5 @@ Figures after each depth are open gain at the peak, as % of peak NAV (`kK_peaks.
 | pack bullets | private `review-pack/{F85,F86,F90,F91}/site/` (a5940ff); S3: `../score-floor-2026-12-01/review-pack/S3/site/` (106d2bf) |
 | first-run F95/F96 figures | `../score-floor-2026-12-01/RESULTS.md`; `results/kK/sf-<arm>-kK-s0-summary.sexp` |
 | BASFY, SK, SUPR_old2, KSL bars | local store `data/<X>/<Y>/<SYM>/{data,splits,dividends}.csv` |
+| BASFY rerun (§1.9): RESULT, QCHECK, PAIR, LIVE; summaries; V6 | `../score-floor-2-basfy-rerun-2026-12-05/results/kK/` (`chain-kK.log`, `sf2q-<arm>-kK-s0-summary.sexp`, `.qcheck.log`, `.v6diff-S3.log`); equity curves private (results repo acdba58 k3, 95d4d14 k4) |
+| pack read (§2) | private `review-pack/{F85,F86,F90,F91}/site/` (a5940ff); SATL bars `data/S/L/SATL/data.csv` |
