@@ -25,7 +25,7 @@ F90 and F91 stand on the original cells (rerun PREREG, "Arms not rerun").
 - **Where the loss sits.** In NAV terms it is mostly outside the bear-and-reopen windows.
   - Δ_BW median: −0.160 / −0.116 / −0.084 / −0.070 (F85 / F86 / F90 / F91).
   - Δ_rest median: −0.256 / −0.076 / −0.389 / −0.453 (F86's was −0.028 on the original k3/k4).
-  - By decision date (original cells; the trace is not restated for the rerun, §1.9), the tickets decided inside the 2009 and 2022–23 windows carry −0.40 to −0.47 of each arm's Net. Their
+  - By decision date (§1.3, rerun basis), the tickets decided inside the 2009 and 2022–23 windows carry −0.40 to −0.47 of each arm's Net. Their
     gains accrue after the windows close (§1.3).
 **Why.** Every floor tested removes the whole tier below 85, where the record's reopen winners sit. The cash it frees buys
 tickets S3 could not fund, and those earn about nothing per trip.
@@ -42,13 +42,13 @@ tickets S3 could not fund, and those earn about nothing per trip.
   - ODSY (decided 2009-10-30, score 70), worth w +0.135.
   - MMYT (2023-10-06, score 80), worth w +0.227 to +0.232.
   On those Fridays the floors' lists had 1–6 names, and they placed nothing (§4.5).
-- **What replaces it.** 87–90 % of each arm's added trips (cohort A) are tickets S3 could not fund. Either S3 skipped them
+- **What replaces it.** 86–90 % of each arm's added trips (cohort A) are tickets S3 could not fund. Either S3 skipped them
   for cash, or they came on a Friday when S3, about 95 % invested, recorded no long at all.
   | pooled per-trip quality | median trip | win rate | doubler rate |
   |---|---|---|---|
   | cohort A (added trips) | −0.43 to −0.52 % of NAV | 33–38 % | 0.6–1.4 % |
   | cohort D, below the floor | −0.10 to +0.03 % | 43–50 % | 1.6–3.4 % |
-  Details in §4.3.
+- **Less exposure where it pays.** Mean invested share, median over seeds (original cells; not available on the rerun basis, §4.1):
 - **Less exposure where it pays.** Mean invested share, median over seeds:
   | tape | S3 | F85 | F86 | F90 | F91 |
   |---|---|---|---|---|---|
@@ -59,12 +59,12 @@ tickets S3 could not fund, and those earn about nothing per trip.
   | arm | Bullish days | Neutral days |
   |---|---|---|
   | F85 | −0.277 | −0.167 |
-  | F86 | −0.063 | −0.149 |
+  | F86 | −0.063 | −0.144 (−0.149 on the originals) |
   | F90 | −0.356 | −0.107 |
   | F91 | −0.415 | −0.120 |
 - **Signatures named by the PREREG.**
   - **Fewer tail draws:** yes, in every arm (§4.2, §4.3).
-  - **Idle cash:** yes. T-bill interest is 10–14 % of final NAV against S3's 8–10 %. The book holds 4.2–4.9 positions
+  - **Idle cash:** yes. T-bill interest is 10–14 % of final NAV against S3's 8–10 %. The book holds 4.2–4.9 positions (original cells)
     against 5.2.
   - **Not a lost brake.**
     - W1 is 0 to +0.05.
@@ -72,7 +72,7 @@ tickets S3 could not fund, and those earn about nothing per trip.
     - The windows cost on their Bullish-read reopen legs (−0.074 to −0.138, 0/5 in every arm).
 **The brief's three questions.**
 - **Why F85 is below F86.** ln(F86/F85) is +0.077 to +0.389, positive on 5/5 seeds.
-  - F85 is F86 plus the score-85 tier. That tier earns about nothing: 238 S3 trips pooled, mean w +0.04 %, no doubler.
+  - F85 is F86 plus the score-85 tier. That tier earns about nothing: 236 S3 trips pooled on the rerun basis (238 on the originals), mean w +0.09 % (+0.04 %), no doubler.
   - In F85, the 85-tier positions hold the cash when three tickets arrive: APPS (2020-06-12, score 101), INVX (2005-08-26,
     score 88) and HLIT (2003-09-26, score 88).
   - Without those three tickets, F86 is below F85 on all five seeds (§4.6).
@@ -294,14 +294,14 @@ F91's best seed (1.7439) is below S3's worst (1.8519). The first run had 0 for b
   trips.
   | arm | W1 | W2 | W3 | outside the windows |
   |---|---|---|---|---|
-  | F85 | 0.000 | −0.164 | −0.305 | −0.151 |
-  | F86 | +0.022 | −0.147 | −0.292 | +0.190 |
+  | F85 (rerun k3/k4) | 0.000 | −0.164 | −0.298 | −0.151 |
+  | F86 (rerun k3/k4) | +0.022 | −0.147 | −0.292 | +0.135 |
   | F90 | +0.045 | −0.138 | −0.288 | −0.187 |
   | F91 | +0.034 | −0.137 | −0.263 | −0.211 |
   - In NAV terms the windows are small. By decision date, W2 and W3 carry −0.40 to −0.47 of Net in every arm, almost
     identically across seeds.
   - Most of it is ODSY (W2) and MMYT (W3), whose gains accrue after the windows close (§4.5).
-  - Outside the windows, F86's Net is positive on 3/5 seeds.
+  - Outside the windows, F86's Net is positive on 3/5 seeds (both bases). On the original cells F85's W3 was −0.305 and F86's outside +0.190.
 ### 1.4 Floor clause
 - **Seeds inside the 0.45-log single-cell floor:**
   - F85 k0, k2, k3 and k4 (−0.437, −0.383, −0.291, −0.424; rerun k3/k4; on the originals k4 −0.478 was outside);
@@ -311,16 +311,30 @@ F91's best seed (1.7439) is below S3's worst (1.8519). The first run had 0 for b
 - **The clause moves no count.** It makes an untraced Δ inside the floor description only, and HARM reads the raw Δ. The
   counts the rule uses are therefore unchanged: 0/5 positive for F85, F86 (rerun; 1/5 on the originals), F90 and F91.
 - **Mirror sense.** Every negative Δ is accounted for by the floor's own trades: Net ≤ 0.5Δ on every negative seed of every
-  arm (§1.5; original cells).
-- **F86 k3 on the original cells was the exception.** Δ was +0.003 and Net −0.098, traced in neither sense and reported as no effect. On the rerun Δ is −0.041; Net is not re-measured for the rerun pairs (§1.9).
+  arm (§1.5, rerun basis).
+- **F86 k3 on the original cells was the exception.** Δ was +0.003 and Net −0.098, traced in neither sense and reported as no effect. On the rerun Δ is −0.041; Net is −0.158 (§1.5), so the seed is now accounted for in the mirror sense like every other negative seed.
 ### 1.5 Trace test
-*On the original cells for every seed (not restated for the rerun pairs, §1.9). The trace is a PASS clause only; no arm
-meets PASS's return clauses on either basis.*
 **Method.**
 - w = realised P&L ÷ the arm's own NAV on the entry date.
 - Inputs: private `trades.csv` and `equity_curve.csv`, joined on position_id to `entries.tsv`.
 - Cohorts A (F-only) and D (S3-only) are keyed on (symbol, decision date).
 - Open positions are marked at the final price, keyed by the audit's position_id.
+**Rerun basis (the PREREG's rows; k0–k2 original pairs, k3/k4 the §1.9 rerun pairs).** Same method and code as below;
+private `sf2q-<arm>-kK-s0-{trades.csv,equity_curve.csv,entries.tsv,open_positions.csv,final_prices.csv,trade_audit.sexp.gz}`
+(results repo acdba58 / 95d4d14). Only the k3/k4 rows change; k0–k2 are the rows in the tables below.
+| arm, seed | Δ | Σ_A (n; open) | Σ_D (n; open) | Net | D entries below the floor: n (share; Σw) | traced? |
+|---|---|---|---|---|---|---|
+| F85 k3 | −0.291 | +0.304 (60; +0.033) | +0.863 (109; +0.000) | −0.559 | 72 (66 %; +0.573) | no |
+| F85 k4 | −0.424 | −0.025 (70; +0.000) | +0.596 (110; +0.063) | −0.621 | 78 (71 %; +0.619) | no |
+| F86 k3 | −0.041 | +0.478 (64; +0.024) | +0.636 (160; +0.000) | −0.158 | 121 (76 %; +0.685) | no |
+| F86 k4 | −0.191 | +0.550 (85; +0.000) | +0.853 (183; +0.120) | −0.304 | 123 (67 %; +0.696) | no |
+- **No seed is traced in F85 or F86** (0/5 each): every Δ is negative. Net ≤ 0.5Δ on every seed of both arms, so the
+  mirror sense holds on all ten. |Net| ≥ |Δ| on every rerun seed; F86 k2 (original pair) stays the one exception.
+- **Cohort D by S3's score tier on k3/k4 (rerun):** below 85 72 / 78 (Σw +0.573 / +0.619, identical to the originals);
+  85, in D for F86, 49 / 45 (Σw +0.112 / +0.077; the originals' 50 / 46 included BASFY at −0.055 / −0.057).
+- **Re-admission class in F85's D, k3/k4 (rerun):** 53 / 61, Σw +0.517 / +0.570.
+- The F90 and F91 tables stay on the original cells, as the rerun PREREG says.
+**Original cells, every seed** (F85 and F86 k3/k4 rows superseded by the block above):
 **F85**
 | seed | Δ | Σ_A, F85-only trips (n; open part) | Σ_D, displaced S3 trips (n; open part) | Net = Σ_A − Σ_D | D entries scored < 85: n (share; Σw) | traced? |
 |---|---|---|---|---|---|---|
@@ -434,8 +448,27 @@ meets PASS's return clauses on either basis.*
   - The rerun was run with BASFY quarantined on k3/k4 (§1.9). F86's row is written from it: median −0.191, 5/5 negative,
     INCONCLUSIVE. The realized correction (S3 +0.044 / +0.063 log on k3 / k4) is a new path, not the bound.
 ### 1.7 Measures 1–8 (per arm, median over seeds; S3 / F85 / F86 / F90 / F91)
-*Measures 1–8 below are on the original cells for every seed, so F85/F86 k3/k4 still carry the BASFY-bearing S3. The rerun
-PREREG asks for them to be restated on the rerun basis; that restatement is not in this revision (§1.9, "Not restated").*
+**Rerun basis, S3 / F85 / F86** (k3/k4 from §1.9; same code as the table below). Rows not listed are unchanged:
+| measure | whole run | 2000–08 | 2009–16 | 2017–26 |
+|---|---|---|---|---|
+| ln(end/start) | 2.112 / 1.667 / 1.921 | 0.371 / 0.352 / 0.566 | 1.033 / 0.696 / 0.676 | 0.755 / 0.568 / 0.680 |
+| Δ vs S3 (seeds positive) | −0.424 (0) / −0.191 (0) | −0.019 (1) / +0.195 (5) | −0.238 / −0.341 (0 each) | −0.119 (1) / −0.045 (1) |
+| closed round trips | 572 / 538 / 495 | 143 / 140 / 121 | 180 / 166 / 150 | 250 / 232 / 226 |
+| win % per round trip | 39.8 / 38.2 / 38.0 | 44.1 / 44.2 / 47.1 | 47.8 / 43.2 / 42.0 | 31.6 / 30.7 / 29.9 |
+| median return per trip % | −3.83 / −4.02 / −4.07 | −2.28 / −2.33 / −2.10 | −1.68 / −3.60 / −3.31 | −4.93 / −5.31 / −5.31 |
+| `No_structural_stop` skips per year | 763 / 708 / 657 | 610 / 597 / 544 | 857 / 768 / 712 | 824 / 761 / 715 |
+- Unchanged on the rerun basis: max DD and Ulcer by period, placed longs per year, funded doublers (and doublers by seed),
+  median score at entry. F86's whole-run ln is unchanged because its cells are byte-identical.
+- **Measure 6** (rerun): F85's list < 20 on 223–225 open Fridays (Bullish 177–179, Neutral 46); "S3 placed, F85 none"
+  53–75 (40–55, 13–20). F86: 400–403 and 95–115 (74–87, 20–28). List medians, list = 0 and cap binding unchanged.
+- **Measure 7** (rerun; median n, Σw, doublers): F85 shared 473; A 60, +0.030, 0 (inside BW 3, −0.012; outside 56,
+  +0.041); D unchanged. F86 A 73, +0.478, 1 (outside 69, +0.512); D 160, +0.803, 2 (inside 23, +0.395; outside 137, +0.408).
+  Net by decision window, median: F85 W2 −0.164, W3 −0.298, outside −0.151; F86 W1 +0.022, W2 −0.147, W3 −0.292, outside
+  +0.135 (3/5 positive). Net by entry year: unchanged at two decimals except F85 2018 +0.06 and F86 2017 −0.06.
+- **Measure 5** (exposure by regime) cannot be restated: it reads the pack's `kK_nav.json`, and no pack was rendered for
+  the rerun cells (§2, §4.1).
+- T-bill interest as % of final NAV (rerun): S3 8.0–10.1, F85 10.3–13.4, F86 10.2–12.4. HHI unchanged.
+**Original cells, every seed and arm** (F90/F91 stand on these; S3/F85/F86 superseded where the block above differs):
 | measure | whole run | 2000–08 | 2009–16 | 2017–26 |
 |---|---|---|---|---|
 | ln(end/start) | 2.049 / 1.584 / 1.921 / 1.640 / 1.694 | 0.371 / 0.352 / 0.566 / 0.405 / 0.334 | 1.033 / 0.696 / 0.676 / 0.610 / 0.643 | 0.732 / 0.534 / 0.680 / 0.643 / 0.708 |
@@ -481,7 +514,7 @@ PREREG asks for them to be restated on the rerun basis; that restatement is not 
   - Inside the windows the floors add almost nothing (4 trips), while D holds 16–28 trips worth +0.36 to +0.44.
   - Net by entry year: 2009 −0.15 to −0.16 in every arm; 2023 −0.28 to −0.30; 2020 +0.26 (F86, F90); 2005 +0.16 (F86).
 ### 1.8 Known confounds, as they played out
-- **Path, not score.** 87–90 % of every arm's A are tickets S3 could not fund (§4.3). The cohort split is mostly cash path.
+- **Path, not score.** 86–90 % of every arm's A are tickets S3 could not fund (§4.3). The cohort split is mostly cash path.
 - **The floor moves the cap.** Measure 6: the arm's list is shorter than 20 on 20–52 % of open Fridays.
 - **Score ties and the tie seed.** MSTR at 90 is reached on k0/k1 only, in every arm that admits it (§4.5e). The tie seed is
   what decides 90 against 91.
@@ -535,10 +568,19 @@ QCHECK PASS sf2q-F86-k4-s0: Fm=none (none), Ef=none; identical whole run (every 
   their original k3/k4 are negative. The bound cannot move either row, so the clause does not call for a rerun.
 - No further defect was found by this revision's pack read (§2) that would enter the bound.
 
-**Not restated.** The rerun PREREG also asks for measures 1–8, the trace and the added descriptions (§1.5, §1.7, §4) to
-be restated for F85/F86 on the rerun basis. This revision restates the decision inputs (Δ, ΔDD, Δ_BW, Δ_rest), the
-year-end medians and the cross-seed counts; §1.5, §1.7 and §4 still read the original k3/k4 cells. None of them enters
-F85's or F86's row (the trace is a PASS clause only).
+**Restated on the rerun basis.** As the rerun PREREG asks, the trace (§1.5), measures 1–8 (§1.7), the window and
+entry-date reads (§1.3) and the §4 descriptions are restated for F85 and F86 with k3/k4 from these cells. They use the same
+analysis code as the original read, which reproduces every original figure it was checked against, and read only the
+committed public files and the private halves in `dayfine/trading-results` (acdba58, 95d4d14). Each section's "Rerun
+basis" block gives the restated figures; the original tables follow it. **Not available on the rerun basis:** anything
+read from the pack's `kK_nav.json` or `kK_peaks.json` (invested share, positions held, Friday-only exposure, Friday state
+in the traces, open gain at peaks). Those files are written by the review-pack render, and no pack was rendered for the
+rerun cells; each section says so where it applies. Nothing restated moves a row: the trace is a PASS clause only, and no
+restated description reverses an original reading.
+- **Bar walk of the rerun cohorts** (same code, five largest-|w| trips of A and D per arm and seed: 39 trips on 39 names):
+  no new defect. BASFY is gone; every flagged name is a known class from §1.6 (ATML, BMCH, FOSL, INVX, KSL, NAVBQ, ODSY,
+  OPSW, SK, SUPR_old2, WING). The SK bound on the rerun basis: F85 median −0.344 (5/5 negative), F86 −0.110 (4/5); no row
+  moves.
 ## 2. Review packs (RV1, RV3)
 **Scope.**
 - The packs are for the **original** cells (k0..k4 of each F arm, rendered at results repo a5940ff,
@@ -802,7 +844,30 @@ The HARM rows survive several checks (§4.7):
   `min_score_override` stays (default `None`). No live-picks change.
 - **Multiplicity** does not bear on a HARM, and no arm reached PASS's return shape.
 ## 4. Why the floors lose
+**Basis of this section.** The rerun PREREG restates §4 for F85 and F86 with k3/k4 from the BASFY rerun (§1.9). Each
+subsection opens with a "Rerun basis" block computed with the same code as the original figures; tables after it are the
+original cells (F90/F91 stand on them). Two inputs exist only for the original cells: the pack's `kK_nav.json` (daily
+invested share and position count) and `kK_peaks.json` (open gain at each peak). They are written when a review pack is
+rendered, and no pack was rendered for the rerun cells (§2). Figures that need them are marked "not available on the
+rerun basis" below instead of being carried over.
 ### 4.1 The book: fewer positions, less exposure in Bullish and Neutral tapes
+**Rerun basis.**
+- **Invested share, positions held, the Friday-only perturbation: not available on the rerun basis** (they need
+  `kK_nav.json`). The table below is the original cells for every seed. F86's cells are byte-identical, so its column is
+  exact on either basis; S3 and F85 differ from their originals only from 2017-08-25 (k4) / 2017-09-08 (k3) on (QCHECK).
+- **Position HHI** is unchanged; **T-bill interest as % of final NAV:** S3 8.0–10.1; F85 10.3–13.4; F86 10.2–12.4.
+- **Where ln(F/S3) accrues** (equity curves only, so restated; rows that change):
+  | arm | slice | Bullish | Neutral | Bearish |
+  |---|---|---|---|---|
+  | F85 | whole | −0.277 (0) | −0.167 (0) | −0.011 (2) |
+  | | 2017–26 | −0.103 (1) | −0.033 (1) | +0.023 (5) |
+  | | outside BW | −0.135 (0) | −0.117 (0) | −0.009 (2) |
+  | F86 | whole | −0.063 (1) | −0.144 (0) | +0.015 (3) |
+  | | 2017–26 | −0.032 (1) | −0.026 (1) | +0.012 (4) |
+  | | outside BW | +0.061 (3) | −0.107 (0) | −0.026 (2) |
+  Every other F85/F86 cell of the accrual table is unchanged. The readings below (not a brake; 2009–16 Bullish the largest
+  slice; F86's edge 2000–08 Bullish) hold on both bases.
+**Original cells.**
 **Method.**
 - Each day takes the latest Friday macro read strictly before it: 4,642 Bullish, 848 Neutral and 1,169 Bearish days.
 - Invested share is from the pack's `kK_nav.json`.
@@ -844,6 +909,21 @@ The HARM rows survive several checks (§4.7):
 - **2009–16 Bullish is the largest single slice in every arm:** −0.138 to −0.215.
 - **F86's edge is 2000–08 Bullish** (+0.184, 5/5): HLIT and INVX.
 ### 4.2 What the floor removes: the tier below 85, and the score does not order payoff
+**Rerun basis** (S3 k3/k4 from the rerun; same code). S3's tier table changes only where BASFY sat:
+| tier | trips per seed | pooled n | mean w | mean, top 5 % trimmed | median w | win | doublers (rate) |
+|---|---|---|---|---|---|---|---|
+| 85 | 45–50 | 236 | +0.092 % | −0.116 % | −0.182 % | 40.7 % | 0 |
+| 91–94 | 25–30 | 134 | +1.059 % | −0.038 % | −0.846 % | 32.8 % | 7 (5.2 %) |
+| 95 | 146–160 | 767 | +0.398 % | −0.059 % | −0.211 % | 43.8 % | 8 (1.0 %) |
+| ≥ 96 | 213–227 | 1,113 | +0.183 % | −0.216 % | −0.555 % | 35.8 % | 12 (1.1 %) |
+- The other tiers (below 85, 86–89, 90) are identical. The reading is unchanged: the tier below 85 has the only positive
+  median and the highest win rate, with 12 of 41 doublers; payoff is not monotone in score.
+- **The 85 tier by seed:** −0.08 / −0.04 / +0.18 / +0.23 / +0.17 % (lowest on k0/k1; second or third lowest on k2–k4). In
+  2017–26 it is −0.03 % (n 64). With 0 doublers in 236 trips, the chance of none at a 1 % rate is about 0.09.
+- **Mass points** (3,403 audit records): 85 8.2 %, 90 7.2 %, 95 26.8 %, 120 2.6 %; the others unchanged. The 85 recipes are
+  39.0 / 30.9 / 19.1 % (89 %); the third (adequate volume + crossover + neutral sector) has mean w +0.43 %.
+- **S3's doublers and which floors hold them:** unchanged for F85 and F86 (the table below).
+**Original cells.**
 **S3's long round trips by score at entry** (pooled over five seeds; private `trades.csv`, `screener_score_at_entry`):
 | tier | trips per seed | pooled n | mean w | mean, top 5 % trimmed | median w | win | doublers (rate) |
 |---|---|---|---|---|---|---|---|
@@ -915,6 +995,20 @@ The F arms also gain doublers S3 lacks:
 - LAD on k2/k3 and ADMA on k1, in every arm;
 - APPS on k1/k2/k4, in F86, F90 and F91.
 ### 4.3 What the freed cash buys
+**Rerun basis** (F85 and F86; same code):
+| arm | S3 recorded no long that Friday | S3 skipped it for `Insufficient_cash` | twin | S3 already held it | S3 walked other names | other |
+|---|---|---|---|---|---|---|
+| F85 (308) | 144 (Σw +0.727) | 125 (−0.282) | 23 (−0.166) | 13 (−0.097) | 3 (−0.030) | — |
+| F86 (364) | 167 (+1.909) | 147 (+0.402) | 26 (−0.008) | 19 (+0.076) | 3 (−0.030) | Share_class_held 2 (−0.018) |
+- **86–87 % of F85's and F86's A are tickets S3 could not fund** (87–90 % across all four arms on the originals).
+- **S3's and the F arm's invested share on those Fridays: not available on the rerun basis** (`kK_nav.json`).
+- **A against the part of D below the floor:** F85 A 308, +0.050 %, −0.446 %, 34.1 %, 2 (0.6 %) against D 351 (unchanged),
+  ahead 5/5 / 5/5 / 5/5. F86 A 364, +0.640 %, −0.465 %, 38.2 %, 5 (1.4 %) against D 587, +0.587 %, −0.045 %, 46.3 %,
+  12 (2.0 %), ahead 2/5 / 5/5 / 5/5.
+- **A by score tier:** F85 ≥ 96 128 (−0.23 %), 95 88 (−0.06 %), 85 33 (+0.01 %), 90 31 (−0.21 %), 91–94 23 (+2.24 %),
+  86–89 5. F86 ≥ 96 154 (+0.56 %), 95 110 (+0.16 %), 86–89 28 (+3.29 %), 91–94 35 (+1.47 %), 90 37 (−0.40 %).
+  Doublers in the ≥ 96 tier: F85 11, F86 15 (unchanged).
+**Original cells.**
 **Cohort A by S3's own outcome on the same ticket** (pooled over five seeds):
 | arm | S3 recorded no long that Friday | S3 skipped it for `Insufficient_cash` | S3 placed it within 8 weeks (twin) | S3 already held it | S3 walked other names | other |
 |---|---|---|---|---|---|---|
@@ -953,6 +1047,12 @@ The F arms also gain doublers S3 lacks:
   - **F91.** ≥ 96: 225 (+0.30 %); 95: 141 (−0.02 %); 91–94: 49 (+1.19 %).
 - **Doublers in the ≥ 96 tier:** 15 in each of F86, F90 and F91, against 11 in F85. That is APPS, held on more seeds.
 ### 4.4 Two ways of counting the same loss
+**Rerun basis**, k3 / k4 (k0–k2 below are unchanged):
+| arm | Net | S3-only unfilled | F-only unfilled | matched pairs | residual |
+|---|---|---|---|---|---|
+| F85 | −0.559 / −0.621 | +0.042 / +0.005 | +0.004 / +0.055 | +0.062 / +0.037 | +0.160 / +0.101 |
+| F86 | −0.158 / −0.304 | +0.015 / +0.007 | +0.003 / +0.089 | +0.064 / +0.035 | +0.035 / −0.018 |
+**Original cells.**
 Δ = Net + (S3 trips the F arm placed but could not fill) + (F trips S3 placed but could not fill) + (matched-pair
 differences) + residual. The residual is interest on idle cash and compounding.
 | F85 | Net | S3-only unfilled | F-only unfilled | matched pairs | residual |
@@ -971,6 +1071,17 @@ differences) + residual. The residual is interest on idle cash and compounding.
 - **The k1 "F-only unfilled" figure is ADMA in every arm** (+0.35 to +0.40; F86 +0.348). S3 k1's fill was rejected for cash,
   and every F arm filled it. It is the floors' one clean win from idle cash, and it is common to every arm.
 ### 4.5 Traces
+**Rerun basis.**
+- **ODSY (2009-10-30), INVX (2005-08-26), HLIT (2003-09-26), PEGA (2016-10-28):** before 2017-08-25 every S3 and F85 rerun
+  cell is identical to its original, and F86 is identical throughout (QCHECK, §1.9), so these traces are unchanged,
+  invested share included.
+- **MMYT, APPS, MSTR (2020–23):** the lists, placements and skips on k3/k4 are the same on the rerun cells as in the
+  tables below (`cascade.tsv`, `entries.tsv`): MMYT placed by S3 on every seed and by no floor; APPS placed by S3 on k3
+  only, skipped for cash by F85 on k3/k4, placed by F86; MSTR placed only on k0/k1. **The invested and positions columns
+  for S3 and F85 on k3/k4 are not available on the rerun basis** (`kK_nav.json`); the ranges below are the originals.
+  F86's are exact.
+- **BASFY (f):** not in any rerun cell.
+**Original cells.**
 Friday state is from `cascade.tsv`, `entries.tsv` and the pack's `kK_nav.json`; w is from the private trades.csv.
 **a. ODSY, decided 2009-10-30 (Bullish read).**
 | arm | list | placed | invested | positions |
@@ -1029,6 +1140,14 @@ INVX returned +93.3 %, w +12.4 % on every F86 seed.
 - It stopped out on the 2017-10-06 bad print at −74.0 %, w −5.5 to −5.7 % (§7 D1).
 - It is a fake loss in the control that flatters F86/F90/F91 on k3/k4 (S3 rerun: +0.044 / +0.063 log; §1.6, §1.9).
 ### 4.6 Between floors (description only)
+**Rerun basis.** ln(F86/F85) on k3 / k4 is +0.250 / +0.233 (originals +0.284 / +0.350): +0.077 / +0.389 / +0.236 / +0.250 /
++0.233, median +0.236, 5/5 positive. ln(F90/F86) and ln(F91/F90) stay on the original cells (rerun PREREG).
+- F86 against F85, k3 / k4: Net +0.404 / +0.338; F86-only trips +0.528 / +0.501; F85-only trips +0.124 / +0.163, of which
+  score 85 +0.102 / +0.091.
+- Crowd-out split, k3 / k4: F86-only trips F85 lost while holding a score-85 position about +0.65 / +0.60; while holding
+  none about −0.12 / −0.10.
+- Net without APPS: +0.034 / −0.033. Without APPS, INVX and HLIT: −0.161 / −0.228. The gap still reverses on 5/5.
+**Original cells.**
 | comparison | k0 | k1 | k2 | k3 | k4 | median | positive |
 |---|---|---|---|---|---|---|---|
 | ln(F86/F85) | +0.077 | +0.389 | +0.236 | +0.284 | +0.350 | +0.284 | 5/5 |
@@ -1061,6 +1180,12 @@ INVX returned +93.3 %, w +12.4 % on every F86 seed.
 **The curve's kinks are named trips.** F85 = F90 at −0.437 is a coincidence of two different sets: the 85 tier's crowd-out
 in one, the 86–89 winners' absence in the other.
 ### 4.7 Perturbations
+**Rerun basis** (F85 and F86; same code):
+- Two reopen tickets removed from S3 (log-compounded): F85 −0.091 (1/5 positive), F86 +0.143 (4/5).
+- Symmetric tail removal: F85 −0.168 (1/5, k3 +0.029), F86 −0.237 (1/5, k3 +0.036).
+- SK removed: F85 median −0.344 (5/5 negative), F86 −0.110 (4/5). No row moves.
+- Exposure by each Friday's own read: not available on the rerun basis (`kK_nav.json`).
+**Original cells.**
 1. **The two reopen tickets** (asymmetric: ODSY and MMYT removed from S3 only; log-compounded).
    - F85 −0.104 (1/5 positive), F86 +0.184 (4/5), F90 −0.101 (1/5), F91 −0.200 (1/5).
    - Two tickets decided at the 2009 and 2023 reopens carry each HARM row and more than F86's whole gap.
@@ -1075,6 +1200,9 @@ in one, the 86–89 winners' absence in the other.
 7. **Defect bounds and the BASFY rerun:** SK and BKE bounded (§1.6); BASFY rerun on k3/k4 (§1.9). No HARM row moves.
 8. **BW leave-one-out:** median Δ_BW stays within −0.160 to +0.020 (§1.3).
 ### 4.8 Seeds
+**Rerun basis.** SD of ln(final/initial): S3 0.296, F85 0.258, F86 0.188. Trade overlap: S3 349 / 330 / 182, Jaccard
+0.644; F85 381 / 254 / 92, 0.724; F86 unchanged.
+**Original cells.**
 - **SD of ln(final/initial):** S3 0.311; F85 0.274; F86 0.188; F90 0.209; F91 0.121. The first run had F95 0.088 and F96
   0.015.
 - **Trade overlap** (symbol + entry date, open positions included):
@@ -1089,6 +1217,17 @@ in one, the 86–89 winners' absence in the other.
   floor rises.
 - The seed-varying trades that remain (MSTR, CLS, LGND, SKX, IART) are S3's own.
 ### 4.9 The drawdown picture: deeper where APPS is held into 2021, longer under water
+**Rerun basis.**
+- **Depths** (equity curve): S3 k3 29.6 %, 2021-04-12→2023-10-27; S3 k4 26.1 %, 2021-11-17→2022-11-17; F85 k3 25.0 %,
+  2021-06-01→2023-10-27; F85 k4 25.0 %, 2021-06-01→2022-11-17. F86 unchanged. **The open-gain composition at each peak is
+  not available on the rerun basis** (`kK_peaks.json`); the table's figures after each depth are the originals.
+- **F86 on k3 / k4 against the rerun S3:** F86 starts 2021-04-12 ahead by +0.118 / +0.376 log (originals +0.162 / +0.439)
+  and falls 36.3 / 34.6 % to 2022-11-17 against S3's 29.1 / 21.6 %. On k3 F86's new trips in 2021-01→2022-11 still lose:
+  A −0.103 (BKE, HOPE, LNTH, ARDX, HPE) against D +0.004.
+- **Time under water** (medians; from `equity_curve.csv`, which on the original cells reproduces the pack-based figures
+  within 0.1 pp): longest stretch below a prior peak S3 1,084 days, F85 1,169, F86 1,337; share of days more than 10 %
+  below the peak 32.2 / 35.5 / 37.2 %.
+**Original cells.**
 | arm | k0 | k1 | k2 | k3 | k4 |
 |---|---|---|---|---|---|
 | S3 | 43.0 %, 2021-02-09→2023-05-04; MSTR 32.3, APPS 23.1 | 38.2 %, →2023-10-27; MSTR 39.1 | 32.1 %, 2021-06-01→2023-10-27; ADNT 9.9 | 29.6 %, 2021-04-12→2023-10-27; APPS 33.6 | 26.2 %, 2021-11-17→2022-11-17; VICR 6.6 |
