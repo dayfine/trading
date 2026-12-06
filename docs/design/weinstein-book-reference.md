@@ -417,6 +417,36 @@ horizon) has, with near certainty, "changed" in the book's sense, so a
 without re-introducing the rejected re-screen. Shorter clocks (13/26w) sit
 closer to trading-range noise and carry no such argument.
 
+### 4.8 Choosing among qualifying candidates (Ch. 4, Ch. 6) — resolved 2026-12-06
+
+Question (from `dev/notes/scoring-review-2026-12-06.md`): does the book rank
+candidates by a score, and what does it use to choose between stocks that all
+pass?
+
+- **The book narrows a list by elimination; it never adds points.** Ch. 4,
+  "Quick Reference Guide on Buying": list the stocks in favourable groups,
+  "Discard those that have overhead resistance nearby", then "Narrow the list
+  further by checking relative strength", then place buy-stops "for those few
+  stocks that meet our buying criteria". The book's "A+" grades two specific
+  things, overhead resistance (§4.3) and the triple confirmation (§4.5). The
+  screener's additive score and letter grade are engineering constructs.
+- **The last discriminator is the stop distance.** Ch. 6: calculating the stop
+  before the order gives "an additional filter working for you when you narrow
+  down your list of buy candidates". With "three great buys" whose stops sit
+  11 %, 15 % and 5 % below the breakout, "all other factors being equal, stock
+  C is your best choice from a reward/risk point of view". The same passage
+  carries §5.1's 15 % limit.
+- **Base size is the book's one statement about upside.** Ch. 4: "the bigger
+  the base, the bigger the move"; Ch. 3: "the bigger the base, the greater the
+  upside potential". No number is given. Not computed by the screener as of
+  2026-12-06.
+- **Sizing is equal dollars, heavier for the big-winner pattern.** Ch. 4
+  (diversification): "use approximately equal dollar amounts", 10 to 20 stocks
+  for a six-digit portfolio and five or six for a small one. Ch. 5 adds "invest
+  much more heavily" for the triple confirmation (§4.5). The code's
+  fixed-risk-per-trade sizing (`Portfolio_risk.risk_per_trade_pct`) is an
+  adaptation: it gives a narrow-stop position more dollars than a wide-stop one.
+
 ### 5.1 Initial Stop Placement
 
 - Place below the significant support floor (prior correction low) BEFORE the breakout
