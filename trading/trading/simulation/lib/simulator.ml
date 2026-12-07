@@ -380,7 +380,9 @@ let _process_step_day t ~portfolio ~positions ~today_bars ~split_events
     ~forced_exit_trades =
   let open Result.Let_syntax in
   let%bind portfolio =
-    Cash_credits.step t.deps.cash_credits ~date:t.current_date portfolio
+    Cash_credits.step t.deps.cash_credits ~date:t.current_date
+      ~price:(Hashtbl.find t.last_known_prices)
+      portfolio
   in
   let%bind portfolio, positions, fill_trades =
     _process_fills_and_cancels t ~portfolio ~positions ~today_bars

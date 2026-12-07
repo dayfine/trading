@@ -848,6 +848,13 @@ type config = {
       (** Cash dividends on held positions (#3137). Default [true] (on since the
           rebaseline-v12 flip); [false] => exact pre-#3137 no-op. See
           [Weinstein_strategy_config.dividend_crediting]. *)
+  dividend_max_price_fraction : float;
+      [@sexp.default
+        Trading_simulation_dividends.Dividend_crediting
+        .default_max_price_fraction]
+      (** Skip a dividend above this fraction of the mark (#3790). Default
+          [0.5]; [0.0] => pre-#3790 basis. See
+          [Weinstein_strategy_config.dividend_max_price_fraction]. *)
   split_dividend_guard : bool; [@sexp.default true]
       (** Drop a detected split that the vendor files show is a cash dividend
           (#3173). Default [true] (on since the rebaseline-v12 flip); [false] =>

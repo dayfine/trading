@@ -113,7 +113,7 @@ let _crediting table =
       match List.Assoc.find table sym ~equal:String.equal with
       | Some d -> Ok d
       | None -> Status.error_not_found sym)
-    ~start_date:_config.start_date
+    ~start_date:_config.start_date ()
 
 (* Returns the run result and the strategy's (date, cash) record, oldest first. *)
 let _run ~test_name ?dividends () =

@@ -8,10 +8,10 @@ type t = {
   dividends : Dividend_crediting.t option;
 }
 
-let step t ~date portfolio =
+let step t ~date ~price portfolio =
   let open Result.Let_syntax in
   let%bind portfolio = Cash_yield.Accrual.step t.cash_yield ~date portfolio in
-  Dividend_crediting.step t.dividends ~date portfolio
+  Dividend_crediting.step t.dividends ~date ~price portfolio
 
 let _dividend_metrics (totals : Dividend_crediting.totals) =
   [

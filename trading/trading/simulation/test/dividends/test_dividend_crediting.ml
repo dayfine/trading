@@ -3,8 +3,10 @@
     ex-date; only positions held when the ex-date step starts are paid; an
     ex-date between two steps is credited on the next step; a [None] amount is
     skipped and counted (never filled from [adjusted_amount]); a missing file is
-    counted once; nothing before [start_date]; a malformed file fails the step;
-    and [of_data_dir] reads the real on-disk [dividends.csv]. *)
+    counted once; nothing before [start_date]; an amount above the
+    [max_price_fraction] cap of the mark is skipped and counted (#3790) while
+    real large specials are credited; a malformed file fails the step; and
+    [of_data_dir] reads the real on-disk [dividends.csv]. *)
 
 open OUnit2
 open Core
@@ -54,24 +56,26 @@ let _loader ?(calls = String.Table.create ()) table symbol =
   | Some divs -> Ok divs
   | None -> Status.error_not_found (symbol ^ ": not fetched")
 
-let _crediting ?calls ?(start_date = "2024-01-01") table =
-  Dividend_crediting.create ~load:(_loader ?calls table)
-    ~start_date:(_date start_date)
+let _crediting ?calls ?(start_date = "2024-01-01") ?max_price_fraction table =
+  Dividend_crediting.create ?max_price_fraction ~load:(_loader ?calls table)
+    ~start_date:(_date start_date) ()
 
 (* Run [steps] (date, portfolio-at-step-start) through one crediting state and
-   return the cash change each step applied. *)
-let _cash_changes t steps =
+   return the cash change each step applied. [marks] maps a symbol to its
+   current mark ([price]); absent symbols have none. *)
+let _cash_changes ?(marks = []) t steps =
+  let price symbol = List.Assoc.find marks symbol ~equal:String.equal in
   List.map steps ~f:(fun (date, p) ->
       let%map.Result p' =
-        Dividend_crediting.step (Some t) ~date:(_date date) p
+        Dividend_crediting.step (Some t) ~date:(_date date) ~price p
       in
       p'.Portfolio.current_cash -. p.Portfolio.current_cash)
   |> Result.all
 
 (* The step results, then the totals they left. Sequenced with [let]: a tuple
    evaluates right to left, so the totals would be read before any step ran. *)
-let _changes_and_totals t steps =
-  let changes = _cash_changes t steps in
+let _changes_and_totals ?marks t steps =
+  let changes = _cash_changes ?marks t steps in
   (changes, Dividend_crediting.totals t)
 
 let _aapl_quarterly = [ ("AAPL", [ _div "2024-01-03" (Some 0.25) ]) ]
@@ -90,6 +94,7 @@ let test_long_credited_on_ex_date _ =
              long_income = 25.0;
              short_paid = 0.0;
              skipped_no_amount = 0;
+             skipped_implausible = 0;
              missing_files = 0;
            }
             : Dividend_crediting.totals)))
@@ -192,11 +197,80 @@ let test_before_start_date_not_credited _ =
     (_cash_changes t [ ("2024-01-03", p); ("2024-01-04", p) ])
     (is_ok_and_holds (elements_are [ float_equal 0.0; float_equal 0.0 ]))
 
+(* #3790: the two corrupt vendor rows from the EODHD store, verbatim
+   ([data/A/R/AKR/dividends.csv], [data/H/Z/HNZ/dividends.csv]), against each
+   symbol's raw close the day before the ex-date (18.36 / 38.18). *)
+let _corrupt_rows =
+  [
+    ("AKR", [ _div ~adjusted:0.173 "2005-06-28" (Some 12700.23529) ]);
+    ("HNZ", [ _div ~adjusted:0.3 "2006-03-22" (Some 30.0) ]);
+  ]
+
+let _corrupt_marks = [ ("AKR", 18.36); ("HNZ", 38.18) ]
+let _corrupt_steps p = [ ("2005-06-28", p); ("2006-03-22", p) ]
+
+let test_implausible_rows_skipped_and_counted _ =
+  let t = _crediting ~start_date:"2005-01-01" _corrupt_rows in
+  let p = _holding [ ("AKR", 545.0); ("HNZ", 100.0) ] in
+  assert_that
+    (_changes_and_totals ~marks:_corrupt_marks t (_corrupt_steps p))
+    (pair
+       (is_ok_and_holds (elements_are [ float_equal 0.0; float_equal 0.0 ]))
+       (all_of
+          [
+            field
+              (fun (x : Dividend_crediting.totals) -> x.skipped_implausible)
+              (equal_to 2);
+            field
+              (fun (x : Dividend_crediting.totals) -> x.long_income)
+              (float_equal 0.0);
+          ]))
+
+(* Real specials from the same store, credited in full: AD 2025-08-20 $23 on a
+   $76.00 prior close, CHH 2012-08-24 $10.41 on $43.22. *)
+let test_real_large_specials_credited _ =
+  let t =
+    _crediting ~start_date:"2012-01-01"
+      [
+        ("AD", [ _div ~adjusted:23.0 "2025-08-20" (Some 23.0) ]);
+        ("CHH", [ _div ~adjusted:10.41 "2012-08-24" (Some 10.41) ]);
+      ]
+  in
+  let p = _holding [ ("AD", 100.0); ("CHH", 100.0) ] in
+  assert_that
+    (_changes_and_totals
+       ~marks:[ ("AD", 76.0); ("CHH", 43.22) ]
+       t
+       [ ("2012-08-24", p); ("2025-08-20", p) ])
+    (pair
+       (is_ok_and_holds
+          (elements_are [ float_equal 1041.0; float_equal 2300.0 ]))
+       (field
+          (fun (x : Dividend_crediting.totals) -> x.skipped_implausible)
+          (equal_to 0)))
+
+(* No mark (AKR), or the cap off ([max_price_fraction = 0.0]), credits the row
+   as the pre-#3790 basis did. *)
+let test_no_mark_or_cap_off_credits _ =
+  let p = _holding [ ("AKR", 1.0); ("HNZ", 1.0) ] in
+  let no_mark = _crediting ~start_date:"2005-01-01" _corrupt_rows in
+  let cap_off =
+    _crediting ~start_date:"2005-01-01" ~max_price_fraction:0.0 _corrupt_rows
+  in
+  assert_that
+    ( _cash_changes ~marks:[ ("HNZ", 38.18) ] no_mark (_corrupt_steps p),
+      _cash_changes ~marks:_corrupt_marks cap_off (_corrupt_steps p) )
+    (pair
+       (is_ok_and_holds
+          (elements_are [ float_equal 12700.23529; float_equal 0.0 ]))
+       (is_ok_and_holds
+          (elements_are [ float_equal 12700.23529; float_equal 30.0 ])))
+
 let test_unreadable_file_fails_step _ =
   let t =
     Dividend_crediting.create
       ~load:(fun _ -> Status.error_invalid_argument "bad row")
-      ~start_date:(_date "2024-01-01")
+      ~start_date:(_date "2024-01-01") ()
   in
   assert_that
     (Dividend_crediting.step (Some t) ~date:(_date "2024-01-02")
@@ -217,7 +291,7 @@ let test_of_data_dir_reads_store _ =
     (Corporate_actions.write_dividends ~data_dir "AAPL"
        [ _div ~adjusted:0.25 "2024-01-03" (Some 0.25) ]);
   let t =
-    Dividend_crediting.of_data_dir ~data_dir ~start_date:(_date "2024-01-01")
+    Dividend_crediting.of_data_dir ~data_dir ~start_date:(_date "2024-01-01") ()
   in
   let p = _holding [ ("AAPL", 100.0); ("MSFT", 10.0) ] in
   let changes = _cash_changes t [ ("2024-01-03", p) ] in
@@ -246,6 +320,10 @@ let suite =
          "missing file counted once" >:: test_missing_file_counted_once;
          "before start date not credited"
          >:: test_before_start_date_not_credited;
+         "implausible vendor rows skipped and counted"
+         >:: test_implausible_rows_skipped_and_counted;
+         "real large specials credited" >:: test_real_large_specials_credited;
+         "no mark or cap off credits" >:: test_no_mark_or_cap_off_credits;
          "unreadable file fails the step" >:: test_unreadable_file_fails_step;
          "None crediting is identity" >:: test_none_is_identity;
          "of_data_dir reads the store" >:: test_of_data_dir_reads_store;

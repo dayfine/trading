@@ -20,10 +20,13 @@ type t = {
 val step :
   t ->
   date:Core.Date.t ->
+  price:(string -> float option) ->
   Trading_portfolio.Portfolio.t ->
   Trading_portfolio.Portfolio.t Status.status_or
 (** Accrue [date]'s interest, then credit [date]'s dividends (see the module
-    doc). Fails with the first error of either. *)
+    doc). [price] is a held symbol's current mark (the simulator's last known
+    raw close), used to skip implausible dividend amounts (#3790). Fails with
+    the first error of either. *)
 
 val add_metrics :
   t ->

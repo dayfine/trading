@@ -91,6 +91,11 @@ type config = {
       [@sexp.default Trading_simulation_cash_yield.Cash_yield.default_fee_bp]
       (** See [.mli]. *)
   dividend_crediting : bool; [@sexp.default true]  (** See [.mli]. *)
+  dividend_max_price_fraction : float;
+      [@sexp.default
+        Trading_simulation_dividends.Dividend_crediting
+        .default_max_price_fraction]
+      (** See [.mli]. *)
   split_dividend_guard : bool; [@sexp.default true]  (** See [.mli]. *)
   ex_dividend_stop_adjust : bool; [@sexp.default false]  (** See [.mli]. *)
   resistance_min_history_bars : int; [@sexp.default 0]  (** See [.mli]. *)
@@ -235,6 +240,8 @@ let default_config ~universe ~index_symbol =
     cash_yield = Trading_simulation_cash_yield.Cash_yield.default_source;
     cash_yield_fee_bp = Trading_simulation_cash_yield.Cash_yield.default_fee_bp;
     dividend_crediting = true;
+    dividend_max_price_fraction =
+      Trading_simulation_dividends.Dividend_crediting.default_max_price_fraction;
     split_dividend_guard = true;
     ex_dividend_stop_adjust = false;
     resistance_min_history_bars = 0;

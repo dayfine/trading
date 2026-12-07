@@ -467,3 +467,10 @@
  (guard ((unit ("trading/trading/weinstein/split_corpus/test/test_split_corpus_volume.ml"
                 "ranker_drops_gmcr_2010_split_pending_finding"))))
  (status open))
+((issue 3790) (ref "dividend crediting trusts corrupt vendor amounts")
+ (finding "Dividend_crediting credited qty * unadjusted_amount with no plausibility check, so corrupt EODHD rows became cash: AKR 2005-06-28 12700.23529 per share on an $18 stock (scoring-axes T2-k3/T2-k4/T4-k4 credited $6.9M-$8.4M on a $10k position) and HNZ 2003-2013 cents recorded as dollars (stale-e-cap arm C, $157k-$194k). Fixed: an amount above dividend_max_price_fraction (default 0.5) of the held symbol's mark is skipped and counted in skipped_implausible")
+ (guard ((unit ("trading/trading/simulation/test/dividends/test_dividend_crediting.ml"
+                "implausible vendor rows skipped and counted"))
+         (unit ("trading/trading/simulation/test/dividends/test_dividend_crediting.ml"
+                "real large specials credited"))))
+ (status fixed))
