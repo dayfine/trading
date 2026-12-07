@@ -1447,13 +1447,7 @@ module Survivor_analysis = Survivor_analysis
 (** The screen's Phase-2 analysis of one survivor, typed at
     {!Weinstein_strategy_config.config}. See {!Survivor_analysis}. *)
 
-val entry_stop_check :
-  config:config ->
-  macro:Macro.result option ->
-  bar_reader:Bar_reader.t ->
-  current_date:Core.Date.t ->
-  Screener.scored_candidate ->
-  Entry_stop_check.t
+val entry_stop_check : config Entry_stop_check.check_fn
 (** The entry walk's own initial-stop check for one candidate, typed at this
     module's re-declared {!config}: {!Entry_walk.stop_check} with the fallback
     buffer {!Entry_walk.initial_stop_buffer_for} resolves from [macro] -- the
