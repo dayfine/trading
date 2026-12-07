@@ -3,6 +3,12 @@
    [include]d back there, so the [@sexp.default] attributes and the
    [default_config] literal keep reading one source of truth each. *)
 
+open Core
+
+(* The benchmark-index record; documented at [Weinstein_strategy_config.index_config]. *)
+type index_config = { primary : string; global : (string * string) list }
+[@@deriving sexp]
+
 (* No-op default for [macro_bearish_max_long_exposure_pct]: equals the normal
    long-exposure cap, so the trim never bites until a spec sets a tighter value. *)
 let macro_bearish_no_op_cap = 0.70

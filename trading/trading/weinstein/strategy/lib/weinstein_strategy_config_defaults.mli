@@ -7,6 +7,12 @@
     reachable unqualified there. See the corresponding field docs in
     [weinstein_strategy_config.mli] for what each value means. *)
 
+type index_config = { primary : string; global : (string * string) list }
+[@@deriving sexp]
+(** The benchmark-index record: the US benchmark symbol and the non-US index
+    [(symbol, label)] pairs. Defined here so the config module stays under the
+    file-length cap; documented at [Weinstein_strategy_config.index_config]. *)
+
 val macro_bearish_no_op_cap : float
 (** No-op default for [macro_bearish_max_long_exposure_pct] ([0.70]): equals the
     normal long-exposure cap, so the macro-bearish trim never bites until a spec

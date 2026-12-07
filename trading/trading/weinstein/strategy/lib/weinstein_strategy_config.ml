@@ -3,9 +3,6 @@ open Core
 (* Named defaults: see [weinstein_strategy_config_defaults.mli]. *)
 include Weinstein_strategy_config_defaults
 
-type index_config = { primary : string; global : (string * string) list }
-[@@deriving sexp]
-
 type config = {
   universe : string list;
   indices : index_config;
