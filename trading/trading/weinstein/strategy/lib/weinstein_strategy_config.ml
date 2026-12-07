@@ -83,8 +83,10 @@ type config = {
   maintenance_long_pct : float; [@sexp.default 0.0]  (** See [.mli]. *)
   cash_yield : Trading_simulation_cash_yield.Cash_yield.source;
       [@sexp.default Trading_simulation_cash_yield.Cash_yield.default_source]
+      (** See [.mli]. *)
   cash_yield_fee_bp : float;
       [@sexp.default Trading_simulation_cash_yield.Cash_yield.default_fee_bp]
+      (** See [.mli]. *)
   dividend_crediting : bool; [@sexp.default true]  (** See [.mli]. *)
   dividend_max_price_fraction : float; [@sexp.default default_div_price_cap]
   split_dividend_guard : bool; [@sexp.default true]  (** See [.mli]. *)
