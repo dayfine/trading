@@ -1,0 +1,10 @@
+0711f5e307c9dbe38cb2ba9b3054cc2d  dev/experiments/scoring-axes-2026-12-07/results/k3/sa-S3-k3-s0-trades.csv
+731120e1d0f28631f340b528be43bc77  dev/experiments/scoring-axes-2026-12-07/results/k3/sa-S3-k3-s0-equity_curve.csv
+9d0c9e67dc38c6041f191b72a3f43a88  dev/experiments/scoring-axes-2026-12-07/results/k3/sa-T2-k3-s0-trades.csv
+c900e2b7ec6ec937c5e35142b8fccbef  dev/experiments/scoring-axes-2026-12-07/results/k3/sa-T2-k3-s0-equity_curve.csv
+14295077f76471d3763ad786a99351f7  dev/experiments/scoring-axes-2026-12-07/results/k4/sa-S3-k4-s0-trades.csv
+3f50683bd43fd8aaaacc006d8827029a  dev/experiments/scoring-axes-2026-12-07/results/k4/sa-S3-k4-s0-equity_curve.csv
+707b597b2db84dd0d7ac6b508418c0a0  dev/experiments/scoring-axes-2026-12-07/results/k4/sa-T4-k4-s0-trades.csv
+92184afe6f0a55e7e8f0172a8cc9269e  dev/experiments/scoring-axes-2026-12-07/results/k4/sa-T4-k4-s0-equity_curve.csv
+c22fe3a514d3dfdb59497523a41a2e89  dev/experiments/scoring-axes-2026-12-07/results/k4/sa-T2-k4-s0-trades.csv
+9a235cb1547ccfe446f2c343fd608b7d  dev/experiments/scoring-axes-2026-12-07/results/k4/sa-T2-k4-s0-equity_curve.csv
