@@ -51,6 +51,17 @@ type t = {
   decision : decision;
 }
 
+type 'config check_fn =
+  config:'config ->
+  macro:Macro.result option ->
+  bar_reader:Bar_reader.t ->
+  current_date:Core.Date.t ->
+  Screener.scored_candidate ->
+  t
+(** The type of [Entry_walk.entry_stop_check]: one candidate's entry-stop check
+    under a strategy config. Named so [Weinstein_strategy] re-exports that
+    function without restating its signature. *)
+
 val evaluate :
   ?min_stop_distance_pct:float ->
   ?trigger_at_suggested:bool ->
