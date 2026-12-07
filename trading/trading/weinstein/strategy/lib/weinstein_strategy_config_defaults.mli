@@ -35,3 +35,7 @@ val default_dawn_max_flip_age_weeks : int
 
 val default_entry_extension_max_pct : float
 (** Default [entry_extension_max_pct] ([2.0] percentage points, #2404). *)
+
+val default_div_price_cap : float
+(** Default [dividend_max_price_fraction] ([0.5], #3790): the crediting module's
+    [default_max_price_fraction]. *)

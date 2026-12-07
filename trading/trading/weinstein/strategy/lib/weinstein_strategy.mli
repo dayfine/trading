@@ -849,9 +849,7 @@ type config = {
           rebaseline-v12 flip); [false] => exact pre-#3137 no-op. See
           [Weinstein_strategy_config.dividend_crediting]. *)
   dividend_max_price_fraction : float;
-      [@sexp.default
-        Trading_simulation_dividends.Dividend_crediting
-        .default_max_price_fraction]
+      [@sexp.default Weinstein_strategy_config.default_div_price_cap]
       (** Skip a dividend above this fraction of the mark (#3790). Default
           [0.5]; [0.0] => pre-#3790 basis. See
           [Weinstein_strategy_config.dividend_max_price_fraction]. *)
@@ -1454,13 +1452,7 @@ module Survivor_analysis = Survivor_analysis
 (** The screen's Phase-2 analysis of one survivor, typed at
     {!Weinstein_strategy_config.config}. See {!Survivor_analysis}. *)
 
-val entry_stop_check :
-  config:config ->
-  macro:Macro.result option ->
-  bar_reader:Bar_reader.t ->
-  current_date:Core.Date.t ->
-  Screener.scored_candidate ->
-  Entry_stop_check.t
+val entry_stop_check : config Entry_stop_check.check_fn
 (** The entry walk's own initial-stop check for one candidate, typed at this
     module's re-declared {!config}: {!Entry_walk.stop_check} with the fallback
     buffer {!Entry_walk.initial_stop_buffer_for} resolves from [macro] -- the

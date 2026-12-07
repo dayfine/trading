@@ -50,3 +50,9 @@ let default_dawn_max_flip_age_weeks = 78
    (user decision 2026-08-25, issue #2404) and the staged record-convention
    specs' corpus value; one source for the sexp default and [default_config]. *)
 let default_entry_extension_max_pct = 2.0
+
+(* Default implausible-dividend cap for [dividend_max_price_fraction] (#3790):
+   the crediting module's own default, named here so the sexp default and
+   [default_config] share one source. *)
+let default_div_price_cap =
+  Trading_simulation_dividends.Dividend_crediting.default_max_price_fraction

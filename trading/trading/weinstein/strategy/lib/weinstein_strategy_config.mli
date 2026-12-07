@@ -744,10 +744,7 @@ type config = {
           together with [split_dividend_guard], which removes the #3173 phantom
           shares this would otherwise credit a second time. R2: real config
           field, an axis via [Overlay_validator]. *)
-  dividend_max_price_fraction : float;
-      [@sexp.default
-        Trading_simulation_dividends.Dividend_crediting
-        .default_max_price_fraction]
+  dividend_max_price_fraction : float; [@sexp.default default_div_price_cap]
       (** Data-correctness cap for dividend crediting (issue #3790) — a bug fix,
           not a strategy mechanism, so it ships on. {b Default:} [0.5]. A
           dividend event whose [unadjusted_amount] exceeds this fraction of the

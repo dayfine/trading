@@ -21,6 +21,14 @@ type t = {
   decision : decision;
 }
 
+type 'config check_fn =
+  config:'config ->
+  macro:Macro.result option ->
+  bar_reader:Bar_reader.t ->
+  current_date:Core.Date.t ->
+  Screener.scored_candidate ->
+  t
+
 let _distance_from ~entry stop =
   Entry_audit_helpers.stop_distance_pct ~effective_entry:entry
     ~installed_stop:(Weinstein_stops.get_stop_level stop)
