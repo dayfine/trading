@@ -92,6 +92,7 @@ let _make_result ?(summary = _empty_summary) ~n_open ~n_stop_eligible () :
     stale_holds = [];
     final_prices = [];
     universe = [];
+    dividend_max_price_fraction = 0.5;
   }
 
 let config = Backtest.Fold_health.default_config

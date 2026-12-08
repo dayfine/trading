@@ -135,6 +135,10 @@ type result = {
           the same universe rather than reloading [data/sectors.csv] (the full
           ~10k-symbol set, which over-states what the strategy could have
           picked). *)
+  dividend_max_price_fraction : float;
+      (** The run's [config.dividend_max_price_fraction] (#3790). Carried so
+          [Result_writer] applies the same implausible-dividend cap to
+          [trades.csv]'s [dividends_received] column (#3799). *)
 }
 
 (** {1 Measurement-window restriction}

@@ -1210,6 +1210,7 @@ let _make_runner_result ~start_date ~end_date ~round_trips :
     stale_holds = [];
     final_prices = [];
     universe = [];
+    dividend_max_price_fraction = 0.5;
   }
 
 let test_writer_reader_post_g2_round_trip _ =

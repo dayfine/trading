@@ -28,6 +28,13 @@ val write : output_dir:string -> Runner.result -> unit
     cash-floor / held-through-split / unrealized-P&L accounting — see
     [~/Projects/trading-reconciler/PHASE_1_SPEC.md] §3 + §4 + §3.3. *)
 
+val trade_dividends :
+  data_dir:Fpath.t -> Runner.result -> Trade_dividends.t option
+(** The [dividends_received] source for [trades.csv]: [Some] iff the run armed
+    dividend crediting (it reported [DividendIncomeTotal]), capped at
+    [result.dividend_max_price_fraction] against the CSV close at each ex-date
+    so the column agrees with the cash the simulator credited (#3799). *)
+
 val with_trades_stream :
   output_dir:string ->
   every_n_fridays:int ->

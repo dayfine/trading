@@ -472,5 +472,9 @@
  (guard ((unit ("trading/trading/simulation/test/dividends/test_dividend_crediting.ml"
                 "implausible vendor rows skipped and counted"))
          (unit ("trading/trading/simulation/test/dividends/test_dividend_crediting.ml"
-                "real large specials credited"))))
+                "real large specials credited"))
+         (unit ("trading/trading/backtest/test/test_trade_dividends.ml"
+                "row above the cap contributes 0, a normal row still counts"))
+         (unit ("trading/trading/backtest/test/test_result_writer.ml"
+                "dividend price cap reaches Trade_dividends from the result"))))
  (status fixed))
