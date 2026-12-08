@@ -11,7 +11,8 @@ val dividend_crediting :
   start_date:Date.t ->
   Trading_simulation_dividends.Dividend_crediting.t option
 (** #3137: [Some] fresh crediting state from [start_date] iff
-    [config.dividend_crediting]; [None] otherwise. *)
+    [config.dividend_crediting], capped at [config.dividend_max_price_fraction]
+    (#3790); [None] otherwise. *)
 
 val split_guard :
   config:Weinstein_strategy.config ->

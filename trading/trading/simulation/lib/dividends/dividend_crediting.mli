@@ -32,6 +32,16 @@
     start) are credited; warmup earns and pays nothing, mirroring
     [Cash_yield.Accrual].
 
+    {b Implausible amounts (#3790).} A vendor row can be corrupt: AKR
+    [2005-06-28,12700.23529,0.173] (raw close 18.42) or HNZ
+    [2006-03-22,30.,0.3] (cents as dollars). An event whose [unadjusted_amount]
+    exceeds [max_price_fraction] of the symbol's current mark (the [price]
+    passed to {!step}: the simulator's last raw close, i.e. the cum-dividend
+    close) is {e skipped and counted} in [skipped_implausible]. A real special
+    above the cap is then under-credited, a bounded and conservative error,
+    where a corrupt row credited is unbounded. No mark, or a non-positive
+    fraction, disables the check for that event.
+
     {b Missing data.} A held symbol with no [dividends.csv] is treated as paying
     no dividends and counted once in [missing_files], so a coverage gap is
     visible rather than silent. A malformed file fails the step. *)
@@ -45,23 +55,39 @@ type t
 (** Per-run state: the loader, a per-symbol cache, the last credited date and
     the running totals. One value per run; mutated by {!step}. *)
 
-val create : load:loader -> start_date:Date.t -> t
-(** Fresh state. [load] is called at most once per symbol (results, including
-    [NotFound], are cached). *)
+val default_max_price_fraction : float
+(** [0.5]: the default cap on [unadjusted_amount /. mark]. Real large specials
+    in the store sit at or below 0.31 of the prior close (AD 2025-08-20 $23 on
+    $76, CHH 2012-08-24 $10.41 on $43.22); the corrupt AKR / HNZ rows sit at
+    0.71 and above. *)
 
-val of_data_dir : data_dir:Fpath.t -> start_date:Date.t -> t
+val create :
+  ?max_price_fraction:float -> load:loader -> start_date:Date.t -> unit -> t
+(** Fresh state. [max_price_fraction] (default {!default_max_price_fraction};
+    [<= 0.0] disables the check) is the implausible-amount cap. [load] is called
+    at most once per symbol (results, including [NotFound], are cached). *)
+
+val of_data_dir :
+  ?max_price_fraction:float ->
+  data_dir:Fpath.t ->
+  start_date:Date.t ->
+  unit ->
+  t
 (** {!create} with {!Corporate_actions.read_dividends} on [data_dir] (the
     [TRADING_DATA_DIR] store, not the snapshot warehouse). *)
 
 val step :
   t option ->
   date:Date.t ->
+  ?price:(string -> float option) ->
   Trading_portfolio.Portfolio.t ->
   Trading_portfolio.Portfolio.t Status.status_or
 (** Credit / charge every held position for the ex-dates in
     [(last credited date, date]] (never before [start_date]). [None], or a
     [date] already covered, returns the portfolio unchanged. [Error] when a
-    dividend file cannot be read for a reason other than [NotFound]. *)
+    dividend file cannot be read for a reason other than [NotFound]. [price]
+    gives a held symbol's current mark for the implausible-amount check
+    (default: no mark for any symbol, so no event is rejected). *)
 
 type totals = {
   long_income : float;  (** Dollars received by long positions. *)
@@ -69,6 +95,10 @@ type totals = {
   skipped_no_amount : int;
       (** Held-position dividend events skipped because [unadjusted_amount] was
           [None]. *)
+  skipped_implausible : int; [@sexp.default 0]
+      (** Held-position dividend events skipped because [unadjusted_amount]
+          exceeded [max_price_fraction] of the mark (#3790). Reads as [0] from a
+          checkpoint written before the field existed. *)
   missing_files : int;  (** Distinct held symbols that had no [dividends.csv]. *)
 }
 [@@deriving show, eq, sexp]

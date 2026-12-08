@@ -5,8 +5,9 @@ open Core
 let dividend_crediting ~(config : Weinstein_strategy.config) ~data_dir
     ~start_date =
   Option.some_if config.dividend_crediting
-    (Trading_simulation_dividends.Dividend_crediting.of_data_dir ~data_dir
-       ~start_date)
+    (Trading_simulation_dividends.Dividend_crediting.of_data_dir
+       ~max_price_fraction:config.dividend_max_price_fraction ~data_dir
+       ~start_date ())
 
 (* Files are read lazily, only for a symbol on which a split is detected. *)
 let split_guard ~(config : Weinstein_strategy.config) ~data_dir =

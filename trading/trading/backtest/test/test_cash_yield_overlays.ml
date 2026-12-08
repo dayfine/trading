@@ -229,6 +229,36 @@ let test_arm_bar_reader_and_summary _ =
          "Panel_runner: ex_dividend_stop_adjust reduced=0 skipped_no_amount=0 \
           no_files=0" ))
 
+(* #3790: [dividend_max_price_fraction] defaults to 0.5, reads as 0.5 when the
+   field is absent from a saved config, and is an axis via the real
+   [Overlay_validator] (R2): [0.0] restores the pre-#3790 basis, and a later
+   override sets it again. *)
+let test_dividend_max_price_fraction_default_and_axis _ =
+  let cap (c : Weinstein_strategy.config) = c.dividend_max_price_fraction in
+  let legacy =
+    match Weinstein_strategy.sexp_of_config (_default_config ()) with
+    | Sexp.List fields ->
+        Sexp.List
+          (List.filter fields ~f:(function
+            | Sexp.List (Sexp.Atom "dividend_max_price_fraction" :: _) -> false
+            | _ -> true))
+    | Sexp.Atom _ -> failwith "expected config record"
+  in
+  assert_that
+    [
+      cap (_default_config ());
+      cap (Weinstein_strategy.config_of_sexp legacy);
+      cap (_after [ "((dividend_max_price_fraction 0.0))" ]);
+      cap
+        (_after
+           [
+             "((dividend_max_price_fraction 0.0))";
+             "((dividend_max_price_fraction 0.3))";
+           ]);
+    ]
+    (elements_are
+       [ float_equal 0.5; float_equal 0.5; float_equal 0.0; float_equal 0.3 ])
+
 let test_committed_tbill_series_covers_window _ =
   let data_dir = Fpath.to_string (Data_path.default_data_dir ()) in
   let resolved =
@@ -264,6 +294,8 @@ let suite =
          "ex-dividend stop adjust default off and an axis"
          >:: test_ex_dividend_stop_adjust_default_off_and_axis;
          "arm bar reader and summary" >:: test_arm_bar_reader_and_summary;
+         "dividend max price fraction default and an axis"
+         >:: test_dividend_max_price_fraction_default_and_axis;
          "committed T-bill series covers the window"
          >:: test_committed_tbill_series_covers_window;
        ]

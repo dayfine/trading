@@ -11,7 +11,9 @@
       01-05 is already $25 above its cash on 01-04: credited before the strategy
       call.
     - Default (no crediting) adds no metric key, and an armed run whose symbol
-      has no dividends is step-for-step identical to it. *)
+      has no dividends is step-for-step identical to it.
+    - #3790: an amount above half the simulator's mark (its last raw close, i.e.
+      the cum-dividend close) is skipped and counted. *)
 
 open OUnit2
 open Core
@@ -25,14 +27,14 @@ module Strategy_interface = Trading_strategy.Strategy_interface
 
 let _date = Date.of_string
 
-let _bar d : Types.Daily_price.t =
+let _bar ?(close = 50.0) d : Types.Daily_price.t =
   {
     date = _date d;
-    open_price = 50.0;
-    high_price = 50.0;
-    low_price = 50.0;
-    close_price = 50.0;
-    adjusted_close = 50.0;
+    open_price = close;
+    high_price = close;
+    low_price = close;
+    close_price = close;
+    adjusted_close = close;
     volume = 1_000_000;
     active_through = None;
   }
@@ -46,8 +48,7 @@ let _bars =
       "2024-01-05";
       "2024-01-08";
       "2024-01-09";
-    ]
-    ~f:_bar
+    ] ~f:(fun d -> _bar d)
 
 let _config =
   {
@@ -96,8 +97,9 @@ let _recording_strategy seen : (module Strategy_interface.STRATEGY) =
   in
   (module S)
 
-let _dividends =
-  [ ("AAPL", [ ("2024-01-03", 1.0); ("2024-01-05", 0.25) ]) ]
+(* (symbol, [(ex_date, amount)]) -> the loader table [_crediting] takes. *)
+let _divs_of table =
+  table
   |> List.map ~f:(fun (sym, divs) ->
       ( sym,
         List.map divs ~f:(fun (d, amt) : Corporate_actions.dividend ->
@@ -107,20 +109,23 @@ let _dividends =
               adjusted_amount = amt;
             }) ))
 
+let _dividends =
+  _divs_of [ ("AAPL", [ ("2024-01-03", 1.0); ("2024-01-05", 0.25) ]) ]
+
 let _crediting table =
   Dividend_crediting.create
     ~load:(fun sym ->
       match List.Assoc.find table sym ~equal:String.equal with
       | Some d -> Ok d
       | None -> Status.error_not_found sym)
-    ~start_date:_config.start_date
+    ~start_date:_config.start_date ()
 
 (* Returns the run result and the strategy's (date, cash) record, oldest first. *)
-let _run ~test_name ?dividends () =
+let _run ~test_name ?(bars = _bars) ?dividends () =
   let seen = ref [] in
   let result =
     with_test_data test_name
-      [ ("AAPL", _bars) ]
+      [ ("AAPL", bars) ]
       ~f:(fun data_dir ->
         let deps =
           create_deps ~symbols:[ "AAPL" ] ~data_dir
@@ -280,9 +285,50 @@ let test_default_off_identical_and_no_keys _ =
         armed_empty.final_portfolio.current_cash )
     (equal_to (0, true, true))
 
+(* #3790 wiring: the simulator hands [Dividend_crediting] its last known raw
+   close as the mark. Bars are $50 through 01-05, then $30 from 01-08 (the
+   ex-date drop of a $20 dividend). Ex 01-05 $30 is 0.6 of the prior $50 close:
+   skipped and counted. Ex 01-08 $20 is 0.4 of the prior $50 close, so it is
+   credited (100 x 20); against the $30 ex-date close it would be 0.67 and
+   skipped, which pins that crediting runs before the step refreshes the
+   mark. *)
+let test_implausible_amount_skipped_against_prior_close _ =
+  let bars =
+    List.map _bars ~f:(fun (b : Types.Daily_price.t) ->
+        if Date.(b.date >= _date "2024-01-08") then
+          _bar ~close:30.0 (Date.to_string b.date)
+        else b)
+  in
+  let crediting =
+    _crediting
+      (_divs_of [ ("AAPL", [ ("2024-01-05", 30.0); ("2024-01-08", 20.0) ]) ])
+  in
+  let result, _ =
+    _run ~test_name:"dividend_sim_implausible" ~bars ~dividends:crediting ()
+  in
+  assert_that
+    (result, Dividend_crediting.totals crediting)
+    (pair
+       (is_ok_and_holds
+          (field
+             (fun (r : run_result) -> r.metrics)
+             (contains_entry Metric_types.DividendIncomeTotal
+                (float_equal 2_000.0))))
+       (all_of
+          [
+            field
+              (fun (x : Dividend_crediting.totals) -> x.skipped_implausible)
+              (equal_to 1);
+            field
+              (fun (x : Dividend_crediting.totals) -> x.long_income)
+              (float_equal 2_000.0);
+          ]))
+
 let suite =
   "dividend_sim"
   >::: [
+         "implausible amount skipped against the prior close"
+         >:: test_implausible_amount_skipped_against_prior_close;
          "credited before the strategy call, not on the fill day"
          >:: test_credited_before_strategy_not_on_fill_day;
          "default off: identical outputs and no new keys"

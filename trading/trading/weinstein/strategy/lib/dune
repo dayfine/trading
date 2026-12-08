@@ -10,6 +10,7 @@
   trading.data_panel.snapshot
   trading.portfolio
   trading.simulation.cash_yield
+  trading.simulation.dividends
   csv.split_dividend_guard
   csv.ex_dividend_stop
   trading.strategy

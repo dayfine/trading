@@ -155,7 +155,7 @@ let _crediting () =
       match List.Assoc.find _dividends sym ~equal:String.equal with
       | Some d -> Ok d
       | None -> Status.error_not_found sym)
-    ~start_date:_config.start_date
+    ~start_date:_config.start_date ()
 
 let _fresh_sim ?dividends data_dir =
   let dividends = Option.value dividends ~default:(_crediting ()) in
@@ -317,6 +317,7 @@ let _populated_deps_state : Simulator_checkpoint.deps_state =
               long_income = 3.0;
               short_paid = 0.0;
               skipped_no_amount = 1;
+              skipped_implausible = 0;
               missing_files = 1;
             };
         };

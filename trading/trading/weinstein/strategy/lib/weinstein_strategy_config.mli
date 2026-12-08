@@ -744,6 +744,18 @@ type config = {
           together with [split_dividend_guard], which removes the #3173 phantom
           shares this would otherwise credit a second time. R2: real config
           field, an axis via [Overlay_validator]. *)
+  dividend_max_price_fraction : float; [@sexp.default default_div_price_cap]
+      (** Data-correctness cap for dividend crediting (issue #3790) — a bug fix,
+          not a strategy mechanism, so it ships on. {b Default:} [0.5]. A
+          dividend event whose [unadjusted_amount] exceeds this fraction of the
+          held symbol's mark (the simulator's last raw close before the ex-date
+          step) is a corrupt vendor row: it is skipped and counted in the
+          crediting totals' [skipped_implausible], never credited. Fixes AKR
+          2005-06-28 ($12,700 per share on an $18 stock) and HNZ 2003-2013
+          (cents recorded as dollars). Real specials sit at or below 0.31 of the
+          prior close (AD 2025-08 $23 on $76). [0.0] or below = the pre-#3790
+          basis: every amount credited. Inert when dividend crediting is off.
+          Semantics: {!Trading_simulation_dividends.Dividend_crediting}. *)
   split_dividend_guard : bool; [@sexp.default true]
       (** Reject a detected split that is really a cash dividend (issue #3173) —
           a data-correctness dial, not a strategy mechanism. {b Default:}
