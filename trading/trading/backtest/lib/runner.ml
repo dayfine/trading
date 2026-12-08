@@ -64,6 +64,8 @@ type result = {
           the same universe rather than reloading [data/sectors.csv] (the full
           ~10k-symbol set, which over-states what the strategy could have
           picked). *)
+  dividend_max_price_fraction : float;
+      (** The run's [config.dividend_max_price_fraction] (#3790). *)
 }
 
 (* Measurement-window restriction — the whole family (the trading-day
@@ -451,6 +453,7 @@ let _assemble_result ~start_date ~end_date ~initial_cash ~deps ~overrides
     final_prices =
       _final_prices_for_held_symbols ~final_portfolio ~final_close_prices;
     universe = deps.universe;
+    dividend_max_price_fraction = deps.config.dividend_max_price_fraction;
   }
 
 let run_backtest ~start_date ~end_date ?(initial_cash = default_initial_cash)

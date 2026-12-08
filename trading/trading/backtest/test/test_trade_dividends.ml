@@ -31,12 +31,12 @@ let _trip ~symbol ~side ~quantity ~entry ~exit_ : Metrics.trade_metrics =
     position_id = None;
   }
 
-let _source ?(start = "2020-01-01") divs =
-  Trade_dividends.create
+let _source ?(start = "2020-01-01") ?max_price_fraction ?price divs =
+  Trade_dividends.create ?max_price_fraction ?price
     ~load:(fun sym ->
       if String.equal sym "AD" then Ok divs
       else Error (Status.not_found_error "no file"))
-    ~start_date:(_date start)
+    ~start_date:(_date start) ()
 
 let _long ?(symbol = "AD") ~entry ~exit_ () =
   _trip ~symbol ~side:Trading_base.Types.Buy ~quantity:100.0 ~entry ~exit_
@@ -89,6 +89,95 @@ let test_missing_amount_missing_file_and_multiple_rows _ =
         (_long ~symbol:"NOFILE" ~entry:"2025-08-01" ~exit_:"2025-08-20" ()) )
     (equal_to (150.0, 0.0))
 
+(* #3799: AKR-shaped row (0.7+ of the mark) beside a normal one. *)
+let _cap_rows =
+  [ _div ~amount:12.7 "2025-08-10"; _div ~amount:0.5 "2025-08-15" ]
+
+let _mark_of_18 _ _ = Some 18.0
+
+let _cap_received ?max_price_fraction ?price () =
+  Trade_dividends.received
+    (_source ?max_price_fraction ?price _cap_rows)
+    (_long ~entry:"2025-08-01" ~exit_:"2025-08-20" ())
+
+let test_row_above_cap_contributes_zero_normal_row_counts _ =
+  assert_that (_cap_received ~price:_mark_of_18 ()) (float_equal 50.0)
+
+let test_no_mark_is_not_rejected _ =
+  assert_that (_cap_received ()) (float_equal 1320.0)
+
+let test_non_positive_fraction_turns_cap_off _ =
+  assert_that
+    ( _cap_received ~max_price_fraction:0.0 ~price:_mark_of_18 (),
+      _cap_received ~max_price_fraction:(-1.0) ~price:_mark_of_18 () )
+    (equal_to (1320.0, 1320.0))
+
+let test_non_positive_mark_never_rejects _ =
+  assert_that
+    ( _cap_received ~price:(fun _ _ -> Some 0.0) (),
+      _cap_received ~price:(fun _ _ -> Some (-18.0)) () )
+    (equal_to (1320.0, 1320.0))
+
+(* CSV-backed price source (#3799). Bars are written for symbol AD; [date] is
+   the ex-date and the mark is the last close strictly before it. *)
+let _bar d close : Types.Daily_price.t =
+  {
+    date = _date d;
+    open_price = close;
+    high_price = close;
+    low_price = close;
+    close_price = close;
+    adjusted_close = close;
+    volume = 1_000_000;
+    active_through = None;
+  }
+
+let _with_bars bars ~f =
+  Test_helpers.with_test_data "trade_dividends_price" [ ("AD", bars) ] ~f
+
+let _mark ~data_dir ?(symbol = "AD") date =
+  Trade_dividends.csv_close_before ~data_dir symbol (_date date)
+
+let test_mark_is_cum_dividend_close_not_ex_date_close _ =
+  (* $20 special on cum close 50: credited by the simulator (20 <= 25), so the
+     column must count it even though the ex-date close (30) would reject it. *)
+  _with_bars
+    [ _bar "2025-08-19" 50.0; _bar "2025-08-20" 30.0 ]
+    ~f:(fun data_dir ->
+      let src =
+        _source
+          ~price:(Trade_dividends.csv_close_before ~data_dir)
+          [ _div ~amount:20.0 "2025-08-20" ]
+      in
+      assert_that
+        ( _mark ~data_dir "2025-08-20",
+          Trade_dividends.received src
+            (_long ~entry:"2025-08-01" ~exit_:"2025-08-20" ()) )
+        (equal_to (Some 50.0, 2000.0)))
+
+let test_price_source_lookback_window _ =
+  (* Ex-date 2025-08-20: window is 2025-08-10 (10 days back) to 08-19. *)
+  _with_bars
+    [ _bar "2025-08-09" 1.0; _bar "2025-08-10" 2.0 ]
+    ~f:(fun data_dir ->
+      assert_that
+        ( _mark ~data_dir "2025-08-20",
+          _mark ~data_dir "2025-08-21",
+          _mark ~data_dir "2025-08-10" )
+        (equal_to (Some 2.0, None, Some 1.0)))
+
+let test_price_source_newest_in_window_bar_wins _ =
+  _with_bars
+    [ _bar "2025-08-12" 2.0; _bar "2025-08-15" 3.0; _bar "2025-08-20" 9.0 ]
+    ~f:(fun data_dir ->
+      assert_that (_mark ~data_dir "2025-08-20") (equal_to (Some 3.0)))
+
+let test_price_source_missing_file_is_none _ =
+  _with_bars
+    [ _bar "2025-08-15" 3.0 ]
+    ~f:(fun data_dir ->
+      assert_that (_mark ~data_dir ~symbol:"NOFILE" "2025-08-20") is_none)
+
 let _csv_with ?dividends round_trips =
   let dir = Filename_unix.temp_dir "trade_dividends_test" "" in
   Trades_stream.write_all ~output_dir:dir ?dividends
@@ -134,6 +223,21 @@ let suite =
          "a short pays the dividend" >:: test_short_pays_the_dividend;
          "missing amount, missing file, several rows"
          >:: test_missing_amount_missing_file_and_multiple_rows;
+         "row above the cap contributes 0, a normal row still counts"
+         >:: test_row_above_cap_contributes_zero_normal_row_counts;
+         "no mark is not rejected" >:: test_no_mark_is_not_rejected;
+         "non-positive fraction turns the cap off"
+         >:: test_non_positive_fraction_turns_cap_off;
+         "non-positive mark never rejects"
+         >:: test_non_positive_mark_never_rejects;
+         "mark is the cum-dividend close, not the ex-date close"
+         >:: test_mark_is_cum_dividend_close_not_ex_date_close;
+         "price source lookback window edges"
+         >:: test_price_source_lookback_window;
+         "price source newest in-window bar wins"
+         >:: test_price_source_newest_in_window_bar_wins;
+         "price source missing file is None"
+         >:: test_price_source_missing_file_is_none;
          "trades.csv column is last and carries the dividend"
          >:: test_csv_column_is_last_and_carries_the_dividend;
          "a short without a dividend prints plain zero"

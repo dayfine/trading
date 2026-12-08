@@ -61,6 +61,12 @@ val default_max_price_fraction : float
     $76, CHH 2012-08-24 $10.41 on $43.22); the corrupt AKR / HNZ rows sit at
     0.71 and above. *)
 
+val implausible : max_price_fraction:float -> mark:float option -> float -> bool
+(** [implausible ~max_price_fraction ~mark amount] is the corrupt-row predicate
+    (#3790): [amount > max_price_fraction * mark]. No mark, a non-positive mark
+    or a non-positive [max_price_fraction] never rejects. Shared with the
+    [trades.csv] report column so it agrees with what was credited (#3799). *)
+
 val create :
   ?max_price_fraction:float -> load:loader -> start_date:Date.t -> unit -> t
 (** Fresh state. [max_price_fraction] (default {!default_max_price_fraction};

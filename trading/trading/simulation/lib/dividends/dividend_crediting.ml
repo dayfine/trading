@@ -73,10 +73,10 @@ let _dividends_for t symbol =
 (* #3790: an amount above [max_price_fraction] of the symbol's mark is a corrupt
    vendor row. No mark, a non-positive mark or a non-positive fraction (check
    off) never rejects. *)
-let _implausible t ~mark amount =
+let implausible ~max_price_fraction ~mark amount =
   match mark with
-  | Some price when Float.(t.max_price_fraction > 0.0 && price > 0.0) ->
-      Float.(amount > t.max_price_fraction *. price)
+  | Some price when Float.(max_price_fraction > 0.0 && price > 0.0) ->
+      Float.(amount > max_price_fraction *. price)
   | _ -> false
 
 (* Cash change of one dividend event on a position of signed [qty]: positive
@@ -88,7 +88,8 @@ let _event_cash t ~qty ~mark (div : Corporate_actions.dividend) =
       t.totals <-
         { t.totals with skipped_no_amount = t.totals.skipped_no_amount + 1 };
       0.0
-  | Some amount when _implausible t ~mark amount ->
+  | Some amount
+    when implausible ~max_price_fraction:t.max_price_fraction ~mark amount ->
       t.totals <-
         { t.totals with skipped_implausible = t.totals.skipped_implausible + 1 };
       0.0

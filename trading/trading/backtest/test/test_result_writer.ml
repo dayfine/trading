@@ -86,9 +86,9 @@ let _empty_summary ~start_date ~end_date : Backtest.Summary.t =
     metrics = Trading_simulation_types.Metric_types.empty;
   }
 
-let _make_result ?(steps = []) ?(final_prices = []) ?(stop_infos = [])
-    ?(universe = []) ?final_portfolio ~round_trips ~force_liquidations () :
-    Backtest.Runner.result =
+let _make_result ?(dividend_max_price_fraction = 0.5) ?(steps = [])
+    ?(final_prices = []) ?(stop_infos = []) ?(universe = []) ?final_portfolio
+    ~round_trips ~force_liquidations () : Backtest.Runner.result =
   let start_date = _date "2024-01-02" in
   let end_date = _date "2024-04-29" in
   let final_portfolio =
@@ -111,6 +111,7 @@ let _make_result ?(steps = []) ?(final_prices = []) ?(stop_infos = [])
     stale_holds = [];
     final_prices;
     universe;
+    dividend_max_price_fraction;
   }
 
 (** Build a [Trading_portfolio.Types.portfolio_position] with a single lot. The
@@ -553,6 +554,61 @@ let test_splits_csv_header_and_rows _ =
                [ equal_to "GE"; equal_to "2021-08-02"; equal_to "0.125" ];
            ]))
 
+(** #3799: [result.dividend_max_price_fraction] reaches the [Trade_dividends]
+    the writer hands [trades.csv]. A $30 row on $50 bars (0.6 of the close,
+    AKR-shaped) held through its ex-date reads 0 under the 0.5 cap and
+    [30 * 100] with the cap off; unarmed crediting yields no source. *)
+let test_trade_dividends_cap_reaches_writer _ =
+  let bar d : Types.Daily_price.t =
+    {
+      date = _date d;
+      open_price = 50.0;
+      high_price = 50.0;
+      low_price = 50.0;
+      close_price = 50.0;
+      adjusted_close = 50.0;
+      volume = 1_000_000;
+      active_through = None;
+    }
+  in
+  Test_helpers.with_test_data "result_writer_dividend_cap"
+    [ ("AAPL", [ bar "2024-01-30"; bar "2024-01-31" ]) ]
+    ~f:(fun data_dir ->
+      Corporate_actions.write_dividends ~data_dir "AAPL"
+        [
+          {
+            Corporate_actions.ex_date = _date "2024-02-01";
+            unadjusted_amount = Some 30.0;
+            adjusted_amount = 30.0;
+          };
+        ]
+      |> Test_helpers.ok_or_fail_status;
+      let trip =
+        _make_trade ~entry_date:(_date "2024-01-02")
+          ~exit_date:(_date "2024-02-05") ()
+      in
+      let received ?(armed = true) fraction =
+        let result =
+          _make_result ~dividend_max_price_fraction:fraction
+            ~round_trips:[ trip ] ~force_liquidations:[] ()
+        in
+        let metrics =
+          if armed then
+            Map.set Trading_simulation_types.Metric_types.empty
+              ~key:Trading_simulation_types.Metric_types.DividendIncomeTotal
+              ~data:0.0
+          else Trading_simulation_types.Metric_types.empty
+        in
+        let result =
+          { result with summary = { result.summary with metrics } }
+        in
+        Backtest.Result_writer.trade_dividends ~data_dir result
+        |> Option.map ~f:(fun src -> Backtest.Trade_dividends.received src trip)
+      in
+      assert_that
+        (received 0.5, received 0.0, received ~armed:false 0.5)
+        (equal_to (Some 0.0, Some 3000.0, None)))
+
 (** Empty case: no splits across steps → header-only file. *)
 let test_splits_csv_empty_writes_header_only _ =
   let portfolio = _make_portfolio ~positions:[] in
@@ -718,6 +774,7 @@ let test_trades_csv_populates_context_from_audit_and_stop_log _ =
       stale_holds = [];
       final_prices = [];
       universe = [];
+      dividend_max_price_fraction = 0.5;
     }
   in
   _with_writer_output ~result ~prefix:"/tmp/result_writer_m5_2e_row_"
@@ -904,6 +961,7 @@ let test_retraded_symbol_keys_triggers_by_position_id _ =
       stale_holds = [];
       final_prices = [];
       universe = [];
+      dividend_max_price_fraction = 0.5;
     }
   in
   _with_writer_output ~result ~prefix:"/tmp/result_writer_retraded_" (fun dir ->
@@ -960,6 +1018,8 @@ let suite =
          "final_prices.csv empty writes header only"
          >:: test_final_prices_csv_empty_writes_header_only;
          "splits.csv header and rows" >:: test_splits_csv_header_and_rows;
+         "dividend price cap reaches Trade_dividends from the result"
+         >:: test_trade_dividends_cap_reaches_writer;
          "splits.csv empty writes header only"
          >:: test_splits_csv_empty_writes_header_only;
          "trades.csv header includes M5.2e columns"
