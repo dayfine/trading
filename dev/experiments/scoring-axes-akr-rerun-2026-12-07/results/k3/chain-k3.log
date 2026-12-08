@@ -1,0 +1,45 @@
+[12-08 02:13:11Z] scoring-axes AKR rerun k3; SC_SHA=623c6c59231b53b8bbb599b5c6dd12710b91193f CELL_TIMEOUT=28000s
+[12-08 02:13:11Z] PULL image ghcr.io/dayfine/trading-ci:latest
+[12-08 02:13:21Z] SRC_ALLOW a53fd4c56 refactor(strategy): move index_config into the config defaults module (#3795) (trading/ change accepted by SRC_ALLOW)
+[12-08 02:13:21Z] SRC_ALLOW 0376f3916 refactor(strategy): name the entry-stop check signature (#3794) (trading/ change accepted by SRC_ALLOW)
+[12-08 02:13:21Z] SOURCE GUARD OK: trading/ since 328be0825 changed by #3791 623c6c592 and SRC_ALLOW 0376f39163e8ee795610e4397a5ad647d907f11e a53fd4c56fa8c58d834eb7290e4aecace11296c1 only
+[12-08 02:13:21Z] HEAD=623c6c592 image=ghcr.io/dayfine/trading-ci:latest sha256:d9c0b25faf65 mem=15G par=1; B1-B4 and #3791 declared
+[12-08 02:13:21Z] disk free 50G
+[12-08 02:13:21Z] ORIGINALS OK k3: 4 files in /home/user/trading/../trading-results match orig.md5.txt (trading-results c988d4df4)
+[12-08 02:13:23Z] LIST CHECKS OK: composition.md5 140ae53e42ab75d812ebbe4350fd5688 (58 lists match); OK: pit_twin_cooccur_check: every vintage's twin drops hold, own and inherited, and the lists nest
+[12-08 02:13:23Z] QLISTS OK: 27 lists under .sweep-output/scoring-axes/qlists/composition match dev/experiments/score-floor-2-basfy-rerun-2026-12-05/qlists.md5.txt (20 had BASFY, deleted; 7 copied)
+[12-08 02:13:26Z] SPEC CHECKS OK k3 (cells S3 T2: the wave's specs byte for byte (specs.md5.txt, unchanged since 328be0825); S3 = udr-S3-k3 minus BASFY = sf2q-S3-k3; each arm = S3 + its line; tripwire md5 0711f5e307c9dbe38cb2ba9b3054cc2d = sf2q-S3-k3 = orig.md5.txt; union/loads 9582/9597)
+[12-08 02:13:26Z] BUILD
+[12-08 02:13:57Z] BUILD_DONE
+[12-08 02:13:57Z] IMAGE_PIN ghcr.io/dayfine/trading-ci:latest ghcr.io/dayfine/trading-ci@sha256:d9c0b25faf65760c2a7c147b6f3ce8f4b740447c697bdf1ecd2b4229d67d4dcb sha256:d9c0b25faf65
+[12-08 02:13:57Z] disk free 49G
+[12-08 02:13:57Z] PULL warehouse v13pit-12710
+[12-08 02:20:22Z] PULL corpact corpact-2026-11-23
+[12-08 02:20:23Z] PULL bars data-20261123
+[12-08 02:20:52Z] TD v13: removed 0 dividends/splits files not in corpact-2026-11-23
+[12-08 02:20:52Z] STAGE OK v13: warehouse v13pit-12710 12710 entries, corpact corpact-2026-11-23, bars data-20261123, TD 16119 dividends.csv
+[12-08 02:20:54Z] LIST CHECKS OK: composition.md5 140ae53e42ab75d812ebbe4350fd5688 (58 lists match); OK: pit_twin_cooccur_check: every vintage's twin drops hold, own and inherited, and the lists nest
+[12-08 02:20:55Z] QLISTS OK: 27 lists under .sweep-output/scoring-axes/qlists/composition match dev/experiments/score-floor-2-basfy-rerun-2026-12-05/qlists.md5.txt (20 had BASFY, deleted; 7 copied)
+[12-08 02:20:55Z] PREFLIGHT sa-S3-k3 (to 2000-03-31)
+[12-08 02:24:43Z] ABSENT sa-S3-k3: 4 of 9597 loadable names not in the v13pit-12710 manifest (art/sa-S3-k3-absent.txt)
+[12-08 02:24:43Z] PREFLIGHT_OK sa-S3-k3 (228s, initial_cash=100000.00, universe_size=9582, n_symbols=9597 absent=4)
+[12-08 02:24:43Z] PREFLIGHT sa-T2-k3 (to 2000-03-31)
+[12-08 02:28:40Z] ARM sa-T2-k3: params.sexp carries ((screening_config ((score_tier_edges (95)))))
+[12-08 02:28:41Z] ABSENT sa-T2-k3: 4 of 9597 loadable names not in the v13pit-12710 manifest (art/sa-T2-k3-absent.txt)
+[12-08 02:28:41Z] PREFLIGHT_OK sa-T2-k3 (238s, initial_cash=100000.00, universe_size=9582, n_symbols=9597 absent=4)
+[12-08 02:28:41Z] CELLS k3: S3 T2 in this order, tripwire after S3 (PAR 1, unused)
+[12-08 02:28:41Z] RUN sa-S3-k3-s0 (stage v13)
+[12-08 04:23:42Z] RESULT sa-S3-k3-s0 => log_nav_ratio 1.8957 total_return_pct 565.6937324337631 max_drawdown_pct 29.558842492346667 peak_rss_kb=6104304 (wall 6901s)
+[12-08 04:23:42Z] disk free 42G
+[12-08 04:23:42Z] TRIPWIRE MATCH sa-S3-k3-s0 trades.csv md5 0711f5e307c9dbe38cb2ba9b3054cc2d = the wave's sa-S3-k3 (588 lines)
+[12-08 04:23:42Z] RUN sa-T2-k3-s0 (stage v13)
+[12-08 06:21:22Z] RESULT sa-T2-k3-s0 => log_nav_ratio 2.1893 total_return_pct 792.87368395366173 max_drawdown_pct 34.433435011997886 peak_rss_kb=6073908 (wall 7060s)
+[12-08 06:21:22Z] disk free 42G
+[12-08 06:21:22Z] AKRCHECK sa-T2-k3-s0: FAIL: AKR-dividends>=100; before 2005-06-28: 77 entries, 66 closed trips, 1431 equity rows compared; AKR entered 2005-05-25: dividends_received 8420256.00 in the rerun (bound < 100), 8420256.00 in the original; first differing entry 2005-08-15; 1022 trip rows differ in all (624 rerun, 554 original) -- this cell is INVALID unless the cause is traced (PREREG addendum); going on
+[12-08 06:21:22Z] EXTRACT sa-S3-k3-s0: placed 700 (long 700) placed_Buffer_fallback 0 (0.0%) skipped 9398 | No_structural_stop skips 20601 | cascade 1335 Fridays, long_grade_admitted < 20 on 236, = 0 on 236 | rs_trend of placed longs: Bullish_crossover 67.9% Positive_rising 29.6% Negative_improving 0.7% Positive_flat 1.6% - 0.3% 
+[12-08 06:21:23Z] EXTRACT sa-T2-k3-s0: placed 777 (long 777) placed_Buffer_fallback 0 (0.0%) skipped 9733 | No_structural_stop skips 20272 | cascade 1335 Fridays, long_grade_admitted < 20 on 236, = 0 on 236 | rs_trend of placed longs: Bullish_crossover 48.4% Bearish_crossover 0.9% Positive_rising 36.2% Negative_improving 2.4% Positive_flat 11.3% - 0.8% 
+[12-08 06:21:23Z] PAIR k3 T2 vs S3: trades.csv differ; V6 exit=1
+[12-08 06:21:23Z] LIVE k3 T2: 743 placed long entries differ from S3 (333 S3-only, 410 T2-only; live; PREREG: live when >= 30)
+[12-08 06:21:23Z] PACKPREP k3: build trade_audit_report_bin
+[12-08 06:21:30Z] PACKPREP sa-S3-k3-s0: report yes, audit.gz 1 MB
+[12-08 06:21:34Z] PACKPREP sa-T2-k3-s0: report yes, audit.gz 1 MB
