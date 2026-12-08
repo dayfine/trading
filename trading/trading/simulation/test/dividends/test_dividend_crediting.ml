@@ -304,9 +304,29 @@ let test_of_data_dir_reads_store _ =
           (fun (x : Dividend_crediting.totals) -> x.missing_files)
           (equal_to 1)))
 
+(* A checkpoint written before #3790 has no [skipped_implausible] field: it
+   reads as 0 and every other total is kept. *)
+let test_totals_without_skipped_implausible_read_as_zero _ =
+  assert_that
+    (Dividend_crediting.totals_of_sexp
+       (Sexp.of_string
+          "((long_income 25) (short_paid 2) (skipped_no_amount 3) \
+           (missing_files 1))"))
+    (equal_to
+       ({
+          long_income = 25.0;
+          short_paid = 2.0;
+          skipped_no_amount = 3;
+          skipped_implausible = 0;
+          missing_files = 1;
+        }
+         : Dividend_crediting.totals))
+
 let suite =
   "dividend_crediting"
   >::: [
+         "totals without skipped_implausible read as zero"
+         >:: test_totals_without_skipped_implausible_read_as_zero;
          "long credited on ex-date" >:: test_long_credited_on_ex_date;
          "short charged on ex-date" >:: test_short_charged_on_ex_date;
          "opened after ex-date gets nothing"

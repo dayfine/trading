@@ -21,24 +21,25 @@ let _bars =
         active_through = None;
       })
 
-let _write_aapl_dividend data_dir =
+let _write_aapl_dividend ~amount data_dir =
   Corporate_actions.write_dividends ~data_dir "AAPL"
     [
       {
         Corporate_actions.ex_date = _date "2024-01-05";
-        unadjusted_amount = Some 0.25;
-        adjusted_amount = 0.25;
+        unadjusted_amount = Some amount;
+        adjusted_amount = amount;
       };
     ]
   |> Test_helpers.ok_or_fail_status
 
 (* [with_dividend_file:false] runs on a data dir with no [dividends.csv] (and
    no [splits.csv]) at all, the shape of the committed [trading/test_data]. *)
-let _run ?(with_dividend_file = true) name overrides =
+let _run ?(with_dividend_file = true) ?(dividend_amount = 0.25) name overrides =
   Test_helpers.with_test_data name
     [ ("AAPL", _bars) ]
     ~f:(fun data_dir ->
-      if with_dividend_file then _write_aapl_dividend data_dir;
+      if with_dividend_file then
+        _write_aapl_dividend ~amount:dividend_amount data_dir;
       let config =
         Weinstein_strategy.default_config ~universe:[ "AAPL" ]
           ~index_symbol:"AAPL"
@@ -105,6 +106,24 @@ let test_dividend_default_without_files _ =
       Map.find metrics M.DividendMissingFileCount )
     (pair (is_some_and (float_equal 0.0)) (is_some_and (float_equal 1.0)))
 
+(* #3790: the config cap reaches the crediting the panel runner arms, and the
+   mark it is checked against is the simulator's close. A $30 row on $50 bars
+   (0.6 of the close, AKR-shaped) is skipped under the 0.5 default and credited
+   under [dividend_max_price_fraction 0.0]. *)
+let test_dividend_price_cap_from_config _ =
+  let run name overrides =
+    _run ~dividend_amount:30.0 name ("((cash_yield No_yield))" :: overrides)
+  in
+  let default = run "panel_dividend_cap_default" [] in
+  let off =
+    run "panel_dividend_cap_off" [ "((dividend_max_price_fraction 0.0))" ]
+  in
+  assert_that
+    (Map.find default M.DividendIncomeTotal, Map.find off M.DividendIncomeTotal)
+    (pair
+       (is_some_and (float_equal 0.0))
+       (is_some_and (gt (module Float_ord) 0.0)))
+
 let () =
   run_test_tt_main
     ("panel_income_arming"
@@ -115,4 +134,6 @@ let () =
            >:: test_dividend_arming;
            "dividend default without files counts the missing file"
            >:: test_dividend_default_without_files;
+           "dividend price cap reaches crediting from config"
+           >:: test_dividend_price_cap_from_config;
          ])
