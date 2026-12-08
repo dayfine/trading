@@ -1,0 +1,98 @@
+[12-06 11:39:11Z] scoring-axes run k0; SC_SHA=328be0825e0f1f3d6b93ecd4fb7b5028297f117c CELL_TIMEOUT=28000s
+[12-06 11:39:11Z] PULL image ghcr.io/dayfine/trading-ci:latest
+[12-06 11:39:20Z] HEAD=328be0825 image=ghcr.io/dayfine/trading-ci:latest sha256:11be20ea9dd4 mem=15G par=1; B1-B4 declared
+[12-06 11:39:20Z] disk free 50G
+[12-06 11:39:22Z] LIST CHECKS OK: composition.md5 140ae53e42ab75d812ebbe4350fd5688 (58 lists match); OK: pit_twin_cooccur_check: every vintage's twin drops hold, own and inherited, and the lists nest
+[12-06 11:39:23Z] QLISTS OK: 27 lists under .sweep-output/scoring-axes/qlists/composition match dev/experiments/score-floor-2-basfy-rerun-2026-12-05/qlists.md5.txt (20 had BASFY, deleted; 7 copied)
+[12-06 11:39:34Z] SPEC CHECKS OK k0 (cells E0 S3 RC RG RL13 T4 T2; sa-S3-k0 = udr-S3-k0 minus BASFY; each arm = S3 + its lines; tripwire E0 md5 30f9cf001f254d18cf46be787e8d882e; union/loads 9582/9597, tripwire cell 9583/9598)
+[12-06 11:39:34Z] BUILD
+[12-06 11:40:33Z] BUILD_DONE
+[12-06 11:40:33Z] IMAGE_PIN ghcr.io/dayfine/trading-ci:latest ghcr.io/dayfine/trading-ci@sha256:11be20ea9dd447c8c10f47bb5da5dabb4665faeb7483c165ba2a3dd5f3669213 sha256:11be20ea9dd4
+[12-06 11:40:33Z] disk free 49G
+[12-06 11:40:33Z] PULL warehouse v13pit-12710
+[12-06 11:47:34Z] PULL corpact corpact-2026-11-23
+[12-06 11:47:34Z] PULL bars data-20261123
+[12-06 11:48:09Z] TD v13: removed 0 dividends/splits files not in corpact-2026-11-23
+[12-06 11:48:09Z] STAGE OK v13: warehouse v13pit-12710 12710 entries, corpact corpact-2026-11-23, bars data-20261123, TD 16119 dividends.csv
+[12-06 11:48:12Z] LIST CHECKS OK: composition.md5 140ae53e42ab75d812ebbe4350fd5688 (58 lists match); OK: pit_twin_cooccur_check: every vintage's twin drops hold, own and inherited, and the lists nest
+[12-06 11:48:12Z] QLISTS OK: 27 lists under .sweep-output/scoring-axes/qlists/composition match dev/experiments/score-floor-2-basfy-rerun-2026-12-05/qlists.md5.txt (20 had BASFY, deleted; 7 copied)
+[12-06 11:48:12Z] PREFLIGHT sa-E0-k0 (to 2000-03-31)
+[12-06 11:53:38Z] ABSENT sa-E0-k0: 4 of 9598 loadable names not in the v13pit-12710 manifest (art/sa-E0-k0-absent.txt)
+[12-06 11:53:38Z] PARTS preflight sa-E0-k0: 4663 top-N-view rows (Admitted + Dropped_at_top_n), 4663 with parts summing to the score, 0 without parts, 0 with a different sum; Fridays 2000-01-07 .. 2000-03-24
+[12-06 11:53:38Z] PREFLIGHT_OK sa-E0-k0 (326s, initial_cash=100000.00, universe_size=9583, n_symbols=9598 absent=4)
+[12-06 11:53:38Z] PREFLIGHT sa-S3-k0 (to 2000-03-31)
+[12-06 11:58:42Z] ABSENT sa-S3-k0: 4 of 9597 loadable names not in the v13pit-12710 manifest (art/sa-S3-k0-absent.txt)
+[12-06 11:58:42Z] PREFLIGHT_OK sa-S3-k0 (304s, initial_cash=100000.00, universe_size=9582, n_symbols=9597 absent=4)
+[12-06 11:58:42Z] PREFLIGHT sa-RC-k0 (to 2000-03-31)
+[12-06 12:03:31Z] ARM sa-RC-k0: params.sexp carries ((screening_config ((weights ((w_positive_rs_flat (20))))))) 
+[12-06 12:03:32Z] ABSENT sa-RC-k0: 4 of 9597 loadable names not in the v13pit-12710 manifest (art/sa-RC-k0-absent.txt)
+[12-06 12:03:32Z] PREFLIGHT_OK sa-RC-k0 (290s, initial_cash=100000.00, universe_size=9582, n_symbols=9597 absent=4)
+[12-06 12:03:32Z] PREFLIGHT sa-RG-k0 (to 2000-03-31)
+[12-06 12:08:19Z] ARM sa-RG-k0: params.sexp carries ((screening_config ((weights ((w_positive_rs_flat (20))))))) ((enable_rs_positive_declining true)) 
+[12-06 12:08:21Z] ABSENT sa-RG-k0: 4 of 9597 loadable names not in the v13pit-12710 manifest (art/sa-RG-k0-absent.txt)
+[12-06 12:08:21Z] PREFLIGHT_OK sa-RG-k0 (289s, initial_cash=100000.00, universe_size=9582, n_symbols=9597 absent=4)
+[12-06 12:08:21Z] PREFLIGHT sa-RL13-k0 (to 2000-03-31)
+[12-06 12:16:47Z] ARM sa-RL13-k0: params.sexp carries ((rs_trend_lookback (13))) 
+[12-06 12:16:48Z] ABSENT sa-RL13-k0: 4 of 9597 loadable names not in the v13pit-12710 manifest (art/sa-RL13-k0-absent.txt)
+[12-06 12:16:48Z] PREFLIGHT_OK sa-RL13-k0 (507s, initial_cash=100000.00, universe_size=9582, n_symbols=9597 absent=4)
+[12-06 12:16:48Z] PREFLIGHT sa-T4-k0 (to 2000-03-31)
+[12-06 12:21:34Z] ARM sa-T4-k0: params.sexp carries ((screening_config ((score_tier_edges (85 95 105))))) 
+[12-06 12:21:36Z] ABSENT sa-T4-k0: 4 of 9597 loadable names not in the v13pit-12710 manifest (art/sa-T4-k0-absent.txt)
+[12-06 12:21:36Z] PREFLIGHT_OK sa-T4-k0 (288s, initial_cash=100000.00, universe_size=9582, n_symbols=9597 absent=4)
+[12-06 12:21:36Z] PREFLIGHT sa-T2-k0 (to 2000-03-31)
+[12-06 12:26:46Z] ARM sa-T2-k0: params.sexp carries ((screening_config ((score_tier_edges (95))))) 
+[12-06 12:26:48Z] ABSENT sa-T2-k0: 4 of 9597 loadable names not in the v13pit-12710 manifest (art/sa-T2-k0-absent.txt)
+[12-06 12:26:48Z] PREFLIGHT_OK sa-T2-k0 (312s, initial_cash=100000.00, universe_size=9582, n_symbols=9597 absent=4)
+[12-06 12:26:48Z] CELLS k0: E0 S3 RC RG RL13 T4 T2 in this order, tripwire after E0 (PAR 1, unused)
+[12-06 12:26:48Z] RUN sa-E0-k0-s0 (stage v13, --emit-candidates)
+[12-06 15:55:41Z] RESULT sa-E0-k0-s0 => log_nav_ratio 2.6422 total_return_pct 1304.3789153362877 max_drawdown_pct 43.008406762151644 peak_rss_kb=12950152 (wall 12533s)
+[12-06 15:55:41Z] disk free 41G
+[12-06 15:55:41Z] TRIPWIRE MATCH sa-E0-k0-s0 trades.csv md5 30f9cf001f254d18cf46be787e8d882e = udr-S3-k0 (573 lines)
+[12-06 16:01:17Z] PARTS sa-E0-k0-s0: 406256 top-N-view rows (Admitted + Dropped_at_top_n), 406256 with parts summing to the score, 0 without parts, 0 with a different sum; Fridays 2000-01-07 .. 2026-06-12
+[12-06 16:06:45Z] TOPN sa-E0-k0-s0: 406256 rows
+[12-06 16:07:53Z] CANDS sa-E0-k0-s0: 118 MB gzipped, split into 2 parts (cat them to rebuild)
+[12-06 16:07:53Z] RUN sa-S3-k0-s0 (stage v13)
+[12-06 18:33:24Z] RESULT sa-S3-k0-s0 => log_nav_ratio 2.6422 total_return_pct 1304.3789153362877 max_drawdown_pct 43.008406762151644 peak_rss_kb=6055672 (wall 8731s)
+[12-06 18:33:24Z] disk free 41G
+[12-06 18:33:24Z] RUN sa-RC-k0-s0 (stage v13)
+[12-06 20:50:52Z] RESULT sa-RC-k0-s0 => log_nav_ratio 2.0270 total_return_pct 659.09175765730879 max_drawdown_pct 38.476181547367979 peak_rss_kb=6043132 (wall 8248s)
+[12-06 20:50:52Z] disk free 41G
+[12-06 20:50:52Z] RUN sa-RG-k0-s0 (stage v13)
+[12-06 23:09:15Z] RESULT sa-RG-k0-s0 => log_nav_ratio 2.3956 total_return_pct 997.50848827676714 max_drawdown_pct 47.635568323925575 peak_rss_kb=6041376 (wall 8303s)
+[12-06 23:09:15Z] disk free 41G
+[12-06 23:09:15Z] RUN sa-RL13-k0-s0 (stage v13)
+[12-07 02:56:34Z] RESULT sa-RL13-k0-s0 => log_nav_ratio 1.9911 total_return_pct 632.38208845156225 max_drawdown_pct 31.93897644435285 peak_rss_kb=6038532 (wall 13639s)
+[12-07 02:56:34Z] disk free 41G
+[12-07 02:56:34Z] RUN sa-T4-k0-s0 (stage v13)
+[12-07 05:16:13Z] RESULT sa-T4-k0-s0 => log_nav_ratio 2.4131 total_return_pct 1016.8163838961949 max_drawdown_pct 34.224123372997767 peak_rss_kb=6044628 (wall 8379s)
+[12-07 05:16:13Z] disk free 41G
+[12-07 05:16:13Z] RUN sa-T2-k0-s0 (stage v13)
+[12-07 07:40:28Z] RESULT sa-T2-k0-s0 => log_nav_ratio 2.4169 total_return_pct 1021.089028429016 max_drawdown_pct 27.153526187061349 peak_rss_kb=6091748 (wall 8655s)
+[12-07 07:40:28Z] disk free 41G
+[12-07 07:40:28Z] EXTRACT sa-E0-k0-s0: placed 674 (long 674) placed_Buffer_fallback 0 (0.0%) skipped 8830 | No_structural_stop skips 20589 | cascade 1335 Fridays, long_grade_admitted < 20 on 236, = 0 on 236 | rs_trend of placed longs: Bullish_crossover 70.0% Positive_rising 28.5% Negative_improving 0.4% Positive_flat 0.7% - 0.3% 
+[12-07 07:40:29Z] EXTRACT sa-S3-k0-s0: placed 674 (long 674) placed_Buffer_fallback 0 (0.0%) skipped 8830 | No_structural_stop skips 20589 | cascade 1335 Fridays, long_grade_admitted < 20 on 236, = 0 on 236 | rs_trend of placed longs: Bullish_crossover 70.0% Positive_rising 28.5% Negative_improving 0.4% Positive_flat 0.7% - 0.3% 
+[12-07 07:40:29Z] EXTRACT sa-RC-k0-s0: placed 691 (long 691) placed_Buffer_fallback 0 (0.0%) skipped 9364 | No_structural_stop skips 20518 | cascade 1335 Fridays, long_grade_admitted < 20 on 236, = 0 on 236 | rs_trend of placed longs: Bullish_crossover 64.1% Positive_rising 25.9% Negative_improving 0.4% Positive_flat 9.3% - 0.3% 
+[12-07 07:40:30Z] EXTRACT sa-RG-k0-s0: placed 692 (long 692) placed_Buffer_fallback 0 (0.0%) skipped 9068 | No_structural_stop skips 20550 | cascade 1335 Fridays, long_grade_admitted < 20 on 238, = 0 on 236 | rs_trend of placed longs: Bullish_crossover 66.9% Positive_rising 27.5% Negative_improving 0.7% Positive_flat 4.6% - 0.3% 
+[12-07 07:40:31Z] EXTRACT sa-RL13-k0-s0: placed 671 (long 671) placed_Buffer_fallback 0 (0.0%) skipped 8893 | No_structural_stop skips 20494 | cascade 1335 Fridays, long_grade_admitted < 20 on 236, = 0 on 236 | rs_trend of placed longs: Bullish_crossover 75.9% Bearish_crossover 0.3% Positive_rising 21.0% Negative_improving 0.6% Positive_flat 1.9% - 0.3% 
+[12-07 07:40:31Z] EXTRACT sa-T4-k0-s0: placed 707 (long 707) placed_Buffer_fallback 0 (0.0%) skipped 9226 | No_structural_stop skips 20506 | cascade 1335 Fridays, long_grade_admitted < 20 on 236, = 0 on 236 | rs_trend of placed longs: Bullish_crossover 63.4% Bearish_crossover 0.1% Positive_rising 31.0% Negative_improving 0.6% Positive_flat 4.7% - 0.3% 
+[12-07 07:40:32Z] EXTRACT sa-T2-k0-s0: placed 759 (long 759) placed_Buffer_fallback 0 (0.0%) skipped 9723 | No_structural_stop skips 20298 | cascade 1335 Fridays, long_grade_admitted < 20 on 236, = 0 on 236 | rs_trend of placed longs: Bullish_crossover 50.9% Bearish_crossover 0.9% Positive_rising 35.0% Negative_improving 1.7% Positive_flat 10.5% - 0.9% 
+[12-07 07:40:32Z] PAIR k0 RC vs S3: trades.csv differ; V6 exit=0
+[12-07 07:40:32Z] LIVE k0 RC: 237 placed long entries differ from S3 (110 S3-only, 127 RC-only; live; PREREG: live when >= 30)
+[12-07 07:40:33Z] PAIR k0 RG vs S3: trades.csv differ; V6 exit=0
+[12-07 07:40:33Z] LIVE k0 RG: 170 placed long entries differ from S3 (76 S3-only, 94 RG-only; live; PREREG: live when >= 30)
+[12-07 07:40:33Z] PAIR k0 RL13 vs S3: trades.csv differ; V6 exit=0
+[12-07 07:40:33Z] LIVE k0 RL13: 611 placed long entries differ from S3 (307 S3-only, 304 RL13-only; live; PREREG: live when >= 30)
+[12-07 07:40:34Z] PAIR k0 T4 vs S3: trades.csv differ; V6 exit=0
+[12-07 07:40:34Z] LIVE k0 T4: 395 placed long entries differ from S3 (181 S3-only, 214 T4-only; live; PREREG: live when >= 30)
+[12-07 07:40:34Z] PAIR k0 T2 vs S3: trades.csv differ; V6 exit=0
+[12-07 07:40:34Z] LIVE k0 T2: 721 placed long entries differ from S3 (318 S3-only, 403 T2-only; live; PREREG: live when >= 30)
+[12-07 07:40:34Z] RGGATE k0: RG long_breakout_admitted below RC's on 14 of 29 Fridays up to the first differing placed long (2000-07-28); pooled RC - RG 44236 (live; PREREG: live when >= 1)
+[12-07 07:40:34Z] RLLABEL k0: 76 of 367 placed longs shared with S3 carry a different rs_trend (live; PREREG: live when >= 1)
+[12-07 07:40:34Z] PACKPREP k0: build trade_audit_report_bin
+[12-07 07:41:10Z] PACKPREP sa-E0-k0-s0: report yes, audit.gz 1 MB
+[12-07 07:41:15Z] PACKPREP sa-S3-k0-s0: report yes, audit.gz 1 MB
+[12-07 07:41:18Z] PACKPREP sa-RC-k0-s0: report yes, audit.gz 1 MB
+[12-07 07:41:23Z] PACKPREP sa-RG-k0-s0: report yes, audit.gz 1 MB
+[12-07 07:41:27Z] PACKPREP sa-RL13-k0-s0: report yes, audit.gz 1 MB
+[12-07 07:41:31Z] PACKPREP sa-T4-k0-s0: report yes, audit.gz 1 MB
+[12-07 07:41:35Z] PACKPREP sa-T2-k0-s0: report yes, audit.gz 1 MB
