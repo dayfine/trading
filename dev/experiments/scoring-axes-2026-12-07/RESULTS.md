@@ -67,8 +67,10 @@
   - **The user's word for `SRC_ALLOW`** (addendum "What changes" 3): on 2026-12-07 the user chose to split the
     `Entry_stop_check.check_fn` alias out of #3791 into its own refactor PR, an option whose text stated that the rerun
     kit would then need `SRC_ALLOW` for the refactor commit; the user then chose the make-room refactor (#3795) for the
-    same PR. Both refactors are behaviour-free, and the tripwires below match on the rerun build, so they are no-ops on
-    the control.
+    same PR. The decision is recorded in `dev/notes/next-session-priorities-2026-12-07.md` (deferred decision 1(b),
+    whose text says the rerun kit then needs `SRC_ALLOW`) and `next-session-priorities-2026-12-08.md` ("12-07
+    decisions (user)"). Between the two builds, the only `trading/` commits are #3794, #3795 and #3791. Both refactors
+    are behaviour-free, and the tripwires below match on the rerun build, so they are no-ops on the control.
 - **Every tripwire matched** (`TRIPWIRE MATCH` lines):
 
   | seed | tripwire cell | md5 |
@@ -108,6 +110,10 @@
     originals.
 - **The AKR round trip itself is identical** in rerun and original (same P&L), which is what a column that ignores the
   cap predicts.
+- **No other wave cell was hit.** The addendum's claim that no other wave cell held a symbol across a row the cap
+  skips rests on a read-only scan. That scan was not committed. The committed corroboration is that the 30 untouched
+  cells credit $40,898.58–$74,467.30 of dividends each (`DividendIncomeTotal` in their `summary.sexp`). The three
+  reruns' $36k–$57k sit at or just below that range, while the corrupted originals credited $8.4–10.4M.
 - **Ruling.** The FAIL is a defect in the check's input column (issue #3799). It is not a defect in the cells, so the
   three cells are valid measurements.
 - **The ruling carries weight.** Ruled invalid, T4 would read INCONCLUSIVE (median −0.230, 3/4 negative) and T2 INVALID.
@@ -483,7 +489,8 @@ walk-buyable.
 ## 3. Verdict, calibrated
 
 **The rows stand as written.** RC HARM, RL13 HARM, T4 HARM and T2 HARM (four valid seeds), RG INCONCLUSIVE. E0: no single
-part. No bound in §1.6 moves a row. Every phantom made its arm look better, not worse.
+part. No bound in §1.6 moves a row. Every phantom split (CORE, PNY, DPM) made its arm look better, not worse. The ERG
+one-bar print and the SCTL uncredited spin-off made their arms look worse, and bounding them out moves no row either.
 
 **What the design can claim.**
 - On this history (one market path; K=5 is a consistency check, not five samples), the four values cost the tail
@@ -636,7 +643,8 @@ longer orders names by RS at all, which edges against spine item 7 (selection by
 - **The edge is the fat tail: confirmed.** Every HARM traces to a handful of tail tickets per seed (RC, RG, T4, T2) or to
   a loss in ordinary trades that the added tail does not repay (RL13).
 - **Seeded path noise: confirmed and extended.** The gate-1 tie cut decides the draw. S3's cut sits in a tie on 79.9 % of
-  binding Fridays; T4/T2 raise that to 94–96 %, and that is the redraw. Untraced seeds are all within ±0.02.
+  binding Fridays; T4/T2 raise that to 94–96 %, and that is the redraw. Most untraced seeds are within ±0.02. The exception is RL13
+  k3 (−0.445, RL13's median seed), which is untraced in the mirror sense: its shared trips carry −0.353 (§1.5).
 - **Score floor (#3772, #3776): refined.** Score floors at 85 or above *removed* the sub-85 reopen re-admissions (MMYT,
   ODSY). T4/T2 keep that tier but *randomize* it, and lose the same events (MMYT on 4/5 seeds, ODSY on 3 T2 seeds).
 - **The scoring-axes note's expectations (#3782): contradicted.** "E1 NO-HARM or INCONCLUSIVE near zero": RC and RL13 are
@@ -686,7 +694,7 @@ longer orders names by RS at all, which edges against spine item 7 (selection by
 | D9 | Pack defects | NLC no-bar exit against "0 no-bar fills"; n/a drawn as 0 (R4/R5, n/a cards "$0k", ODSY "13 wk after 0 %"); stop-width all-clear against check 11 (27–31 fails); Opened column omits open positions; "Best exits" caption; 2026 hindsight rows; reopen table counts Neutral as closed (RL13); broken or clipped macro card (RC, RL13, T4); T2 loss-cutting 5 % row = 6 % row; T2 PBR-A stop basis (50 % below E labelled 0.1 %); SUPR_old2 1,562.77× volume (T4, RL13); ISCO factor-150 basis (RL13) |
 | D10 | PREREG expectation wrong: BASFY-free S3 equals udr-S3 on k0, differs only in `position_id` on k1, and has a real +0.06 path change on k2 | §1.1 |
 | D11 | E0's `topn.tsv` was missing from k0's `private-manifest.md5` (fixed in this PR) | `results/k0/private-manifest.md5` |
-| D13 | Suspect, unconfirmed: SK has 8 zero-volume days of 180 (as in score-floor-2) | RG A k1, RC/T2 D |
+| D12 | Suspect, unconfirmed: SK has 8 zero-volume days of 180 (as in score-floor-2) | RG A k1, RC/T2 D |
 
 ## 8. Sources
 
