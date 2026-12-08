@@ -54,7 +54,7 @@ let trade_dividends ~data_dir (result : Runner.result) =
     Some
       (Trade_dividends.create
          ~max_price_fraction:result.dividend_max_price_fraction
-         ~price:(Trade_dividends.csv_close_on_or_before ~data_dir)
+         ~price:(Trade_dividends.csv_close_before ~data_dir)
          ~load:(Corporate_actions.read_dividends ~data_dir)
          ~start_date:result.summary.start_date ())
   else None

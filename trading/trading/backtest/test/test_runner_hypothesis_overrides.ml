@@ -191,6 +191,18 @@ let test_universe_cap_truncates_universe _ =
   assert_that result.summary
     (field (fun (sm : Backtest.Summary.t) -> sm.universe_size) (equal_to 3))
 
+(** #3799: the config's [dividend_max_price_fraction] is copied into
+    [Runner.result], where [Result_writer] reads it for [trades.csv]. A
+    non-default override (0.25) and the default (0.5) are told apart. *)
+let test_dividend_cap_override_lands_in_result _ =
+  let s = _load_scenario () in
+  let cap overrides =
+    (_run s ~overrides).Backtest.Runner.dividend_max_price_fraction
+  in
+  assert_that
+    (cap [ Sexp.of_string "((dividend_max_price_fraction 0.25))" ], cap [])
+    (equal_to (0.25, 0.5))
+
 (** [universe_cap = Some n] when [n >= |universe|] is a no-op — the runner
     leaves the universe untouched. Pinning this avoids a regression where a
     naive [List.take] truncates to the cap regardless of size. *)
@@ -1429,6 +1441,8 @@ let suite =
          >:: test_bar_history_lookback_is_no_op;
          "universe_cap = Some 3 truncates 7-symbol universe to 3"
          >:: test_universe_cap_truncates_universe;
+         "dividend_max_price_fraction override lands in Runner.result"
+         >:: test_dividend_cap_override_lands_in_result;
          "universe_cap above universe size is a no-op"
          >:: test_universe_cap_above_universe_is_no_op;
          "skip_ad_breadth = true runs to completion (degraded mode)"

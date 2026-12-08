@@ -32,8 +32,9 @@ val trade_dividends :
   data_dir:Fpath.t -> Runner.result -> Trade_dividends.t option
 (** The [dividends_received] source for [trades.csv]: [Some] iff the run armed
     dividend crediting (it reported [DividendIncomeTotal]), capped at
-    [result.dividend_max_price_fraction] against the CSV close at each ex-date
-    so the column agrees with the cash the simulator credited (#3799). *)
+    [result.dividend_max_price_fraction] against the last CSV close before each
+    ex-date so the column agrees with the cash the simulator credited (#3799).
+*)
 
 val with_trades_stream :
   output_dir:string ->

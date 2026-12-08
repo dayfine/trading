@@ -472,9 +472,20 @@
  (guard ((unit ("trading/trading/simulation/test/dividends/test_dividend_crediting.ml"
                 "implausible vendor rows skipped and counted"))
          (unit ("trading/trading/simulation/test/dividends/test_dividend_crediting.ml"
-                "real large specials credited"))
-         (unit ("trading/trading/backtest/test/test_trade_dividends.ml"
+                "real large specials credited"))))
+ (status fixed))
+((issue 3799) (ref "trades.csv dividends_received ignores the price cap")
+ (finding "Trade_dividends.received summed every held-through unadjusted_amount with no plausibility cap, so trades.csv showed AKR 2005-06-28 as 8,420,256 (663 shares x 12,700.24) while the sim credited about 57k. Fixed: rows above dividend_max_price_fraction x the cum-dividend close (last close strictly before the ex-date, the simulator's mark) contribute 0, via the shared Dividend_crediting.implausible")
+ (guard ((unit ("trading/trading/backtest/test/test_trade_dividends.ml"
                 "row above the cap contributes 0, a normal row still counts"))
+         (unit ("trading/trading/backtest/test/test_trade_dividends.ml"
+                "mark is the cum-dividend close, not the ex-date close"))
+         (unit ("trading/trading/backtest/test/test_trade_dividends.ml"
+                "non-positive mark never rejects"))
+         (unit ("trading/trading/backtest/test/test_trade_dividends.ml"
+                "price source lookback window edges"))
          (unit ("trading/trading/backtest/test/test_result_writer.ml"
-                "dividend price cap reaches Trade_dividends from the result"))))
+                "dividend price cap reaches Trade_dividends from the result"))
+         (unit ("trading/trading/backtest/test/test_runner_hypothesis_overrides.ml"
+                "dividend_max_price_fraction override lands in Runner.result"))))
  (status fixed))
