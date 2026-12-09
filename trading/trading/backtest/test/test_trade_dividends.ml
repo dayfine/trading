@@ -132,8 +132,13 @@ let _bar d close : Types.Daily_price.t =
     active_through = None;
   }
 
-let _with_bars bars ~f =
-  Test_helpers.with_test_data "trade_dividends_price" [ ("AD", bars) ] ~f
+(* Each test needs its own directory: OUnit runs tests in parallel shards, and
+   one test's teardown would delete a shared directory under another. *)
+let _with_bars ~dir bars ~f =
+  Test_helpers.with_test_data
+    ("trade_dividends_price_" ^ dir)
+    [ ("AD", bars) ]
+    ~f
 
 let _mark ~data_dir ?(symbol = "AD") date =
   Trade_dividends.csv_close_before ~data_dir symbol (_date date)
@@ -141,7 +146,7 @@ let _mark ~data_dir ?(symbol = "AD") date =
 let test_mark_is_cum_dividend_close_not_ex_date_close _ =
   (* $20 special on cum close 50: credited by the simulator (20 <= 25), so the
      column must count it even though the ex-date close (30) would reject it. *)
-  _with_bars
+  _with_bars ~dir:"cum"
     [ _bar "2025-08-19" 50.0; _bar "2025-08-20" 30.0 ]
     ~f:(fun data_dir ->
       let src =
@@ -157,7 +162,7 @@ let test_mark_is_cum_dividend_close_not_ex_date_close _ =
 
 let test_price_source_lookback_window _ =
   (* Ex-date 2025-08-20: window is 2025-08-10 (10 days back) to 08-19. *)
-  _with_bars
+  _with_bars ~dir:"lookback"
     [ _bar "2025-08-09" 1.0; _bar "2025-08-10" 2.0 ]
     ~f:(fun data_dir ->
       assert_that
@@ -167,13 +172,13 @@ let test_price_source_lookback_window _ =
         (equal_to (Some 2.0, None, Some 1.0)))
 
 let test_price_source_newest_in_window_bar_wins _ =
-  _with_bars
+  _with_bars ~dir:"newest"
     [ _bar "2025-08-12" 2.0; _bar "2025-08-15" 3.0; _bar "2025-08-20" 9.0 ]
     ~f:(fun data_dir ->
       assert_that (_mark ~data_dir "2025-08-20") (equal_to (Some 3.0)))
 
 let test_price_source_missing_file_is_none _ =
-  _with_bars
+  _with_bars ~dir:"nofile"
     [ _bar "2025-08-15" 3.0 ]
     ~f:(fun data_dir ->
       assert_that (_mark ~data_dir ~symbol:"NOFILE" "2025-08-20") is_none)
