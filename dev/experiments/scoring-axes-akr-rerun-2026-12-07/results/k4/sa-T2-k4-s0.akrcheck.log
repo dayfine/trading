@@ -1,0 +1,2 @@
+FAIL: AKR-dividends>=100; before 2005-06-28: 79 entries, 70 closed trips, 1431 equity rows compared; AKR entered 2005-05-25: dividends_received 7455038.12 in the rerun (bound < 100), 7455038.12 in the original; first differing entry 2005-08-15; 1051 trip rows differ in all (632 rerun, 579 original)
+exit=1
