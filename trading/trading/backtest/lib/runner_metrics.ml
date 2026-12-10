@@ -14,7 +14,8 @@ let commission = { Trading_engine.Types.per_share = 0.01; minimum = 1.0 }
 let _empty_date_sentinel_year = 2000
 
 (** Re-run the step-based metric computers ([SharpeRatio], [MaxDrawdown],
-    [CAGR]) on the in-window step list with a config whose [start_date] is the
+    [CAGR], and the benchmark-paired antifragility and benchmark-relative
+    families) on the in-window step list with a config whose [start_date] is the
     actual run start (not the warmup_start the simulator was created with). The
     simulator computed these metrics across [warmup_start..end_date], which
     folds the warmup window's drawdown, return volatility, and total return into
@@ -36,6 +37,8 @@ let recompute_in_window_step_metrics ?cash_yield ~initial_cash ~steps_in_range
       Metric_computers.sharpe_ratio_computer ?cash_yield ();
       Metric_computers.max_drawdown_computer ();
       Metric_computers.cagr_computer ();
+      Metric_computers.antifragility_computer ();
+      Benchmark_relative_computer.computer ();
     ]
   in
   List.fold computers ~init:Trading_simulation_types.Metric_types.empty

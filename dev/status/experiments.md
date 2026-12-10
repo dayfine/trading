@@ -1,6 +1,6 @@
 # Status: experiments
 
-## Last updated: 2026-05-22
+## Last updated: 2026-12-09
 
 ## Status
 MERGED
@@ -49,6 +49,7 @@ NO
 - None. Track WRAPPED. M5.2a–e + M5.4 E1–E4 harnesses + benchmark-relative metrics (#1021) + stability/turnover metrics (#1073) all MERGED. M5.5 4-axis sweep verdict locked (`memory/project_m5-5-tuning-exhausted.md`). Successor work routed under `tuning` (Bayesian Phase 3 + V1→V7) and `walk-forward-cv` per the 2026-05-15 strategic pivot.
 
 ## Completed
+- Benchmark wired into backtest runs (2026-12-09). Until then every `summary.sexp` read 0 for ConcavityCoef / BucketAsymmetry / Benchmark{Alpha,Beta} / TrackingError / InformationRatio / CorrelationToBenchmark, because `Panel_runner` never passed `?benchmark_symbol` to `Simulator.create_deps`. It now passes `config.indices.primary` (GSPC.INDX by default, already staged in every snapshot; override via `((indices ((primary X) ...)))`). Both computers now pair each benchmark return with the strategy return of the same step (`Metric_computer_utils.paired_step_return`; the old list-truncation was off by one step), and `Runner_metrics` recomputes both families on the in-window steps. Metric-only: trades and NAV unchanged. Verify: `trading/backtest/test/test_panel_runner_benchmark.ml`, `trading/simulation/test/test_antifragility_computer.ml`.
 - 81-cell flagship grid first run + result interpretation (PRs #1044 spec, #1051 run, #1061 interpretation, #1068 `.mli` clarifications, 2026-05-12..13) — the run itself completed but its "weights are inert" verdict was REOPENED in #1061 once the key-path bug was found. Counter-evidence (M5.4-E4) shows weights ARE load-bearing.
 - Benchmark-relative metrics (alpha, beta, info ratio, tracking error, correlation) via PR #1021 (2026-05-10). Mirrors the existing computer pattern; closes the second-wave benchmark-relative slot in M5.2.
 - M5.4 E3 stop-buffer sweep results (PR #999, MERGED 2026-05-08) — buffer 1.00 wins; `dev/experiments/m5-4-e3-stop-buffer-sweep/report.md`.

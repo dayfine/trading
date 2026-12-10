@@ -111,6 +111,26 @@ let _wrap_strategy (input : input) ~stop_log ~start_date strategy =
   |> Warmup_trade_gate.wrap_strategy
        ~suppress:input.config.suppress_warmup_trading ~start_date
 
+(* The benchmark the simulator records per step ([step_result.benchmark_return]),
+   read by the concavity / bucket-asymmetry and alpha / beta / tracking-error
+   metric computers. It is the run's primary macro index
+   ([config.indices.primary], GSPC.INDX in the runner's base config), which
+   every run already stages bars for, so it needs no extra loading and is never
+   added to the tradable universe. Metric-only: no strategy or fill path reads
+   [benchmark_return], so trades and NAV are unchanged. *)
+let _benchmark_symbol (config : Weinstein_strategy.config) =
+  config.indices.primary
+
+let _sim_config ~warmup_start ~end_date ~initial_cash ~commission =
+  Simulator.
+    {
+      start_date = warmup_start;
+      end_date;
+      initial_cash;
+      commission;
+      strategy_cadence = Types.Cadence.Daily;
+    }
+
 let _make_simulator (input : input) ~stop_log ~trade_audit ~stale_hold_log
     ?split_guard ~start_date ~warmup_start ~end_date ~initial_cash ~commission
     ?slippage_bps ?on_trade_fill ~active_through_for
@@ -145,18 +165,11 @@ let _make_simulator (input : input) ~stop_log ~trade_audit ~stale_hold_log
       ?dividends:
         (Panel_corporate_actions.dividend_crediting ~config:input.config
            ~data_dir:input.data_dir_fpath ~start_date)
-      ?split_guard ()
+      ?split_guard
+      ~benchmark_symbol:(_benchmark_symbol input.config)
+      ()
   in
-  let config =
-    Simulator.
-      {
-        start_date = warmup_start;
-        end_date;
-        initial_cash;
-        commission;
-        strategy_cadence = Types.Cadence.Daily;
-      }
-  in
+  let config = _sim_config ~warmup_start ~end_date ~initial_cash ~commission in
   Simulator.create ~config ~deps:sim_deps
   |> Result.map_error ~f:(fun e ->
       "Backtest.Panel_runner: failed to create simulator: " ^ Status.show e)

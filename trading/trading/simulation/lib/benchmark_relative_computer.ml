@@ -22,7 +22,9 @@ let _variance_tolerance = 1e-12
 
 type state = {
   portfolio_values : float list;
-  step_benchmark_returns : float list;
+  step_pairs : (float * float) list;
+      (** Reversed [(strategy, benchmark)] per-step returns, paired by
+          {!Metric_computer_utils.paired_step_return}. *)
   benchmark_returns_override : float list option;
 }
 
@@ -141,48 +143,42 @@ let _metrics_from_moments m =
       (CorrelationToBenchmark, _correlation m);
     ]
 
-let _build_metrics ~strat_returns ~benchmark_returns =
-  let bench_opt =
-    match benchmark_returns with
-    | None | Some [] -> None
-    | Some bench -> Some (_align_pairs strat_returns bench)
-  in
-  match bench_opt with
-  | None -> _empty_metric_set ()
-  | Some pairs when List.length pairs < _min_paired_samples ->
-      _empty_metric_set ()
-  | Some pairs -> _metrics_from_moments (_accumulate_moments pairs)
+let _build_metrics pairs =
+  if List.length pairs < _min_paired_samples then _empty_metric_set ()
+  else _metrics_from_moments (_accumulate_moments pairs)
 
-let _resolve_benchmark_series state =
+(* Chronological [(strategy, benchmark)] pairs: the override zipped against the
+   strategy's step returns wins; otherwise the per-step pairs. *)
+let _resolve_pairs state =
   match state.benchmark_returns_override with
-  | Some _ as override -> override
-  | None -> (
-      match state.step_benchmark_returns with
-      | [] -> None
-      | xs -> Some (List.rev xs))
+  | Some bench ->
+      let strat = _step_returns_pct (List.rev state.portfolio_values) in
+      _align_pairs strat bench
+  | None -> List.rev state.step_pairs
 
 let _update ~state ~step =
   if not (Metric_computer_utils.is_trading_day_step step) then state
   else
+    let step_pairs =
+      match
+        Metric_computer_utils.paired_step_return
+          ~prev_value:(List.hd state.portfolio_values)
+          step
+      with
+      | None -> state.step_pairs
+      | Some pair -> pair :: state.step_pairs
+    in
     let portfolio_values =
       step.Simulator_types.portfolio_value :: state.portfolio_values
     in
-    let step_benchmark_returns =
-      match step.Simulator_types.benchmark_return with
-      | None -> state.step_benchmark_returns
-      | Some r -> r :: state.step_benchmark_returns
-    in
-    { state with portfolio_values; step_benchmark_returns }
+    { state with portfolio_values; step_pairs }
 
-let _finalize ~state ~config:_ =
-  let strat_returns = _step_returns_pct (List.rev state.portfolio_values) in
-  _build_metrics ~strat_returns
-    ~benchmark_returns:(_resolve_benchmark_series state)
+let _finalize ~state ~config:_ = _build_metrics (_resolve_pairs state)
 
 let _init ~benchmark_returns ~config:_ =
   {
     portfolio_values = [];
-    step_benchmark_returns = [];
+    step_pairs = [];
     benchmark_returns_override = benchmark_returns;
   }
 

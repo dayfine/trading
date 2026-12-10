@@ -9,3 +9,10 @@ let trading_days_per_year = 252.0
     [step_result.had_market_bars]. *)
 let is_trading_day_step (step : Simulator_types.step_result) =
   step.had_market_bars
+
+(** See .mli. *)
+let paired_step_return ~prev_value (step : Simulator_types.step_result) =
+  match (prev_value, step.benchmark_return) with
+  | Some prev, Some bench when Core.Float.(prev > 0.0) ->
+      Some ((step.portfolio_value -. prev) /. prev *. 100.0, bench)
+  | _ -> None
