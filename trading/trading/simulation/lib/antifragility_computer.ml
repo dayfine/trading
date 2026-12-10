@@ -171,14 +171,15 @@ let _bucket_asymmetry pairs =
 let _empty_metric_set () =
   Metric_types.of_alist_exn [ (ConcavityCoef, 0.0); (BucketAsymmetry, 0.0) ]
 
+let _metrics_of_pairs pairs =
+  let concavity = _concavity_coef pairs in
+  let asymmetry = _bucket_asymmetry pairs in
+  Metric_types.of_alist_exn
+    [ (ConcavityCoef, concavity); (BucketAsymmetry, asymmetry) ]
+
 let _build_metrics = function
   | [] -> _empty_metric_set ()
-  | pairs ->
-      Metric_types.of_alist_exn
-        [
-          (ConcavityCoef, _concavity_coef pairs);
-          (BucketAsymmetry, _bucket_asymmetry pairs);
-        ]
+  | pairs -> _metrics_of_pairs pairs
 
 (** The chronological [(strategy, benchmark)] pairs: the explicit override
     zipped against the strategy's step returns wins; otherwise the per-step
