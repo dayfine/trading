@@ -92,32 +92,28 @@ let _period_return series ~start_date ~end_date =
   | Some a, Some b when Float.(a > 0.0) -> Some (((b /. a) -. 1.0) *. 100.0)
   | _ -> None
 
+let _make_episode (w : episode_window) ~start_date ~end_date (s, i) : T.episode
+    =
+  let clipped =
+    not (Date.equal start_date w.start_date && Date.equal end_date w.end_date)
+  in
+  {
+    name = w.name;
+    start_date;
+    end_date;
+    clipped;
+    strategy_return_pct = s;
+    index_return_pct = i;
+  }
+
 let _episode_return ~equity ~index ~first ~last (w : episode_window) =
   let start_date = Date.max w.start_date first in
   let end_date = Date.min w.end_date last in
+  let ret series = _period_return series ~start_date ~end_date in
   if Date.( >= ) start_date end_date then None
   else
-    match
-      ( _period_return equity ~start_date ~end_date,
-        _period_return index ~start_date ~end_date )
-    with
-    | Some s, Some i ->
-        let clipped =
-          not
-            (Date.equal start_date w.start_date
-            && Date.equal end_date w.end_date)
-        in
-        Some
-          ({
-             name = w.name;
-             start_date;
-             end_date;
-             clipped;
-             strategy_return_pct = s;
-             index_return_pct = i;
-           }
-            : T.episode)
-    | _ -> None
+    Option.both (ret equity) (ret index)
+    |> Option.map ~f:(_make_episode w ~start_date ~end_date)
 
 let _episodes config ~equity ~index =
   match (List.hd equity, List.last equity) with
@@ -185,35 +181,39 @@ let tail config ~end_value trades : T.tail =
 
 (* ---- Cell and arm ---- *)
 
-let cell_profile config ~index (cell : T.cell) : T.cell_profile =
+let _endpoints (cell : T.cell) =
   match (List.hd cell.equity, List.last cell.equity) with
-  | Some (start_date, v0), Some (end_date, v1) ->
-      {
-        arm = cell.arm;
-        seed = cell.seed;
-        start_date;
-        end_date;
-        log_growth = Float.log (v1 /. v0);
-        payoff = payoff cell.trades;
-        convexity = convexity config ~equity:cell.equity ~index;
-        tail = tail config ~end_value:v1 cell.trades;
-        pain = cell.pain;
-        deployment =
-          Profile_deployment.deployment ~equity:cell.equity ~macro:cell.macro
-            cell.trades;
-      }
+  | Some first, Some last -> (first, last)
   | _ -> failwithf "cell %s/%s: empty equity curve" cell.arm cell.seed ()
+
+let cell_profile config ~index (cell : T.cell) : T.cell_profile =
+  let (start_date, v0), (end_date, v1) = _endpoints cell in
+  {
+    arm = cell.arm;
+    seed = cell.seed;
+    start_date;
+    end_date;
+    log_growth = Float.log (v1 /. v0);
+    payoff = payoff cell.trades;
+    convexity = convexity config ~equity:cell.equity ~index;
+    tail = tail config ~end_value:v1 cell.trades;
+    pain = cell.pain;
+    deployment =
+      Profile_deployment.deployment ~equity:cell.equity ~macro:cell.macro
+        cell.trades;
+  }
 
 let _arms (cells : T.cell_profile list) =
   List.map cells ~f:(fun c -> c.arm)
   |> List.stable_dedup ~compare:String.compare
 
-let _paired_diffs ~ref_cells (cells : T.cell_profile list) =
-  List.filter_map cells ~f:(fun c ->
-      List.find ref_cells ~f:(fun (r : T.cell_profile) ->
-          String.equal r.seed c.seed)
-      |> Option.map ~f:(fun (r : T.cell_profile) ->
-          c.log_growth -. r.log_growth))
+let _diff_vs_ref ~ref_cells (c : T.cell_profile) =
+  List.find ref_cells ~f:(fun (r : T.cell_profile) ->
+      String.equal r.seed c.seed)
+  |> Option.map ~f:(fun (r : T.cell_profile) -> c.log_growth -. r.log_growth)
+
+let _paired_diffs ~ref_cells cells =
+  List.filter_map cells ~f:(_diff_vs_ref ~ref_cells)
 
 let _arm_fragility ~reference all arm : T.fragility =
   let mine =

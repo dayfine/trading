@@ -32,13 +32,15 @@ let sample_sd xs =
     let ss = _sum (List.map xs ~f:(fun x -> Float.square (x -. mu))) in
     Some (Float.sqrt (ss /. Float.of_int (n - 1)))
 
+let _skew_of xs ~mu =
+  let m2 = _central_moment xs ~mu ~k:2 in
+  if Float.(m2 <= 0.0) then None
+  else Some (_central_moment xs ~mu ~k:3 /. Float.( ** ) m2 _skew_exponent)
+
 let skewness xs =
-  if List.length xs < 3 then None
-  else
-    let mu = Option.value_exn (mean xs) in
-    let m2 = _central_moment xs ~mu ~k:2 in
-    if Float.(m2 <= 0.0) then None
-    else Some (_central_moment xs ~mu ~k:3 /. Float.( ** ) m2 _skew_exponent)
+  match mean xs with
+  | Some mu when List.length xs >= 3 -> _skew_of xs ~mu
+  | _ -> None
 
 let median xs =
   let sorted = List.sort xs ~compare:Float.compare |> Array.of_list in
@@ -96,13 +98,14 @@ let _gamma_numerator s =
   -. (s.sx *. ((s.sx *. s.sx2y) -. (s.sxy *. s.sx2)))
   +. (s.sy *. ((s.sx *. s.sx3) -. (s.sx2 *. s.sx2)))
 
+let _gamma_of_sums s =
+  let det = _det33 s in
+  if Float.(abs det < _det_tolerance) then None
+  else Some (_gamma_numerator s /. det)
+
 let quadratic_gamma pairs =
   if List.length pairs < _min_fit_samples then None
-  else
-    let s = List.fold pairs ~init:_zero ~f:_add in
-    let det = _det33 s in
-    if Float.(abs det < _det_tolerance) then None
-    else Some (_gamma_numerator s /. det)
+  else _gamma_of_sums (List.fold pairs ~init:_zero ~f:_add)
 
 let _buckets pairs =
   let sorted =
@@ -125,14 +128,14 @@ let bucket_asymmetry pairs =
         if Float.(middle = 0.0) then None else Some ((q1 +. q5) /. middle)
     | _ -> None
 
-let beta pairs =
-  if List.length pairs < 2 then None
-  else
-    let my = Option.value_exn (mean (List.map pairs ~f:fst)) in
-    let mx = Option.value_exn (mean (List.map pairs ~f:snd)) in
-    let cov = _sum (List.map pairs ~f:(fun (y, x) -> (y -. my) *. (x -. mx))) in
-    let var = _sum (List.map pairs ~f:(fun (_, x) -> Float.square (x -. mx))) in
-    if Float.(var = 0.0) then None else Some (cov /. var)
+let _beta_of pairs =
+  let my = Option.value_exn (mean (List.map pairs ~f:fst)) in
+  let mx = Option.value_exn (mean (List.map pairs ~f:snd)) in
+  let cov = _sum (List.map pairs ~f:(fun (y, x) -> (y -. my) *. (x -. mx))) in
+  let var = _sum (List.map pairs ~f:(fun (_, x) -> Float.square (x -. mx))) in
+  if Float.(var = 0.0) then None else Some (cov /. var)
+
+let beta pairs = if List.length pairs < 2 then None else _beta_of pairs
 
 let capture ~up pairs =
   let keep (_, x) = if up then Float.(x > 0.0) else Float.(x < 0.0) in

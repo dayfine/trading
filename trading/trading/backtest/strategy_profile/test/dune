@@ -1,5 +1,9 @@
 (tests
- (names test_profile_stats test_profile_compute test_profile_loader)
+ (names
+  test_profile_stats
+  test_profile_compute
+  test_profile_loader
+  test_profile_card)
  (libraries ounit2 core matchers strategy_profile)
  (preprocess
   (pps ppx_jane)))

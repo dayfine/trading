@@ -1,0 +1,5 @@
+(executable
+ (name strategy_profile_bin)
+ (libraries core core_unix core_unix.command_unix strategy_profile)
+ (preprocess
+  (pps ppx_jane)))
