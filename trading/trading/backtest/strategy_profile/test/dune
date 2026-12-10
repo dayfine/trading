@@ -5,6 +5,6 @@
   test_profile_marked
   test_profile_loader
   test_profile_card)
- (libraries ounit2 core matchers strategy_profile)
+ (libraries ounit2 core core_unix core_unix.filename_unix matchers strategy_profile)
  (preprocess
   (pps ppx_jane)))

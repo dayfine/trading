@@ -137,6 +137,11 @@ let test_without_bars_marked_is_none _ =
          field (fun (x : T.deployment) -> x.n_cost_fallback_trades) (equal_to 0);
        ])
 
+let test_non_positive_anchor_falls_back _ =
+  assert_that
+    (_pcts ~bars:(fun _ -> _bars [ ("2024-01-02", 0.0); ("2024-01-03", 15.0) ]))
+    (_expect_pcts [ 10.0; 10.0; 10.0; 10.0; 0.0 ] 1)
+
 let suite =
   "profile_marked"
   >::: [
@@ -145,6 +150,8 @@ let suite =
          "no bars falls back to cost" >:: test_no_bars_falls_back_to_cost;
          "no bar before entry falls back"
          >:: test_no_bar_before_entry_falls_back;
+         "non-positive anchor falls back"
+         >:: test_non_positive_anchor_falls_back;
          "missing bar carried forward" >:: test_missing_bar_carried_forward;
          "by state means" >:: test_by_state_means;
          "without bars marked is none" >:: test_without_bars_marked_is_none;
