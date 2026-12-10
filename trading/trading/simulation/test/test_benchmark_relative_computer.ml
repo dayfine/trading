@@ -159,6 +159,23 @@ let test_step_sourced_benchmark _ =
     (Map.find_exn metrics BenchmarkBeta)
     (float_equal ~epsilon:1e-3 1.5)
 
+(** The simulator gives the seed step a benchmark return too (index bar vs the
+    bar before the run). It has no strategy return to pair with, so it must be
+    dropped rather than shift every later pair by one step: β still recovers
+    1.5. *)
+let test_seed_step_benchmark_does_not_shift_pairs _ =
+  let bench = [ 0.5; -0.3; 0.7; -0.2; 0.4; -0.5; 0.1 ] in
+  let strat = List.map bench ~f:(fun r -> 1.5 *. r) in
+  let steps =
+    _curve_with_step_benchmark ~strat ~bench
+    |> List.mapi ~f:(fun i (s : Simulator_types.step_result) ->
+        if i = 0 then { s with benchmark_return = Some 5.0 } else s)
+  in
+  let metrics = _run steps in
+  assert_that
+    (Map.find metrics BenchmarkBeta)
+    (is_some_and (float_equal ~epsilon:1e-3 1.5))
+
 let suite =
   "Benchmark_relative_computer"
   >::: [
@@ -171,6 +188,8 @@ let suite =
          "override wins over step-sourced benchmark"
          >:: test_override_wins_over_step_benchmark;
          "step-sourced benchmark recovers β" >:: test_step_sourced_benchmark;
+         "seed-step benchmark return does not shift the pairs"
+         >:: test_seed_step_benchmark_does_not_shift_pairs;
        ]
 
 let () = run_test_tt_main suite

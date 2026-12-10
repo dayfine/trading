@@ -534,6 +534,24 @@
   matchers
   status_matchers))
 
+; Was in the tree but in no stanza, so it never compiled or ran (found in
+; the #3807 review).
+
+(test
+ (name test_benchmark_relative_computer)
+ (modules test_benchmark_relative_computer)
+ (libraries
+  ounit2
+  core
+  trading.simulation
+  trading.simulation.types
+  trading.base
+  trading.engine
+  trading.portfolio
+  types
+  matchers
+  status_matchers))
+
 (test
  (name test_portfolio_summary)
  (modules test_portfolio_summary)

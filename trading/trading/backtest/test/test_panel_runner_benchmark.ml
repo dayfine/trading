@@ -126,6 +126,56 @@ let test_trades_unchanged_by_benchmark _ =
     (_fills on, _nav on)
     (pair (equal_to (_fills off)) (equal_to (_nav off)))
 
+(* ---- Runner_metrics: both families are recomputed on in-window steps ---- *)
+
+(* An in-window equity curve that moves 1.5x each benchmark return; every step
+   after the seed carries its benchmark return. *)
+let _in_window_steps () =
+  let bench = [ 0.5; -0.3; 0.7; -0.2; 0.4; -0.5; 0.1 ] in
+  let values =
+    List.folding_map bench ~init:10_000.0 ~f:(fun v r ->
+        let next = v *. (1.0 +. (1.5 *. r /. 100.0)) in
+        (next, (next, Some r)))
+  in
+  List.mapi ((10_000.0, None) :: values)
+    ~f:(fun i (portfolio_value, benchmark_return) : Sim_types.step_result ->
+      {
+        date = Date.add_days _start i;
+        portfolio = Trading_simulation_types.Portfolio_summary.empty;
+        portfolio_value;
+        trades = [];
+        orders_submitted = [];
+        splits_applied = [];
+        benchmark_return;
+        had_market_bars = true;
+      })
+
+(* A simulator result whose own (warmup-inclusive) benchmark metrics are a
+   sentinel the in-window recompute must replace. *)
+let _sim_result_with_sentinels steps : Sim_types.run_result =
+  {
+    steps;
+    final_portfolio =
+      Trading_portfolio.Portfolio.create ~initial_cash:10_000.0 ();
+    n_stop_eligible_positions = 0;
+    order_position_links = String.Map.empty;
+    metrics =
+      M.of_alist_exn [ (M.BenchmarkBeta, 99.0); (M.ConcavityCoef, 99.0) ];
+  }
+
+let test_in_window_recompute_replaces_sim_values _ =
+  let steps = _in_window_steps () in
+  let metrics =
+    Backtest.Runner_metrics.align_summary_metrics ~initial_cash:10_000.0
+      ~sim_result:(_sim_result_with_sentinels steps)
+      ~round_trips:[] ~steps_in_range:steps ~start_date:_start ~end_date:_end ()
+  in
+  assert_that
+    (Map.find metrics M.BenchmarkBeta, Map.find metrics M.ConcavityCoef)
+    (pair
+       (is_some_and (float_equal ~epsilon:1e-3 1.5))
+       (is_some_and (float_equal ~epsilon:1e-3 0.0)))
+
 let () =
   run_test_tt_main
     ("panel_runner_benchmark"
@@ -136,4 +186,6 @@ let () =
            >:: test_no_benchmark_metrics_zero;
            "trades and NAV are identical with and without a benchmark"
            >:: test_trades_unchanged_by_benchmark;
+           "in-window recompute replaces the simulator's benchmark metrics"
+           >:: test_in_window_recompute_replaces_sim_values;
          ])
