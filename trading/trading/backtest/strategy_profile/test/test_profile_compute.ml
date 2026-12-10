@@ -169,6 +169,15 @@ let test_convexity _ =
                     field
                       (fun (e : T.episode) -> e.start_date)
                       (equal_to (_d "2022-01-07"));
+                    (* Clipped to 2022-01-07..2022-03-25, the whole path:
+                       index prod(1 + m/100) - 1 = +2.3309616595 %, strategy
+                       prod(1 + 2m/100) - 1 = +4.3084195323 %. *)
+                    field
+                      (fun (e : T.episode) -> e.index_return_pct)
+                      (float_equal ~epsilon:1e-8 2.3309616595);
+                    field
+                      (fun (e : T.episode) -> e.strategy_return_pct)
+                      (float_equal ~epsilon:1e-8 4.3084195323);
                   ];
               ]);
        ])
@@ -232,6 +241,73 @@ let test_deployment_by_state _ =
            (fun (d : T.deployment) -> d.mean_invested_pct)
            (is_some_and (float_equal 0.0));
        ])
+
+(* Flat 1000 equity. Invested at cost per day: 01-03 = 70 % (pre-macro: costs
+   500 + 200 open), 01-05 and 01-08 = 20 % (Bullish: 200 open), 01-12 and 01-15
+   = 10 % (Bearish: 100 open). Overall mean (70 + 20 + 20 + 10 + 10) / 5 = 26;
+   the pre-macro day would lift Bullish to 36.7 if it were counted there. *)
+let test_deployment_invested_by_state _ =
+  let equity =
+    List.map
+      [ "2024-01-03"; "2024-01-05"; "2024-01-08"; "2024-01-12"; "2024-01-15" ]
+      ~f:(fun d -> (_d d, 1000.0))
+  in
+  let macro : T.macro_week list =
+    [
+      { date = _d "2024-01-05"; trend = Bullish };
+      { date = _d "2024-01-12"; trend = Bearish };
+    ]
+  in
+  let trades =
+    [
+      _trade ~entry:"2024-01-02" ~exit:"2024-01-04" ~price:5.0 ~pnl:0.0 ~pct:0.0
+        ();
+      _trade ~entry:"2024-01-03" ~exit:"2024-01-12" ~price:2.0 ~pnl:0.0 ~pct:0.0
+        ();
+      _trade ~entry:"2024-01-12" ~exit:"2024-01-16" ~price:1.0 ~pnl:0.0 ~pct:0.0
+        ();
+    ]
+  in
+  let invested trend (d : T.deployment) =
+    (List.find_exn d.by_state ~f:(fun s -> T.equal_trend s.trend trend))
+      .mean_invested_pct
+  in
+  assert_that
+    (D.deployment ~equity ~macro trades)
+    (all_of
+       [
+         field (invested Bullish) (is_some_and (float_equal 20.0));
+         field (invested Bearish) (is_some_and (float_equal 10.0));
+         field (invested Neutral) is_none;
+         field
+           (fun (d : T.deployment) -> d.mean_invested_pct)
+           (is_some_and (float_equal 26.0));
+       ])
+
+let test_tail_shares_none_when_total_not_positive _ =
+  let trades =
+    [ _trade ~pnl:100.0 ~pct:10.0 (); _trade ~pnl:(-300.0) ~pct:(-30.0) () ]
+  in
+  assert_that
+    (C.tail C.default_config ~end_value:1000.0 trades)
+    (all_of
+       [
+         field (fun (t : T.tail) -> t.top1_share) is_none;
+         field (fun (t : T.tail) -> t.top5_share) is_none;
+       ])
+
+let test_cell_profile_empty_equity_raises _ =
+  assert_raises (Failure "cell a/k0: empty equity curve") (fun () ->
+      C.cell_profile C.default_config ~index:[]
+        {
+          arm = "a";
+          seed = "k0";
+          equity = [];
+          trades = [];
+          macro = [];
+          pain =
+            Strategy_profile.Profile_loader.parse_summary_sexp (Sexp.List []);
+        })
 
 let _cell_profile ~arm ~seed ~growth : T.cell_profile =
   let base =
@@ -297,6 +373,11 @@ let suite =
          "convexity" >:: test_convexity;
          "invested pct" >:: test_invested_pct;
          "deployment by state" >:: test_deployment_by_state;
+         "deployment invested by state" >:: test_deployment_invested_by_state;
+         "tail shares none when total not positive"
+         >:: test_tail_shares_none_when_total_not_positive;
+         "cell profile empty equity raises"
+         >:: test_cell_profile_empty_equity_raises;
          "fragility" >:: test_fragility;
        ]
 
