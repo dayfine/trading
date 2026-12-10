@@ -1,0 +1,5 @@
+(library
+ (name strategy_profile)
+ (libraries core core_unix.sys_unix fpath types csv status)
+ (preprocess
+  (pps ppx_jane)))
