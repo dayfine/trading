@@ -24,11 +24,13 @@
     1. {b From the simulator} — when [Simulator.dependencies.benchmark_symbol]
     is [Some sym], every [step_result] carries a
     [benchmark_return : float option] computed from [sym]'s adjusted-close %
-    change. The computer accumulates those values and uses them automatically;
-    nothing extra is needed at the call site. This is the production path. 2.
-    {b Override at construction} — pass [?benchmark_returns] to bypass the
-    step-sourced series and pin a synthetic series. Used by tests that want to
-    fix benchmark values independent of any market data adapter:
+    change. The computer pairs each value with the strategy's return over the
+    same step (the first step, which has no prior portfolio value, and steps
+    with no benchmark bar are skipped); nothing extra is needed at the call
+    site. This is the production path. 2. {b Override at construction} — pass
+    [?benchmark_returns] to bypass the step-sourced series and pin a synthetic
+    series. Used by tests that want to fix benchmark values independent of any
+    market data adapter:
     {[
     let computer = Antifragility_computer.computer ~benchmark_returns:[ ... ] ()
     ]}

@@ -8,9 +8,11 @@ val recompute_in_window_step_metrics :
   end_date:Date.t ->
   unit ->
   Trading_simulation_types.Metric_types.metric_set
-(** Re-run [SharpeRatio], [MaxDrawdown], and [CAGR] computers on the in-window
-    step list only. The simulator runs from [warmup_start] so its published
-    step-based metrics include the warmup window; this call restores them to the
+(** Re-run [SharpeRatio], [MaxDrawdown], [CAGR], the antifragility
+    ([ConcavityCoef], [BucketAsymmetry]) and the benchmark-relative (alpha,
+    beta, tracking error, IR, correlation) computers on the in-window step list
+    only. The simulator runs from [warmup_start] so its published step-based
+    metrics include the warmup window; this call restores them to the
     measurement window. With [cash_yield] (#3137) the Sharpe is on excess return
     over that cash rate; without it, over 0 (unchanged). *)
 

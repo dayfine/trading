@@ -16,17 +16,15 @@ let _det_tolerance = 1e-12
 
 type state = {
   portfolio_values : float list;  (** Reversed: head is most recent. *)
-  step_benchmark_returns : float list;
-      (** Reversed: head is most recent. Accumulated from each trading step's
-          [step.benchmark_return] (filtering out [None]s) so the metric can read
-          the benchmark series straight from the simulator without an
-          out-of-band override. Aligned to [portfolio_values] only when every
-          trading step carries a benchmark; otherwise the alignment helper
-          truncates to the shorter length. *)
+  step_pairs : (float * float) list;
+      (** Reversed: head is most recent. [(strategy, benchmark)] percent returns
+          paired per trading step by {!Metric_computer_utils.paired_step_return}
+          so the metric reads the benchmark straight from the simulator, each
+          benchmark return matched to the strategy return over the same day. *)
   benchmark_returns_override : float list option;
       (** Optional explicit benchmark series supplied at construction. When
-          [Some], it takes precedence over [step_benchmark_returns]; when [None]
-          the step-sourced series is used. The override path supports synthetic
+          [Some], it takes precedence over [step_pairs]; when [None] the
+          step-sourced series is used. The override path supports synthetic
           tests that pin specific benchmark values without going through the
           simulator. *)
 }
@@ -173,50 +171,49 @@ let _bucket_asymmetry pairs =
 let _empty_metric_set () =
   Metric_types.of_alist_exn [ (ConcavityCoef, 0.0); (BucketAsymmetry, 0.0) ]
 
-let _build_metrics ~strat_returns ~benchmark_returns =
-  match benchmark_returns with
-  | None | Some [] -> _empty_metric_set ()
-  | Some bench ->
-      let pairs = _align_pairs strat_returns bench in
+let _build_metrics = function
+  | [] -> _empty_metric_set ()
+  | pairs ->
       Metric_types.of_alist_exn
         [
           (ConcavityCoef, _concavity_coef pairs);
           (BucketAsymmetry, _bucket_asymmetry pairs);
         ]
 
-(** Pick the benchmark series to use: explicit override wins; otherwise the
-    step-accumulated series (reversed back to chronological). [None] when no
-    override was supplied AND no step carried a [benchmark_return]. *)
-let _resolve_benchmark_series state =
+(** The chronological [(strategy, benchmark)] pairs: the explicit override
+    zipped against the strategy's step returns wins; otherwise the per-step
+    pairs. Empty when no override was supplied AND no step carried a
+    [benchmark_return]. *)
+let _resolve_pairs state =
   match state.benchmark_returns_override with
-  | Some _ as override -> override
-  | None -> (
-      match state.step_benchmark_returns with
-      | [] -> None
-      | xs -> Some (List.rev xs))
+  | Some bench ->
+      let strat = _step_returns_pct (List.rev state.portfolio_values) in
+      _align_pairs strat bench
+  | None -> List.rev state.step_pairs
 
 let _update ~state ~step =
   if not (Metric_computer_utils.is_trading_day_step step) then state
   else
+    let step_pairs =
+      match
+        Metric_computer_utils.paired_step_return
+          ~prev_value:(List.hd state.portfolio_values)
+          step
+      with
+      | None -> state.step_pairs
+      | Some pair -> pair :: state.step_pairs
+    in
     let portfolio_values =
       step.Simulator_types.portfolio_value :: state.portfolio_values
     in
-    let step_benchmark_returns =
-      match step.Simulator_types.benchmark_return with
-      | None -> state.step_benchmark_returns
-      | Some r -> r :: state.step_benchmark_returns
-    in
-    { state with portfolio_values; step_benchmark_returns }
+    { state with portfolio_values; step_pairs }
 
-let _finalize ~state ~config:_ =
-  let strat_returns = _step_returns_pct (List.rev state.portfolio_values) in
-  _build_metrics ~strat_returns
-    ~benchmark_returns:(_resolve_benchmark_series state)
+let _finalize ~state ~config:_ = _build_metrics (_resolve_pairs state)
 
 let _init ~benchmark_returns ~config:_ =
   {
     portfolio_values = [];
-    step_benchmark_returns = [];
+    step_pairs = [];
     benchmark_returns_override = benchmark_returns;
   }
 
