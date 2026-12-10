@@ -85,6 +85,14 @@ let test_parse_summary _ =
            (is_some_and (float_equal 1234.0));
        ])
 
+(* An unreadable symbol (no data file) yields [None] instead of raising. *)
+let test_bars_lookup_unreadable_is_none _ =
+  let data_dir = Filename_unix.temp_dir "profile_loader_bars" "" in
+  let lookup = L.bars_lookup ~data_dir in
+  assert_that (lookup "NOSUCH") is_none;
+  (* rmdir fails on a non-empty dir: the lookup must not create one. *)
+  Core_unix.rmdir data_dir
+
 let suite =
   "profile_loader"
   >::: [
@@ -93,6 +101,8 @@ let suite =
          "parse equity" >:: test_parse_equity;
          "parse macro" >:: test_parse_macro;
          "parse summary" >:: test_parse_summary;
+         "bars lookup unreadable is none"
+         >:: test_bars_lookup_unreadable_is_none;
        ]
 
 let () = run_test_tt_main suite

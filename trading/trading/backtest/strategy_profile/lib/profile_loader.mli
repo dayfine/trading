@@ -35,6 +35,12 @@ val load_cell_exn :
     equity curve and trades are required; a missing macro file gives an empty
     macro list and a missing summary gives an all-[None] pain record. *)
 
+val bars_lookup : data_dir:string -> string -> (Date.t * float) list option
+(** [bars_lookup ~data_dir] is a memoizing lookup of a symbol's adjusted closes
+    (as {!load_index_exn}); [None] when the symbol cannot be read. A symbol with
+    no [data.csv] is [None] without touching [data_dir] (no directory is created
+    for it). *)
+
 val load_index_exn : data_dir:string -> symbol:string -> (Date.t * float) list
 (** [load_index_exn ~data_dir ~symbol] reads [symbol]'s daily adjusted closes
     from the CSV bar store under [data_dir], date-ascending. Raises when the

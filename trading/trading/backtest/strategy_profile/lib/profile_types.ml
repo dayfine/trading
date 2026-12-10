@@ -97,11 +97,14 @@ type state_deployment = {
   n_weeks : int;
   log_return : float;
   mean_invested_pct : float option;
+  mean_invested_marked_pct : float option;
 }
 [@@deriving sexp]
 
 type deployment = {
   mean_invested_pct : float option;
+  mean_invested_marked_pct : float option;
+  n_cost_fallback_trades : int;
   by_state : state_deployment list;
 }
 [@@deriving sexp]
