@@ -15,7 +15,9 @@ let _parse_cell spec =
 let run ~cells ~data_dir ~index_symbol ~reference ~out_dir ~no_tickers =
   let index = Profile_loader.load_index_exn ~data_dir ~symbol:index_symbol in
   let profile =
-    Profile_compute.profile Profile_compute.default_config ~index ~reference
+    Profile_compute.profile
+      ~bars:(Profile_loader.bars_lookup ~data_dir)
+      Profile_compute.default_config ~index ~reference
       (List.map cells ~f:_parse_cell)
   in
   let profile =

@@ -147,14 +147,25 @@ let _state_rows trend =
     _row (name ^ ": weeks") Count (s (fun x -> _some_int x.n_weeks));
     _row (name ^ ": chained log return") Log (s (fun x -> Some x.log_return));
     _row
-      (name ^ ": mean invested (at cost)")
+      (name ^ ": % invested (at cost)")
       Pct
       (s (fun x -> x.mean_invested_pct));
+    _row
+      (name ^ ": % invested (marked)")
+      Pct
+      (s (fun x -> x.mean_invested_marked_pct));
   ]
 
 let _deployment_rows =
-  _row "mean invested (at cost)" Pct (fun c -> c.deployment.mean_invested_pct)
-  :: List.concat_map T.all_trends ~f:_state_rows
+  [
+    _row "% invested (at cost)" Pct (fun c -> c.deployment.mean_invested_pct);
+    _row "% invested (marked)" Pct (fun c ->
+        c.deployment.mean_invested_marked_pct);
+    _row "trades marked at cost (no bars)" Count (fun c ->
+        Option.map c.deployment.mean_invested_marked_pct ~f:(fun _ ->
+            Float.of_int c.deployment.n_cost_fallback_trades));
+  ]
+  @ List.concat_map T.all_trends ~f:_state_rows
 
 (* ---- Sections that are not arm tables ---- *)
 

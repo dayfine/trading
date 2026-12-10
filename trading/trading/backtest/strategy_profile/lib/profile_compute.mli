@@ -50,11 +50,14 @@ val tail :
     remainder is not positive. *)
 
 val cell_profile :
+  ?bars:(string -> (Date.t * float) list option) ->
   config ->
   index:(Date.t * float) list ->
   Profile_types.cell ->
   Profile_types.cell_profile
-(** Aspects A, B, C, E, F for one cell. Raises on an empty equity curve. *)
+(** Aspects A, B, C, E, F for one cell. Raises on an empty equity curve. [bars]
+    (adjusted closes per traded symbol) switches on the marked-to-market
+    exposure of aspect F; see {!Profile_deployment.deployment}. *)
 
 val fragility :
   reference:string option ->
@@ -64,6 +67,7 @@ val fragility :
     [reference] arm pair with the other arms' cells by equal [seed]. *)
 
 val profile :
+  ?bars:(string -> (Date.t * float) list option) ->
   config ->
   index:(Date.t * float) list ->
   reference:string option ->

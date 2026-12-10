@@ -125,6 +125,9 @@ type state_deployment = {
   n_weeks : int;
   log_return : float;  (** Chained weekly log return while in this state. *)
   mean_invested_pct : float option;
+  mean_invested_marked_pct : float option;
+      (** As [mean_invested_pct] but marked to market; [None] when no bars were
+          supplied. *)
 }
 [@@deriving sexp]
 
@@ -133,6 +136,12 @@ type deployment = {
       (** Daily open-trade value {e at cost} over portfolio value. Positions
           still open at the end of the run are not in [trades.csv] and are
           missed. *)
+  mean_invested_marked_pct : float option;
+      (** Same, with each open trade marked to market on its adjusted closes;
+          [None] when no bars lookup was supplied. *)
+  n_cost_fallback_trades : int;
+      (** Trades the marked series valued at cost for lack of bars. [0] when no
+          bars lookup was supplied. *)
   by_state : state_deployment list;
 }
 [@@deriving sexp]

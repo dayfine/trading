@@ -186,7 +186,7 @@ let _endpoints (cell : T.cell) =
   | Some first, Some last -> (first, last)
   | _ -> failwithf "cell %s/%s: empty equity curve" cell.arm cell.seed ()
 
-let cell_profile config ~index (cell : T.cell) : T.cell_profile =
+let cell_profile ?bars config ~index (cell : T.cell) : T.cell_profile =
   let (start_date, v0), (end_date, v1) = _endpoints cell in
   {
     arm = cell.arm;
@@ -199,7 +199,7 @@ let cell_profile config ~index (cell : T.cell) : T.cell_profile =
     tail = tail config ~end_value:v1 cell.trades;
     pain = cell.pain;
     deployment =
-      Profile_deployment.deployment ~equity:cell.equity ~macro:cell.macro
+      Profile_deployment.deployment ?bars ~equity:cell.equity ~macro:cell.macro
         cell.trades;
   }
 
@@ -244,6 +244,6 @@ let _arm_fragility ~reference all arm : T.fragility =
 let fragility ~reference cells =
   List.map (_arms cells) ~f:(_arm_fragility ~reference cells)
 
-let profile config ~index ~reference cells : T.profile =
-  let cells = List.map cells ~f:(cell_profile config ~index) in
+let profile ?bars config ~index ~reference cells : T.profile =
+  let cells = List.map cells ~f:(cell_profile ?bars config ~index) in
   { cells; fragility = fragility ~reference cells }

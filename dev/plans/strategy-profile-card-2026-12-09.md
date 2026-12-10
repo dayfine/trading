@@ -41,6 +41,8 @@ Notes:
 - F's % invested: `equity_curve.csv` has only total value. Step 2 either reconstructs daily invested
   value from `trades.csv` (cost basis, an approximation) or step 1 also writes a cash column to the
   equity curve; pick the latter if it stays byte-neutral on trades.
+  Update: the card now also shows % invested marked to market (adjusted closes per traded symbol,
+  `--data-dir`), next to the at-cost row; trades without bars fall back to cost and are counted.
 
 ## Steps
 

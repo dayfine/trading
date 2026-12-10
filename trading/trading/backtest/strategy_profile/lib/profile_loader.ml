@@ -160,3 +160,9 @@ let load_index_exn ~data_dir ~symbol =
       List.map bars ~f:(fun (b : Types.Daily_price.t) ->
           (b.date, b.adjusted_close))
       |> List.sort ~compare:(fun (a, _) (b, _) -> Date.compare a b)
+
+let bars_lookup ~data_dir =
+  let cache = Hashtbl.create (module String) in
+  fun symbol ->
+    Hashtbl.find_or_add cache symbol ~default:(fun () ->
+        Option.try_with (fun () -> load_index_exn ~data_dir ~symbol))
