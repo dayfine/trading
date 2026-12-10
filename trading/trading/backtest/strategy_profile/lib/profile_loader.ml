@@ -161,8 +161,18 @@ let load_index_exn ~data_dir ~symbol =
           (b.date, b.adjusted_close))
       |> List.sort ~compare:(fun (a, _) (b, _) -> Date.compare a b)
 
+(* [Csv_storage.create] makes the symbol directory, so check the file first: a
+   missing symbol must not leave an empty directory in the bar store. *)
+let _has_bar_file ~data_dir symbol =
+  let dir =
+    Csv.Csv_storage.symbol_data_dir ~data_dir:(Fpath.v data_dir) symbol
+  in
+  Stdlib.Sys.file_exists Fpath.(to_string (dir / "data.csv"))
+
 let bars_lookup ~data_dir =
   let cache = Hashtbl.create (module String) in
   fun symbol ->
     Hashtbl.find_or_add cache symbol ~default:(fun () ->
-        Option.try_with (fun () -> load_index_exn ~data_dir ~symbol))
+        if _has_bar_file ~data_dir symbol then
+          Option.try_with (fun () -> load_index_exn ~data_dir ~symbol)
+        else None)

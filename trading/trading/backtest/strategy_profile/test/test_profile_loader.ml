@@ -90,6 +90,7 @@ let test_bars_lookup_unreadable_is_none _ =
   let data_dir = Filename_unix.temp_dir "profile_loader_bars" "" in
   let lookup = L.bars_lookup ~data_dir in
   assert_that (lookup "NOSUCH") is_none;
+  (* rmdir fails on a non-empty dir: the lookup must not create one. *)
   Core_unix.rmdir data_dir
 
 let suite =
