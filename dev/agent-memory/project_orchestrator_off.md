@@ -17,3 +17,5 @@ GHA `Daily orchestrator` workflow is **disabled** (`gh workflow disable orchestr
 - `health-deep-weekly.yml` uses the same `ANTHROPIC_API_KEY` and fails the same way; kept on (cheap, catches lint drift) pending the user fixing the key.
 - To see the real error of a claude-code-action failure, run it on a throwaway branch with `show_full_output: true` and a 1-turn prompt: the default log hides the result text.
 - Cadence history: 4 → off 04-25 → 2 (#581) → drifted to 8 → 2 (#2172, 07-29) → disabled 11-28.
+
+**2026-11-29 (USER): `ANTHROPIC_API_KEY` secret DELETED.** Both workflows now fall back to `CLAUDE_CODE_OAUTH_TOKEN` (set 2026-04-16, plan quota). The deleted key was set 2026-11-11 20:14Z, worked until 11-15 14:47Z, then failed `is_error` at $0. User says the Console has credit, so the likely cause is a key in a different org or workspace, or a workspace spend cap. health-deep-weekly runs on plan quota from now on; the first run verifies the OAuth token still works.
