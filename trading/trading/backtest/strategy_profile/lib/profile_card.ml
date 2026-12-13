@@ -4,7 +4,7 @@ open Core
 module T = Profile_types
 
 type fmt = Pct | Ratio | Coef | Count | Log
-type row = { label : string; fmt : fmt; get : T.cell_profile -> float option }
+type 'a row = { label : string; fmt : fmt; get : 'a -> float option }
 
 let _row label fmt get = { label; fmt; get }
 let _some_int x = Some (Float.of_int x)
@@ -33,25 +33,29 @@ let _arms (p : T.profile) =
 let _cells_of (p : T.profile) arm =
   List.filter p.cells ~f:(fun c -> String.equal c.arm arm)
 
-let _value p arm row =
-  Profile_stats.median (List.filter_map (_cells_of p arm) ~f:row.get)
-
-let _table p rows =
-  let arms = _arms p in
+(* Arms are columns; each value is the median of [row.get] over the arm's cells. *)
+let _arm_table ~arms ~cells_of rows =
+  let value a row =
+    Profile_stats.median (List.filter_map (cells_of a) ~f:row.get)
+  in
   let header = "| metric | " ^ String.concat ~sep:" | " arms ^ " |" in
   let rule = "|---|" ^ String.concat (List.map arms ~f:(fun _ -> "---:|")) in
   let line row =
-    let values = List.map arms ~f:(fun a -> _format row.fmt (_value p a row)) in
+    let values = List.map arms ~f:(fun a -> _format row.fmt (value a row)) in
     "| " ^ row.label ^ " | " ^ String.concat ~sep:" | " values ^ " |"
   in
   String.concat ~sep:"\n" (header :: rule :: List.map rows ~f:line)
+
+let _table p rows = _arm_table ~arms:(_arms p) ~cells_of:(_cells_of p) rows
 
 (* ---- Row sets per aspect ---- *)
 
 let _overview_rows =
   [
-    _row "log end value (ln end/start)" Log (fun c -> Some c.log_growth);
-    _row "end / start" Ratio (fun c -> Some (Float.exp c.log_growth));
+    _row "log end value (ln end/start)" Log (fun (c : T.cell_profile) ->
+        Some c.log_growth);
+    _row "end / start" Ratio (fun (c : T.cell_profile) ->
+        Some (Float.exp c.log_growth));
   ]
 
 let _payoff_rows =
@@ -158,10 +162,11 @@ let _state_rows trend =
 
 let _deployment_rows =
   [
-    _row "% invested (at cost)" Pct (fun c -> c.deployment.mean_invested_pct);
-    _row "% invested (marked)" Pct (fun c ->
+    _row "% invested (at cost)" Pct (fun (c : T.cell_profile) ->
+        c.deployment.mean_invested_pct);
+    _row "% invested (marked)" Pct (fun (c : T.cell_profile) ->
         c.deployment.mean_invested_marked_pct);
-    _row "trades marked at cost (no bars)" Count (fun c ->
+    _row "trades marked at cost (no bars)" Count (fun (c : T.cell_profile) ->
         Option.map c.deployment.mean_invested_marked_pct ~f:(fun _ ->
             Float.of_int c.deployment.n_cost_fallback_trades));
   ]
@@ -218,9 +223,106 @@ let _tail_section p =
   String.concat ~sep:"\n"
     (_table p (_tail_rows p) :: "" :: note :: _top_trades p)
 
+(* ---- Aspect G: big-winner capture (optional input) ---- *)
+
+module Cap = Profile_capture
+
+let _capture_rows =
+  let m f (c : Cap.cell_capture) = f c.metrics in
+  [
+    _row "episodes caught" Count (fun (c : Cap.cell_capture) ->
+        _some_int c.n_caught);
+    _row "G1 catch rate" Pct (m (fun x -> x.catch_rate_pct));
+    _row "G2 held-through rate" Pct (m (fun x -> x.held_through_pct));
+    _row "G3 kept share of the run (log, median)" Ratio
+      (m (fun x -> x.kept_share));
+    _row "G4 pnl from list trades" Pct (m (fun x -> x.pnl_from_list_pct));
+    _row "G5 off-list winners" Count
+      (m (fun x -> _some_int x.n_off_list_winners));
+  ]
+
+let _capture_table (c : Cap.capture) =
+  let arms = List.map c.arms ~f:(fun a -> a.arm) in
+  let cells_of arm =
+    List.filter c.cells ~f:(fun (x : Cap.cell_capture) ->
+        String.equal x.arm arm)
+  in
+  _arm_table ~arms ~cells_of _capture_rows
+
+let _reading_name r = Sexp.to_string (Cap.sexp_of_reading r)
+
+let _redraw_line (a : Cap.arm_capture) =
+  let v = a.vs_reference in
+  let get f = Option.bind v ~f in
+  sprintf "| %s | %d | %s | %s | %s | %s | %s | %s | %s | %s | %s |" a.arm
+    a.n_cells
+    (_format Pct a.mean_catch_rate)
+    (_format Pct a.sd_catch_rate)
+    (_format Ratio a.seed_jaccard)
+    (Option.value_map v ~default:"-" ~f:(fun v -> v.reference))
+    (Option.value_map v ~default:"-" ~f:(fun v -> Int.to_string v.n_pairs))
+    (_format Ratio (get (fun v -> v.jaccard_vs_ref)))
+    (_format Ratio (get (fun v -> v.mean_only_arm)))
+    (_format Ratio (get (fun v -> v.mean_only_ref)))
+    (Option.value_map v ~default:"-" ~f:(fun v -> _reading_name v.reading))
+
+let _redraw_table (c : Cap.capture) =
+  "| arm | seeds | mean G1 | G1 seed SD | seed Jaccard | reference | pairs | \
+   Jaccard vs ref | only arm | only ref | reading |"
+  :: "|---|---:|---:|---:|---:|---|---:|---:|---:|---:|---|"
+  :: List.map c.arms ~f:_redraw_line
+  |> String.concat ~sep:"\n"
+
+let _episode_item (e : Cap.episode) =
+  sprintf "%s %s (%+.0f%%)" e.symbol (Date.to_string e.breakout) e.run_pct
+
+let _only_line ~who ~other = function
+  | [] -> None
+  | eps ->
+      Some
+        (sprintf "- caught by %s only (no %s seed): %s" who other
+           (String.concat ~sep:"; " (List.map eps ~f:_episode_item)))
+
+let _only_lines (a : Cap.arm_capture) =
+  match a.vs_reference with
+  | None -> []
+  | Some v ->
+      List.filter_opt
+        [
+          _only_line ~who:a.arm ~other:v.reference v.arm_only_top;
+          _only_line ~who:v.reference ~other:a.arm v.ref_only_top;
+        ]
+
+let _capture_notes (c : Cap.capture) =
+  [
+    sprintf
+      "Reference set: %d episodes (breakout rows with forward run >= %.0f%%, \
+       one per symbol per up-leg). A trade matches an episode when the symbol \
+       is equal and its holding period overlaps [breakout, peak]; renamed \
+       tickers do not match. The set ignores the strategy's filters, so levels \
+       are low by design: compare arms on one list."
+      c.n_episodes c.min_run_pct;
+    sprintf
+      "G2: matching trades cover >= %.0f%% of the window's days. G3: summed \
+       ln(1 + trade %%) of matching trades over ln(1 + run %%). G5: trades >= \
+       %+.0f%% matching no episode."
+      (c.held_through_share *. 100.0)
+      c.winner_pct;
+    "Reading (not a verdict): Redraw = mean G1 within one seed SD (the larger \
+     of the two arms') and Jaccard vs reference no lower than the lower seed \
+     Jaccard; Changes_capture = mean G1 differs by more than one seed SD; \
+     Different_winners = G1 within noise but Jaccard below that baseline.";
+  ]
+
+let _capture_section (c : Cap.capture) =
+  let lists = List.concat_map c.arms ~f:_only_lines in
+  String.concat ~sep:"\n\n"
+    ([ _capture_table c; _redraw_table c ] @ _capture_notes c)
+  ^ if List.is_empty lists then "" else "\n\n" ^ String.concat ~sep:"\n" lists
+
 let _section title body = sprintf "## %s\n\n%s\n" title body
 
-let render (p : T.profile) =
+let render ?capture (p : T.profile) =
   let section = _section in
   let convexity = _table p (_convexity_rows p) in
   String.concat ~sep:"\n"
@@ -235,3 +337,5 @@ let render (p : T.profile) =
       section "E. Pain (from summary.sexp)" (_table p _pain_rows);
       section "F. Deployment by macro state" (_table p _deployment_rows);
     ]
+  ^ Option.value_map capture ~default:"" ~f:(fun c ->
+      "\n" ^ section "G. Big-winner capture" (_capture_section c))
