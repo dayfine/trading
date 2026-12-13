@@ -4,7 +4,7 @@ open Core
 module T = Profile_types
 
 type fmt = Pct | Ratio | Coef | Count | Log
-type row = { label : string; fmt : fmt; get : T.cell_profile -> float option }
+type 'a row = { label : string; fmt : fmt; get : 'a -> float option }
 
 let _row label fmt get = { label; fmt; get }
 let _some_int x = Some (Float.of_int x)
@@ -33,25 +33,29 @@ let _arms (p : T.profile) =
 let _cells_of (p : T.profile) arm =
   List.filter p.cells ~f:(fun c -> String.equal c.arm arm)
 
-let _value p arm row =
-  Profile_stats.median (List.filter_map (_cells_of p arm) ~f:row.get)
-
-let _table p rows =
-  let arms = _arms p in
+(* Arms are columns; each value is the median of [row.get] over the arm's cells. *)
+let _arm_table ~arms ~cells_of rows =
+  let value a row =
+    Profile_stats.median (List.filter_map (cells_of a) ~f:row.get)
+  in
   let header = "| metric | " ^ String.concat ~sep:" | " arms ^ " |" in
   let rule = "|---|" ^ String.concat (List.map arms ~f:(fun _ -> "---:|")) in
   let line row =
-    let values = List.map arms ~f:(fun a -> _format row.fmt (_value p a row)) in
+    let values = List.map arms ~f:(fun a -> _format row.fmt (value a row)) in
     "| " ^ row.label ^ " | " ^ String.concat ~sep:" | " values ^ " |"
   in
   String.concat ~sep:"\n" (header :: rule :: List.map rows ~f:line)
+
+let _table p rows = _arm_table ~arms:(_arms p) ~cells_of:(_cells_of p) rows
 
 (* ---- Row sets per aspect ---- *)
 
 let _overview_rows =
   [
-    _row "log end value (ln end/start)" Log (fun c -> Some c.log_growth);
-    _row "end / start" Ratio (fun c -> Some (Float.exp c.log_growth));
+    _row "log end value (ln end/start)" Log (fun (c : T.cell_profile) ->
+        Some c.log_growth);
+    _row "end / start" Ratio (fun (c : T.cell_profile) ->
+        Some (Float.exp c.log_growth));
   ]
 
 let _payoff_rows =
@@ -158,10 +162,11 @@ let _state_rows trend =
 
 let _deployment_rows =
   [
-    _row "% invested (at cost)" Pct (fun c -> c.deployment.mean_invested_pct);
-    _row "% invested (marked)" Pct (fun c ->
+    _row "% invested (at cost)" Pct (fun (c : T.cell_profile) ->
+        c.deployment.mean_invested_pct);
+    _row "% invested (marked)" Pct (fun (c : T.cell_profile) ->
         c.deployment.mean_invested_marked_pct);
-    _row "trades marked at cost (no bars)" Count (fun c ->
+    _row "trades marked at cost (no bars)" Count (fun (c : T.cell_profile) ->
         Option.map c.deployment.mean_invested_marked_pct ~f:(fun _ ->
             Float.of_int c.deployment.n_cost_fallback_trades));
   ]
@@ -235,3 +240,10 @@ let render (p : T.profile) =
       section "E. Pain (from summary.sexp)" (_table p _pain_rows);
       section "F. Deployment by macro state" (_table p _deployment_rows);
     ]
+
+(* ---- Table helpers shared with Profile_card_capture ---- *)
+
+let row = _row
+let format = _format
+let arm_table = _arm_table
+let section = _section
