@@ -76,6 +76,15 @@ let test_missing_column_raises _ =
       Cap.parse_episodes_csv ~min_run_pct:100.0
         [ "symbol,week_date,fwd_run_pct"; "AAA,2020-01-03,150" ])
 
+let test_unparsable_value_raises _ =
+  assert_that
+    (Result.try_with (fun () ->
+         Cap.parse_episodes_csv ~min_run_pct:100.0
+           [
+             "symbol,week_date,fwd_run_pct,weeks_to_max"; "AAA,2020-01-03,abc,4";
+           ]))
+    (field Result.is_error (equal_to true))
+
 (* ---- Matching ---- *)
 
 let _e1 = _ep "AAA" "2020-01-03" "2020-03-13" 150.0
@@ -179,9 +188,22 @@ let test_no_episodes_rates_undefined _ =
     (all_of
        [
          field (fun (m : Cap.metrics) -> m.catch_rate_pct) is_none;
+         field (fun (m : Cap.metrics) -> m.held_through_pct) is_none;
          field (fun (m : Cap.metrics) -> m.kept_share) is_none;
          field (fun (m : Cap.metrics) -> m.n_off_list_winners) (equal_to 1);
        ])
+
+(* G4 is undefined when realized pnl nets to <= 0: -10 on the list, +5 off. *)
+let test_non_positive_pnl_g4_undefined _ =
+  assert_that
+    (Cap.cell_capture _cfg [ _e1 ]
+       (_cell
+          [
+            _trade ~pnl_dollars:(-10.0) "AAA" "2020-01-10" "2020-02-01" (-10.0);
+            _trade ~pnl_dollars:5.0 "BBB" "2020-01-10" "2020-02-01" 5.0;
+          ]))
+      .metrics
+    (field (fun (m : Cap.metrics) -> m.pnl_from_list_pct) is_none)
 
 (* ---- Jaccard and the reading rule ---- *)
 
@@ -308,6 +330,38 @@ let test_below_min_pairs_undetermined _ =
            (is_some_and (equal_to Cmp.Undetermined));
        ])
 
+(* One paired seed: no SD of d, so no paired diff. *)
+let test_one_pair_has_no_caught_diff _ =
+  let c =
+    Cmp.capture _cfg ~reference:(Some "base") _abcd
+      (List.concat
+         [
+           _arm_cells "base" [ [ "A"; "B" ]; [ "A"; "C" ]; [ "B"; "C" ] ];
+           _arm_cells "solo" [ [ "A"; "B"; "C" ] ];
+         ])
+  in
+  assert_that (List.last_exn c.arms).vs_reference
+    (is_some_and
+       (all_of
+          [
+            field (fun (v : Cmp.vs_reference) -> v.n_pairs) (equal_to 1);
+            field (fun (v : Cmp.vs_reference) -> v.caught_diff) is_none;
+          ]))
+
+(* Nothing caught anywhere: d = 0 0 0 does not fire, but every seed Jaccard
+   is undefined, so the baseline is too. *)
+let test_undefined_baseline_undetermined _ =
+  let none = [ []; []; [] ] in
+  let c =
+    Cmp.capture _cfg ~reference:(Some "base") _abcd
+      (_arm_cells "base" none @ _arm_cells "empty" none)
+  in
+  assert_that (List.last_exn c.arms).vs_reference
+    (is_some_and
+       (field
+          (fun (v : Cmp.vs_reference) -> v.reading)
+          (equal_to Cmp.Undetermined)))
+
 let test_vs_reference_counts _ =
   assert_that (_vs "other")
     (all_of
@@ -354,6 +408,10 @@ let test_card_without_capture_unchanged _ =
        ]);
   assert_that plain (not_ (contains_substring "Big-winner"))
 
+let test_render_without_capture_is_card _ =
+  let p = _profile () in
+  assert_that (Card_g.render p) (equal_to (Card.render p))
+
 let test_strip_tickers _ =
   let c = Cmp.strip_tickers (_capture ()) in
   assert_that
@@ -373,19 +431,26 @@ let suite =
          "parse and dedupe" >:: test_parse_and_dedupe;
          "threshold is a parameter" >:: test_threshold_is_a_parameter;
          "missing column raises" >:: test_missing_column_raises;
+         "unparsable value raises" >:: test_unparsable_value_raises;
          "matching edges" >:: test_matching_edges;
          "trade spanning two episodes" >:: test_trade_spanning_two_episodes;
          "same symbol two episodes" >:: test_same_symbol_two_episodes;
          "G3 sums split trades" >:: test_g3_sums_split_trades;
          "no episodes rates undefined" >:: test_no_episodes_rates_undefined;
+         "non-positive pnl G4 undefined" >:: test_non_positive_pnl_g4_undefined;
          "jaccard" >:: test_jaccard;
          "seed baseline" >:: test_seed_baseline;
          "readings" >:: test_readings;
          "paired diff" >:: test_paired_diff;
          "below min pairs undetermined" >:: test_below_min_pairs_undetermined;
+         "one pair has no caught diff" >:: test_one_pair_has_no_caught_diff;
+         "undefined baseline undetermined"
+         >:: test_undefined_baseline_undetermined;
          "vs reference counts" >:: test_vs_reference_counts;
          "card without capture unchanged"
          >:: test_card_without_capture_unchanged;
+         "render without capture is card"
+         >:: test_render_without_capture_is_card;
          "strip tickers" >:: test_strip_tickers;
        ]
 
