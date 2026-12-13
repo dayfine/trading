@@ -8,9 +8,8 @@
     (both ends inclusive, so a trade exiting on the breakout week matches).
     Renamed tickers do not match.
 
-    Per cell this gives G1-G5; across cells, Jaccard overlaps of the
-    caught-episode sets tell whether an arm caught {e different} winners or
-    {e more} of them than a reference arm. *)
+    Per cell this gives G1-G5; {!Profile_capture_compare} compares the
+    caught-episode sets across seeds and arms. *)
 
 open Core
 
@@ -80,77 +79,10 @@ type cell_capture = {
   seed : string;
   n_caught : int;
   metrics : metrics;
-  caught : episode list;  (** Per-ticker; emptied by {!strip_tickers}. *)
+  caught : episode list;
+      (** Per-ticker; emptied by {!Profile_capture_compare.strip_tickers}. *)
 }
 [@@deriving sexp]
 
 val cell_capture : config -> episode list -> Profile_types.cell -> cell_capture
 (** G1-G5 for one cell against the episode list. *)
-
-(** {1 Across seeds and arms} *)
-
-val jaccard : episode list -> episode list -> float option
-(** [|A ∩ B| / |A ∪ B|] over episodes as sets; [None] when both are empty (two
-    empty sets say nothing about agreement). *)
-
-(** How an arm's capture relates to the reference's (the plan's reading rule).
-    Not a verdict: it says where an end-value gap came from. *)
-type reading =
-  | Redraw
-      (** G1 within one seed-SD and Jaccard vs reference no lower than the lower
-          of the two seed baselines. *)
-  | Changes_capture  (** G1 differs by more than one seed-SD. *)
-  | Different_winners
-      (** G1 within one seed-SD but Jaccard below both seed baselines' lower. *)
-  | Undetermined  (** A seed SD, baseline or paired Jaccard is undefined. *)
-[@@deriving sexp, equal]
-
-type vs_reference = {
-  reference : string;
-  n_pairs : int;  (** Seeds present in both arms. *)
-  jaccard_vs_ref : float option;  (** Mean over paired seeds. *)
-  mean_only_arm : float option;  (** Episodes caught by the arm only. *)
-  mean_only_ref : float option;
-  reading : reading;
-  arm_only_top : episode list;
-      (** Caught in some seed of the arm and no seed of the reference, largest
-          run first, at most [n_listed]; emptied by {!strip_tickers}. *)
-  ref_only_top : episode list;  (** The converse. *)
-}
-[@@deriving sexp]
-
-type arm_capture = {
-  arm : string;
-  n_cells : int;
-  mean_catch_rate : float option;  (** Mean G1 over seeds. *)
-  sd_catch_rate : float option;  (** Sample SD of G1 over seeds. *)
-  seed_jaccard : float option;
-      (** Mean pairwise Jaccard of caught sets across the arm's seeds: how much
-          the caught set moves on path noise alone. *)
-  vs_reference : vs_reference option;
-      (** [None] for the reference arm itself or without a reference. *)
-}
-[@@deriving sexp]
-
-type capture = {
-  n_episodes : int;
-  min_run_pct : float;
-  held_through_share : float;  (** G2 threshold, echoed for the card. *)
-  winner_pct : float;  (** G5 threshold, echoed for the card. *)
-  cells : cell_capture list;
-  arms : arm_capture list;  (** In order of first appearance. *)
-}
-[@@deriving sexp]
-(** The whole aspect G, written to [capture.sexp]. *)
-
-val capture :
-  config ->
-  reference:string option ->
-  episode list ->
-  Profile_types.cell list ->
-  capture
-(** Every cell's {!cell_capture} plus one {!arm_capture} per arm. The reading
-    compares the arms' mean G1 against the larger of the two seed SDs. *)
-
-val strip_tickers : capture -> capture
-(** Empties every per-ticker list ([caught], [arm_only_top], [ref_only_top]). *)

@@ -6,7 +6,9 @@ open Core
 open Matchers
 module T = Strategy_profile.Profile_types
 module Cap = Strategy_profile.Profile_capture
+module Cmp = Strategy_profile.Profile_capture_compare
 module Card = Strategy_profile.Profile_card
+module Card_g = Strategy_profile.Profile_card_capture
 module C = Strategy_profile.Profile_compute
 
 let _d = Date.of_string
@@ -186,9 +188,9 @@ let test_no_episodes_rates_undefined _ =
 let test_jaccard _ =
   assert_that
     [
-      Cap.jaccard [] [];
-      Cap.jaccard [ _e1 ] [];
-      Cap.jaccard [ _e1; _e2 ] [ _e1 ];
+      Cmp.jaccard [] [];
+      Cmp.jaccard [ _e1 ] [];
+      Cmp.jaccard [ _e1; _e2 ] [ _e1 ];
     ]
     (elements_are
        [ is_none; is_some_and (float_equal 0.0); is_some_and (float_equal 0.5) ])
@@ -206,7 +208,7 @@ let _catching ~arm ~seed syms =
    baselines 1/3. more: all four (G1 100 vs 50). other: {C,D} / {B,D}, same G1
    but Jaccard 0 vs reference. *)
 let _capture () =
-  Cap.capture _cfg ~reference:(Some "base") _abcd
+  Cmp.capture _cfg ~reference:(Some "base") _abcd
     [
       _catching ~arm:"base" ~seed:"k0" [ "A"; "B" ];
       _catching ~arm:"base" ~seed:"k1" [ "A"; "C" ];
@@ -219,7 +221,7 @@ let _capture () =
     ]
 
 let _arm name =
-  List.find_exn (_capture ()).arms ~f:(fun (a : Cap.arm_capture) ->
+  List.find_exn (_capture ()).arms ~f:(fun (a : Cmp.arm_capture) ->
       String.equal a.arm name)
 
 let _vs name = Option.value_exn (_arm name).vs_reference
@@ -229,9 +231,9 @@ let test_seed_baseline _ =
     (all_of
        [
          field
-           (fun (a : Cap.arm_capture) -> a.seed_jaccard)
+           (fun (a : Cmp.arm_capture) -> a.seed_jaccard)
            (is_some_and (float_equal (1.0 /. 3.0)));
-         field (fun (a : Cap.arm_capture) -> a.vs_reference) is_none;
+         field (fun (a : Cmp.arm_capture) -> a.vs_reference) is_none;
        ])
 
 let test_readings _ =
@@ -239,27 +241,27 @@ let test_readings _ =
     (List.map [ "redraw"; "more"; "other" ] ~f:(fun a -> (_vs a).reading))
     (elements_are
        [
-         equal_to Cap.Redraw;
-         equal_to Cap.Changes_capture;
-         equal_to Cap.Different_winners;
+         equal_to Cmp.Redraw;
+         equal_to Cmp.Changes_capture;
+         equal_to Cmp.Different_winners;
        ])
 
 let test_vs_reference_counts _ =
   assert_that (_vs "other")
     (all_of
        [
-         field (fun (v : Cap.vs_reference) -> v.n_pairs) (equal_to 2);
+         field (fun (v : Cmp.vs_reference) -> v.n_pairs) (equal_to 2);
          field
-           (fun (v : Cap.vs_reference) -> v.jaccard_vs_ref)
+           (fun (v : Cmp.vs_reference) -> v.jaccard_vs_ref)
            (is_some_and (float_equal 0.0));
          field
-           (fun (v : Cap.vs_reference) -> v.mean_only_arm)
+           (fun (v : Cmp.vs_reference) -> v.mean_only_arm)
            (is_some_and (float_equal 2.0));
          field
-           (fun (v : Cap.vs_reference) -> _symbols v.arm_only_top)
+           (fun (v : Cmp.vs_reference) -> _symbols v.arm_only_top)
            (elements_are [ equal_to "D" ]);
          field
-           (fun (v : Cap.vs_reference) -> _symbols v.ref_only_top)
+           (fun (v : Cmp.vs_reference) -> _symbols v.ref_only_top)
            (elements_are [ equal_to "A" ]);
        ])
 
@@ -278,7 +280,7 @@ let test_card_without_capture_unchanged _ =
   let p = _profile () in
   let plain = Card.render p in
   assert_that
-    (Card.render ~capture:(_capture ()) p)
+    (Card_g.render ~capture:(_capture ()) p)
     (all_of
        [
          field (fun s -> String.is_prefix s ~prefix:plain) (equal_to true);
@@ -290,9 +292,9 @@ let test_card_without_capture_unchanged _ =
   assert_that plain (not_ (contains_substring "Big-winner"))
 
 let test_strip_tickers _ =
-  let c = Cap.strip_tickers (_capture ()) in
+  let c = Cmp.strip_tickers (_capture ()) in
   assert_that
-    (Card.render ~capture:c (_profile ()))
+    (Card_g.render ~capture:c (_profile ()))
     (all_of
        [
          contains_substring "## G. Big-winner capture";

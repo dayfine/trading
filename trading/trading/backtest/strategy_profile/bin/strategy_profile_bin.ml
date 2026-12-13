@@ -26,11 +26,15 @@ let _capture ~monsters ~min_run_pct ~reference ~no_tickers ~out_dir cells =
         Profile_capture.parse_episodes_csv ~min_run_pct:config.min_run_pct
           (In_channel.read_lines path)
       in
-      let c = Profile_capture.capture config ~reference episodes cells in
-      let c = if no_tickers then Profile_capture.strip_tickers c else c in
+      let c =
+        Profile_capture_compare.capture config ~reference episodes cells
+      in
+      let c =
+        if no_tickers then Profile_capture_compare.strip_tickers c else c
+      in
       Sexp.save_hum
         (Filename.concat out_dir "capture.sexp")
-        (Profile_capture.sexp_of_capture c);
+        (Profile_capture_compare.sexp_of_capture c);
       c)
 
 let run ~cells ~data_dir ~index_symbol ~reference ~monsters ~min_run_pct
@@ -54,7 +58,7 @@ let run ~cells ~data_dir ~index_symbol ~reference ~monsters ~min_run_pct
     (Profile_types.sexp_of_profile profile);
   Out_channel.write_all
     (Filename.concat out_dir "card.md")
-    ~data:(Profile_card.render ?capture profile)
+    ~data:(Profile_card_capture.render ?capture profile)
 
 let command =
   Command.basic ~summary:"Strategy profile card over one or more backtest cells"
