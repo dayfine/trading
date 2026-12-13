@@ -17,7 +17,10 @@ type config = {
   held_through_share : float;
   winner_pct : float;
   n_listed : int;
+  min_pairs : int;
+  min_t : float;
 }
+[@@deriving sexp]
 
 let default_config =
   {
@@ -25,6 +28,8 @@ let default_config =
     held_through_share = 0.5;
     winner_pct = 100.0;
     n_listed = 10;
+    min_pairs = 3;
+    min_t = 2.0;
   }
 
 let _days_per_week = 7

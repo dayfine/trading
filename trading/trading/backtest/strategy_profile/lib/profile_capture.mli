@@ -32,11 +32,19 @@ type config = {
   n_listed : int;
       (** Episodes listed per arm as caught only by it (or only by the
           reference), largest run first. *)
+  min_pairs : int;
+      (** The paired capture test needs at least this many seeds present in both
+          the arm and the reference. *)
+  min_t : float;
+      (** The paired test calls [Changes_capture] at
+          [|mean d| / (sd d / sqrt n) >= min_t], [d] the per-seed difference in
+          caught episodes. *)
 }
+[@@deriving sexp]
 
 val default_config : config
 (** [min_run_pct] 100, [held_through_share] 0.5, [winner_pct] 100, [n_listed]
-    10. *)
+    10, [min_pairs] 3, [min_t] 2.0. *)
 
 (** {1 Episodes} *)
 

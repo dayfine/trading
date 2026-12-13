@@ -43,9 +43,11 @@ overlaps the episode window. (Renamed tickers do not match; accepted and stated 
   how much the caught set changes from path noise alone.
 - **Arm vs reference:** per seed, Jaccard of the arm's caught set with the reference arm's, plus the counts
   caught only by the arm and only by the reference. Mean over paired seeds.
-- **Reading rule printed on the card:** an arm *redraws* when its G1 is within one seed-SD of the reference's
-  and its Jaccard vs the reference is no lower than the lower of the two seed baselines; it *changes capture*
-  when G1 differs by more than one seed-SD. Neither is a verdict on its own — it tells the analyst where the
+- **Reading rule printed on the card:** a paired test on caught counts. Over the seeds present in both the arm
+  and the reference, `d_i = caught(arm) - caught(reference)`; the arm *changes capture* when there are at least
+  3 pairs and `|mean d| / (sd d / sqrt n) >= 2.0` (both configurable; with `sd d = 0`, any non-zero mean).
+  Otherwise it *redraws* when its Jaccard vs the reference is no lower than the lower of the two seed baselines,
+  and picks *different winners* when it is lower. Below 3 pairs the reading is undetermined. Neither is a verdict on its own — it tells the analyst where the
   end-value gap came from.
 
 ## Shape of the change
@@ -67,6 +69,11 @@ Run it on the six scoring-axes arms × 5 seeds already on disk (private repo,
 arm reads as a redraw (G1 within seed noise; Jaccard vs S3 near the seed baseline). If the card instead calls
 a real capture change on those arms, or if the seed baseline is so low (< 0.3) that nothing can be told apart,
 the metric is not fit for purpose and is revised before use.
+
+Revised 2026-12-13 after the first smoke run on the scoring arms (6,144 episodes): the card now shows caught
+counts (a 1-decimal rate read 0.4 % for every arm), and the unpaired "G1 differs by more than one seed-SD" rule,
+which flagged T2 on a 2.8 difference whose per-seed diffs were +7 +5 +6 -5 +1 (t about 1.4), became the
+paired-seed test above.
 
 ## Out of scope
 

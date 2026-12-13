@@ -14,7 +14,7 @@ let _capture_rows =
   [
     _row "episodes caught" Card.Count (fun (c : P.cell_capture) ->
         _some_int c.n_caught);
-    _row "G1 catch rate" Card.Pct (m (fun x -> x.catch_rate_pct));
+    _row "G1 catch rate (%)" Card.Ratio (m (fun x -> x.catch_rate_pct));
     _row "G2 held-through rate" Card.Pct (m (fun x -> x.held_through_pct));
     _row "G3 kept share of the run (log, median)" Card.Ratio
       (m (fun x -> x.kept_share));
@@ -31,26 +31,44 @@ let _capture_table (c : Cap.capture) =
   Card.arm_table ~arms ~cells_of _capture_rows
 
 let _reading_name r = Sexp.to_string (Cap.sexp_of_reading r)
+let _f1 = Option.value_map ~default:"n/a" ~f:(sprintf "%.1f")
+let _signed1 = Option.value_map ~default:"n/a" ~f:(sprintf "%+.1f")
+
+(* The vs-reference columns; "-" for the reference arm itself. *)
+let _ref_columns (v : Cap.vs_reference option) =
+  let str f = Option.value_map v ~default:"-" ~f in
+  let ratio f = _format Card.Ratio (Option.bind v ~f) in
+  let diff f = Option.bind v ~f:(fun v -> Option.map v.caught_diff ~f) in
+  [
+    str (fun v -> v.reference);
+    str (fun v -> Int.to_string v.n_pairs);
+    _signed1 (diff (fun d -> d.mean_diff));
+    _format Card.Ratio (Option.join (diff (fun d -> d.t_stat)));
+    ratio (fun v -> v.jaccard_vs_ref);
+    ratio (fun v -> v.mean_only_arm);
+    ratio (fun v -> v.mean_only_ref);
+    str (fun v -> _reading_name v.reading);
+  ]
 
 let _redraw_line (a : Cap.arm_capture) =
-  let v = a.vs_reference in
-  let get f = Option.bind v ~f in
-  sprintf "| %s | %d | %s | %s | %s | %s | %s | %s | %s | %s | %s |" a.arm
-    a.n_cells
-    (_format Card.Pct a.mean_catch_rate)
-    (_format Card.Pct a.sd_catch_rate)
-    (_format Card.Ratio a.seed_jaccard)
-    (Option.value_map v ~default:"-" ~f:(fun v -> v.reference))
-    (Option.value_map v ~default:"-" ~f:(fun v -> Int.to_string v.n_pairs))
-    (_format Card.Ratio (get (fun v -> v.jaccard_vs_ref)))
-    (_format Card.Ratio (get (fun v -> v.mean_only_arm)))
-    (_format Card.Ratio (get (fun v -> v.mean_only_ref)))
-    (Option.value_map v ~default:"-" ~f:(fun v -> _reading_name v.reading))
+  let columns =
+    [
+      a.arm;
+      Int.to_string a.n_cells;
+      _f1 a.mean_caught;
+      _f1 a.sd_caught;
+      _format Card.Ratio a.mean_catch_rate;
+      _format Card.Ratio a.seed_jaccard;
+    ]
+    @ _ref_columns a.vs_reference
+  in
+  "| " ^ String.concat ~sep:" | " columns ^ " |"
 
 let _redraw_table (c : Cap.capture) =
-  "| arm | seeds | mean G1 | G1 seed SD | seed Jaccard | reference | pairs | \
-   Jaccard vs ref | only arm | only ref | reading |"
-  :: "|---|---:|---:|---:|---:|---|---:|---:|---:|---:|---|"
+  "| arm | seeds | mean caught | caught seed SD | G1 % | seed Jaccard | \
+   reference | pairs | mean caught diff | paired t | Jaccard vs ref | only arm \
+   | only ref | reading |"
+  :: "|---|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|---|"
   :: List.map c.arms ~f:_redraw_line
   |> String.concat ~sep:"\n"
 
@@ -82,17 +100,21 @@ let _capture_notes (c : Cap.capture) =
        is equal and its holding period overlaps [breakout, peak]; renamed \
        tickers do not match. The set ignores the strategy's filters, so levels \
        are low by design: compare arms on one list."
-      c.n_episodes c.min_run_pct;
+      c.n_episodes c.config.min_run_pct;
     sprintf
       "G2: matching trades cover >= %.0f%% of the window's days. G3: summed \
        ln(1 + trade %%) of matching trades over ln(1 + run %%). G5: trades >= \
        %+.0f%% matching no episode."
-      (c.held_through_share *. 100.0)
-      c.winner_pct;
-    "Reading (not a verdict): Redraw = mean G1 within one seed SD (the larger \
-     of the two arms') and Jaccard vs reference no lower than the lower seed \
-     Jaccard; Changes_capture = mean G1 differs by more than one seed SD; \
-     Different_winners = G1 within noise but Jaccard below that baseline.";
+      (c.config.held_through_share *. 100.0)
+      c.config.winner_pct;
+    sprintf
+      "Reading (not a verdict), over seeds in both arm and reference with d = \
+       caught(arm) - caught(reference): Changes_capture when there are >= %d \
+       pairs and |mean d| / (SD d / sqrt pairs) >= %.1f (SD 0: any non-zero \
+       mean); otherwise Redraw when Jaccard vs reference is no lower than the \
+       lower seed Jaccard, else Different_winners. Undetermined below %d \
+       pairs."
+      c.config.min_pairs c.config.min_t c.config.min_pairs;
   ]
 
 let _capture_section (c : Cap.capture) =

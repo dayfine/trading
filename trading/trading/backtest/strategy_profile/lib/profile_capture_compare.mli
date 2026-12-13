@@ -14,17 +14,34 @@ val jaccard :
     Not a verdict: it says where an end-value gap came from. *)
 type reading =
   | Redraw
-      (** G1 within one seed-SD and Jaccard vs reference no lower than the lower
-          of the two seed baselines. *)
-  | Changes_capture  (** G1 differs by more than one seed-SD. *)
+      (** The paired capture test does not fire and Jaccard vs reference is no
+          lower than the lower of the two seed baselines. *)
+  | Changes_capture
+      (** The paired test fires: over seeds in both arms,
+          [d = caught(arm) - caught(ref)] has
+          [|mean d| / (sd d / sqrt n) >= min_t] with [n >= min_pairs]; with
+          [sd d = 0], any non-zero mean. *)
   | Different_winners
-      (** G1 within one seed-SD but Jaccard below both seed baselines' lower. *)
-  | Undetermined  (** A seed SD, baseline or paired Jaccard is undefined. *)
+      (** The paired test does not fire but Jaccard vs reference is below the
+          lower seed baseline. *)
+  | Undetermined
+      (** Fewer than [min_pairs] paired seeds, or a seed baseline or paired
+          Jaccard is undefined. *)
 [@@deriving sexp, equal]
+
+type paired_diff = {
+  mean_diff : float;  (** Mean of [d]. *)
+  sd_diff : float;  (** Sample SD of [d]. *)
+  t_stat : float option;
+      (** [mean d / (sd d / sqrt n)]; [None] at [sd d = 0]. *)
+}
+[@@deriving sexp]
+(** Per paired seed, [d = n_caught(arm) - n_caught(reference)]. *)
 
 type vs_reference = {
   reference : string;
   n_pairs : int;  (** Seeds present in both arms. *)
+  caught_diff : paired_diff option;  (** [None] below 2 pairs. *)
   jaccard_vs_ref : float option;  (** Mean over paired seeds. *)
   mean_only_arm : float option;  (** Episodes caught by the arm only. *)
   mean_only_ref : float option;
@@ -40,7 +57,8 @@ type arm_capture = {
   arm : string;
   n_cells : int;
   mean_catch_rate : float option;  (** Mean G1 over seeds. *)
-  sd_catch_rate : float option;  (** Sample SD of G1 over seeds. *)
+  mean_caught : float option;  (** Mean caught episodes over seeds. *)
+  sd_caught : float option;  (** Sample SD of caught episodes over seeds. *)
   seed_jaccard : float option;
       (** Mean pairwise Jaccard of caught sets across the arm's seeds: how much
           the caught set moves on path noise alone. *)
@@ -51,9 +69,7 @@ type arm_capture = {
 
 type capture = {
   n_episodes : int;
-  min_run_pct : float;
-  held_through_share : float;  (** G2 threshold, echoed for the card. *)
-  winner_pct : float;  (** G5 threshold, echoed for the card. *)
+  config : Profile_capture.config;  (** Echoed for the card's notes. *)
   cells : Profile_capture.cell_capture list;
   arms : arm_capture list;  (** In order of first appearance. *)
 }
@@ -67,8 +83,7 @@ val capture :
   Profile_types.cell list ->
   capture
 (** Every cell's {!Profile_capture.cell_capture} plus one {!arm_capture} per
-    arm. The reading compares the arms' mean G1 against the larger of the two
-    seed SDs. *)
+    arm. See {!reading} for the paired rule. *)
 
 val strip_tickers : capture -> capture
 (** Empties every per-ticker list ([caught], [arm_only_top], [ref_only_top]). *)

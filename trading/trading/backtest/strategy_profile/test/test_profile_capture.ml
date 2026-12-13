@@ -204,21 +204,32 @@ let _catching ~arm ~seed syms =
   _cell ~arm ~seed
     (List.map syms ~f:(fun s -> _trade s "2020-01-03" "2020-01-10" 200.0))
 
-(* base catches {A,B} / {A,C}. redraw: {A,B} / {A,D}, same G1, Jaccard 2/3 vs
-   baselines 1/3. more: all four (G1 100 vs 50). other: {C,D} / {B,D}, same G1
-   but Jaccard 0 vs reference. *)
+let _seeds = [ "k0"; "k1"; "k2" ]
+
+(* One cell per seed of [arm], catching the listed symbols. *)
+let _arm_cells arm sets =
+  List.map2_exn
+    (List.take _seeds (List.length sets))
+    sets
+    ~f:(fun seed syms -> _catching ~arm ~seed syms)
+
+(* base catches AB / AC / BC (2 each, seed Jaccard 1/3). Paired d per arm:
+   redraw 0 0 0 (Jaccard vs base 7/9), more 2 2 2 (SD 0), big 2 2 1 (t = 5),
+   noisy 1 -1 1 (t = 0.5, Jaccard 11/18 vs its baseline 5/18), other 0 0 0 but
+   Jaccard 0 vs base. *)
 let _capture () =
   Cmp.capture _cfg ~reference:(Some "base") _abcd
-    [
-      _catching ~arm:"base" ~seed:"k0" [ "A"; "B" ];
-      _catching ~arm:"base" ~seed:"k1" [ "A"; "C" ];
-      _catching ~arm:"redraw" ~seed:"k0" [ "A"; "B" ];
-      _catching ~arm:"redraw" ~seed:"k1" [ "A"; "D" ];
-      _catching ~arm:"more" ~seed:"k0" [ "A"; "B"; "C"; "D" ];
-      _catching ~arm:"more" ~seed:"k1" [ "A"; "B"; "C"; "D" ];
-      _catching ~arm:"other" ~seed:"k0" [ "C"; "D" ];
-      _catching ~arm:"other" ~seed:"k1" [ "B"; "D" ];
-    ]
+    (List.concat
+       [
+         _arm_cells "base" [ [ "A"; "B" ]; [ "A"; "C" ]; [ "B"; "C" ] ];
+         _arm_cells "redraw" [ [ "A"; "B" ]; [ "A"; "D" ]; [ "B"; "C" ] ];
+         _arm_cells "more"
+           (List.map _seeds ~f:(fun _ -> [ "A"; "B"; "C"; "D" ]));
+         _arm_cells "big"
+           [ [ "A"; "B"; "C"; "D" ]; [ "A"; "B"; "C"; "D" ]; [ "A"; "B"; "C" ] ];
+         _arm_cells "noisy" [ [ "A"; "B"; "C" ]; [ "A" ]; [ "B"; "C"; "D" ] ];
+         _arm_cells "other" [ [ "C"; "D" ]; [ "B"; "D" ]; [ "A"; "D" ] ];
+       ])
 
 let _arm name =
   List.find_exn (_capture ()).arms ~f:(fun (a : Cmp.arm_capture) ->
@@ -233,24 +244,75 @@ let test_seed_baseline _ =
          field
            (fun (a : Cmp.arm_capture) -> a.seed_jaccard)
            (is_some_and (float_equal (1.0 /. 3.0)));
+         field
+           (fun (a : Cmp.arm_capture) -> a.mean_caught)
+           (is_some_and (float_equal 2.0));
+         field
+           (fun (a : Cmp.arm_capture) -> a.sd_caught)
+           (is_some_and (float_equal 0.0));
          field (fun (a : Cmp.arm_capture) -> a.vs_reference) is_none;
        ])
 
 let test_readings _ =
   assert_that
-    (List.map [ "redraw"; "more"; "other" ] ~f:(fun a -> (_vs a).reading))
+    (List.map [ "redraw"; "more"; "big"; "noisy"; "other" ] ~f:(fun a ->
+         (_vs a).reading))
     (elements_are
        [
          equal_to Cmp.Redraw;
          equal_to Cmp.Changes_capture;
+         equal_to Cmp.Changes_capture;
+         equal_to Cmp.Redraw;
          equal_to Cmp.Different_winners;
+       ])
+
+let test_paired_diff _ =
+  assert_that
+    (List.map [ "big"; "noisy" ] ~f:(fun a -> (_vs a).caught_diff))
+    (elements_are
+       [
+         is_some_and
+           (all_of
+              [
+                field
+                  (fun (d : Cmp.paired_diff) -> d.mean_diff)
+                  (float_equal (5.0 /. 3.0));
+                field
+                  (fun (d : Cmp.paired_diff) -> d.t_stat)
+                  (is_some_and (float_equal 5.0));
+              ]);
+         is_some_and
+           (field
+              (fun (d : Cmp.paired_diff) -> d.t_stat)
+              (is_some_and (float_equal 0.5)));
+       ])
+
+(* Two seeds: "more" would fire on d = 2 2, but the test needs 3 pairs. *)
+let test_below_min_pairs_undetermined _ =
+  let two = List.take _seeds 2 in
+  let c =
+    Cmp.capture _cfg ~reference:(Some "base") _abcd
+      (List.concat
+         [
+           _arm_cells "base" [ [ "A"; "B" ]; [ "A"; "C" ] ];
+           _arm_cells "more" (List.map two ~f:(fun _ -> [ "A"; "B"; "C"; "D" ]));
+         ])
+  in
+  assert_that c.arms
+    (elements_are
+       [
+         field (fun (a : Cmp.arm_capture) -> a.vs_reference) is_none;
+         field
+           (fun (a : Cmp.arm_capture) ->
+             Option.map a.vs_reference ~f:(fun v -> v.reading))
+           (is_some_and (equal_to Cmp.Undetermined));
        ])
 
 let test_vs_reference_counts _ =
   assert_that (_vs "other")
     (all_of
        [
-         field (fun (v : Cmp.vs_reference) -> v.n_pairs) (equal_to 2);
+         field (fun (v : Cmp.vs_reference) -> v.n_pairs) (equal_to 3);
          field
            (fun (v : Cmp.vs_reference) -> v.jaccard_vs_ref)
            (is_some_and (float_equal 0.0));
@@ -260,9 +322,7 @@ let test_vs_reference_counts _ =
          field
            (fun (v : Cmp.vs_reference) -> _symbols v.arm_only_top)
            (elements_are [ equal_to "D" ]);
-         field
-           (fun (v : Cmp.vs_reference) -> _symbols v.ref_only_top)
-           (elements_are [ equal_to "A" ]);
+         field (fun (v : Cmp.vs_reference) -> v.ref_only_top) is_empty;
        ])
 
 (* ---- Card ---- *)
@@ -285,7 +345,10 @@ let test_card_without_capture_unchanged _ =
        [
          field (fun s -> String.is_prefix s ~prefix:plain) (equal_to true);
          contains_substring "## G. Big-winner capture";
-         contains_substring "| G1 catch rate | 50.0% |";
+         contains_substring "| episodes caught | 2 |";
+         contains_substring "| G1 catch rate (%) | 50.00 |";
+         contains_substring "| base | 3 | 2.0 | 0.0 | 50.00 | 0.33 | - |";
+         contains_substring "| +1.7 | 5.00 |";
          contains_substring "Different_winners";
          contains_substring "D 2020-01-03 (+200%)";
        ]);
@@ -318,6 +381,8 @@ let suite =
          "jaccard" >:: test_jaccard;
          "seed baseline" >:: test_seed_baseline;
          "readings" >:: test_readings;
+         "paired diff" >:: test_paired_diff;
+         "below min pairs undetermined" >:: test_below_min_pairs_undetermined;
          "vs reference counts" >:: test_vs_reference_counts;
          "card without capture unchanged"
          >:: test_card_without_capture_unchanged;
