@@ -208,6 +208,14 @@ The account size is the `--portfolio` file, not a config field: at the $100k in
 | 2026-11-27 | `58fe00bc5/`, `58fe00bc5/live-size/` | `record`, `live-size` |
 | 2026-08-21 .. 2026-11-27 (15 weeks), superseding the rows above | `694cbbc60/` | `record` |
 | 2026-11-27, superseding `58fe00bc5/live-size/` | `694cbbc60/live-size/` | `live-size` |
+| 2026-12-04, 2026-12-11 | `9b1f1d7bd/`, `9b1f1d7bd/live-size/` | `record`, `live-size` |
+| 2026-01-02 .. 2026-12-11 (50 Fridays; 04-02, 06-18, 07-02 for the holidays), superseding every `record` row above | `6ce8cfbde/` | `record` |
+
+The `6ce8cfbde/` backfill (2026-12-14) regenerates the whole year on one build that includes #3820, so every
+week reads the market phase from the backtest's inputs (A-D breadth extended on the fixed name set). It ran
+`weekly.sh` per Friday with the fetch and inventory steps skipped (bars as of 2026-12-11), each Friday on its own
+eligible universe and warehouse. The private record also holds a scoreboard of what each 2026 pick did next
+(`dev/experiments/picks-scoreboard-2026-12-14/` in trading-results).
 
 The `694cbbc60/` backfill (#3726) adds the entry walk's stop and the "record would skip" gate;
 `694cbbc60/backfill-comparison.md` compares it with the runs it supersedes.
