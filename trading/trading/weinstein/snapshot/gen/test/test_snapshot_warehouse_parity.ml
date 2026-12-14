@@ -101,6 +101,7 @@ let _generate ~bar_reader =
           positions = [];
         };
       portfolio_is_placeholder = true;
+      breadth = Weinstein_snapshot_gen.Snapshot_macro.no_breadth;
     }
 
 (* The same warmup the bin passes to [Snapshot_warehouse_reader.build]; the
