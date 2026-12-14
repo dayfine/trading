@@ -11,14 +11,15 @@
 #                     is a hard error (README "Next quarter")
 #   initial_cash      100000, universe_size 3000, the S3 expected ranges
 # Nothing else differs from the record cells. The block's identity is checked: the five blocks must be equal
-# but for the tiebreak_seed line.
+# but for the tiebreak_seed line. FIXREPO (default: this checkout) is the tree the S3 specs and the universe lists are
+# read from; run.sh passes its run tree (the worktree at FROZEN), so the cells are the frozen tree's.
 set -eu
 
 [ $# -eq 2 ] || { echo "usage: make_specs.sh <end-date> <out-dir>" >&2; exit 2; }
 END=$1; OUTD=$2
 ORIGIN=${ORIGIN:-2026-07-03}
 HERE=$(cd "$(dirname "$0")" && pwd)
-REPO=$(cd "$HERE/../../.." && pwd)
+REPO=${FIXREPO:-$(cd "$HERE/../../.." && pwd)}
 SRC=$REPO/dev/experiments/scoring-axes-2026-12-07/specs
 FIX=trading/test_data/backtest_scenarios
 COMP=pit-v13/composition

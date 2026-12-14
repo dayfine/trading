@@ -4,22 +4,25 @@ Run kit for §1 of `dev/plans/forward-track-2026-12-13.md`. Each run is a backte
 from the origin to the latest Friday, K = 5 tie seeds, on freshly fetched bars, plus the strategy profile card
 over the five cells. This directory holds only the kit. Every price-bearing or per-ticker output (trades,
 equity curves, the card, the monster list, coverage lists) goes to the private results repo under
-`dev/forward-track/record-<sha>/run-<END>/` (EODHD terms).
+`dev/forward-track/<TRACK>/run-<END>/` (EODHD terms; the first track is `record-484ae7c99`).
 
 ## Frozen
 
 | what | value |
 |---|---|
-| code | `484ae7c99` (origin/main on 2026-12-13, #3818). `run.sh` refuses a tree whose `trading/` differs (`FROZEN`) |
-| config | the `config_overrides` of `../scoring-axes-2026-12-07/specs/sa-S3-kK.sexp`, verbatim: the record at live size (participation 0.10, entry ADV floor 100k, hold floor 50k), `tiebreak_seed K` |
+| code | `FROZEN=484ae7c99` (origin/main on 2026-12-13, #3818). Built and run from a detached worktree at that SHA ("Two trees"); `run.sh` refuses a run tree whose HEAD is not `FROZEN` or that is dirty |
+| track id | `TRACK=record-484ae7c99`: the private directory every run of this track is collected into |
+| config | the `config_overrides` of `../scoring-axes-2026-12-07/specs/sa-S3-kK.sexp`, verbatim: the record at live size (participation 0.10, entry ADV floor 100k, hold floor 50k), `tiebreak_seed K`. That is `dev/weekly-picks/record-config-overrides.sexp` Part 1 (the record, which the plan names) plus the three live-size liquidity lines (`max_entry_adv_participation 0.10`, entry ADV floor 100k, hold floor 50k). The track uses S3 rather than the plain record file because the comparison band (plan §1, first step 1) is built from the S3 cells |
 | cash, size | `initial_cash 100000`, `universe_size 3000` |
 | universe rule | the PIT top-3000 list of each year the window touches (`pit-v13/composition/top-3000-YYYY.sexp`, schedule date YYYY-05-31) |
 | origin | 2026-07-03, the first Friday after the 26-year runs' `end_date` 2026-06-26 |
 | seed | `tiebreak_seed` 0..4 in the overrides, `TRADING_PATH_SEED_SALT=0`, as `../scoring-axes-2026-12-07/chain.sh` |
 
-A code change that leaves the 26-year goldens unchanged does not restart the track; move `FROZEN` and say so
-in the private run's notes. A promotion starts a new track (new SHA, new `record-<sha>/` directory); the old
-one keeps running as the control.
+`FROZEN` and `TRACK` are separate on purpose. `FROZEN` may move within a track only when the new SHA leaves
+behaviour unchanged: the 26-year goldens pass unchanged at the new SHA, and the move (old SHA, new SHA, why, the
+golden check) is written in that run's private `NOTES.md`. `TRACK` stays the same, so the run lands in the same
+directory. A typical reason is a later year's universe list, which exists only on a later SHA. A promotion (a
+config or behaviour change) starts a new track: new `TRACK`, new `FROZEN`; the old track keeps running as the control.
 
 ## The cells
 
@@ -36,22 +39,39 @@ under `.sweep-output/forward-track/` of the main checkout (git-ignored):
 
 | step | what | output |
 |---|---|---|
+| `tree` | create the run tree (`git worktree add --detach .claude/worktrees/forward-track-<FROZEN> FROZEN`) if absent, then check HEAD = `FROZEN` and a clean tree. The check runs again before `build`, `run`, `monsters` and `card` | `.claude/worktrees/forward-track-<FROZEN>/` |
 | `specs` | the five specs | `run-END/specs/` |
 | `coverage` | last bar date of every universe name (schedule lists + `pit-v13/warehouse-extras.txt`) in `data/` | `run-END/coverage-pre.txt` |
-| `build` | `dune build` of the six executables in this checkout | |
+| `build` | `dune build` of the seven executables in the run tree, after the tree check | |
 | `fetch` | re-fetch every name whose last bar is before END, shard-disjoint buckets via `dev/weekly-picks/fetch_buckets.sh` (key from `EODHD_API_KEY`, never printed) | `data/`, `run-END/fetch/` |
 | `recheck` | coverage again; names still ending before END are delisted or halted (EODHD has nothing newer) | `run-END/coverage-post.txt` |
 | `breadth` | synthetic A-D through END on the committed rows' own names (`dev/lib/breadth_names.txt`, below; the step calls the shared `dev/lib/breadth_extend.sh`): re-fetch those names whose last bar falls between the committed files' last date (2026-06-22) and END, run `compute_synthetic_adl` in a scratch data dir whose `sectors.csv` holds only them (the tool writes beside its input, never `data/breadth/`), check the overlap with the committed rows over their last calendar year (gate: >= 90 % of days identical and max \|diff\| <= 2 per series, else stop), then splice: committed rows byte for byte, then only the rows after 2026-06-22 | `breadth-END/spliced/` |
 | `warehouse` | `build_snapshots` 1998-01-01 .. END over the names minus the quarantine, with the PIT builder's flags (`-dedupe-rename-twins -twin-basis returns -tail-exceptions`). The start is the PIT builder's: resistance looks back 520 weeks | `warehouse-END/` |
 | `td` | `TRADING_DATA_DIR`: `data/` shards as symlinks, with `trading/test_data`'s `share_classes.sexp`, `sectors.csv`, `macro/` and `breadth/` copied on top, as the record's staged TD had them; `breadth/synthetic_*.csv` then replaced by the spliced files | `td-END/` |
-| `run` | the five cells, one at a time, then `post_run_validator_cli` on each | `run-END/art/` |
+| `run` | the five cells, one at a time, each under `timeout CELL_TIMEOUT` (3,600 s: ~10x the slowest first-run cell, 336 s), then `post_run_validator_cli` on each (its exit must be 0 before the cell is marked done) | `run-END/art/` |
 | `monsters` | `monster_scan` breakouts ORIGIN .. END over the warehouse (book volume rule, 52-week forward horizon) | `run-END/monsters.csv` |
 | `card` | `strategy_profile_bin --cell FWD:kK:<prefix> ... --data-dir data --monsters` | `run-END/card/` |
-| `collect` | copy the private set to `$TR/dev/forward-track/record-<sha>/run-END/`; commit and push it there by hand | |
+| `collect` | copy the private set to `$TR/dev/forward-track/$TRACK/run-END/`, including `breadth/` (the spliced files, the recomputed series, `splice.log`, `compute.log`, `stale.txt`); commit and push it there by hand | |
 
 Runs on the host; dune and the executables run in the dev container (`sh dev/lib/ensure_container.sh` first).
-The checkout must sit under the main checkout (the container's mount): the main checkout or a worktree under
-`.claude/worktrees/`.
+One run per END at a time: `run.sh` takes `run-END.lock` (a directory; removed on exit) and refuses to start while
+it exists. The warehouse step first checks `DISK_MIN_GB` (5) free. The warehouse build, `compute_synthetic_adl`,
+the validator, `monster_scan` and the card also run under timeouts (`WAREHOUSE_TIMEOUT` 10,800 s against the
+first build's 1,781 s; `TOOL_TIMEOUT` 1,800 s).
+
+## Two trees
+
+- **Run tree:** a detached git worktree at `FROZEN` under `.claude/worktrees/` (`dev/rules/sweep-hygiene.md`
+  "Pinned-worktree builds"), never the parent checkout. Every executable is built there, and the fixtures (the
+  S3 specs, the universe lists, test_data's breadth, macro and share classes) are read from it, so a moving main
+  never changes the track's code or inputs. Created by the `tree` step once per `FROZEN` and reused by later
+  quarters.
+- **Kit:** this checkout (main, or a worktree of it). It supplies only scripts: `run.sh`, `make_specs.sh`,
+  `dev/lib/breadth_extend.sh` + `breadth_names.txt`, `dev/weekly-picks/{weekly_lib,fetch_buckets}.sh`. Script
+  fixes therefore reach every quarter without moving `FROZEN`.
+
+Both must sit under the main checkout (the container's mount). `data/` and `.sweep-output/` are the main
+checkout's.
 
 ## Known differences from the 26-year cells
 
@@ -60,6 +80,9 @@ The checkout must sit under the main checkout (the container's mount): the main 
   fixture CSVs are not overlaid (bars come from the warehouse either way).
 - **T-bill series.** `macro/tbill_3m_dtb3.csv` ends 2026-10-02; the cash yield forward-fills its last value.
 - **Breadth.** The NYSE counts end 2020-02-14 and the committed synthetic counts 2026-06-22, so without the `breadth` step every A-D vote in the forward window is frozen (the runner warns "AD breadth gap"); the first run did that (private `run-2026-12-11-stale-breadth/`). A recomputation over all of `data/sectors.csv` (about 5,000 issues a day against the committed ~530) is a 10x level break at the splice (private `run-2026-12-11-breadth-5k/`), so the step computes on the committed rows' own names.
+- **Participation breadth.** `breadth/synthetic_breadth_daily.csv` ends 2026-08-17 and is not extended (#3821), so
+  every forward run reads its August row as current. Under the record config it changes only the displayed breadth
+  state, not the macro regime or the entry gate (#3821, from the #3820 review).
 
 - **Monster list.** Forward runs are clipped at END, so breakouts late in the window cannot reach +100 %
   yet, and breakouts in the last week carry `fwd_run_pct nan` (no forward bars; never an episode). Card G is
@@ -89,7 +112,8 @@ the gate stops the run; find the name and fix the list rather than loosen the ga
 
 ## Next quarter
 
-`END=<new Friday> sh run.sh all`. The `fetch` step refreshes stale names; a new year past its 05-31 needs that
-year's `pit-v13/composition/top-3000-YYYY.sexp` (feat-data builds it): `make_specs.sh` fails rather than reuse
-the old list. Each run builds its own warehouse (`warehouse-END/`); delete the previous one once its run is
+`END=<new Friday> sh run.sh all` from an up-to-date main (the kit); the run tree stays at `FROZEN`. The `fetch`
+step refreshes stale names. A new year past its 05-31 needs that year's `pit-v13/composition/top-3000-YYYY.sexp`
+(feat-data builds it) in the run tree: `make_specs.sh` fails rather than reuse the old list, and the fix is a
+justified `FROZEN` move ("Frozen") to a SHA that has the list. Each run builds its own warehouse (`warehouse-END/`); delete the previous one once its run is
 collected.
