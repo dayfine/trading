@@ -10,6 +10,7 @@
 open Core
 open OUnit2
 open Matchers
+open Status_matchers
 module Bar_reader = Weinstein_strategy.Bar_reader
 module Generator = Weinstein_snapshot_gen.Weekly_snapshot_generator
 module Snapshot_macro = Weinstein_snapshot_gen.Snapshot_macro
@@ -81,13 +82,13 @@ let _strategy_macro bar_reader : Macro.result option =
   let get_price symbol =
     List.last (Bar_reader.daily_bars_for bar_reader ~symbol ~as_of:_friday)
   in
-  let _ : Trading_strategy.Strategy_interface.output Status.status_or =
-    S.on_market_close ~get_price
-      ~get_indicator:(fun _ _ _ _ -> None)
-      ~portfolio:
-        ({ cash = 100_000.0; positions = String.Map.empty }
-          : Trading_strategy.Portfolio_view.t)
-  in
+  assert_that
+    (S.on_market_close ~get_price
+       ~get_indicator:(fun _ _ _ _ -> None)
+       ~portfolio:
+         ({ cash = 100_000.0; positions = String.Map.empty }
+           : Trading_strategy.Portfolio_view.t))
+    is_ok;
   !(state.prior_macro_result)
 
 (* What the generator computed before #3753: the primary index alone. *)
