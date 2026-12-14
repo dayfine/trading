@@ -41,8 +41,9 @@ under `.sweep-output/forward-track/` of the main checkout (git-ignored):
 | `build` | `dune build` of the six executables in this checkout | |
 | `fetch` | re-fetch every name whose last bar is before END, shard-disjoint buckets via `dev/weekly-picks/fetch_buckets.sh` (key from `EODHD_API_KEY`, never printed) | `data/`, `run-END/fetch/` |
 | `recheck` | coverage again; names still ending before END are delisted or halted (EODHD has nothing newer) | `run-END/coverage-post.txt` |
+| `breadth` | synthetic A-D through END: re-fetch the `data/sectors.csv` names whose last bar falls between the committed synthetic files' last date (2026-06-22) and END, run `compute_synthetic_adl` in a scratch data dir (it writes beside its input, never `data/breadth/`), then splice: the committed `synthetic_{advn,decln}.csv` rows byte for byte, then only the new rows after 2026-06-22. Logs the overlap (identical days, max |diff|, mean new/old) | `breadth-END/spliced/` |
 | `warehouse` | `build_snapshots` 1998-01-01 .. END over the names minus the quarantine, with the PIT builder's flags (`-dedupe-rename-twins -twin-basis returns -tail-exceptions`). The start is the PIT builder's: resistance looks back 520 weeks | `warehouse-END/` |
-| `td` | `TRADING_DATA_DIR`: `data/` shards as symlinks, with `trading/test_data`'s `share_classes.sexp`, `sectors.csv`, `macro/` and `breadth/` copied on top, as the record's staged TD had them | `td-END/` |
+| `td` | `TRADING_DATA_DIR`: `data/` shards as symlinks, with `trading/test_data`'s `share_classes.sexp`, `sectors.csv`, `macro/` and `breadth/` copied on top, as the record's staged TD had them; `breadth/synthetic_*.csv` then replaced by the spliced files | `td-END/` |
 | `run` | the five cells, one at a time, then `post_run_validator_cli` on each | `run-END/art/` |
 | `monsters` | `monster_scan` breakouts ORIGIN .. END over the warehouse (book volume rule, 52-week forward horizon) | `run-END/monsters.csv` |
 | `card` | `strategy_profile_bin --cell FWD:kK:<prefix> ... --data-dir data --monsters` | `run-END/card/` |
@@ -58,7 +59,7 @@ The checkout must sit under the main checkout (the container's mount): the main 
   snapshot. Here dividends and splits are whatever `data/` holds after the fetch, and test_data's per-symbol
   fixture CSVs are not overlaid (bars come from the warehouse either way).
 - **T-bill series.** `macro/tbill_3m_dtb3.csv` ends 2026-10-02; the cash yield forward-fills its last value.
-- **Breadth.** `breadth/nyse_*.csv` end 2020-02-14, as in the 26-year runs (the A-D votes are frozen there too).
+- **Breadth.** The NYSE counts end 2020-02-14 and the committed synthetic counts 2026-06-22, so without the `breadth` step every A-D vote in the forward window is frozen (the runner warns "AD breadth gap"). The first run did exactly that (private `run-2026-12-11-stale-breadth/`). The recomputed rows are **not on the committed rows' scale**: the committed series counts about 530 issues a day (the ~731 deep-fetched names of #1725), the recomputation all of `data/sectors.csv` (about 5,000 a day), so on 2026-01-02 .. 06-22 the new counts run about 10x the old and no day is identical. The splice is therefore a level break at 2026-06-23; any A-D window that straddles it (momentum MA, 26-week line) is dominated by the new rows, and levels across it are not comparable. A rescaled or same-universe recomputation would remove the break; it is not done here.
 - **Monster list.** Forward runs are clipped at END, so breakouts late in the window cannot reach +100 %
   yet, and breakouts in the last week carry `fwd_run_pct nan` (no forward bars; never an episode). Card G is
   therefore a lower bound on episodes; read it next to the 26-year band only for early breakouts.

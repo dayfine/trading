@@ -6,15 +6,17 @@
 #   coverage   last bar date of every universe name (the schedule's lists + the warehouse extras) -> coverage-pre.txt
 #   fetch      re-fetch every name whose last bar is before END (EODHD; key from $EODHD_API_KEY, never printed)
 #   recheck    coverage again -> coverage-post.txt
+#   breadth    synthetic A-D through END (compute_synthetic_adl), spliced onto the committed rows -> breadth-END/spliced
 #   warehouse  build_snapshots over the names minus pit-v13/quarantine.txt, 1998-01-01 .. END
-#   td         the TRADING_DATA_DIR: data/ shards (symlinks) + the test_data top-level files the record's TD carried
+#   td         the TRADING_DATA_DIR: data/ shards (symlinks) + the test_data top-level files the record's TD carried,
+#              with breadth/synthetic_*.csv replaced by the spliced files of the breadth step
 #   specs      make_specs.sh END
 #   build      dune build of the six executables in this checkout
 #   run        the five cells, one at a time, + post_run_validator per cell
 #   monsters   monster_scan breakouts ORIGIN .. END over the warehouse (the card's aspect G list)
 #   card       strategy_profile_bin over the five cells (tickers in: private only)
 #   collect    copy the private set to $TR/dev/forward-track/record-<sha>/run-END/ (commit + push there by hand)
-#   all        specs coverage build fetch recheck warehouse td run monsters card collect
+#   all        specs coverage build fetch recheck breadth warehouse td run monsters card collect
 #
 # Runs on the host; dune and the executables run in the dev container ($CTR) through docker exec. This checkout must
 # sit under $MAIN (the container mounts $MAIN at $CROOT): the main checkout or a worktree under .claude/worktrees.
@@ -37,11 +39,13 @@ TD=$FT/td-$END
 ART=$OUT/art
 PIT=trading/test_data/backtest_scenarios/pit-v13
 WH_START=1998-01-01                         # the PIT builder's start: resistance looks back 520 weeks
+FETCH_BUCKETS=3                             # parallel fetchers; ten draw EODHD 429s on a ~1,800-name fetch
 KINDS="actual.sexp trades.csv splits.csv params.sexp summary.sexp trade_audit.sexp open_positions.csv force_liquidations.sexp equity_curve.csv macro_trend.sexp final_prices.csv"
 B=./_build/default
 EXES="trading/backtest/scenarios/scenario_runner.exe trading/backtest/validation/bin/post_run_validator_cli.exe
 trading/backtest/strategy_profile/bin/strategy_profile_bin.exe trading/backtest/monster_scan/bin/monster_scan.exe
-analysis/scripts/build_snapshots/build_snapshots.exe analysis/scripts/fetch_symbols/fetch_symbols.exe"
+analysis/scripts/build_snapshots/build_snapshots.exe analysis/scripts/fetch_symbols/fetch_symbols.exe
+analysis/scripts/compute_synthetic_adl/compute_synthetic_adl.exe"
 
 log() { printf '%s %s\n' "$(date -u +%FT%TZ)" "$*" | tee -a "$OUT/run.log"; }
 die() { log "FATAL: $*"; exit 1; }
@@ -74,18 +78,61 @@ coverage() { # $1 out file: "SYM last-date first-date" or "SYM MISSING"
 step_coverage() { coverage "$OUT/coverage-pre.txt"; }
 step_recheck() { coverage "$OUT/coverage-post.txt"; }
 
-step_fetch() {
+# fetch_list <names file> <work dir>: re-fetch the names (full history), in shard-disjoint buckets (#3645), then once
+# more for the names that failed (EODHD answers 429 to ten parallel fetchers; three buckets stay under the limit).
+fetch_list() {
   [ -n "${EODHD_API_KEY:-}" ] || die "EODHD_API_KEY is not set"
-  [ -s "$OUT/coverage-pre.txt" ] || step_coverage
-  fd=$OUT/fetch; rm -rf "$fd"; mkdir -p "$fd/logs"
-  awk -v e="$END" '$2 == "MISSING" || $2 < e { print $1 }' "$OUT/coverage-pre.txt" > "$fd/stale.txt"
-  log "FETCH $(wc -l < "$fd/stale.txt" | tr -d ' ') names (missing or last bar before $END)"
-  [ -s "$fd/stale.txt" ] || return 0
-  . "$MAIN/dev/weekly-picks/weekly_lib.sh"; bucket_shards "$fd/stale.txt" "$fd/batch" 10   # shard-disjoint (#3645)
+  fd=$2; rm -rf "$fd"; mkdir -p "$fd/logs" "$fd/retry/logs"
+  [ -s "$1" ] || return 0
+  . "$MAIN/dev/weekly-picks/weekly_lib.sh"
+  bucket_shards "$1" "$fd/batch" "$FETCH_BUCKETS" 2> /dev/null; fetch_buckets "$fd"
+  grep -h -B1 'ERROR: {' "$fd"/logs/*.log | sed -n 's/^Fetching \(.*\) \.\.\.$/\1/p' | LC_ALL=C sort -u > "$fd/retry.txt"
+  [ -s "$fd/retry.txt" ] || return 0
+  log "FETCH retry $(wc -l < "$fd/retry.txt" | tr -d ' ') failed names"
+  bucket_shards "$fd/retry.txt" "$fd/retry/batch" "$FETCH_BUCKETS" 2> /dev/null; fetch_buckets "$fd/retry"
+}
+fetch_buckets() { # $1 a dir of batch_NN.txt
   docker exec -e EODHD_API_KEY -w "$CROOT" "$CTR" sh dev/weekly-picks/fetch_buckets.sh \
-    "$CTREE/trading/$B/analysis/scripts/fetch_symbols/fetch_symbols.exe" "$CROOT/data" "$(cpath "$fd")" "$(cpath "$fd")/logs" \
-    > "$fd/run.log" 2>&1 || die "fetch_buckets failed (see $fd/run.log)"
-  log "FETCH $(cat "$fd/run.log")"
+    "$CTREE/trading/$B/analysis/scripts/fetch_symbols/fetch_symbols.exe" "$CROOT/data" "$(cpath "$1")" "$(cpath "$1")/logs" \
+    > "$1/run.log" 2>&1 || die "fetch_buckets failed (see $1/run.log)"
+  log "FETCH $(cat "$1/run.log")"
+}
+
+step_fetch() {
+  [ -s "$OUT/coverage-pre.txt" ] || step_coverage
+  awk -v e="$END" '$2 == "MISSING" || $2 < e { print $1 }' "$OUT/coverage-pre.txt" > "$OUT/fetch-stale.txt"
+  log "FETCH $(wc -l < "$OUT/fetch-stale.txt" | tr -d ' ') names (missing or last bar before $END)"
+  fetch_list "$OUT/fetch-stale.txt" "$OUT/fetch"
+}
+
+# Breadth (A-D). Ad_bars reads <TRADING_DATA_DIR>/breadth: NYSE counts to 2020-02-14, then synthetic_{advn,decln}.csv,
+# which data/ and test_data hold only through 2026-06-22. Every run recomputes the synthetic counts through END with
+# compute_synthetic_adl over data/sectors.csv's names, in a scratch data dir (the tool writes beside its input, never
+# data/breadth/), and splices: the committed rows byte for byte, then the new rows after their last date. The sectors
+# names whose last bar falls between that date and END are re-fetched first, or they drop out of the recent counts.
+step_breadth() {
+  bd=$FT/breadth-$END; sd=$bd/data; rm -rf "$bd"; mkdir -p "$sd/breadth" "$bd/spliced"
+  old=$REPO/trading/test_data/breadth; last=$(tail -1 "$old/synthetic_advn.csv" | cut -d, -f1)
+  lastiso=$(echo "$last" | sed 's/\(....\)\(..\)\(..\)/\1-\2-\3/')
+  tail -n +2 "$MAIN/data/sectors.csv" | cut -d, -f1 | while read -r s; do
+    f=$(printf %s "$s" | cut -c1); l=$(printf %s "$s" | rev | cut -c1); p=$MAIN/data/$f/$l/$s/data.csv
+    [ -s "$p" ] && echo "$s $(tail -1 "$p" | cut -d, -f1)"; done > "$bd/sectors-coverage.txt"
+  awk -v a="$lastiso" -v e="$END" '$2 >= a && $2 < e { print $1 }' "$bd/sectors-coverage.txt" > "$bd/stale.txt"
+  log "BREADTH re-fetch $(wc -l < "$bd/stale.txt" | tr -d ' ') sectors.csv names whose last bar is in [$lastiso, $END)"
+  fetch_list "$bd/stale.txt" "$bd/fetch"
+  for d in "$MAIN"/data/?; do ln -s "../../../../data/$(basename "$d")" "$sd/$(basename "$d")"; done
+  cp "$MAIN/data/sectors.csv" "$sd/"; cp "$old/nyse_advn.csv" "$old/nyse_decln.csv" "$sd/breadth/"
+  dk "$B/analysis/scripts/compute_synthetic_adl/compute_synthetic_adl.exe -data-dir $(cpath "$sd") > $(cpath "$bd")/compute.log 2>&1" \
+    || die "compute_synthetic_adl failed (see $bd/compute.log)"
+  for k in advn decln; do
+    { cat "$old/synthetic_$k.csv"; awk -F, -v l="$last" '$1 > l' "$sd/breadth/synthetic_$k.csv"; } > "$bd/spliced/synthetic_$k.csv"
+    log "BREADTH $k: $last + $(awk -F, -v l="$last" '$1 > l' "$sd/breadth/synthetic_$k.csv" | wc -l | tr -d ' ') new rows to $(tail -1 "$bd/spliced/synthetic_$k.csv" | cut -d, -f1); overlap $(overlap "$old/synthetic_$k.csv" "$sd/breadth/synthetic_$k.csv" "$(echo "$last" | cut -c1-4)0101")"
+  done
+}
+overlap() { # $1 committed, $2 recomputed, $3 from (YYYYMMDD): identical days / max |diff| / mean new:old ratio
+  awk -F', *' -v f="$3" 'NR == FNR { o[$1] = $2; next } ($1 in o) && $1 >= f { n++; d = $2 - o[$1]; if (d < 0) d = -d
+    if (d == 0) s++; if (d > m) m = d; if (o[$1] > 0) { r += $2 / o[$1]; nr++ } }
+    END { printf "%d days from %s, %d identical, max |diff| %d, mean new/old %.2f", n, f, s, m, (nr ? r / nr : 0) }' "$1" "$2"
 }
 
 step_warehouse() {
@@ -108,7 +155,10 @@ step_td() {
   rm -rf "$TD"; mkdir -p "$TD"
   for d in "$MAIN"/data/?; do ln -s "../../../data/$(basename "$d")" "$TD/$(basename "$d")"; done
   for f in share_classes.sexp sectors.csv macro breadth; do cp -R "$REPO/trading/test_data/$f" "$TD/" || die "td: $f"; done
-  log "TD $TD: $(ls "$TD" | wc -l | tr -d ' ') entries; tbill series ends $(tail -1 "$TD/macro/tbill_3m_dtb3.csv" | cut -d, -f1) (forward-filled past it)"
+  sp=$FT/breadth-$END/spliced
+  [ -s "$sp/synthetic_advn.csv" ] && [ -s "$sp/synthetic_decln.csv" ] || die "td: no spliced breadth in $sp (run the breadth step)"
+  cp "$sp"/synthetic_advn.csv "$sp"/synthetic_decln.csv "$TD/breadth/"
+  log "TD $TD: $(ls "$TD" | wc -l | tr -d ' ') entries; tbill series ends $(tail -1 "$TD/macro/tbill_3m_dtb3.csv" | cut -d, -f1) (forward-filled past it); synthetic A-D ends $(tail -1 "$TD/breadth/synthetic_advn.csv" | cut -d, -f1)"
 }
 
 step_specs() { rm -rf "$OUT/specs"; sh "$HERE/make_specs.sh" "$END" "$OUT/specs" | tee -a "$OUT/run.log"; }
@@ -180,8 +230,8 @@ step_collect() {
 [ $# -ge 1 ] || { sed -n '2,25p' "$0"; exit 2; }
 for s in "$@"; do
   case $s in
-    all) for t in specs coverage build fetch recheck warehouse td run monsters card collect; do "step_$t"; done ;;
-    coverage|fetch|recheck|warehouse|td|specs|build|run|monsters|card|collect) "step_$s" ;;
+    all) for t in specs coverage build fetch recheck breadth warehouse td run monsters card collect; do "step_$t"; done ;;
+    coverage|fetch|recheck|breadth|warehouse|td|specs|build|run|monsters|card|collect) "step_$s" ;;
     *) echo "run.sh: unknown step $s" >&2; exit 2 ;;
   esac
 done
