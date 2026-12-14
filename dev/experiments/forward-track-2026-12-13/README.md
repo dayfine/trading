@@ -41,7 +41,7 @@ under `.sweep-output/forward-track/` of the main checkout (git-ignored):
 | `build` | `dune build` of the six executables in this checkout | |
 | `fetch` | re-fetch every name whose last bar is before END, shard-disjoint buckets via `dev/weekly-picks/fetch_buckets.sh` (key from `EODHD_API_KEY`, never printed) | `data/`, `run-END/fetch/` |
 | `recheck` | coverage again; names still ending before END are delisted or halted (EODHD has nothing newer) | `run-END/coverage-post.txt` |
-| `breadth` | synthetic A-D through END on the committed rows' own names (`breadth-names.txt`, below): re-fetch those names whose last bar falls between the committed files' last date (2026-06-22) and END, run `compute_synthetic_adl` in a scratch data dir whose `sectors.csv` holds only them (the tool writes beside its input, never `data/breadth/`), check the overlap with the committed rows over their last calendar year (gate: >= 90 % of days identical and max \|diff\| <= 2 per series, else stop), then splice: committed rows byte for byte, then only the rows after 2026-06-22 | `breadth-END/spliced/` |
+| `breadth` | synthetic A-D through END on the committed rows' own names (`dev/lib/breadth_names.txt`, below; the step calls the shared `dev/lib/breadth_extend.sh`): re-fetch those names whose last bar falls between the committed files' last date (2026-06-22) and END, run `compute_synthetic_adl` in a scratch data dir whose `sectors.csv` holds only them (the tool writes beside its input, never `data/breadth/`), check the overlap with the committed rows over their last calendar year (gate: >= 90 % of days identical and max \|diff\| <= 2 per series, else stop), then splice: committed rows byte for byte, then only the rows after 2026-06-22 | `breadth-END/spliced/` |
 | `warehouse` | `build_snapshots` 1998-01-01 .. END over the names minus the quarantine, with the PIT builder's flags (`-dedupe-rename-twins -twin-basis returns -tail-exceptions`). The start is the PIT builder's: resistance looks back 520 weeks | `warehouse-END/` |
 | `td` | `TRADING_DATA_DIR`: `data/` shards as symlinks, with `trading/test_data`'s `share_classes.sexp`, `sectors.csv`, `macro/` and `breadth/` copied on top, as the record's staged TD had them; `breadth/synthetic_*.csv` then replaced by the spliced files | `td-END/` |
 | `run` | the five cells, one at a time, then `post_run_validator_cli` on each | `run-END/art/` |
@@ -69,7 +69,7 @@ The checkout must sit under the main checkout (the container's mount): the main 
 
 ## Breadth names
 
-`breadth-names.txt` (740 names, 570 of them in `data/sectors.csv`) is the name set behind the committed
+`dev/lib/breadth_names.txt` (740 names, 570 of them in `data/sectors.csv`) is the name set behind the committed
 `synthetic_{advn,decln}.csv` (#1725). No list was recorded: the 2026-06-22 handoff says the deep store then held
 "the union of sp500-2000/2010/2015/2020 PIT universes + ETFs + ^GSPC (731 names)", and `compute_synthetic_adl`
 counts the `sectors.csv` names that have bars. Reconstructed as:

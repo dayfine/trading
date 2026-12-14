@@ -6,7 +6,7 @@
 #   coverage   last bar date of every universe name (the schedule's lists + the warehouse extras) -> coverage-pre.txt
 #   fetch      re-fetch every name whose last bar is before END (EODHD; key from $EODHD_API_KEY, never printed)
 #   recheck    coverage again -> coverage-post.txt
-#   breadth    synthetic A-D through END on breadth-names.txt (overlap-gated), spliced onto the committed rows
+#   breadth    synthetic A-D through END via dev/lib/breadth_extend.sh (overlap-gated), spliced onto the committed rows
 #   warehouse  build_snapshots over the names minus pit-v13/quarantine.txt, 1998-01-01 .. END
 #   td         the TRADING_DATA_DIR: data/ shards (symlinks) + the test_data top-level files the record's TD carried,
 #              with breadth/synthetic_*.csv replaced by the spliced files of the breadth step
@@ -105,43 +105,23 @@ step_fetch() {
   fetch_list "$OUT/fetch-stale.txt" "$OUT/fetch"
 }
 
-# Breadth (A-D). Ad_bars reads <TRADING_DATA_DIR>/breadth: NYSE counts to 2020-02-14, then synthetic_{advn,decln}.csv,
-# which data/ and test_data hold only through 2026-06-22. Every run extends them through END on the SAME names the
-# committed rows were computed on (breadth-names.txt, README "Breadth names"), so the series stays on one scale:
-# compute_synthetic_adl runs in a scratch data dir whose sectors.csv holds only those names (the tool writes beside its
-# input, never data/breadth/). The committed rows stay byte for byte; only rows after their last date are added. Before
-# splicing, the recomputed rows of the committed rows' last calendar year must match them (overlap gate below), else the
-# step stops. The set's names whose last bar falls between that date and END are re-fetched first.
-BREADTH_MIN_IDENTICAL_PCT=90   # overlap gate: share of days whose counts are identical, per series
-BREADTH_MAX_DIFF=2             # overlap gate: largest |recomputed - committed| on any day
+# Breadth (A-D). Ad_bars reads <TRADING_DATA_DIR>/breadth, whose committed synthetic_{advn,decln}.csv end where
+# compute_synthetic_adl was last run. Every run extends them through END with the shared helper
+# dev/lib/breadth_extend.sh (also used by the weekly picks, #3753): the same names the committed rows were computed
+# on (dev/lib/breadth_names.txt, README "Breadth names"), committed rows byte for byte, an overlap gate before the
+# splice, and the set's stale names re-fetched first. data/breadth/ and the committed files are never written.
+. "$REPO/dev/lib/breadth_extend.sh"
 step_breadth() {
-  bd=$FT/breadth-$END; sd=$bd/data; rm -rf "$bd"; mkdir -p "$sd/breadth" "$bd/spliced"
-  old=$REPO/trading/test_data/breadth; last=$(tail -1 "$old/synthetic_advn.csv" | cut -d, -f1)
-  lastiso=$(echo "$last" | sed 's/\(....\)\(..\)\(..\)/\1-\2-\3/'); from=$(echo "$last" | cut -c1-4)0101
-  { echo "symbol,sector"; awk -F, 'NR == FNR { k[$1]; next } FNR > 1 && ($1 in k)' "$HERE/breadth-names.txt" "$MAIN/data/sectors.csv"; } > "$sd/sectors.csv"
-  tail -n +2 "$sd/sectors.csv" | cut -d, -f1 | while read -r s; do
-    f=$(printf %s "$s" | cut -c1); l=$(printf %s "$s" | rev | cut -c1); p=$MAIN/data/$f/$l/$s/data.csv
-    [ -s "$p" ] && echo "$s $(tail -1 "$p" | cut -d, -f1)"; done > "$bd/names-coverage.txt"
-  awk -v a="$lastiso" -v e="$END" '$2 >= a && $2 < e { print $1 }' "$bd/names-coverage.txt" > "$bd/stale.txt"
-  log "BREADTH $(($(wc -l < "$sd/sectors.csv") - 1)) of $(wc -l < "$HERE/breadth-names.txt" | tr -d ' ') breadth names in sectors.csv; re-fetch $(wc -l < "$bd/stale.txt" | tr -d ' ') whose last bar is in [$lastiso, $END)"
+  bd=$FT/breadth-$END; old=$REPO/trading/test_data/breadth; rm -rf "$bd"; mkdir -p "$bd"
+  breadth_stale_names "$REPO/dev/lib/breadth_names.txt" "$MAIN" "$old" "$END" "$bd/stale.txt"
+  log "BREADTH re-fetch $(wc -l < "$bd/stale.txt" | tr -d ' ') breadth names whose last bar is before $END"
   fetch_list "$bd/stale.txt" "$bd/fetch"
-  for d in "$MAIN"/data/?; do ln -s "../../../../data/$(basename "$d")" "$sd/$(basename "$d")"; done
-  cp "$old/nyse_advn.csv" "$old/nyse_decln.csv" "$sd/breadth/"
-  dk "$B/analysis/scripts/compute_synthetic_adl/compute_synthetic_adl.exe -data-dir $(cpath "$sd") > $(cpath "$bd")/compute.log 2>&1" \
+  breadth_prepare "$REPO/dev/lib/breadth_names.txt" "$MAIN" "$bd/data" "$old"
+  dk "$B/analysis/scripts/compute_synthetic_adl/compute_synthetic_adl.exe -data-dir $(cpath "$bd/data") > $(cpath "$bd")/compute.log 2>&1" \
     || die "compute_synthetic_adl failed (see $bd/compute.log)"
-  for k in advn decln; do
-    ov=$(overlap "$old/synthetic_$k.csv" "$sd/breadth/synthetic_$k.csv" "$from")
-    log "BREADTH $k overlap: $ov"
-    echo "$ov" | awk -v p="$BREADTH_MIN_IDENTICAL_PCT" -v m="$BREADTH_MAX_DIFF" '{ exit !($1 > 0 && $5 * 100 >= p * $1 && $9 <= m) }' \
-      || die "breadth $k overlap is not close (gate: >= $BREADTH_MIN_IDENTICAL_PCT % identical, max |diff| <= $BREADTH_MAX_DIFF); not splicing"
-    { cat "$old/synthetic_$k.csv"; awk -F, -v l="$last" '$1 > l' "$sd/breadth/synthetic_$k.csv"; } > "$bd/spliced/synthetic_$k.csv"
-    log "BREADTH $k: $last + $(awk -F, -v l="$last" '$1 > l' "$sd/breadth/synthetic_$k.csv" | wc -l | tr -d ' ') new rows to $(tail -1 "$bd/spliced/synthetic_$k.csv" | cut -d, -f1)"
-  done
-}
-overlap() { # $1 committed, $2 recomputed, $3 from (YYYYMMDD) -> "<days> days from <from>: <n> identical, max |diff| <m>"
-  awk -F', *' -v f="$3" 'NR == FNR { o[$1] = $2; next } ($1 in o) && $1 >= f { n++; d = $2 - o[$1]; if (d < 0) d = -d
-    if (d == 0) s++; if (d > m) m = d }
-    END { printf "%d days from %s: %d identical, max |diff| %d\n", n, f, s, m }' "$1" "$2"
+  ( breadth_splice "$old" "$bd/data/breadth" "$bd/spliced" ) > "$bd/splice.log" 2>&1 \
+    || { rm -rf "$bd/spliced"; die "breadth splice failed: $(tail -1 "$bd/splice.log")"; }
+  while read -r l; do log "BREADTH $l"; done < "$bd/splice.log"
 }
 
 step_warehouse() {
