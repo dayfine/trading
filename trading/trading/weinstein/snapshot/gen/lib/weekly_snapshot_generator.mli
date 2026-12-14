@@ -12,7 +12,9 @@
     {!generate} runs the {b existing} Weinstein screener cascade on cached bars
     for one as-of date and assembles a {!Weekly_snapshot.t}:
 
-    - macro context — {!Macro.analyze} on the primary index,
+    - macro context — the strategy's own macro step on the primary index, the
+      global indices and the A-D / participation breadth ({!Snapshot_macro},
+      issue #3753),
     - sector strength — {!Sector.analyze} per sector ETF, expanded to its
       tickers,
     - ranked long / short candidates — {!Screener.screen} (score / grade /
@@ -28,7 +30,7 @@
       [config].
 
     {b This module reimplements no strategy logic.} Every analysis step
-    ({!Macro.analyze}, {!Sector.analyze}, {!Stock_analysis.analyze},
+    ({!Snapshot_macro.analyze}, {!Sector.analyze}, {!Stock_analysis.analyze},
     {!Screener.screen}) is an existing pure primitive; the generator only wires
     them in the documented cascade order, exactly as the live strategy does.
 
@@ -129,6 +131,10 @@ type inputs = {
           file was supplied): each sized long candidate is stamped with the
           ["UNSIZED — set portfolio.sexp"] note so the reader knows the size is
           a placeholder. [false] for a real live book. *)
+  breadth : Snapshot_macro.breadth;
+      (** The A-D and participation-breadth rows the macro reads, as the
+          backtest loads them ({!Snapshot_macro.load_breadth}). Pass
+          {!Snapshot_macro.no_breadth} to run the macro on the indices alone. *)
 }
 (** Everything {!generate} needs to assemble one snapshot. *)
 

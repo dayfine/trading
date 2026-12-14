@@ -10,6 +10,7 @@ type inputs = {
   ticker_sectors : (string * string) list;
   live_portfolio : Live_portfolio.t;
   portfolio_is_placeholder : bool;
+  breadth : Snapshot_macro.breadth;
 }
 
 (* Weekly bars for one symbol as of [as_of], using the strategy's own
@@ -19,11 +20,11 @@ let _weekly_bars ~(inputs : inputs) symbol =
   Bar_reader.weekly_bars_for inputs.bar_reader ~symbol
     ~n:inputs.config.lookback_bars ~as_of:inputs.as_of
 
-(* Macro regime for [as_of] from the primary index. Degrades to [Neutral] when
-   the index has too few bars (mirrors the strategy's no-index fallback). *)
-let _macro_result ~(inputs : inputs) ~index_bars : Macro.result =
-  Macro.analyze ~config:inputs.config.macro_config ~index_bars ~ad_bars:[]
-    ~global_index_bars:[] ~prior_stage:None ~prior:None
+(* Macro regime for [as_of] from the same inputs the backtest feeds (issue
+   #3753): see [Snapshot_macro]. *)
+let _macro_result ~(inputs : inputs) : Macro.result =
+  Snapshot_macro.analyze ~config:inputs.config ~bar_reader:inputs.bar_reader
+    ~as_of:inputs.as_of inputs.breadth
 
 (* Analyse one sector ETF and write its context onto every ticker in that
    sector. ETFs with no bars are skipped; their tickers fall through to the
@@ -246,7 +247,7 @@ let _build_candidates ~(inputs : inputs) ~macro ~(result : Screener.result)
 
 let generate (inputs : inputs) : Weekly_snapshot.t =
   let index_bars = _weekly_bars ~inputs inputs.config.indices.primary in
-  let macro = _macro_result ~inputs ~index_bars in
+  let macro = _macro_result ~inputs in
   let sector_map = _build_sector_map ~inputs ~index_bars in
   let live_tickers, rename_warnings =
     _live_tickers ~inputs (List.map inputs.ticker_sectors ~f:fst)
