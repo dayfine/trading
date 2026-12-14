@@ -7,12 +7,15 @@
 #   preflight  inputs, key and git-ignore checks (never marked)
 #   build      dune build of the executables used below, in the dev container
 #   fetch-set  eligible list from the current inventory + last week's warehouse superset,
+#              plus the breadth names whose bars stop between the committed breadth rows and the Friday,
 #              bucketed by shard key (first + last letter) so no two fetchers share a shard
 #   fetch      one fetch_symbols.exe per bucket, in parallel (fetch_buckets.sh)
 #   inventory  build_inventory (rewrites the tracked data/inventory.sexp: never commit it)
 #   eligible   eligible universe at the Friday (price >= MIN_PRICE, 30d ADV >= MIN_ADV, fresh bars)
 #   universe   the picks universe (eligible minus the csv-only names) and this week's superset
 #   warehouse  build_snapshots through the Friday
+#   breadth    synthetic A-D extended through the Friday on the committed rows' name set (dev/lib/breadth_extend.sh),
+#              into the work dir: the generator's macro reads it, as the backtest does (#3753)
 #   generate   generate_weekly_snapshot on the profile's config (record, or record + live-size)
 #   validate   validate_weekly_snapshot; errors do not stop the run (README "Weekly cadence")
 #   render     full .md/.html and the price-free public summary
@@ -51,6 +54,8 @@ die() { printf 'weekly.sh: %s\n' "$1" >&2; exit 1; }
 usage() { printf 'usage: weekly.sh [--dry-run] <friday YYYY-MM-DD>\n' >&2; exit 2; }
 # bucket_shards and check_public_price_free: guarded helpers, pinned directly by the check.
 . "$HERE/weekly_lib.sh"
+# breadth_stale_names, breadth_prepare, breadth_splice: the A-D breadth extension (#3753).
+. "$ROOT/dev/lib/breadth_extend.sh"
 
 DRY=0
 FRIDAY=""
@@ -114,6 +119,9 @@ CONFIG=dev/weekly-picks/record-config-overrides.sexp
 LIVE_SIZE_CONFIG=dev/weekly-picks/live-size-overrides.sexp
 LAYERED_CONFIG=$WORK/config-overrides.sexp
 PORTFOLIO=dev/weekly-picks/portfolio.sexp
+BREADTH_COMMITTED=$ROOT/trading/test_data/breadth
+BREADTH_NAMES=$ROOT/dev/lib/breadth_names.txt
+BREADTH=$WORK/breadth
 # What the public summary names as its config: the record file, or the two layered files. One
 # token: run-in-env.sh re-splits container arguments on whitespace (check_container_args).
 SUMMARY_CONFIG=$CONFIG${SFX:++live-size-overrides.sexp}
@@ -150,6 +158,7 @@ B=./_build/default
 RUNENV=$ROOT/dev/lib/run-in-env.sh
 TARGETS="analysis/scripts/fetch_symbols/fetch_symbols.exe analysis/scripts/build_inventory/build_inventory.exe
 analysis/data/universe/bin/build_eligible_universe_runner.exe analysis/scripts/build_snapshots/build_snapshots.exe
+analysis/scripts/compute_synthetic_adl/compute_synthetic_adl.exe
 trading/weinstein/snapshot/gen/bin/generate_weekly_snapshot.exe trading/weinstein/snapshot/bin/validate_weekly_snapshot.exe
 trading/weinstein/snapshot/bin/render_weekly_report.exe trading/weinstein/snapshot/bin/public_picks_summary.exe"
 
@@ -163,6 +172,8 @@ crun_out() { _o=$1; _e=$2; shift 2; check_container_args "$@"; say "[container] 
 # Symbols (one per line) of a universe / eligible / superset sexp.
 syms() { tr '\n' ' ' < "$1" | awk '{ n = split($0, p, "\\(symbol "); for (i = 2; i <= n; i++) print substr(p[i], 1, index(p[i], ")") - 1) }'; }
 make_fetch_set() { { syms "$1"; syms "$2"; } | sort -u > "$3"; }
+# add_names <names> <list>: <list> plus <names>, sorted, each once.
+add_names() { sort -u "$1" "$2" -o "$2"; }
 
 # pinned_universe <eligible> <exclude-list> <out>: a (Pinned ...) universe of the eligible
 # symbols and sectors, minus the names in the exclude list.
@@ -200,7 +211,7 @@ step_preflight() {
   [ -e "$TR/.git" ] || die "TR=$TR is not a git checkout of dayfine/trading-results"
   case "$WORK" in "$MAIN"/*) ;; *) die "WEEKLY_WORK must be under $MAIN (the container mount)" ;; esac
   git -C "$MAIN" check-ignore -q "$WORK/x" || die "$WORK is not git-ignored; refusing to write bar-derived files there"
-  for f in "$ROOT/$CONFIG" "$ROOT/$PORTFOLIO" "$CSV_ONLY" "$PRIOR"; do [ -f "$f" ] || die "missing input: $f"; done
+  for f in "$ROOT/$CONFIG" "$ROOT/$PORTFOLIO" "$BREADTH_NAMES" "$BREADTH_COMMITTED/synthetic_advn.csv" "$CSV_ONLY" "$PRIOR"; do [ -f "$f" ] || die "missing input: $f"; done
   [ "$PROFILE" = record ] || [ -f "$ROOT/$LIVE_SIZE_CONFIG" ] || die "missing input: $ROOT/$LIVE_SIZE_CONFIG"
   grep -q "(symbol GSPC.INDX)" "$PRIOR" || die "$PRIOR has no GSPC.INDX: it is not a warehouse superset"
   mkdir -p "$DONE" "$WORK/fetch/logs" "$WORK/logs" "$OUTDIR"
@@ -216,7 +227,10 @@ step_fetch_set() {
     -csv-data-dir "$CDATA" -date "$FRIDAY" -min-price "$MIN_PRICE" -min-adv "$MIN_ADV" \
     -max-staleness-trading-days "$PRE_FETCH_STALENESS_DAYS" -output-path "$CWORK/eligible-pre.sexp"
   writes local "$WORK/eligible-pre.sexp"
+  run breadth_stale_names "$BREADTH_NAMES" "$MAIN" "$BREADTH_COMMITTED" "$FRIDAY" "$WORK/breadth-stale.txt"
+  writes local "$WORK/breadth-stale.txt"
   run make_fetch_set "$PRIOR" "$WORK/eligible-pre.sexp" "$WORK/fetch-set.txt"
+  run add_names "$WORK/breadth-stale.txt" "$WORK/fetch-set.txt"
   writes local "$WORK/fetch-set.txt"
   run bucket_shards "$WORK/fetch-set.txt" "$WORK/fetch/batch" "$FETCH_BUCKETS"
   writes local "$WORK/fetch/batch_NN.txt"
@@ -256,6 +270,17 @@ step_warehouse() {
   if [ "$DRY" = 0 ]; then grep -q 'failed=0' "$WORK/logs/warehouse.log" || die "warehouse verify did not report failed=0: $WORK/logs/warehouse.log"; fi
 }
 
+# The work dir's breadth: the committed A-D rows plus rows computed on their name set through the Friday,
+# overlap-gated (dev/lib/breadth_extend.sh). data/breadth/ and the committed files are never written.
+step_breadth() {
+  run breadth_prepare "$BREADTH_NAMES" "$MAIN" "$BREADTH/data" "$BREADTH_COMMITTED"
+  writes local "$BREADTH/data"
+  crun_log "$WORK/logs/breadth.log" $B/analysis/scripts/compute_synthetic_adl/compute_synthetic_adl.exe \
+    -data-dir "$(cpath "$BREADTH/data")"
+  run breadth_splice "$BREADTH_COMMITTED" "$BREADTH/data/breadth" "$BREADTH/macro/breadth"
+  writes local "$BREADTH/macro/breadth"
+}
+
 step_generate() {
   gen_config=../$CONFIG
   if [ "$PROFILE" = live-size ]; then
@@ -265,7 +290,8 @@ step_generate() {
   fi
   crun_log "$WORK/logs/generate.log" $B/trading/weinstein/snapshot/gen/bin/generate_weekly_snapshot.exe \
     --as-of "$FRIDAY" --universe "$CWORK/universe.sexp" --bars-snapshot-dir "$CWAREHOUSE" \
-    --snapshot-dir "$CWORK/out" --system-version "$SYSVER" --config-overrides "$gen_config" --portfolio "../$PORTFOLIO"
+    --snapshot-dir "$CWORK/out" --system-version "$SYSVER" --config-overrides "$gen_config" --portfolio "../$PORTFOLIO" \
+    --breadth-data-dir "$(cpath "$BREADTH/macro")"
   writes local "$PICKS"
 }
 
@@ -302,7 +328,7 @@ step_stage() {
   writes public "$PUBLIC"
 }
 
-STEPS="preflight build fetch-set fetch inventory eligible universe warehouse generate validate render stage"
+STEPS="preflight build fetch-set fetch inventory eligible universe warehouse breadth generate validate render stage"
 set -- $STEPS
 TOTAL=$#
 N=0

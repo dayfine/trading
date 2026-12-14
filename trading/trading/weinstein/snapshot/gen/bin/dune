@@ -10,6 +10,7 @@
   types
   scenario_lib
   weinstein.types
+  weinstein.data_source
   weinstein_trading.strategy
   weinstein_trading.snapshot
   weinstein_trading.snapshot_gen

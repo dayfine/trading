@@ -1,11 +1,13 @@
 # Status: weekly-snapshot
 
-## Last updated: 2026-11-29
+## Last updated: 2026-12-13
 
 ## Status
 MERGED
 
 Closed 2026-11-15 (user decision, pacer #3635): no next step is queued, and the split work lands under #2973 (open). Sections below are history, not queued.
+
+**2026-12-13 (issue #3753, branch `feat/snapshot-macro-parity`):** the picks' macro regime now comes from the strategy's own macro step (`Weinstein_strategy_macro.run_macro_only`, via the new `Snapshot_macro`) on the same inputs the backtest feeds: A-D and participation breadth from `<dir>/breadth/` (new `--breadth-data-dir`, default the backtest data dir; `skip_ad_breadth` honoured), the global indices (the CLI now sets `indices.global` like the runner's base config and loads their bars), and the prior index stage, which is `None` in the strategy too (its `prior_stages` table never holds the index). `weekly.sh` gains a `breadth` step: `dev/lib/breadth_extend.sh` recomputes synthetic A-D through the Friday on the committed rows' 740-name set (`dev/lib/breadth_names.txt`) in the work dir, overlap-gates it against the committed rows and splices; the fetch set adds the breadth names whose bars stop before the Friday. Re-screen of the 10 reopen Fridays: generator regime = backtest `macro_trend` (Neutral) on 10/10; without breadth 7/10 read Bearish.
 
 **2026-11-29 (issue #3726 stop parity PR 2 of 3, branch `feat/picks-stop-gates`):** the picks now act on the walk check's gate decision. New `Record_skip_gate` moves a candidate out of the sized lists into the new `Weekly_snapshot.t.record_would_skip` (rendered by both renderers as "Screened, record would skip", unsized, `(none)` when empty) when its stop is on the wrong side of entry (checked first), it has no daily bar ("no daily bar", user decision on #3747), the walk returns `Lacks_structural_stop` ("fallback stop"), or `Width Drop` ("stop > N% from entry", N from the new `Stop_width_mode.drop_threshold`). Both sides; every threshold from the profile config. `Admit_sized_down` stays sized (the walk sizes it as `Admit`). Remaining on #3726: the 08-21..11-27 backfill with a before/after comparison (PR 3).
 

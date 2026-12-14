@@ -183,6 +183,7 @@ let _inputs_at ~as_of ~bar_reader ~ticker_sectors : Generator.inputs =
         positions = [];
       };
     portfolio_is_placeholder = true;
+    breadth = Weinstein_snapshot_gen.Snapshot_macro.no_breadth;
   }
 
 (* [_inputs_at] with the resistance-v2 overhead-supply score DISARMED

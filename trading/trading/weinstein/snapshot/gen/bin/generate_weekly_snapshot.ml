@@ -89,11 +89,12 @@ let _ticker_sectors_of_universe path : (string * string) list =
       exit 2
 
 (* All symbols whose bars we must load: the universe tickers, every sector ETF,
-   and the primary index. Deduplicated. *)
+   the primary index and the global indices the macro reads. Deduplicated. *)
 let _symbols_to_load ~ticker_sectors ~(config : Weinstein_strategy.config) =
   let tickers = List.map ticker_sectors ~f:fst in
   let etfs = List.map config.sector_etfs ~f:fst in
-  (config.indices.primary :: etfs) @ tickers
+  let globals = List.map config.indices.global ~f:fst in
+  (config.indices.primary :: etfs) @ globals @ tickers
   |> List.dedup_and_sort ~compare:String.compare
 
 let _build_csv_bar_reader ~bars_dir ~ticker_sectors ~config =
@@ -118,8 +119,18 @@ let _config_for ~ticker_sectors ~index_symbol ~config_overrides_path :
     Weinstein_strategy.config =
   let universe = List.map ticker_sectors ~f:fst in
   let base = Weinstein_strategy.default_config ~universe ~index_symbol in
+  (* The backtest runner's base: SPDR sector ETFs and the global indices of the
+     macro's global-consensus vote (issue #3753). *)
   let config =
-    { base with sector_etfs = Weinstein_strategy.Macro_inputs.spdr_sector_etfs }
+    {
+      base with
+      indices =
+        {
+          primary = index_symbol;
+          global = Weinstein_strategy.Macro_inputs.default_global_indices;
+        };
+      sector_etfs = Weinstein_strategy.Macro_inputs.spdr_sector_etfs;
+    }
   in
   match config_overrides_path with
   | None -> config
@@ -166,8 +177,19 @@ let _validate_snapshot ~strict ~bar_reader ~as_of
   Out_channel.flush Out_channel.stderr;
   if outcome.exit_code <> 0 then exit outcome.exit_code
 
+(* The macro's breadth rows from [<dir>/breadth/], defaulting to the backtest
+   runner's data dir so an unflagged run reads what the backtest reads. *)
+let _breadth ~breadth_data_dir ~config =
+  let data_dir =
+    match breadth_data_dir with
+    | Some d -> d
+    | None -> Fpath.to_string (Data_path.default_data_dir ())
+  in
+  Weinstein_snapshot_gen.Snapshot_macro.load_breadth ~config ~data_dir
+
 let _run ~as_of ~universe_path ~bar_source ~snapshot_dir ~system_version
-    ~index_symbol ~config_overrides_path ~portfolio_path ~validate_strict () =
+    ~index_symbol ~config_overrides_path ~portfolio_path ~breadth_data_dir
+    ~validate_strict () =
   let ticker_sectors = _ticker_sectors_of_universe universe_path in
   let config =
     _config_for ~ticker_sectors ~index_symbol ~config_overrides_path
@@ -188,6 +210,7 @@ let _run ~as_of ~universe_path ~bar_source ~snapshot_dir ~system_version
         ticker_sectors;
         live_portfolio;
         portfolio_is_placeholder;
+        breadth = _breadth ~breadth_data_dir ~config;
       }
   in
   match
@@ -256,6 +279,14 @@ let command =
             long candidates are sized against real cash/exposure. Without it, \
             candidates are sized against a $100k template book and stamped \
             UNSIZED. Template: dev/weekly-picks/portfolio.sexp"
+     and breadth_data_dir =
+       flag "--breadth-data-dir"
+         (optional Filename_unix.arg_type)
+         ~doc:
+           "PATH Directory whose breadth/ holds the A-D and participation \
+            breadth CSVs the macro reads (default: the backtest data dir, \
+            TRADING_DATA_DIR or /workspaces/trading-1/data). weekly.sh points \
+            it at breadth spliced through the Friday"
      and validate_strict =
        flag "-validate-strict" no_arg
          ~doc:
@@ -280,7 +311,7 @@ let command =
              exit 2
        in
        _run ~as_of ~universe_path ~bar_source ~snapshot_dir ~system_version
-         ~index_symbol ~config_overrides_path ~portfolio_path ~validate_strict
-         ())
+         ~index_symbol ~config_overrides_path ~portfolio_path ~breadth_data_dir
+         ~validate_strict ())
 
 let () = Command_unix.run command

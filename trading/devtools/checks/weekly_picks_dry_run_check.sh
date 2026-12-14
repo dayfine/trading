@@ -44,6 +44,10 @@ for f in weekly.sh weekly_lib.sh fetch_buckets.sh; do
   [ -f "$ROOT/dev/weekly-picks/$f" ] || die "weekly_picks_dry_run_check: dev/weekly-picks/$f not found"
   sh -n "$ROOT/dev/weekly-picks/$f" || die "weekly_picks_dry_run_check: dev/weekly-picks/$f does not parse"
 done
+for f in breadth_extend.sh breadth_names.txt; do
+  [ -f "$ROOT/dev/lib/$f" ] || die "weekly_picks_dry_run_check: dev/lib/$f not found"
+done
+sh -n "$ROOT/dev/lib/breadth_extend.sh" || die "weekly_picks_dry_run_check: dev/lib/breadth_extend.sh does not parse"
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT INT TERM
@@ -52,9 +56,10 @@ TR="$TMP/trading-results"
 KEY="FAKE-EODHD-KEY-7f3a9c41"
 FRI=2026-11-20
 SYSVER=feedface0
-mkdir -p "$FIX/dev/weekly-picks" "$FIX/dev/data/snapshots" "$TMP/bin" "$TR"
+mkdir -p "$FIX/dev/weekly-picks" "$FIX/dev/data/snapshots" "$FIX/dev/lib" "$TMP/bin" "$TR"
 cp "$ROOT/dev/weekly-picks/weekly.sh" "$ROOT/dev/weekly-picks/weekly_lib.sh" "$ROOT/dev/weekly-picks/fetch_buckets.sh" \
   "$FIX/dev/weekly-picks/"
+cp "$ROOT/dev/lib/breadth_extend.sh" "$ROOT/dev/lib/breadth_names.txt" "$FIX/dev/lib/"
 : > "$FIX/dev/data/snapshots/universe-superset-2026-11-13.sexp"
 printf '#!/bin/sh\necho "$@" >> "%s/docker.calls"\nexit 1\n' "$TMP" > "$TMP/bin/docker"
 chmod +x "$TMP/bin/docker"
@@ -66,7 +71,7 @@ steps() { grep '^== step' "$TMP/out" | sed 's/^== step [0-9]*\/[0-9]* \([a-z-]*\
 rc=0; dry || rc=$?
 expect_eq "dry run exits 0" 0 "$rc"
 expect_eq "step order" \
-  "preflight build fetch-set fetch inventory eligible universe warehouse generate validate render stage " "$(steps)"
+  "preflight build fetch-set fetch inventory eligible universe warehouse breadth generate validate render stage " "$(steps)"
 
 # Every declared write: private under $TR, one public file, the rest local to the checkout's
 # gitignored dev/data/ or data/. Prints "<writes> <misplaced> <public>".
@@ -84,8 +89,8 @@ expect_eq "declared writes: many, none misplaced, exactly one public" "many 0 1"
 # No artifact-looking path anywhere else in the output may sit outside those places.
 grep -v '^  writes\[' "$TMP/out" | tr ' ' '\n' | grep -E '\.(sexp|md|html|txt|log)$' |
   sed "s|^/workspaces/trading-1|$FIX|" |
-  awk -v tr="$TR/" -v dd="$FIX/dev/data/" -v data="$FIX/data/" -v pub="$PUB" '
-    index($0, tr) == 1 || index($0, dd) == 1 || index($0, data) == 1 || $0 == pub ||
+  awk -v tr="$TR/" -v dd="$FIX/dev/data/" -v data="$FIX/data/" -v pub="$PUB" -v names="$FIX/dev/lib/breadth_names.txt" '
+    index($0, tr) == 1 || index($0, dd) == 1 || index($0, data) == 1 || $0 == pub || $0 == names ||
     $0 ~ /^(\.\.\/)?dev\/weekly-picks\/(record-config-overrides(\+live-size-overrides)?|live-size-overrides|portfolio)\.sexp$/ { ok++; next }
     { bad++ }
     END { printf "%d\n", bad + 0 }' > "$TMP/stray"
@@ -136,9 +141,9 @@ mkdir -p "$FIX/dev/data/weekly-picks-$FRI/done"
 : > "$FIX/dev/data/weekly-picks-$FRI/done/build"
 rc=0; dry || rc=$?
 expect_eq "marker run exits 0" 0 "$rc"
-expect_eq "a done marker skips its step, the rest still run" "12 skipped no-docker_dune" \
+expect_eq "a done marker skips its step, the rest still run" "13 skipped no-docker_dune" \
   "$(printf '%s %s %s' "$(grep -c '^== step' "$TMP/out")" \
-    "$(grep -q '^== step 2/12 build (marker present: skipped)$' "$TMP/out" && echo skipped)" \
+    "$(grep -q '^== step 2/13 build (marker present: skipped)$' "$TMP/out" && echo skipped)" \
     "$(grep -q 'docker_dune' "$TMP/out" && echo ran || echo no-docker_dune)")"
 
 rc=0; weekly --dry-run 2026-11-21 > /dev/null 2>&1 || rc=$?
@@ -238,12 +243,46 @@ rc=0; EODHD_API_KEY="" sh "$FIX/dev/weekly-picks/fetch_buckets.sh" "$TMP/fake_fe
   > /dev/null 2>&1 || rc=$?
 expect_eq "fetch_buckets: without a key it fails before any fetch" 1 "$rc"
 
+# dev/lib/breadth_extend.sh (#3753), which the dry run never executes: on a fixture main checkout
+# (two names' bars, sectors.csv) and committed rows ending 2025-12-31.
+BX="$TMP/breadth"
+BLIB="$FIX/dev/lib/breadth_extend.sh"
+mkdir -p "$BX/main/data/A/A/AAA" "$BX/main/data/B/B/BBB" "$BX/main/dev/data" "$BX/committed" "$BX/re"
+printf 'date,close\n2025-12-01,1\n2026-01-05,1\n' > "$BX/main/data/A/A/AAA/data.csv"
+printf 'date,close\n2025-12-01,1\n' > "$BX/main/data/B/B/BBB/data.csv"
+printf 'symbol,sector\nAAA,Tech\nBBB,Tech\nCCC,Tech\n' > "$BX/main/data/sectors.csv"
+printf 'AAA\nBBB\n' > "$BX/names.txt"
+for k in advn decln; do
+  printf '20251230, 10\n20251231, 11\n' > "$BX/committed/synthetic_$k.csv"
+  printf '19650301, 5\n' > "$BX/committed/nyse_$k.csv"
+done
+printf 'date,n\n2025-12-31,2000\n' > "$BX/committed/synthetic_breadth_daily.csv"
+bx() { sh -c '. "$1"; die() { echo "die: $1" >&2; exit 1; }; shift; "$@"' _ "$BLIB" "$@"; }
+bx breadth_stale_names "$BX/names.txt" "$BX/main" "$BX/committed" 2026-01-09 "$BX/stale.txt"
+expect_eq "breadth: a set name whose bars stop between the committed rows and the Friday is stale" \
+  "AAA" "$(cat "$BX/stale.txt")"
+rc=0; bx breadth_prepare "$BX/names.txt" "$BX/main" "$BX/main/dev/data/w/breadth/data" "$BX/committed" > /dev/null || rc=$?
+expect_eq "breadth_prepare: sectors.csv holds only the set's names; shard links resolve; NYSE rows copied" \
+  "0 AAA,BBB yes yes" "$rc $(tail -n +2 "$BX/main/dev/data/w/breadth/data/sectors.csv" | cut -d, -f1 | tr '\n' ',' | sed 's/,$//') \
+$([ -s "$BX/main/dev/data/w/breadth/data/A/A/AAA/data.csv" ] && echo yes) $([ -s "$BX/main/dev/data/w/breadth/data/breadth/nyse_advn.csv" ] && echo yes)"
+for k in advn decln; do printf '20251230, 10\n20251231, 11\n20260102, 12\n' > "$BX/re/synthetic_$k.csv"; done
+rc=0; bx breadth_splice "$BX/committed" "$BX/re" "$BX/out" > /dev/null || rc=$?
+expect_eq "breadth_splice: the committed rows plus the new ones, beside the other committed files" \
+  "0 3 20260102, 12 yes" "$rc $(wc -l < "$BX/out/synthetic_decln.csv" | tr -d ' ') $(tail -1 "$BX/out/synthetic_advn.csv") \
+$([ -s "$BX/out/synthetic_breadth_daily.csv" ] && echo yes)"
+expect_eq "breadth_splice: the committed files are untouched" 2 "$(wc -l < "$BX/committed/synthetic_advn.csv" | tr -d ' ')"
+printf '20251230, 10\n20251231, 40\n20260102, 12\n' > "$BX/re/synthetic_advn.csv"
+rc=0; bx breadth_splice "$BX/committed" "$BX/re" "$BX/out2" > /dev/null 2> "$BX/err" || rc=$?
+expect_eq "breadth_splice: recomputed rows off the committed ones stop the splice" "1 yes" \
+  "$rc $(grep -q 'overlap is not close' "$BX/err" && echo yes)"
+
 # The call sites in weekly.sh. The dry run does not execute either helper, so the pins above
 # hold even when weekly.sh stops calling them; a name that survives only in a comment (or
 # after a `#` on a code line) does not count as a call.
 calls() { sed "s/#.*//" "$FIX/dev/weekly-picks/weekly.sh" | grep -q -w -e "$1" && echo yes || echo no; }
 expect_eq "weekly.sh calls bucket_shards on a non-comment line" yes "$(calls bucket_shards)"
 expect_eq "weekly.sh calls check_public_price_free on a non-comment line" yes "$(calls check_public_price_free)"
+expect_eq "weekly.sh calls breadth_splice on a non-comment line" yes "$(calls breadth_splice)"
 expect_eq "weekly.sh: crun, crun_log and crun_out each call check_container_args" 3 \
   "$(sed "s/#.*//" "$FIX/dev/weekly-picks/weekly.sh" | grep -E '^crun(_log|_out)?\(\)' | grep -c -w check_container_args)"
 

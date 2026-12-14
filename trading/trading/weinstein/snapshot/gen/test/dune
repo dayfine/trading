@@ -18,7 +18,8 @@
   test_stop_thread
   test_participation_gate
   test_entry_stop_overlay
-  test_record_skip_gate)
+  test_record_skip_gate
+  test_snapshot_macro)
  (libraries
   core
   core_unix
@@ -42,6 +43,7 @@
   weinstein.snapshot_pipeline
   trading.data_panel.snapshot
   weinstein_trading.strategy
+  trading.strategy
   weinstein_trading.snapshot
   weinstein_trading.snapshot_gen
   weinstein_trading.portfolio_risk
