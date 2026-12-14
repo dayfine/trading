@@ -19,7 +19,8 @@
   test_participation_gate
   test_entry_stop_overlay
   test_record_skip_gate
-  test_snapshot_macro)
+  test_snapshot_macro
+  test_generator_config)
  (libraries
   core
   core_unix
