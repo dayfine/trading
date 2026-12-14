@@ -41,7 +41,7 @@ under `.sweep-output/forward-track/` of the main checkout (git-ignored):
 | `build` | `dune build` of the six executables in this checkout | |
 | `fetch` | re-fetch every name whose last bar is before END, shard-disjoint buckets via `dev/weekly-picks/fetch_buckets.sh` (key from `EODHD_API_KEY`, never printed) | `data/`, `run-END/fetch/` |
 | `recheck` | coverage again; names still ending before END are delisted or halted (EODHD has nothing newer) | `run-END/coverage-post.txt` |
-| `breadth` | synthetic A-D through END: re-fetch the `data/sectors.csv` names whose last bar falls between the committed synthetic files' last date (2026-06-22) and END, run `compute_synthetic_adl` in a scratch data dir (it writes beside its input, never `data/breadth/`), then splice: the committed `synthetic_{advn,decln}.csv` rows byte for byte, then only the new rows after 2026-06-22. Logs the overlap (identical days, max |diff|, mean new/old) | `breadth-END/spliced/` |
+| `breadth` | synthetic A-D through END on the committed rows' own names (`breadth-names.txt`, below): re-fetch those names whose last bar falls between the committed files' last date (2026-06-22) and END, run `compute_synthetic_adl` in a scratch data dir whose `sectors.csv` holds only them (the tool writes beside its input, never `data/breadth/`), check the overlap with the committed rows over their last calendar year (gate: >= 90 % of days identical and max \|diff\| <= 2 per series, else stop), then splice: committed rows byte for byte, then only the rows after 2026-06-22 | `breadth-END/spliced/` |
 | `warehouse` | `build_snapshots` 1998-01-01 .. END over the names minus the quarantine, with the PIT builder's flags (`-dedupe-rename-twins -twin-basis returns -tail-exceptions`). The start is the PIT builder's: resistance looks back 520 weeks | `warehouse-END/` |
 | `td` | `TRADING_DATA_DIR`: `data/` shards as symlinks, with `trading/test_data`'s `share_classes.sexp`, `sectors.csv`, `macro/` and `breadth/` copied on top, as the record's staged TD had them; `breadth/synthetic_*.csv` then replaced by the spliced files | `td-END/` |
 | `run` | the five cells, one at a time, then `post_run_validator_cli` on each | `run-END/art/` |
@@ -59,12 +59,33 @@ The checkout must sit under the main checkout (the container's mount): the main 
   snapshot. Here dividends and splits are whatever `data/` holds after the fetch, and test_data's per-symbol
   fixture CSVs are not overlaid (bars come from the warehouse either way).
 - **T-bill series.** `macro/tbill_3m_dtb3.csv` ends 2026-10-02; the cash yield forward-fills its last value.
-- **Breadth.** The NYSE counts end 2020-02-14 and the committed synthetic counts 2026-06-22, so without the `breadth` step every A-D vote in the forward window is frozen (the runner warns "AD breadth gap"). The first run did exactly that (private `run-2026-12-11-stale-breadth/`). The recomputed rows are **not on the committed rows' scale**: the committed series counts about 530 issues a day (the ~731 deep-fetched names of #1725), the recomputation all of `data/sectors.csv` (about 5,000 a day), so on 2026-01-02 .. 06-22 the new counts run about 10x the old and no day is identical. The splice is therefore a level break at 2026-06-23; any A-D window that straddles it (momentum MA, 26-week line) is dominated by the new rows, and levels across it are not comparable. A rescaled or same-universe recomputation would remove the break; it is not done here.
+- **Breadth.** The NYSE counts end 2020-02-14 and the committed synthetic counts 2026-06-22, so without the `breadth` step every A-D vote in the forward window is frozen (the runner warns "AD breadth gap"); the first run did that (private `run-2026-12-11-stale-breadth/`). A recomputation over all of `data/sectors.csv` (about 5,000 issues a day against the committed ~530) is a 10x level break at the splice (private `run-2026-12-11-breadth-5k/`), so the step computes on the committed rows' own names.
+
 - **Monster list.** Forward runs are clipped at END, so breakouts late in the window cannot reach +100 %
   yet, and breakouts in the last week carry `fwd_run_pct nan` (no forward bars; never an episode). Card G is
   therefore a lower bound on episodes; read it next to the 26-year band only for early breakouts.
 - **Last day.** The equity curve ends on the last trading day before END (as the 26-year cells end 2026-06-25
   for an `end_date` of 06-26), so compare with the index over the same span.
+
+## Breadth names
+
+`breadth-names.txt` (740 names, 570 of them in `data/sectors.csv`) is the name set behind the committed
+`synthetic_{advn,decln}.csv` (#1725). No list was recorded: the 2026-06-22 handoff says the deep store then held
+"the union of sp500-2000/2010/2015/2020 PIT universes + ETFs + ^GSPC (731 names)", and `compute_synthetic_adl`
+counts the `sectors.csv` names that have bars. Reconstructed as:
+
+- the union of `universes/sp500-historical/sp500-{2000,2010,2015,2020}-01-01.sexp` as of 2026-06-22 (730 names);
+- plus SPY and the 11 sector SPDRs (XLB XLC XLE XLF XLI XLK XLP XLRE XLU XLV XLY);
+- plus META (the old FB history; `data/` now holds an unrelated 2025 instrument under FB, which stays in, as the
+  committed 2026 rows count it);
+- minus POM, Q and LIFE (reused tickers: `data/` now holds a later issuer's bars under them, which the committed rows
+  never counted).
+
+The last four were found by a greedy add/remove fit of per-name daily directions to the residual against the
+committed rows (2016-01 .. 2026-06-22). Overlap with the committed rows: 2026-01-02 .. 06-22, 115 / 117 days identical
+(advances) and 113 / 117 (declines), max |diff| 1; 2025-01 .. 2026-06-22, 333 / 367 and 317 / 367, max 1; 2016 on,
+max 3. The off-by-one days were not traced (presumably single-bar vendor revisions). If a later fetch rewrites a name's history,
+the gate stops the run; find the name and fix the list rather than loosen the gate.
 
 ## Next quarter
 
