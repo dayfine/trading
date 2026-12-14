@@ -88,17 +88,11 @@ let _ticker_sectors_of_universe path : (string * string) list =
         path;
       exit 2
 
-(* All symbols whose bars we must load: the universe tickers, every sector ETF,
-   the primary index and the global indices the macro reads. Deduplicated. *)
-let _symbols_to_load ~ticker_sectors ~(config : Weinstein_strategy.config) =
-  let tickers = List.map ticker_sectors ~f:fst in
-  let etfs = List.map config.sector_etfs ~f:fst in
-  let globals = List.map config.indices.global ~f:fst in
-  (config.indices.primary :: etfs) @ globals @ tickers
-  |> List.dedup_and_sort ~compare:String.compare
-
 let _build_csv_bar_reader ~bars_dir ~ticker_sectors ~config =
-  let symbols = _symbols_to_load ~ticker_sectors ~config in
+  let symbols =
+    Weinstein_snapshot_gen.Generator_config.symbols_to_load ~ticker_sectors
+      config
+  in
   let symbol_bars =
     List.map symbols ~f:(fun s -> (s, _load_bars ~bars_dir s))
   in
@@ -117,20 +111,8 @@ let _build_bar_reader ~bar_source ~as_of ~ticker_sectors ~config =
 
 let _config_for ~ticker_sectors ~index_symbol ~config_overrides_path :
     Weinstein_strategy.config =
-  let universe = List.map ticker_sectors ~f:fst in
-  let base = Weinstein_strategy.default_config ~universe ~index_symbol in
-  (* The backtest runner's base: SPDR sector ETFs and the global indices of the
-     macro's global-consensus vote (issue #3753). *)
   let config =
-    {
-      base with
-      indices =
-        {
-          primary = index_symbol;
-          global = Weinstein_strategy.Macro_inputs.default_global_indices;
-        };
-      sector_etfs = Weinstein_strategy.Macro_inputs.spdr_sector_etfs;
-    }
+    Weinstein_snapshot_gen.Generator_config.base ~ticker_sectors ~index_symbol
   in
   match config_overrides_path with
   | None -> config
