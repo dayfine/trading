@@ -73,6 +73,24 @@ let _shorts (snap : Weekly_snapshot.t) =
     table
     ^ "_Shorts are report-only: the record config sets enable_short_side false._\n"
 
+(* Issue #3825: resting orders from earlier lists, price-free (symbol, placed
+   Friday, weeks standing). Omitted when there is none, so a week without them
+   renders byte-identically to before. *)
+let _standing_row (s : Weekly_snapshot.standing_ticket) =
+  sprintf "| %s | %s | %d |\n" s.symbol (Date.to_string s.placed)
+    s.weeks_standing
+
+let _standing (snap : Weekly_snapshot.t) =
+  match snap.standing_tickets with
+  | [] -> ""
+  | tickets ->
+      sprintf
+        "## Standing tickets from earlier weeks\n\n\
+         | Symbol | Placed | Weeks standing |\n\
+         |---|---|---|\n\
+         %s\n"
+        (String.concat (List.map tickets ~f:_standing_row))
+
 let render ?(config_path = default_config_path) (snap : Weekly_snapshot.t) =
   String.concat
     [
@@ -82,4 +100,5 @@ let render ?(config_path = default_config_path) (snap : Weekly_snapshot.t) =
       _sectors ~title:"Weak sectors" snap.sectors_weak;
       _longs snap;
       _shorts snap;
+      _standing snap;
     ]

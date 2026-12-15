@@ -44,20 +44,6 @@ module Live_portfolio = Weinstein_snapshot_gen.Live_portfolio
 module Snapshot_validation_report =
   Weinstein_snapshot_gen.Snapshot_validation_report
 
-(* Daily-history warmup the snapshot-backed reader's trading-day calendar must
-   span before [as_of]. Two trading years comfortably covers the screener's
-   longest daily lookback (the 30-week MA over daily bars plus the base /
-   breakout-event windows). *)
-let _warmup_days = 730
-
-(* When the resistance-history feed is armed ([resistance_lookback_bars > 0],
-   typically 520 weekly bars ~= 10y), the warehouse reader must load enough
-   daily history to materialise that deeper weekly view — otherwise the live
-   weekly review keeps producing CWST-class false-virgin text off ~104 weekly
-   bars. 7 calendar days per weekly bar + a small holiday/alignment buffer. *)
-let _warmup_days_for ~(config : Weinstein_strategy.config) =
-  Int.max _warmup_days ((config.resistance_lookback_bars * 7) + 30)
-
 (* Which bar backend to use, parsed from the mutually-exclusive
    [--bars] / [--bars-snapshot-dir] flags. *)
 type bar_source = Csv_dir of string | Warehouse_dir of string
@@ -107,7 +93,9 @@ let _build_bar_reader ~bar_source ~as_of ~ticker_sectors ~config =
   | Csv_dir bars_dir -> _build_csv_bar_reader ~bars_dir ~ticker_sectors ~config
   | Warehouse_dir warehouse_dir ->
       Snapshot_warehouse_reader.build ~warehouse_dir ~as_of
-        ~warmup_days:(_warmup_days_for ~config) ()
+        ~warmup_days:
+          (Weinstein_snapshot_gen.Generator_config.warmup_days config)
+        ()
 
 let _config_for ~ticker_sectors ~index_symbol ~config_overrides_path :
     Weinstein_strategy.config =

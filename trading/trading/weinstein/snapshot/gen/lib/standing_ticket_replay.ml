@@ -1,0 +1,109 @@
+open Core
+open Weinstein_snapshot
+module Bar_reader = Weinstein_strategy.Bar_reader
+
+type week = {
+  macro : Macro.result;
+  sector_map : (string, Screener.sector_context) Hashtbl.t;
+  stocks : Stock_analysis.t list;
+  snapshot : extra_held:string list -> Weekly_snapshot.t;
+}
+
+let _days_per_week = 7
+
+(* The ticket predicates take the library config record, of which
+   [Weinstein_strategy.config] is a re-declared twin: cross over by sexp, as
+   [Snapshot_macro] does. *)
+let _library_config (config : Weinstein_strategy.config) =
+  Weinstein_strategy.Weinstein_strategy_config.config_of_sexp
+    (Weinstein_strategy.sexp_of_config config)
+
+let _stage_table (stocks : Stock_analysis.t list) =
+  let stage_of = String.Table.create () in
+  List.iter stocks ~f:(fun (a : Stock_analysis.t) ->
+      Hashtbl.set stage_of ~key:a.ticker ~data:a.stage);
+  stage_of
+
+(* This review date's resting-ticket review inputs: the macro suspension and the
+   F2 re-screen, both the strategy's own predicates over this week's reads. *)
+let _review_of ~config ~date (w : week) : Standing_tickets.review =
+  let config = _library_config config in
+  let stage_of = _stage_table w.stocks in
+  let still_qualifies symbol =
+    Weinstein_strategy.Entry_ticket_requalify.still_qualifies ~config
+      ~macro_result:w.macro ~sector_map:w.sector_map
+      ~stage:(Hashtbl.find stage_of symbol)
+      ~side:Trading_base.Types.Long ~symbol
+  in
+  {
+    date;
+    suspends =
+      Weinstein_strategy.Entry_ticket_suspend.suspends ~config
+        ~macro_result:w.macro;
+    still_qualifies;
+  }
+
+(* One review date, in the strategy's order: the day's fills, the ticket review,
+   then the screen with every ticket symbol held. Returns the reviewed ledger and
+   the date's snapshot (no standing rows yet). *)
+let _review_step ~config ~bar_reader ~week_at ~date ledger =
+  let filled = Standing_tickets.fill_through ~config ~bar_reader ~date ledger in
+  let week = week_at date in
+  let reviewed =
+    Standing_tickets.review ~config ~bar_reader
+      (_review_of ~config ~date week)
+      filled
+  in
+  let extra_held =
+    Standing_tickets.screen_held ~before:filled ~after:reviewed
+  in
+  (reviewed, week.snapshot ~extra_held)
+
+(* The strategy reviews only on a day the primary index trades; an earlier
+   Friday that was an exchange holiday had no review. *)
+let _is_review_day ~(config : Weinstein_strategy.config) ~bar_reader date =
+  Bar_reader.daily_bars_for bar_reader ~symbol:config.indices.primary
+    ~as_of:date
+  |> List.last
+  |> Option.exists ~f:(fun (b : Types.Daily_price.t) -> Date.equal b.date date)
+
+(* The earlier Fridays a ticket still standing on [as_of] can have been placed
+   on: the TTL clock's [entry_order_max_rest_weeks] weeks back, oldest first. *)
+let _earlier_review_dates ~(config : Weinstein_strategy.config) ~bar_reader
+    ~as_of =
+  List.range ~stride:(-1) config.entry_order_max_rest_weeks 0
+  |> List.map ~f:(fun k -> Date.add_days as_of (-(k * _days_per_week)))
+  |> List.filter ~f:(_is_review_day ~config ~bar_reader)
+
+(* The ledger entering [as_of]: every earlier review date replayed, each
+   placing its actionable longs. *)
+let _ledger_before ~config ~bar_reader ~as_of ~week_at =
+  let step ledger date =
+    let reviewed, snapshot =
+      _review_step ~config ~bar_reader ~week_at ~date ledger
+    in
+    Standing_tickets.place ~config ~bar_reader ~date snapshot.long_candidates
+      reviewed
+  in
+  List.fold (_earlier_review_dates ~config ~bar_reader ~as_of) ~init:[] ~f:step
+
+let _unbounded_clock_warning =
+  "standing tickets not computed: entry_order_max_rest_weeks <= 0 leaves the \
+   resting-ticket clock unbounded"
+
+let _with_warning (snapshot : Weekly_snapshot.t) =
+  { snapshot with warnings = snapshot.warnings @ [ _unbounded_clock_warning ] }
+
+let _replayed ~config ~bar_reader ~as_of ~week_at =
+  let ledger = _ledger_before ~config ~bar_reader ~as_of ~week_at in
+  let reviewed, snapshot =
+    _review_step ~config ~bar_reader ~week_at ~date:as_of ledger
+  in
+  { snapshot with standing_tickets = Standing_tickets.rows ~as_of reviewed }
+
+let generate ~(config : Weinstein_strategy.config) ~bar_reader ~as_of ~week_at =
+  if not (Standing_tickets.armed config) then
+    (week_at as_of).snapshot ~extra_held:[]
+  else if config.entry_order_max_rest_weeks <= 0 then
+    _with_warning ((week_at as_of).snapshot ~extra_held:[])
+  else _replayed ~config ~bar_reader ~as_of ~week_at

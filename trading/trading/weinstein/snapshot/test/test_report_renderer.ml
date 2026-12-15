@@ -64,6 +64,7 @@ let _full_snapshot : Weekly_snapshot.t =
     long_eligible_beyond_cap = 0;
     short_eligible_beyond_cap = 0;
     record_would_skip = [];
+    standing_tickets = [];
     held_positions =
       [
         {
@@ -94,6 +95,7 @@ let _empty_snapshot : Weekly_snapshot.t =
     long_eligible_beyond_cap = 0;
     short_eligible_beyond_cap = 0;
     record_would_skip = [];
+    standing_tickets = [];
     held_positions = [];
     warnings = [];
   }
@@ -821,9 +823,46 @@ let test_empty_record_skip_section_renders_marker _ =
     (Report_renderer.render _empty_snapshot)
     (_has_substring "## Screened, record would skip\n(none)")
 
+(* Issue #3825: standing tickets from earlier weeks get their own table after
+   the held positions, and only when there is one, so an as-of date without
+   them renders exactly as it did before the field existed. *)
+let _standing_ticket : Weekly_snapshot.standing_ticket =
+  {
+    symbol = "RESTCO";
+    placed = _date "2020-12-18";
+    weeks_standing = 3;
+    entry = 41.5;
+    stop = 37.25;
+    shares = 120;
+  }
+
+let test_standing_tickets_section_rendered _ =
+  let md =
+    Report_renderer.render
+      { _empty_snapshot with standing_tickets = [ _standing_ticket ] }
+  in
+  assert_that md
+    (_has_substring
+       "## Standing tickets from earlier weeks\n\
+        | Symbol | Placed | Weeks standing | Entry | Stop | Shares |\n\
+        |---|---|---|---|---|---|\n\
+        | RESTCO | 2020-12-18 | 3 | $41.50 | $37.25 | 120 |\n\n\
+        ## Warnings")
+
+let test_no_standing_tickets_no_section _ =
+  assert_that
+    (String.is_substring
+       (Report_renderer.render _empty_snapshot)
+       ~substring:"Standing tickets")
+    (equal_to false)
+
 let suite =
   "report_renderer"
   >::: [
+         "standing_tickets_section_rendered"
+         >:: test_standing_tickets_section_rendered;
+         "no_standing_tickets_no_section"
+         >:: test_no_standing_tickets_no_section;
          "record_skip_section_rendered" >:: test_record_skip_section_rendered;
          "empty_record_skip_section_renders_marker"
          >:: test_empty_record_skip_section_renders_marker;

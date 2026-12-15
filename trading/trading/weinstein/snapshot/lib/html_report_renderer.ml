@@ -20,19 +20,33 @@ let _bullet_list items =
            (List.map items ~f:(fun i -> Printf.sprintf "<li>%s</li>" (_e i))))
 
 (* Issue #3726: the unsized rows the record would skip — no shares, no order. *)
-let _record_skip_table skips =
+let _plain_table ~cls ~columns rows =
   let row tag cells =
     String.concat ~sep:""
       (List.map cells ~f:(fun c -> Printf.sprintf "<%s>%s</%s>" tag (_e c) tag))
     |> Printf.sprintf "<tr>%s</tr>"
   in
+  Printf.sprintf "<table class=\"%s\">%s%s</table>" cls (row "th" columns)
+    (String.concat ~sep:"" (List.map rows ~f:(row "td")))
+
+let _record_skip_table skips =
   match skips with
   | [] -> _empty_marker
   | _ ->
-      Printf.sprintf "<table class=\"skips\">%s%s</table>"
-        (row "th" Record_skip_table.columns)
-        (String.concat ~sep:""
-           (List.map skips ~f:(fun s -> row "td" (Record_skip_table.cells s))))
+      _plain_table ~cls:"skips" ~columns:Record_skip_table.columns
+        (List.map skips ~f:Record_skip_table.cells)
+
+(* Issue #3825: resting orders from earlier lists, as a section only when there
+   is one, so a week without them renders byte-identically to before. *)
+let _standing_table tickets =
+  _plain_table ~cls:"skips" ~columns:Standing_ticket_table.columns
+    (List.map tickets ~f:Standing_ticket_table.cells)
+
+let _standing_sections ~section tickets =
+  match tickets with
+  | [] -> []
+  | _ ->
+      [ section ~title:Standing_ticket_table.title (_standing_table tickets) ]
 
 (* ---- Charts ---- *)
 
@@ -220,18 +234,21 @@ let _sector_list sectors =
    so; it is no longer split into a separate do-not-chase watch section. *)
 let _body (t : Weekly_snapshot.t) ~title ~long_limit ~short_limit ~bars_for =
   String.concat ~sep:"\n"
-    [
-      Report_masthead.header t ~title;
-      Report_masthead.counts_strip t;
-      _section ~title:"Strong sectors" (_sector_list t.sectors_strong);
-      _candidate_section ~beyond_cap:t.long_eligible_beyond_cap ~arm:"long"
-        ~label:"Long candidates" ~bars_for t.long_candidates ~limit:long_limit;
-      _candidate_section ~beyond_cap:t.short_eligible_beyond_cap ~arm:"short"
-        ~label:"Short candidates" ~bars_for t.short_candidates
-        ~limit:short_limit;
-      _section ~title:Record_skip_table.title
-        (_record_skip_table t.record_would_skip);
-      _section ~title:"Held positions" (_held_list ~bars_for t.held_positions);
+  @@ [
+       Report_masthead.header t ~title;
+       Report_masthead.counts_strip t;
+       _section ~title:"Strong sectors" (_sector_list t.sectors_strong);
+       _candidate_section ~beyond_cap:t.long_eligible_beyond_cap ~arm:"long"
+         ~label:"Long candidates" ~bars_for t.long_candidates ~limit:long_limit;
+       _candidate_section ~beyond_cap:t.short_eligible_beyond_cap ~arm:"short"
+         ~label:"Short candidates" ~bars_for t.short_candidates
+         ~limit:short_limit;
+       _section ~title:Record_skip_table.title
+         (_record_skip_table t.record_would_skip);
+       _section ~title:"Held positions" (_held_list ~bars_for t.held_positions);
+     ]
+  @ _standing_sections ~section:_section t.standing_tickets
+  @ [
       _section ~title:"Warnings" (_bullet_list t.warnings);
       Report_masthead.closing_notes;
     ]

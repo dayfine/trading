@@ -24,13 +24,8 @@ let _survives_phase1 (stage_result : Stage.result) : bool =
     {!Screener._short_candidate}). Tickers absent from [sector_map] default to
     PASS, matching {!Screener._resolve_sector}'s [Neutral] fallback. *)
 let _survives_sector_filter ~sector_map (ticker, _view, stage_result) =
-  match Hashtbl.find sector_map ticker with
-  | None -> true
-  | Some (sector_ctx : Screener.sector_context) -> (
-      match (stage_result.Stage.stage, sector_ctx.rating) with
-      | Weinstein_types.Stage2 _, Screener.Weak -> false
-      | Weinstein_types.Stage4 _, Screener.Strong -> false
-      | _ -> true)
+  Entry_ticket_requalify.survives_sector_filter ~sector_map ~symbol:ticker
+    stage_result
 
 (** Stage 4-5 PR-A Phase 1: classify the ticker via the cheap stage callback
     bundle (cache-aware via PR-D) and return
@@ -231,33 +226,11 @@ let survivors_for_screening ?active_through_for ?fold_start_date ?sector_map
     scoring pass: it is the same over-broad-on-purpose filter [_survives_phase1]
     documents, so a ticket is cancelled only on an unambiguous structural loss,
     never on a marginal score move. *)
-let _stage_admits_side ~(side : Trading_base.Types.position_side)
-    (stage_result : Stage.result) =
-  match (side, stage_result.stage) with
-  | Trading_base.Types.Long, Weinstein_types.Stage2 _ -> true
-  | Trading_base.Types.Short, Weinstein_types.Stage4 _ -> true
-  | _ -> false
-
-let _macro_admits_side ~config ~(macro_result : Macro.result)
-    ~(side : Trading_base.Types.position_side) =
-  match side with
-  (* {!Long_entry_macro_gate} is the same gate the cascade applies to a fresh
-     candidate, so an armed [deteriorating_blocks_longs] or
-     [index_stage_veto_blocks_longs] cancels the resting ticket too. *)
-  | Trading_base.Types.Long ->
-      Long_entry_macro_gate.admits ~config ~macro_result
-  | Trading_base.Types.Short ->
-      Screener.shorts_admitted_by_macro
-        ~neutral_blocks_shorts:config.neutral_blocks_shorts macro_result.trend
-
 let _still_qualifies ~config ~macro_result ~sector_map ~stage_by_ticker ~symbol
     ~side =
-  match Hashtbl.find stage_by_ticker symbol with
-  | None -> false
-  | Some (stage_result : Stage.result) ->
-      _stage_admits_side ~side stage_result
-      && _macro_admits_side ~config ~macro_result ~side
-      && _survives_sector_filter ~sector_map (symbol, (), stage_result)
+  Entry_ticket_requalify.still_qualifies ~config ~macro_result ~sector_map
+    ~stage:(Hashtbl.find stage_by_ticker symbol)
+    ~side ~symbol
 
 (** F2: cancel the resting tickets this week's re-screen (or the clock) retires,
     releasing each one's frozen [E] ahead of {!Entry_freeze.apply}; the symbol

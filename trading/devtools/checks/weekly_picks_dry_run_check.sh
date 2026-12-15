@@ -194,6 +194,14 @@ expect_eq "price-free: a summary without a priced row passes" 0 "$rc"
 rc=0; price_free "$PF/priced.md" > "$PF/out" 2>&1 || rc=$?
 expect_eq "price-free: a table row with a two-decimal number is refused" "1 yes" \
   "$rc $(grep -q 'two decimals' "$PF/out" && echo yes || echo no)"
+printf '%s\n' '# Weekly picks' '' '| Symbol | Placed | Weeks standing |' '|---|---|---|' \
+  '| KPLT | 2026-10-30 | 3 |' > "$PF/standing.md"
+printf '%s\n' '# Weekly picks' '' '| Symbol | Placed | Entry |' '|---|---|---|' \
+  '| KPLT | 2026-10-30 | 123.45 |' > "$PF/standing-priced.md"
+rc=0; price_free "$PF/standing.md" > /dev/null 2>&1 || rc=$?
+expect_eq "price-free: a standing-ticket row (symbol, date, weeks) passes" 0 "$rc"
+rc=0; price_free "$PF/standing-priced.md" > /dev/null 2>&1 || rc=$?
+expect_eq "price-free: a symbol-first row with a price is refused (#3825)" 1 "$rc"
 
 # check_container_args (#3698): run-in-env.sh re-splits container arguments on whitespace, so
 # crun / crun_log / crun_out refuse one, in the dry run too.

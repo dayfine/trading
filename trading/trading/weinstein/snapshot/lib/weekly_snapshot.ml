@@ -5,6 +5,16 @@ let current_schema_version = 1
 type macro_context = { regime : string; score : float }
 [@@deriving sexp, eq, show]
 
+type standing_ticket = {
+  symbol : string;
+  placed : Date.t;
+  weeks_standing : int;
+  entry : float;
+  stop : float;
+  shares : int;
+}
+[@@deriving sexp, eq, show]
+
 type candidate = {
   symbol : string;
   score : float;
@@ -79,6 +89,7 @@ type t = {
   short_eligible_beyond_cap : int; [@sexp.default 0]
   record_would_skip : screened_skip list; [@sexp.default []]
   held_positions : held_position list;
+  standing_tickets : standing_ticket list; [@sexp.default []]
   warnings : string list; [@sexp.default []]
 }
 [@@deriving sexp, eq, show]

@@ -158,6 +158,7 @@ let _empty_snapshot : Weekly_snapshot.t =
     long_eligible_beyond_cap = 0;
     short_eligible_beyond_cap = 0;
     record_would_skip = [];
+    standing_tickets = [];
     held_positions = [];
     warnings = [];
   }
@@ -1085,9 +1086,47 @@ let test_record_skip_rows_rendered _ =
         distance</th><th>Reason</th></tr><tr><td>NVDA</td><td>long</td><td>$50.00</td><td>$40.00</td><td>20.0%</td><td>stop \
         &gt; 15% from entry</td></tr></table>")
 
+(* Issue #3825: the standing-ticket table renders after the held positions,
+   only when the snapshot carries one. *)
+let test_standing_tickets_rendered _ =
+  let html =
+    Html_report_renderer.render
+      {
+        _empty_snapshot with
+        standing_tickets =
+          [
+            {
+              symbol = "RESTCO";
+              placed = _date "2020-12-18";
+              weeks_standing = 3;
+              entry = 41.5;
+              stop = 37.25;
+              shares = 120;
+            };
+          ];
+      }
+  in
+  assert_that html
+    (all_of
+       [
+         _has_substring "<h2>Standing tickets from earlier weeks</h2>";
+         _has_substring
+           "<tr><td>RESTCO</td><td>2020-12-18</td><td>3</td><td>$41.50</td><td>$37.25</td><td>120</td></tr>";
+       ])
+
+let test_no_standing_tickets_no_section _ =
+  assert_that
+    (String.is_substring
+       (Html_report_renderer.render _empty_snapshot)
+       ~substring:"Standing tickets")
+    (equal_to false)
+
 let suite =
   "html_report_renderer"
   >::: [
+         "standing_tickets_rendered" >:: test_standing_tickets_rendered;
+         "no_standing_tickets_no_section"
+         >:: test_no_standing_tickets_no_section;
          "record_skip_rows_rendered" >:: test_record_skip_rows_rendered;
          "eligible_beyond_cap_note_rendered"
          >:: test_eligible_beyond_cap_note_rendered;

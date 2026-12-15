@@ -26,32 +26,15 @@ let _macro_result ~(inputs : inputs) : Macro.result =
   Snapshot_macro.analyze ~config:inputs.config ~bar_reader:inputs.bar_reader
     ~as_of:inputs.as_of inputs.breadth
 
-(* Analyse one sector ETF and write its context onto every ticker in that
-   sector. ETFs with no bars are skipped; their tickers fall through to the
-   screener's Neutral default. *)
-let _set_sector_ctx_for_etf ~(inputs : inputs) ~index_bars ~by_sector
-    ~sector_map (etf, sector_name) =
-  let sector_bars = _weekly_bars ~inputs etf in
-  if not (List.is_empty sector_bars) then begin
-    let result =
-      Sector.analyze ~config:Sector.default_config ~sector_name ~sector_bars
-        ~benchmark_bars:index_bars ~constituent_analyses:[] ~prior_stage:None
-    in
-    let ctx = Sector.sector_context_of result in
-    List.iter (Hashtbl.find_multi by_sector sector_name) ~f:(fun ticker ->
-        Hashtbl.set sector_map ~key:ticker ~data:ctx)
-  end
+(* Sector context per ETF expanded to its tickers, and the strong / weak sector
+   names: see [Sector_ratings]. *)
+let _build_sector_map ~(inputs : inputs) ~index_bars =
+  Sector_ratings.sector_map ~config:inputs.config ~bar_reader:inputs.bar_reader
+    ~as_of:inputs.as_of ~ticker_sectors:inputs.ticker_sectors ~index_bars
 
-(* Sector context per ETF, expanded to every ticker in that sector. *)
-let _build_sector_map ~(inputs : inputs) ~index_bars :
-    (string, Screener.sector_context) Hashtbl.t =
-  let sector_map = Hashtbl.create (module String) in
-  let by_sector = String.Table.create () in
-  List.iter inputs.ticker_sectors ~f:(fun (ticker, sector) ->
-      Hashtbl.add_multi by_sector ~key:sector ~data:ticker);
-  List.iter inputs.config.sector_etfs
-    ~f:(_set_sector_ctx_for_etf ~inputs ~index_bars ~by_sector ~sector_map);
-  sector_map
+let _sectors_by_rating ~(inputs : inputs) ~index_bars wanted =
+  Sector_ratings.names_rated ~config:inputs.config ~bar_reader:inputs.bar_reader
+    ~as_of:inputs.as_of ~index_bars wanted
 
 (* Reconstruct the chained prior-week stage the way the backtest does: roll the
    stage classifier over the weekly prefix threading [prior_stage], and return
@@ -162,33 +145,6 @@ let _live_tickers ~(inputs : inputs) tickers =
     ~min_overlap_days:inputs.config.rename_detect_min_overlap_days
     ~match_fraction:inputs.config.rename_detect_match_fraction tickers
 
-(* Rating of one sector ETF, or [None] when it has no bars. *)
-let _etf_rating ~(inputs : inputs) ~index_bars (etf, sector_name) =
-  let bars = _weekly_bars ~inputs etf in
-  if List.is_empty bars then None
-  else
-    let result =
-      Sector.analyze ~config:Sector.default_config ~sector_name
-        ~sector_bars:bars ~benchmark_bars:index_bars ~constituent_analyses:[]
-        ~prior_stage:None
-    in
-    Some result.rating
-
-(* [sector_name] if its ETF analyses to the [wanted] rating, else [None]. ETFs
-   with no bars are skipped. *)
-let _sector_name_if_rated ~(inputs : inputs) ~index_bars ~wanted
-    ((_etf, sector_name) as etf_sector) =
-  match _etf_rating ~inputs ~index_bars etf_sector with
-  | Some rating when Screener.equal_sector_rating rating wanted ->
-      Some sector_name
-  | Some _ | None -> None
-
-(* Strong / weak sector labels from the ETF-level ratings (deduplicated). *)
-let _sectors_by_rating ~(inputs : inputs) ~index_bars wanted =
-  List.filter_map inputs.config.sector_etfs
-    ~f:(_sector_name_if_rated ~inputs ~index_bars ~wanted)
-  |> List.dedup_and_sort ~compare:String.compare
-
 (* Size a long candidate against the live portfolio, mirroring the backtest's
    fixed-risk sizing. Shorts are left unsized (short entries are default-off in
    the live strategy); they keep the schema defaults. *)
@@ -245,31 +201,58 @@ let _build_candidates ~(inputs : inputs) ~macro ~(result : Screener.result)
   in
   (longs, shorts, long_skips @ short_skips, warnings)
 
-let generate (inputs : inputs) : Weekly_snapshot.t =
+(* Everything one review date's screen reads that does not depend on which
+   symbols are held: the macro, the sector map, the per-stock analyses, the live
+   book, and the data-hygiene warnings. *)
+type _week = {
+  index_bars : Types.Daily_price.t list;
+  macro : Macro.result;
+  sector_map : (string, Screener.sector_context) Hashtbl.t;
+  stocks : Stock_analysis.t list;
+  held_positions : Weekly_snapshot.held_position list;
+  held_tickers : string list;
+  hygiene_warnings : string list;
+}
+
+let _analyze_week (inputs : inputs) : _week =
   let index_bars = _weekly_bars ~inputs inputs.config.indices.primary in
-  let macro = _macro_result ~inputs in
-  let sector_map = _build_sector_map ~inputs ~index_bars in
   let live_tickers, rename_warnings =
     _live_tickers ~inputs (List.map inputs.ticker_sectors ~f:fst)
   in
   let eligible_tickers, sparse_warnings =
     _eligible_tickers ~inputs live_tickers
   in
-  let stocks = _analyze_universe ~inputs ~index_bars ~eligible_tickers in
   let held_positions, held_tickers =
     Held_position_row.enrich_all inputs.bar_reader ~config:inputs.config
       ~as_of:inputs.as_of inputs.live_portfolio.positions
   in
+  {
+    index_bars;
+    macro = _macro_result ~inputs;
+    sector_map = _build_sector_map ~inputs ~index_bars;
+    stocks = _analyze_universe ~inputs ~index_bars ~eligible_tickers;
+    held_positions;
+    held_tickers;
+    hygiene_warnings = rename_warnings @ sparse_warnings;
+  }
+
+(* The snapshot of one review date, screening with [extra_held] (the symbols
+   resting entry tickets, issue #3825) excluded on top of the live book, as the
+   strategy excludes every held symbol from its cascade. *)
+let _snapshot_of_week ~(inputs : inputs) ~extra_held (w : _week) :
+    Weekly_snapshot.t =
   let result =
     Screener.screen ~config:inputs.config.screening_config
-      ~macro_trend:macro.trend ~sector_map ~stocks ~held_tickers
+      ~macro_trend:w.macro.trend ~sector_map:w.sector_map ~stocks:w.stocks
+      ~held_tickers:(w.held_tickers @ extra_held)
   in
   let sizing_cash = inputs.live_portfolio.cash in
   let portfolio_value =
-    sizing_cash +. Held_position_row.long_market_value held_positions
+    sizing_cash +. Held_position_row.long_market_value w.held_positions
   in
   let long_candidates, short_candidates, record_would_skip, spike_warnings =
-    _build_candidates ~inputs ~macro ~result ~portfolio_value ~sizing_cash
+    _build_candidates ~inputs ~macro:w.macro ~result ~portfolio_value
+      ~sizing_cash
   in
   (* Names that cleared every screener gate but were cut by the top-N cap
      (#2122 slice d): [grade_admitted - top_n_admitted] per side, floored at 0. *)
@@ -278,9 +261,11 @@ let generate (inputs : inputs) : Weekly_snapshot.t =
     schema_version = Weekly_snapshot.current_schema_version;
     system_version = inputs.system_version;
     date = inputs.as_of;
-    macro = Snapshot_display.macro_context macro;
-    sectors_strong = _sectors_by_rating ~inputs ~index_bars Screener.Strong;
-    sectors_weak = _sectors_by_rating ~inputs ~index_bars Screener.Weak;
+    macro = Snapshot_display.macro_context w.macro;
+    sectors_strong =
+      _sectors_by_rating ~inputs ~index_bars:w.index_bars Screener.Strong;
+    sectors_weak =
+      _sectors_by_rating ~inputs ~index_bars:w.index_bars Screener.Weak;
     long_candidates;
     short_candidates;
     long_eligible_beyond_cap =
@@ -288,6 +273,22 @@ let generate (inputs : inputs) : Weekly_snapshot.t =
     short_eligible_beyond_cap =
       Int.max 0 (diag.short_grade_admitted - diag.short_top_n_admitted);
     record_would_skip;
-    held_positions;
-    warnings = rename_warnings @ sparse_warnings @ spike_warnings;
+    held_positions = w.held_positions;
+    standing_tickets = [];
+    warnings = w.hygiene_warnings @ spike_warnings;
   }
+
+(* One review date as the standing-ticket replay reads it (issue #3825). *)
+let _week_at (inputs : inputs) date : Standing_ticket_replay.week =
+  let inputs = { inputs with as_of = date } in
+  let w = _analyze_week inputs in
+  {
+    macro = w.macro;
+    sector_map = w.sector_map;
+    stocks = w.stocks;
+    snapshot = (fun ~extra_held -> _snapshot_of_week ~inputs ~extra_held w);
+  }
+
+let generate (inputs : inputs) : Weekly_snapshot.t =
+  Standing_ticket_replay.generate ~config:inputs.config
+    ~bar_reader:inputs.bar_reader ~as_of:inputs.as_of ~week_at:(_week_at inputs)

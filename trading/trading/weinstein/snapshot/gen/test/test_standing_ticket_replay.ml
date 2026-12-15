@@ -1,0 +1,226 @@
+(** Tests for {!Weinstein_snapshot_gen.Standing_ticket_replay} (issue #3825):
+    the earlier-Friday replay visits the review dates oldest first, skips a
+    Friday the primary index did not trade, holds every ticket symbol out of the
+    later screens (the as-of list included), and lists the ticket still resting
+    on the as-of date.
+
+    [week_at] is a stub: it records each date and [extra_held] it is asked for,
+    and lists [XYZ] (E = 110, flat bars at 100, so it never fills) only on
+    2024-01-05 and only when [XYZ] is not held out. *)
+
+open Core
+open OUnit2
+open Matchers
+open Weinstein_snapshot
+module Bar_reader = Weinstein_strategy.Bar_reader
+module Replay = Weinstein_snapshot_gen.Standing_ticket_replay
+
+let _symbol = "XYZ"
+let _index = "IDX"
+let _placed = Date.of_string "2024-01-05"
+let _holiday = Date.of_string "2024-01-12"
+let _as_of = Date.of_string "2024-01-26"
+
+let _bar date : Types.Daily_price.t =
+  {
+    date;
+    open_price = 100.0;
+    high_price = 101.0;
+    low_price = 99.0;
+    close_price = 100.0;
+    volume = 1_000_000;
+    adjusted_close = 100.0;
+    active_through = None;
+  }
+
+let _weekdays =
+  List.init
+    (Date.diff _as_of (Date.of_string "2024-01-02") + 1)
+    ~f:(Date.add_days (Date.of_string "2024-01-02"))
+  |> List.filter ~f:Date.is_weekday
+
+(* The index has no bar on [_holiday]: that Friday is not a review day. *)
+let _reader =
+  Bar_reader.of_in_memory_bars
+    [
+      (_symbol, List.map _weekdays ~f:_bar);
+      ( _index,
+        List.filter _weekdays ~f:(fun d -> not (Date.equal d _holiday))
+        |> List.map ~f:_bar );
+    ]
+
+(* Rests three weeks back: the earlier Fridays are 01-05, 01-12, 01-19. *)
+let _config =
+  let base =
+    Weinstein_snapshot_gen.Generator_config.base
+      ~ticker_sectors:[ (_symbol, "Information Technology") ]
+      ~index_symbol:_index
+  in
+  {
+    base with
+    enable_sim_entry_stoplimit = true;
+    entry_extension_max_pct = 2.0;
+    sim_entry_trigger_at_suggested = true;
+    sim_entry_stoplimit_fresh_bar_only = true;
+    entry_order_max_rest_weeks = 3;
+    enable_entry_ticket_rescreen = false;
+    cancel_resting_entry_on_split = false;
+  }
+
+let _stage : Stage.result =
+  {
+    stage = Weinstein_types.Stage2 { weeks_advancing = 3; late = false };
+    ma_value = 90.0;
+    ma_direction = Weinstein_types.Rising;
+    ma_slope_pct = 0.01;
+    transition = None;
+    above_ma_count = 3;
+  }
+
+let _macro : Macro.result =
+  {
+    index_stage = _stage;
+    indicators = [];
+    trend = Weinstein_types.Bullish;
+    breadth_state = Weinstein_types.Bullish_breadth;
+    confidence = 0.8;
+    regime_changed = false;
+    rationale = [ "fixture" ];
+  }
+
+let _candidate : Weekly_snapshot.candidate =
+  {
+    symbol = _symbol;
+    score = 80.0;
+    grade = "A";
+    entry = 110.0;
+    stop = 95.0;
+    sector = "Information Technology";
+    rationale = "test";
+    rs_vs_spy = None;
+    resistance_grade = None;
+    sized_shares = 50;
+    sized_position_value = 0.0;
+    sized_position_pct = 0.0;
+    sized_risk_amount = 0.0;
+    sizing_note = None;
+    stop_is_structural = true;
+    data_suspect = false;
+    reconciliation = Entry_reconciliation.Not_reconciled;
+    score_components = [];
+  }
+
+let _snapshot ~date ~long_candidates : Weekly_snapshot.t =
+  {
+    schema_version = Weekly_snapshot.current_schema_version;
+    system_version = "test";
+    date;
+    macro = { regime = "Bullish"; score = 0.8 };
+    sectors_strong = [];
+    sectors_weak = [];
+    long_candidates;
+    short_candidates = [];
+    long_eligible_beyond_cap = 0;
+    short_eligible_beyond_cap = 0;
+    record_would_skip = [];
+    held_positions = [];
+    standing_tickets = [];
+    warnings = [];
+  }
+
+(* A [week_at] stub that appends every (date, extra_held) it is asked for to
+   [calls]. *)
+let _stub calls date : Replay.week =
+  let snapshot ~extra_held =
+    calls := !calls @ [ (date, extra_held) ];
+    let lists_xyz =
+      Date.equal date _placed
+      && not (List.mem extra_held _symbol ~equal:String.equal)
+    in
+    _snapshot ~date ~long_candidates:(if lists_xyz then [ _candidate ] else [])
+  in
+  {
+    macro = _macro;
+    sector_map = Hashtbl.create (module String);
+    stocks = [];
+    snapshot;
+  }
+
+let _generate config =
+  let calls = ref [] in
+  let snapshot =
+    Replay.generate ~config ~bar_reader:_reader ~as_of:_as_of
+      ~week_at:(_stub calls)
+  in
+  (snapshot, !calls)
+
+let _call date held = (Date.of_string date, held)
+
+(* Oldest first, the holiday Friday skipped, [XYZ] held out of every screen
+   after its placement (the as-of one too), and listed as standing. *)
+let test_replay_order_held_and_listed _ =
+  let snapshot, calls = _generate _config in
+  assert_that calls
+    (equal_to
+       [
+         _call "2024-01-05" [];
+         _call "2024-01-19" [ _symbol ];
+         _call "2024-01-26" [ _symbol ];
+       ]);
+  assert_that snapshot
+    (all_of
+       [
+         field (fun (s : Weekly_snapshot.t) -> s.long_candidates) is_empty;
+         field
+           (fun (s : Weekly_snapshot.t) -> s.standing_tickets)
+           (equal_to
+              ([
+                 {
+                   symbol = _symbol;
+                   placed = _placed;
+                   weeks_standing = 3;
+                   entry = 110.0;
+                   stop = 95.0;
+                   shares = 50;
+                 };
+               ]
+                : Weekly_snapshot.standing_ticket list));
+       ])
+
+(* Entries that do not rest: only the as-of screen, nothing held, no rows. *)
+let test_not_armed_replays_nothing _ =
+  let snapshot, calls =
+    _generate { _config with enable_sim_entry_stoplimit = false }
+  in
+  assert_that calls (equal_to [ _call "2024-01-26" [] ]);
+  assert_that snapshot.standing_tickets is_empty
+
+(* An unbounded clock: the as-of screen only, plus the warning line. *)
+let test_unbounded_clock_warns _ =
+  let snapshot, calls =
+    _generate { _config with entry_order_max_rest_weeks = 0 }
+  in
+  assert_that calls (equal_to [ _call "2024-01-26" [] ]);
+  assert_that snapshot
+    (all_of
+       [
+         field (fun (s : Weekly_snapshot.t) -> s.standing_tickets) is_empty;
+         field
+           (fun (s : Weekly_snapshot.t) -> s.warnings)
+           (elements_are
+              [
+                equal_to
+                  "standing tickets not computed: entry_order_max_rest_weeks \
+                   <= 0 leaves the resting-ticket clock unbounded";
+              ]);
+       ])
+
+let suite =
+  "standing_ticket_replay"
+  >::: [
+         "replay_order_held_and_listed" >:: test_replay_order_held_and_listed;
+         "not_armed_replays_nothing" >:: test_not_armed_replays_nothing;
+         "unbounded_clock_warns" >:: test_unbounded_clock_warns;
+       ]
+
+let () = run_test_tt_main suite

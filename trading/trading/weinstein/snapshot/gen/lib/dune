@@ -9,6 +9,8 @@
   weinstein_trading.snapshot
   weinstein_trading.strategy
   weinstein_trading.portfolio_risk
+  trading.engine
+  trading.strategy
   weinstein_trading.stops
   weinstein.snapshot_pipeline
   weinstein.snapshot_runtime
