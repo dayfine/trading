@@ -36,4 +36,16 @@ val generate :
       day's fills, the ticket review (the strategy's macro suspension and F2
       re-screen over that week's reads), the screen with every ticket symbol
       held, then placement of its actionable longs. [as_of] runs the same review
-      and screen, and the tickets still resting fill [standing_tickets]. *)
+      and screen, and the tickets still resting fill [standing_tickets].
+
+    Where the replay differs from the simulator (known, accepted):
+    - Cold start: the ledger starts empty [entry_order_max_rest_weeks] weeks
+      back, so a ticket placed before that window is not there to hold its
+      symbol out of the earlier screens; the simulator carries it from the run
+      start.
+    - Fixed book: every earlier Friday is screened and sized against today's
+      live holdings and cash (whatever [week_at] closes over), not the book the
+      account had that week; sized shares and held-out symbols follow today.
+    - Holiday Fridays: a Friday the primary index did not trade is skipped (the
+      strategy's default); [screen_holiday_friday_weeks], which moves that
+      review to the prior trading day, is not consulted. *)

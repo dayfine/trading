@@ -66,7 +66,10 @@ type standing_ticket = {
       *)
   entry : float;  (** The ticket's trigger [E], as placed. *)
   stop : float;  (** The initial stop the ticket was placed with. *)
-  shares : int;  (** The share count the ticket was sized at when placed. *)
+  shares : int;
+      (** The placing Friday's sized share count, as the replay recomputes it:
+          sized against the generator's live portfolio (today's cash and
+          holdings), not the cash the account had on the placing Friday. *)
 }
 [@@deriving sexp, eq, show]
 (** An entry ticket placed from an earlier Friday's list that the backtest

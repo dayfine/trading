@@ -21,7 +21,8 @@
   test_record_skip_gate
   test_snapshot_macro
   test_generator_config
-  test_standing_tickets)
+  test_standing_tickets
+  test_standing_ticket_replay)
  (libraries
   core
   core_unix

@@ -261,7 +261,7 @@ let test_macro_suspension_withdraws_then_reissues _ =
        ])
 
 (* A suspended ticket the close now trades above is dropped, not re-issued
-   (#3126); a suspended ticket cannot fill meanwhile. *)
+   (#3126). *)
 let test_suspended_ticket_above_market_is_dropped _ =
   let override d =
     if Date.( >= ) d (Date.of_string "2024-01-22") then
@@ -278,6 +278,106 @@ let test_suspended_ticket_above_market_is_dropped _ =
       ]
   in
   assert_that (ST.held_symbols ledger) is_empty
+
+(* While suspended a ticket is not checked for fills: a bar inside the band
+   (high at E, low under the cap) during the suspension leaves it held, and the
+   admitting review re-issues it at its placement date. *)
+let test_suspended_ticket_does_not_fill _ =
+  let band_day = Date.of_string "2024-01-22" in
+  let override d =
+    if Date.equal d band_day then
+      Some (_bar ~date:d ~high:111.0 ~low:105.0 ~close:106.0 ())
+    else None
+  in
+  let ledger =
+    _run
+      ~bars:(_flat_bars ~override ~until:_until ())
+      [
+        _review "2024-01-12";
+        _review ~suspends:true "2024-01-19";
+        _review "2024-01-26";
+      ]
+  in
+  assert_that
+    (ST.rows ~as_of:_until ledger)
+    (elements_are
+       [
+         field
+           (fun (r : Weekly_snapshot.standing_ticket) ->
+             (r.symbol, r.placed, r.weeks_standing))
+           (equal_to (_symbol, _placed, 3));
+       ])
+
+(* [screen_held]: a ticket the review cancels this week is still held for this
+   week's screen; a suspended ticket the review drops above the market is not.
+   [OLD] (placed in 2023, past a 2-week clock) is cancelled; [STASH] (suspended,
+   trigger 90 under its close of 100) is dropped. *)
+let test_screen_held_keeps_cancelled_drops_above_market _ =
+  let bar_reader =
+    Bar_reader.of_in_memory_bars
+      [
+        ("OLD", _flat_bars ~until:_until ());
+        ("STASH", _flat_bars ~until:_until ());
+      ]
+  in
+  let ticket symbol ~placed ~entry ~suspended : ST.ticket =
+    {
+      symbol;
+      placed = Date.of_string placed;
+      entry;
+      limit = entry *. 1.02;
+      stop = 80.0;
+      shares = 10;
+      next_check = _until;
+      suspended;
+    }
+  in
+  let before =
+    [
+      ticket "OLD" ~placed:"2023-12-01" ~entry:110.0 ~suspended:false;
+      ticket "STASH" ~placed:"2024-01-12" ~entry:90.0 ~suspended:true;
+    ]
+  in
+  let after =
+    ST.review
+      ~config:{ _config with entry_order_max_rest_weeks = 2 }
+      ~bar_reader (_review "2024-01-26") before
+  in
+  assert_that (ST.screen_held ~before ~after) (equal_to [ "OLD" ])
+
+(* With [sim_entry_trigger_at_suggested] off the ticket rests at the placement
+   close (the strategy's G14 default), not at the candidate's entry. *)
+let test_trigger_falls_back_to_placement_close _ =
+  let ledger =
+    _run
+      ~config:{ _config with sim_entry_trigger_at_suggested = false }
+      ~bars:(_flat_bars ~until:_until ())
+      []
+  in
+  assert_that
+    (ST.rows ~as_of:_placed ledger)
+    (elements_are
+       [
+         field
+           (fun (r : Weekly_snapshot.standing_ticket) -> r.entry)
+           (float_equal 100.0);
+       ])
+
+(* With [sim_entry_stoplimit_fresh_bar_only] off the simulator's Saturday step
+   checks the placement Friday's own bar, so a cross on it fills. *)
+let test_cross_on_placement_bar_fills_without_fresh_bar_only _ =
+  let override d =
+    if Date.equal d _placed then
+      Some (_bar ~date:d ~high:111.0 ~low:99.0 ~close:100.0 ())
+    else None
+  in
+  let ledger =
+    _run
+      ~config:{ _config with sim_entry_stoplimit_fresh_bar_only = false }
+      ~bars:(_flat_bars ~override ~until:_until ())
+      _three_weeks
+  in
+  assert_that (_symbols_at ~as_of:"2024-01-26" ledger) is_empty
 
 let test_only_actionable_longs_are_placed _ =
   let bar_reader = _reader (_flat_bars ~until:_until ()) in
@@ -364,6 +464,14 @@ let suite =
          >:: test_macro_suspension_withdraws_then_reissues;
          "suspended_ticket_above_market_is_dropped"
          >:: test_suspended_ticket_above_market_is_dropped;
+         "suspended_ticket_does_not_fill"
+         >:: test_suspended_ticket_does_not_fill;
+         "screen_held_keeps_cancelled_drops_above_market"
+         >:: test_screen_held_keeps_cancelled_drops_above_market;
+         "trigger_falls_back_to_placement_close"
+         >:: test_trigger_falls_back_to_placement_close;
+         "cross_on_placement_bar_fills_without_fresh_bar_only"
+         >:: test_cross_on_placement_bar_fills_without_fresh_bar_only;
          "only_actionable_longs_are_placed"
          >:: test_only_actionable_longs_are_placed;
          "extended_ticket_that_pulls_back_is_listed"
