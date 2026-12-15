@@ -56,6 +56,24 @@ type macro_context = {
 [@@deriving sexp, eq, show]
 (** Macro regime context — the gate that drove this Friday's cascade. *)
 
+type standing_ticket = {
+  symbol : string;  (** Ticker of the resting ticket. *)
+  placed : Date.t;
+      (** The earlier Friday whose list placed the ticket (its review date). *)
+  weeks_standing : int;
+      (** Whole weeks the ticket has rested as of the snapshot date:
+          [Date.diff date placed / 7], the age the strategy's TTL clock reads.
+      *)
+  entry : float;  (** The ticket's trigger [E], as placed. *)
+  stop : float;  (** The initial stop the ticket was placed with. *)
+  shares : int;  (** The share count the ticket was sized at when placed. *)
+}
+[@@deriving sexp, eq, show]
+(** An entry ticket placed from an earlier Friday's list that the backtest
+    simulator would still hold as a resting order on the snapshot date (issue
+    #3825): unfilled since placement and not cancelled by the strategy's ticket
+    rules. Computed by {!Weinstein_snapshot_gen.Standing_tickets}. *)
+
 type candidate = {
   symbol : string;  (** Ticker symbol (e.g. ["AAPL"]). *)
   score : float;
@@ -302,6 +320,11 @@ type t = {
           without it parse as [[]]. *)
   held_positions : held_position list;
       (** Positions held into this Friday. May be empty. *)
+  standing_tickets : standing_ticket list; [@sexp.default []]
+      (** Entry tickets from earlier Fridays the simulator would still hold
+          resting on this date (see {!standing_ticket}), oldest placement first.
+          Additive field: old snapshots without it parse as [[]], and an as-of
+          date with no earlier ticket writes [()] and renders nothing. *)
   warnings : string list; [@sexp.default []]
       (** Human-readable data-quality warnings for this run: one line per ticker
           dropped from candidate consideration (the sparse-tail eligibility

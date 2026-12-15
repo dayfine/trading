@@ -17,6 +17,10 @@
       [Weekly_snapshot.t.record_would_skip], no shares and no order (issue
       #3726), or ["(none)"]
     - [## Held positions]: Markdown table
+    - [## Standing tickets from earlier weeks]: one row per
+      [Weekly_snapshot.t.standing_tickets] entry (issue #3825; cells from
+      {!Standing_ticket_table.cells}). The one section emitted {b only} when
+      non-empty, so a week without standing tickets renders as before.
     - [## Warnings]: bulleted list of data-quality warnings (or ["(none)"])
 
     All section headers are always rendered, even when the underlying data list

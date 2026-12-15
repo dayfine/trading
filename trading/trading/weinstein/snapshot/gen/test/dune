@@ -20,7 +20,8 @@
   test_entry_stop_overlay
   test_record_skip_gate
   test_snapshot_macro
-  test_generator_config)
+  test_generator_config
+  test_standing_tickets)
  (libraries
   core
   core_unix

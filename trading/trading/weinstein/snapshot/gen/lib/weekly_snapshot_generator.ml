@@ -245,31 +245,58 @@ let _build_candidates ~(inputs : inputs) ~macro ~(result : Screener.result)
   in
   (longs, shorts, long_skips @ short_skips, warnings)
 
-let generate (inputs : inputs) : Weekly_snapshot.t =
+(* Everything one review date's screen reads that does not depend on which
+   symbols are held: the macro, the sector map, the per-stock analyses, the live
+   book, and the data-hygiene warnings. *)
+type _week = {
+  index_bars : Types.Daily_price.t list;
+  macro : Macro.result;
+  sector_map : (string, Screener.sector_context) Hashtbl.t;
+  stocks : Stock_analysis.t list;
+  held_positions : Weekly_snapshot.held_position list;
+  held_tickers : string list;
+  hygiene_warnings : string list;
+}
+
+let _analyze_week (inputs : inputs) : _week =
   let index_bars = _weekly_bars ~inputs inputs.config.indices.primary in
-  let macro = _macro_result ~inputs in
-  let sector_map = _build_sector_map ~inputs ~index_bars in
   let live_tickers, rename_warnings =
     _live_tickers ~inputs (List.map inputs.ticker_sectors ~f:fst)
   in
   let eligible_tickers, sparse_warnings =
     _eligible_tickers ~inputs live_tickers
   in
-  let stocks = _analyze_universe ~inputs ~index_bars ~eligible_tickers in
   let held_positions, held_tickers =
     Held_position_row.enrich_all inputs.bar_reader ~config:inputs.config
       ~as_of:inputs.as_of inputs.live_portfolio.positions
   in
+  {
+    index_bars;
+    macro = _macro_result ~inputs;
+    sector_map = _build_sector_map ~inputs ~index_bars;
+    stocks = _analyze_universe ~inputs ~index_bars ~eligible_tickers;
+    held_positions;
+    held_tickers;
+    hygiene_warnings = rename_warnings @ sparse_warnings;
+  }
+
+(* The snapshot of one review date, screening with [extra_held] (the symbols
+   resting entry tickets, issue #3825) excluded on top of the live book, as the
+   strategy excludes every held symbol from its cascade. *)
+let _snapshot_of_week ~(inputs : inputs) ~extra_held (w : _week) :
+    Weekly_snapshot.t =
   let result =
     Screener.screen ~config:inputs.config.screening_config
-      ~macro_trend:macro.trend ~sector_map ~stocks ~held_tickers
+      ~macro_trend:w.macro.trend ~sector_map:w.sector_map ~stocks:w.stocks
+      ~held_tickers:(w.held_tickers @ extra_held)
   in
   let sizing_cash = inputs.live_portfolio.cash in
   let portfolio_value =
-    sizing_cash +. Held_position_row.long_market_value held_positions
+    sizing_cash +. Held_position_row.long_market_value w.held_positions
   in
   let long_candidates, short_candidates, record_would_skip, spike_warnings =
-    _build_candidates ~inputs ~macro ~result ~portfolio_value ~sizing_cash
+    _build_candidates ~inputs ~macro:w.macro ~result ~portfolio_value
+      ~sizing_cash
   in
   (* Names that cleared every screener gate but were cut by the top-N cap
      (#2122 slice d): [grade_admitted - top_n_admitted] per side, floored at 0. *)
@@ -278,9 +305,11 @@ let generate (inputs : inputs) : Weekly_snapshot.t =
     schema_version = Weekly_snapshot.current_schema_version;
     system_version = inputs.system_version;
     date = inputs.as_of;
-    macro = Snapshot_display.macro_context macro;
-    sectors_strong = _sectors_by_rating ~inputs ~index_bars Screener.Strong;
-    sectors_weak = _sectors_by_rating ~inputs ~index_bars Screener.Weak;
+    macro = Snapshot_display.macro_context w.macro;
+    sectors_strong =
+      _sectors_by_rating ~inputs ~index_bars:w.index_bars Screener.Strong;
+    sectors_weak =
+      _sectors_by_rating ~inputs ~index_bars:w.index_bars Screener.Weak;
     long_candidates;
     short_candidates;
     long_eligible_beyond_cap =
@@ -288,6 +317,98 @@ let generate (inputs : inputs) : Weekly_snapshot.t =
     short_eligible_beyond_cap =
       Int.max 0 (diag.short_grade_admitted - diag.short_top_n_admitted);
     record_would_skip;
-    held_positions;
-    warnings = rename_warnings @ sparse_warnings @ spike_warnings;
+    held_positions = w.held_positions;
+    standing_tickets = [];
+    warnings = w.hygiene_warnings @ spike_warnings;
   }
+
+(* This review date's resting-ticket review inputs: the macro suspension and the
+   F2 re-screen, both the strategy's own predicates over this week's reads. *)
+let _review_of ~(inputs : inputs) (w : _week) : Standing_tickets.review =
+  (* The ticket predicates take the library config record, of which
+     [Weinstein_strategy.config] is a re-declared twin: cross over by sexp, as
+     [Snapshot_macro] does. *)
+  let config =
+    Weinstein_strategy.Weinstein_strategy_config.config_of_sexp
+      (Weinstein_strategy.sexp_of_config inputs.config)
+  in
+  let stage_of = String.Table.create () in
+  List.iter w.stocks ~f:(fun (a : Stock_analysis.t) ->
+      Hashtbl.set stage_of ~key:a.ticker ~data:a.stage);
+  {
+    date = inputs.as_of;
+    suspends =
+      Weinstein_strategy.Entry_ticket_suspend.suspends ~config
+        ~macro_result:w.macro;
+    still_qualifies =
+      (fun symbol ->
+        Weinstein_strategy.Entry_ticket_requalify.still_qualifies ~config
+          ~macro_result:w.macro ~sector_map:w.sector_map
+          ~stage:(Hashtbl.find stage_of symbol)
+          ~side:Trading_base.Types.Long ~symbol);
+  }
+
+(* One review date, in the strategy's order: the day's fills, the ticket review,
+   then the screen with every ticket symbol held. Returns the reviewed ledger and
+   the date's snapshot (no standing rows yet). *)
+let _review_step ~(inputs : inputs) ledger =
+  let config = inputs.config and bar_reader = inputs.bar_reader in
+  let filled =
+    Standing_tickets.fill_through ~config ~bar_reader ~date:inputs.as_of ledger
+  in
+  let week = _analyze_week inputs in
+  let reviewed =
+    Standing_tickets.review ~config ~bar_reader (_review_of ~inputs week) filled
+  in
+  let extra_held =
+    Standing_tickets.screen_held ~before:filled ~after:reviewed
+  in
+  (reviewed, _snapshot_of_week ~inputs ~extra_held week)
+
+(* The strategy reviews only on a day the primary index trades; an earlier
+   Friday that was an exchange holiday had no review. *)
+let _is_review_day ~(inputs : inputs) date =
+  Bar_reader.daily_bars_for inputs.bar_reader
+    ~symbol:inputs.config.indices.primary ~as_of:date
+  |> List.last
+  |> Option.exists ~f:(fun (b : Types.Daily_price.t) -> Date.equal b.date date)
+
+let _days_per_week = 7
+
+(* The earlier Fridays a ticket still standing on [as_of] can have been placed
+   on: the TTL clock's [entry_order_max_rest_weeks] weeks back, oldest first. *)
+let _earlier_review_dates ~(inputs : inputs) =
+  List.range ~stride:(-1) inputs.config.entry_order_max_rest_weeks 0
+  |> List.map ~f:(fun k -> Date.add_days inputs.as_of (-(k * _days_per_week)))
+  |> List.filter ~f:(_is_review_day ~inputs)
+
+(* The ledger entering [as_of]: every earlier review date replayed on this
+   build and warehouse, each placing its actionable longs. *)
+let _ledger_before ~(inputs : inputs) =
+  List.fold (_earlier_review_dates ~inputs) ~init:[] ~f:(fun ledger date ->
+      let week_inputs = { inputs with as_of = date } in
+      let reviewed, snapshot = _review_step ~inputs:week_inputs ledger in
+      Standing_tickets.place ~config:inputs.config ~bar_reader:inputs.bar_reader
+        ~date snapshot.long_candidates reviewed)
+
+let _unbounded_clock_warning =
+  "standing tickets not computed: entry_order_max_rest_weeks <= 0 leaves the \
+   resting-ticket clock unbounded"
+
+let generate (inputs : inputs) : Weekly_snapshot.t =
+  if not (Standing_tickets.armed inputs.config) then
+    _snapshot_of_week ~inputs ~extra_held:[] (_analyze_week inputs)
+  else if inputs.config.entry_order_max_rest_weeks <= 0 then
+    let snapshot =
+      _snapshot_of_week ~inputs ~extra_held:[] (_analyze_week inputs)
+    in
+    {
+      snapshot with
+      warnings = snapshot.warnings @ [ _unbounded_clock_warning ];
+    }
+  else
+    let reviewed, snapshot = _review_step ~inputs (_ledger_before ~inputs) in
+    {
+      snapshot with
+      standing_tickets = Standing_tickets.rows ~as_of:inputs.as_of reviewed;
+    }

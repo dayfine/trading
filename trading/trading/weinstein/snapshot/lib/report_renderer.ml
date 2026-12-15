@@ -189,6 +189,23 @@ let _record_skip_table skips =
       String.concat ~sep:"\n"
         (_table_header Record_skip_table.columns :: List.map skips ~f:row)
 
+let _section ~title body = Printf.sprintf "## %s\n%s" title body
+
+(* Issue #3825: resting orders from earlier lists. Emitted only when there is
+   one, so a week without them renders byte-identically to before. *)
+let _standing_section tickets =
+  match tickets with
+  | [] -> ""
+  | _ ->
+      let row s =
+        "| " ^ String.concat ~sep:" | " (Standing_ticket_table.cells s) ^ " |"
+      in
+      _section ~title:Standing_ticket_table.title
+        (String.concat ~sep:"\n"
+           (_table_header Standing_ticket_table.columns
+           :: List.map tickets ~f:row))
+      ^ "\n\n"
+
 let _sector_list sectors =
   match sectors with
   | [] -> _empty_marker
@@ -203,8 +220,6 @@ let _warnings_list warnings =
   match warnings with
   | [] -> _empty_marker
   | _ -> String.concat ~sep:"\n" (List.map warnings ~f:(fun w -> "- " ^ w))
-
-let _section ~title body = Printf.sprintf "## %s\n%s" title body
 
 let render ?(long_limit = default_long_display_limit)
     ?(short_limit = default_short_display_limit) (t : Weekly_snapshot.t) :
@@ -242,6 +257,7 @@ let render ?(long_limit = default_long_display_limit)
   Buffer.add_string buf
     (_section ~title:"Held positions" (_held_table t.held_positions));
   Buffer.add_string buf "\n\n";
+  Buffer.add_string buf (_standing_section t.standing_tickets);
   Buffer.add_string buf (_section ~title:"Warnings" (_warnings_list t.warnings));
   Buffer.add_string buf "\n";
   Buffer.contents buf

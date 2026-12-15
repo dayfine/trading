@@ -157,4 +157,19 @@ val generate : inputs -> Weekly_snapshot.t
     Pure with respect to its inputs (the [bar_reader] is read-only). The
     returned snapshot carries {!Weekly_snapshot.current_schema_version} and the
     given [system_version] / [as_of]. Candidate lists are score-descending (the
-    screener's order). *)
+    screener's order).
+
+    {b Standing tickets} (issue #3825). When the config rests its entries
+    ({!Standing_tickets.armed}), the generator first replays the
+    [entry_order_max_rest_weeks] earlier Fridays on the same inputs (each a
+    review day: the primary index traded that day), oldest first: each one fills
+    and cancels the resting tickets under the simulator's rules
+    ({!Standing_tickets}), screens with every ticket symbol held (as the
+    strategy excludes held symbols from its cascade), and places its actionable
+    longs. The [as_of] review then runs the same way, and the tickets still
+    resting fill [standing_tickets]; the [as_of] screen also holds the ticket
+    symbols out, so a name resting an earlier ticket is not listed again at a
+    fresh entry. The replay costs one screen per earlier Friday. With the clock
+    unbounded ([entry_order_max_rest_weeks <= 0]) nothing is replayed and a
+    warning line says so; under the Market fill model nothing rests and the
+    output is as before. *)

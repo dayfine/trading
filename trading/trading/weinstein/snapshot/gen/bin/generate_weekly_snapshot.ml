@@ -55,8 +55,12 @@ let _warmup_days = 730
    daily history to materialise that deeper weekly view — otherwise the live
    weekly review keeps producing CWST-class false-virgin text off ~104 weekly
    bars. 7 calendar days per weekly bar + a small holiday/alignment buffer. *)
+(* Plus the standing-ticket replay (issue #3825): the generator re-screens up
+   to [entry_order_max_rest_weeks] earlier Fridays, each needing the same
+   lookback behind it. *)
 let _warmup_days_for ~(config : Weinstein_strategy.config) =
   Int.max _warmup_days ((config.resistance_lookback_bars * 7) + 30)
+  + (Int.max 0 config.entry_order_max_rest_weeks * 7)
 
 (* Which bar backend to use, parsed from the mutually-exclusive
    [--bars] / [--bars-snapshot-dir] flags. *)

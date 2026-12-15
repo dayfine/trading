@@ -10,9 +10,10 @@
 
     Only {!Weekly_snapshot.t}'s [system_version], [date], [macro],
     [sectors_strong], [sectors_weak], the two candidate lists (symbol, grade,
-    score, sector) and the two [*_eligible_beyond_cap] counts are read. Entry,
-    stop, sizing, rationale, held positions and warnings are never touched, so
-    no price-bearing value can reach the output. *)
+    score, sector) the two [*_eligible_beyond_cap] counts and each standing
+    ticket's symbol, placement date and age are read. Entry, stop, sizing,
+    rationale, held positions and warnings are never touched, so no
+    price-bearing value can reach the output. *)
 
 val default_config_path : string
 (** The overrides file the weekly record is generated with:
@@ -33,6 +34,10 @@ val render : ?config_path:string -> Weekly_snapshot.t -> string
     {!Report_renderer.default_short_display_limit}. A line saying shorts are
     report-only follows the short table when it is non-empty; it describes the
     record config, which sets [enable_short_side false].
+
+    A [## Standing tickets from earlier weeks] table
+    ([| Symbol | Placed | Weeks standing |], issue #3825) follows, only when the
+    snapshot carries standing tickets.
 
     The header says the full record is in the private repo "under the same path"
     and carries no trading-results commit: the summary is written before that

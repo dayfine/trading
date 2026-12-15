@@ -1,11 +1,13 @@
 # Status: weekly-snapshot
 
-## Last updated: 2026-12-13
+## Last updated: 2026-12-14
 
 ## Status
 MERGED
 
 Closed 2026-11-15 (user decision, pacer #3635): no next step is queued, and the split work lands under #2973 (open). Sections below are history, not queued.
+
+**2026-12-14 (issue #3825 item 1, branch `feat/picks-standing-tickets`):** the picks carry standing tickets: entry orders from earlier Fridays the simulator would still hold resting. When the config rests entries (StopLimit family), `generate` replays the `entry_order_max_rest_weeks` earlier Fridays on the same build and warehouse (new `Standing_tickets` ledger: fill by the engine's `might_fill`, cancels by the strategy's `Entry_ticket_ttl` / `Split_ticket_cancel` / `Entry_ticket_suspend` and the delisted marker), holds every ticket symbol out of each screen as the strategy does, and writes the survivors to the new `Weekly_snapshot.t.standing_tickets` (additive, `[]` default). Both renderers and the public summary add a section only when non-empty; the price-free tripwire now scans every table row. The re-screen predicate moved unchanged into the exported `Weinstein_strategy.Entry_ticket_requalify`. Cost: one extra screen per earlier Friday (52 at the record config). Remaining on #3825: item 2 (one universe rule).
 
 **2026-12-13 (issue #3753, branch `feat/snapshot-macro-parity`):** the picks' macro regime now comes from the strategy's own macro step (`Weinstein_strategy_macro.run_macro_only`, via the new `Snapshot_macro`) on the same inputs the backtest feeds: A-D and participation breadth from `<dir>/breadth/` (new `--breadth-data-dir`, default the backtest data dir; `skip_ad_breadth` honoured), the global indices (the CLI now sets `indices.global` like the runner's base config and loads their bars), and the prior index stage, which is `None` in the strategy too (its `prior_stages` table never holds the index). `weekly.sh` gains a `breadth` step: `dev/lib/breadth_extend.sh` recomputes synthetic A-D through the Friday on the committed rows' 740-name set (`dev/lib/breadth_names.txt`) in the work dir, overlap-gates it against the committed rows and splices; the fetch set adds the breadth names whose bars stop before the Friday. Re-screen of the 10 reopen Fridays: generator regime = backtest `macro_trend` (Neutral) on 10/10; without breadth 7/10 read Bearish.
 

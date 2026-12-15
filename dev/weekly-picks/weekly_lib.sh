@@ -27,9 +27,10 @@ bucket_shards() {
       for (i = 1; i <= NR; i++) { f = sprintf("%s_%02d.txt", prefix, bucket[key[i]]); print sym[i] > f } }'
 }
 
-# The public summary is committed: refuse a table row carrying a two-decimal number (a price).
+# The public summary is committed: refuse any table row carrying a two-decimal number (a price),
+# ranked candidate rows and symbol-first standing-ticket rows (#3825) alike.
 check_public_price_free() {
-  if grep '^| [0-9]' "$1" | grep -Eq '[0-9]\.[0-9][0-9]'; then
+  if grep '^| ' "$1" | grep -Eq '[0-9]\.[0-9][0-9]'; then
     die "$1: a table row carries a number with two decimals; not staging it"
   fi
 }

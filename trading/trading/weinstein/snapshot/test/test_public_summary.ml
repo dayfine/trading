@@ -45,8 +45,18 @@ let _held : Weekly_snapshot.held_position =
     recommended_stop = Some 69.69;
   }
 
-let _snapshot ?(longs = []) ?(shorts = []) ?(strong = []) ?(weak = [])
-    ?(long_beyond = 0) ?(short_beyond = 0) () : Weekly_snapshot.t =
+let _standing : Weekly_snapshot.standing_ticket =
+  {
+    symbol = "RESTCO";
+    placed = Date.of_string "2026-10-30";
+    weeks_standing = 3;
+    entry = 133.33;
+    stop = 122.22;
+    shares = 5151;
+  }
+
+let _snapshot ?(standing = []) ?(longs = []) ?(shorts = []) ?(strong = [])
+    ?(weak = []) ?(long_beyond = 0) ?(short_beyond = 0) () : Weekly_snapshot.t =
   {
     schema_version = Weekly_snapshot.current_schema_version;
     system_version = "abc123def";
@@ -59,6 +69,7 @@ let _snapshot ?(longs = []) ?(shorts = []) ?(strong = []) ?(weak = [])
     long_eligible_beyond_cap = long_beyond;
     short_eligible_beyond_cap = short_beyond;
     record_would_skip = [];
+    standing_tickets = standing;
     held_positions = [ _held ];
     warnings = [ "SPARSE: ZZZZ closed at 11.11" ];
   }
@@ -147,6 +158,18 @@ let test_short_note_appears_only_beyond_the_display_cap _ =
           "## Short candidates (6, 119 more eligible beyond the cap; the \
            rendered report shows the top 5)"))
 
+(* Issue #3825: standing tickets print symbol, placement Friday and age only,
+   after the candidate lists; an empty list adds nothing (the test above). *)
+let test_standing_tickets_section _ =
+  let out = Public_summary.render (_snapshot ~standing:[ _standing ] ()) in
+  assert_that out
+    (equal_to
+       (Public_summary.render (_snapshot ())
+       ^ "## Standing tickets from earlier weeks\n\n\
+          | Symbol | Placed | Weeks standing |\n\
+          |---|---|---|\n\
+          | RESTCO | 2026-10-30 | 3 |\n\n"))
+
 let test_config_path_names_the_overrides_file _ =
   assert_that
     (Public_summary.render ~config_path:"cfg/other.sexp" (_snapshot ())
@@ -158,8 +181,8 @@ let test_config_path_names_the_overrides_file _ =
    spellings the renderers use. *)
 let test_no_price_bearing_value_reaches_the_output _ =
   let snap =
-    _snapshot ~longs:_longs ~shorts:(_shorts 6) ~strong:[ "Energy" ]
-      ~long_beyond:3 ~short_beyond:4 ()
+    _snapshot ~standing:[ _standing ] ~longs:_longs ~shorts:(_shorts 6)
+      ~strong:[ "Energy" ] ~long_beyond:3 ~short_beyond:4 ()
   in
   let out = Public_summary.render snap in
   let spellings x =
@@ -168,10 +191,23 @@ let test_no_price_bearing_value_reaches_the_output _ =
   let forbidden =
     List.concat_map
       [
-        123.45; 98.76; 51234.5; 1066.1; 77.77; 88.88; 66.66; 69.69; 55.55; 11.11;
+        123.45;
+        98.76;
+        51234.5;
+        1066.1;
+        77.77;
+        88.88;
+        66.66;
+        69.69;
+        55.55;
+        11.11;
+        133.33;
+        122.22;
       ]
       ~f:spellings
-    @ [ "4242"; "3131"; "HELDCO"; "ZZZZ"; "Stage2 breakout"; "Moderate" ]
+    @ [
+        "4242"; "3131"; "5151"; "HELDCO"; "ZZZZ"; "Stage2 breakout"; "Moderate";
+      ]
   in
   assert_that
     (List.filter forbidden ~f:(fun s -> String.is_substring out ~substring:s))
@@ -185,6 +221,7 @@ let suite =
          "empty_lists_print_none" >:: test_empty_lists_print_none;
          "short_note_appears_only_beyond_the_display_cap"
          >:: test_short_note_appears_only_beyond_the_display_cap;
+         "standing_tickets_section" >:: test_standing_tickets_section;
          "config_path_names_the_overrides_file"
          >:: test_config_path_names_the_overrides_file;
          "no_price_bearing_value_reaches_the_output"

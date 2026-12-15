@@ -313,6 +313,10 @@ module Entry_ticket_ttl = Entry_ticket_ttl
     pin the cancel decision independently of a full screening tick. See
     {!Entry_ticket_ttl}. *)
 
+module Entry_ticket_requalify = Entry_ticket_requalify
+(** The F2 re-screen predicate as one exported question (#3825), shared by the
+    strategy and the weekly picks generator. See {!Entry_ticket_requalify}. *)
+
 module Short_ticket_policy = Short_ticket_policy
 (** #3218: short-only resting-ticket policy. See {!Short_ticket_policy}. *)
 

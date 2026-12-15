@@ -97,6 +97,7 @@ let _full_snapshot : Weekly_snapshot.t =
           recommended_stop = Some 1420.00;
         };
       ];
+    standing_tickets = [];
     warnings = [ "SNSE: dropped from candidate consideration — sparse tail" ];
   }
 
@@ -115,6 +116,7 @@ let _empty_snapshot : Weekly_snapshot.t =
     long_eligible_beyond_cap = 0;
     short_eligible_beyond_cap = 0;
     record_would_skip = [];
+    standing_tickets = [];
     held_positions = [];
     warnings = [];
   }

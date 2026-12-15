@@ -1,0 +1,330 @@
+(** Tests for {!Standing_tickets} (issue #3825): a ticket placed on an earlier
+    Friday that is unfilled and still valid is listed; one that filled, one past
+    the TTL clock, and one retired by each of the strategy's and simulator's
+    cancels is not.
+
+    Every case places one ticket for [XYZ] on Friday 2024-01-05 at [E = 110] and
+    plays the weekly reviews forward on hand-built daily bars that trade flat at
+    100 unless the case says otherwise. *)
+
+open Core
+open OUnit2
+open Matchers
+open Weinstein_snapshot
+module Bar_reader = Weinstein_strategy.Bar_reader
+module ST = Weinstein_snapshot_gen.Standing_tickets
+
+let _symbol = "XYZ"
+let _placed = Date.of_string "2024-01-05"
+let _entry = 110.0
+let _stop = 95.0
+let _shares = 50
+
+let _bar ?(active_through = None) ?(adjusted_ratio = 1.0) ~date ~high ~low
+    ~close () : Types.Daily_price.t =
+  {
+    date;
+    open_price = close;
+    high_price = high;
+    low_price = low;
+    close_price = close;
+    volume = 1_000_000;
+    adjusted_close = close *. adjusted_ratio;
+    active_through;
+  }
+
+let _weekdays ~from ~until =
+  List.init (Date.diff until from + 1) ~f:(Date.add_days from)
+  |> List.filter ~f:(fun d -> Date.is_weekday d)
+
+(* Flat bars at 100 from 2024-01-02 to [until]; [override date] replaces one. *)
+let _flat_bars ?(override = fun _ -> None) ?(active_through = None) ~until () =
+  _weekdays ~from:(Date.of_string "2024-01-02") ~until
+  |> List.map ~f:(fun date ->
+      match override date with
+      | Some bar -> bar
+      | None -> _bar ~active_through ~date ~high:101.0 ~low:99.0 ~close:100.0 ())
+
+let _reader bars = Bar_reader.of_in_memory_bars [ (_symbol, bars) ]
+
+let _config =
+  let base =
+    Weinstein_snapshot_gen.Generator_config.base
+      ~ticker_sectors:[ (_symbol, "Information Technology") ]
+      ~index_symbol:"IDX"
+  in
+  {
+    base with
+    enable_sim_entry_stoplimit = true;
+    entry_extension_max_pct = 2.0;
+    sim_entry_trigger_at_suggested = true;
+    sim_entry_stoplimit_fresh_bar_only = true;
+    entry_order_max_rest_weeks = 52;
+    enable_entry_ticket_rescreen = false;
+    cancel_resting_entry_on_split = false;
+  }
+
+let _candidate ?(shares = _shares)
+    ?(reconciliation = Entry_reconciliation.Not_reconciled) () :
+    Weekly_snapshot.candidate =
+  {
+    symbol = _symbol;
+    score = 80.0;
+    grade = "A";
+    entry = _entry;
+    stop = _stop;
+    sector = "Information Technology";
+    rationale = "test";
+    rs_vs_spy = None;
+    resistance_grade = None;
+    sized_shares = shares;
+    sized_position_value = 0.0;
+    sized_position_pct = 0.0;
+    sized_risk_amount = 0.0;
+    sizing_note = None;
+    stop_is_structural = true;
+    data_suspect = false;
+    reconciliation;
+    score_components = [];
+  }
+
+let _review ?(suspends = false) ?(qualifies = true) date : ST.review =
+  {
+    date = Date.of_string date;
+    suspends;
+    still_qualifies = (fun _ -> qualifies);
+  }
+
+(* Place on [_placed], then fill and review on each review date in turn. *)
+let _run ?(config = _config) ?(candidates = [ _candidate () ]) ~bars reviews =
+  let bar_reader = _reader bars in
+  let ledger = ST.place ~config ~bar_reader ~date:_placed candidates [] in
+  List.fold reviews ~init:ledger ~f:(fun ledger (r : ST.review) ->
+      ST.fill_through ~config ~bar_reader ~date:r.date ledger
+      |> ST.review ~config ~bar_reader r)
+
+let _symbols_at ~as_of ledger =
+  List.map
+    (ST.rows ~as_of:(Date.of_string as_of) ledger)
+    ~f:(fun (r : Weekly_snapshot.standing_ticket) -> r.symbol)
+
+let _three_weeks =
+  [ _review "2024-01-12"; _review "2024-01-19"; _review "2024-01-26" ]
+
+let _until = Date.of_string "2024-01-26"
+
+let test_unfilled_valid_ticket_is_listed _ =
+  let ledger = _run ~bars:(_flat_bars ~until:_until ()) _three_weeks in
+  assert_that
+    (ST.rows ~as_of:_until ledger)
+    (elements_are
+       [
+         equal_to
+           ({
+              symbol = _symbol;
+              placed = _placed;
+              weeks_standing = 3;
+              entry = _entry;
+              stop = _stop;
+              shares = _shares;
+            }
+             : Weekly_snapshot.standing_ticket);
+       ])
+
+(* A bar whose high reaches E and whose low is inside the cap fills it. *)
+let test_filled_ticket_is_not_listed _ =
+  let fill_day = Date.of_string "2024-01-17" in
+  let override d =
+    if Date.equal d fill_day then
+      Some (_bar ~date:d ~high:111.0 ~low:99.0 ~close:110.5 ())
+    else None
+  in
+  let ledger =
+    _run ~bars:(_flat_bars ~override ~until:_until ()) _three_weeks
+  in
+  assert_that (_symbols_at ~as_of:"2024-01-26" ledger) is_empty
+
+(* Under [sim_entry_stoplimit_fresh_bar_only] the placement Friday's own bar
+   traded before the ticket existed, so a cross on it does not fill. *)
+let test_cross_on_placement_bar_does_not_fill _ =
+  let override d =
+    if Date.equal d _placed then
+      Some (_bar ~date:d ~high:111.0 ~low:99.0 ~close:100.0 ())
+    else None
+  in
+  let ledger =
+    _run ~bars:(_flat_bars ~override ~until:_until ()) _three_weeks
+  in
+  assert_that (_symbols_at ~as_of:"2024-01-26" ledger) (equal_to [ _symbol ])
+
+(* A bar that gaps past the do-not-chase cap and never trades back is no fill:
+   the order keeps resting. *)
+let test_gap_past_cap_keeps_ticket _ =
+  let gap_day = Date.of_string "2024-01-17" in
+  let override d =
+    if Date.equal d gap_day then
+      Some (_bar ~date:d ~high:130.0 ~low:125.0 ~close:126.0 ())
+    else None
+  in
+  let ledger =
+    _run ~bars:(_flat_bars ~override ~until:_until ()) _three_weeks
+  in
+  assert_that (_symbols_at ~as_of:"2024-01-26" ledger) (equal_to [ _symbol ])
+
+(* The clock: placed on week 0, it survives review week [max_rest_weeks] and
+   is cancelled at week [max_rest_weeks + 1]. *)
+let test_ticket_past_ttl_is_not_listed _ =
+  let config = { _config with entry_order_max_rest_weeks = 2 } in
+  let bars = _flat_bars ~until:_until () in
+  assert_that
+    (_symbols_at ~as_of:"2024-01-19"
+       (_run ~config ~bars [ _review "2024-01-12"; _review "2024-01-19" ]))
+    (equal_to [ _symbol ]);
+  assert_that
+    (_symbols_at ~as_of:"2024-01-26" (_run ~config ~bars _three_weeks))
+    is_empty
+
+(* The F2 re-screen cancels only when armed. *)
+let test_rescreen_cancel _ =
+  let bars = _flat_bars ~until:_until () in
+  let failing =
+    [ _review "2024-01-12"; _review ~qualifies:false "2024-01-19" ]
+  in
+  assert_that
+    (_symbols_at ~as_of:"2024-01-19" (_run ~bars failing))
+    (equal_to [ _symbol ]);
+  assert_that
+    (_symbols_at ~as_of:"2024-01-19"
+       (_run
+          ~config:{ _config with enable_entry_ticket_rescreen = true }
+          ~bars failing))
+    is_empty
+
+(* A 2:1 split while resting: the raw close halves while the back-adjusted
+   series does not move. Cancelled only under [cancel_resting_entry_on_split]. *)
+let test_split_cancel _ =
+  let split_day = Date.of_string "2024-01-17" in
+  let override d =
+    if Date.( < ) d split_day then
+      Some
+        (_bar ~adjusted_ratio:0.5 ~date:d ~high:101.0 ~low:99.0 ~close:100.0 ())
+    else Some (_bar ~date:d ~high:51.0 ~low:49.0 ~close:50.0 ())
+  in
+  let bars = _flat_bars ~override ~until:_until () in
+  assert_that
+    (_symbols_at ~as_of:"2024-01-26" (_run ~bars _three_weeks))
+    (equal_to [ _symbol ]);
+  assert_that
+    (_symbols_at ~as_of:"2024-01-26"
+       (_run
+          ~config:{ _config with cancel_resting_entry_on_split = true }
+          ~bars _three_weeks))
+    is_empty
+
+(* The delisting marker strictly before the review date retires the ticket. *)
+let test_delisted_cancel _ =
+  let bars =
+    _flat_bars
+      ~active_through:(Some (Date.of_string "2024-01-18"))
+      ~until:(Date.of_string "2024-01-18")
+      ()
+  in
+  assert_that
+    (_symbols_at ~as_of:"2024-01-26" (_run ~bars _three_weeks))
+    is_empty
+
+(* Macro suspension withdraws the ticket (not listed while suspended), and the
+   first admitting review re-issues it at its original placement date. *)
+let test_macro_suspension_withdraws_then_reissues _ =
+  let bars = _flat_bars ~until:_until () in
+  let suspended =
+    _run ~bars [ _review "2024-01-12"; _review ~suspends:true "2024-01-19" ]
+  in
+  assert_that (_symbols_at ~as_of:"2024-01-19" suspended) is_empty;
+  assert_that (ST.held_symbols suspended) (equal_to [ _symbol ]);
+  let reissued =
+    _run ~bars
+      [
+        _review "2024-01-12";
+        _review ~suspends:true "2024-01-19";
+        _review "2024-01-26";
+      ]
+  in
+  assert_that
+    (ST.rows ~as_of:_until reissued)
+    (elements_are
+       [
+         field
+           (fun (r : Weekly_snapshot.standing_ticket) ->
+             (r.placed, r.weeks_standing))
+           (equal_to (_placed, 3));
+       ])
+
+(* A suspended ticket the close now trades above is dropped, not re-issued
+   (#3126); a suspended ticket cannot fill meanwhile. *)
+let test_suspended_ticket_above_market_is_dropped _ =
+  let override d =
+    if Date.( >= ) d (Date.of_string "2024-01-22") then
+      Some (_bar ~date:d ~high:121.0 ~low:119.0 ~close:120.0 ())
+    else None
+  in
+  let bars = _flat_bars ~override ~until:_until () in
+  let ledger =
+    _run ~bars
+      [
+        _review "2024-01-12";
+        _review ~suspends:true "2024-01-19";
+        _review "2024-01-26";
+      ]
+  in
+  assert_that (ST.held_symbols ledger) is_empty
+
+let test_only_actionable_longs_are_placed _ =
+  let bar_reader = _reader (_flat_bars ~until:_until ()) in
+  let extended =
+    Entry_reconciliation.Extended
+      { close = 130.0; overshoot_pct = 18.0; cap = 112.2 }
+  in
+  let place candidates =
+    ST.held_symbols
+      (ST.place ~config:_config ~bar_reader ~date:_placed candidates [])
+  in
+  assert_that (place [ _candidate ~shares:0 () ]) is_empty;
+  assert_that (place [ _candidate ~reconciliation:extended () ]) is_empty;
+  assert_that (place [ _candidate () ]) (equal_to [ _symbol ])
+
+(* Under the Market fill model every entry fills on the next bar: nothing
+   rests, so the generator computes no standing ticket. *)
+let test_market_fill_model_is_not_armed _ =
+  assert_that (ST.armed _config) (equal_to true);
+  assert_that
+    (ST.armed { _config with enable_sim_entry_stoplimit = false })
+    (equal_to false);
+  assert_that
+    (ST.armed { _config with entry_extension_max_pct = 0.0 })
+    (equal_to false)
+
+let suite =
+  "standing_tickets"
+  >::: [
+         "unfilled_valid_ticket_is_listed"
+         >:: test_unfilled_valid_ticket_is_listed;
+         "filled_ticket_is_not_listed" >:: test_filled_ticket_is_not_listed;
+         "cross_on_placement_bar_does_not_fill"
+         >:: test_cross_on_placement_bar_does_not_fill;
+         "gap_past_cap_keeps_ticket" >:: test_gap_past_cap_keeps_ticket;
+         "ticket_past_ttl_is_not_listed" >:: test_ticket_past_ttl_is_not_listed;
+         "rescreen_cancel" >:: test_rescreen_cancel;
+         "split_cancel" >:: test_split_cancel;
+         "delisted_cancel" >:: test_delisted_cancel;
+         "macro_suspension_withdraws_then_reissues"
+         >:: test_macro_suspension_withdraws_then_reissues;
+         "suspended_ticket_above_market_is_dropped"
+         >:: test_suspended_ticket_above_market_is_dropped;
+         "only_actionable_longs_are_placed"
+         >:: test_only_actionable_longs_are_placed;
+         "market_fill_model_is_not_armed"
+         >:: test_market_fill_model_is_not_armed;
+       ]
+
+let () = run_test_tt_main suite
