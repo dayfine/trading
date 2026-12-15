@@ -1,0 +1,39 @@
+(** The standing-ticket replay behind {!Weekly_snapshot_generator.generate}
+    (issue #3825): one screen per earlier Friday on the same inputs, played
+    through the {!Standing_tickets} ledger in the strategy's order, then the
+    as-of review. Split out of the generator unchanged; the generator supplies
+    each review date's analysis and screen through {!week}. *)
+
+open Core
+open Weinstein_snapshot
+
+type week = {
+  macro : Macro.result;  (** This date's macro read. *)
+  sector_map : (string, Screener.sector_context) Hashtbl.t;
+      (** Sector context per ticker. *)
+  stocks : Stock_analysis.t list;  (** Per-stock analyses screened on. *)
+  snapshot : extra_held:string list -> Weekly_snapshot.t;
+      (** The date's snapshot, screening with [extra_held] held out on top of
+          the live book; [standing_tickets] left empty. *)
+}
+(** One review date as the replay needs it. *)
+
+val generate :
+  config:Weinstein_strategy.config ->
+  bar_reader:Weinstein_strategy.Bar_reader.t ->
+  as_of:Date.t ->
+  week_at:(Date.t -> week) ->
+  Weekly_snapshot.t
+(** [generate ~config ~bar_reader ~as_of ~week_at] is [as_of]'s snapshot with
+    its standing tickets.
+
+    - Entries do not rest ({!Standing_tickets.armed} is [false]): the plain
+      snapshot, nothing replayed.
+    - Unbounded clock ([entry_order_max_rest_weeks <= 0]): the plain snapshot
+      plus a warning line saying the standing tickets were not computed.
+    - Otherwise each of the [entry_order_max_rest_weeks] earlier Fridays that
+      was a review day (the primary index traded that day), oldest first: the
+      day's fills, the ticket review (the strategy's macro suspension and F2
+      re-screen over that week's reads), the screen with every ticket symbol
+      held, then placement of its actionable longs. [as_of] runs the same review
+      and screen, and the tickets still resting fill [standing_tickets]. *)

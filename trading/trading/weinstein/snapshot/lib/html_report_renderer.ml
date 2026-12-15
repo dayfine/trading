@@ -38,15 +38,15 @@ let _record_skip_table skips =
 
 (* Issue #3825: resting orders from earlier lists, as a section only when there
    is one, so a week without them renders byte-identically to before. *)
+let _standing_table tickets =
+  _plain_table ~cls:"skips" ~columns:Standing_ticket_table.columns
+    (List.map tickets ~f:Standing_ticket_table.cells)
+
 let _standing_sections ~section tickets =
   match tickets with
   | [] -> []
   | _ ->
-      [
-        section ~title:Standing_ticket_table.title
-          (_plain_table ~cls:"skips" ~columns:Standing_ticket_table.columns
-             (List.map tickets ~f:Standing_ticket_table.cells));
-      ]
+      [ section ~title:Standing_ticket_table.title (_standing_table tickets) ]
 
 (* ---- Charts ---- *)
 

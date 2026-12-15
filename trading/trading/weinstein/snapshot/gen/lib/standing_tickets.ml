@@ -98,23 +98,23 @@ let place ~config ~bar_reader ~date candidates (t : t) =
 (* The ticket as the strategy's [Entering] position, so the strategy's own
    cancel predicates can be asked about it. The id is the symbol: one ticket per
    symbol. *)
-let _position (tk : ticket) : Position.t option =
-  Position.create_entering
+let _reasoning = Position.ManualDecision { description = "standing ticket" }
+
+let _create_entering (tk : ticket) =
+  Position.CreateEntering
     {
-      position_id = tk.symbol;
-      date = tk.placed;
-      kind =
-        Position.CreateEntering
-          {
-            symbol = tk.symbol;
-            side = Trading_base.Types.Long;
-            target_quantity = Float.of_int tk.shares;
-            entry_price = tk.entry;
-            reasoning =
-              Position.ManualDecision { description = "standing ticket" };
-          };
+      symbol = tk.symbol;
+      side = Trading_base.Types.Long;
+      target_quantity = Float.of_int tk.shares;
+      entry_price = tk.entry;
+      reasoning = _reasoning;
     }
-  |> Result.ok
+
+let _position (tk : ticket) : Position.t option =
+  let transition : Position.transition =
+    { position_id = tk.symbol; date = tk.placed; kind = _create_entering tk }
+  in
+  Result.ok (Position.create_entering transition)
 
 let _positions tickets =
   List.filter_map tickets ~f:_position
@@ -138,17 +138,19 @@ let _fills (tk : ticket) (bar : Types.Daily_price.t) =
     (Trading_base.Types.StopLimit (tk.entry, tk.limit))
 
 (* {b Split while resting}: the strategy's cancel, asked on [bar]'s date. *)
+let _split_on ~bar_reader ~date ~symbol =
+  Weinstein_strategy.Stops_split_runner.detect_split ~bar_reader ~symbol
+    ~as_of:date ()
+
 let _splits ~(config : Weinstein_strategy.config) ~bar_reader (tk : ticket)
     (bar : Types.Daily_price.t) =
-  config.cancel_resting_entry_on_split
-  && not
-       (List.is_empty
-          (Weinstein_strategy.Split_ticket_cancel.cancellations
-             ~positions:(_positions [ tk ])
-             ~split_factor:(fun ~symbol ->
-               Weinstein_strategy.Stops_split_runner.detect_split ~bar_reader
-                 ~symbol ~as_of:bar.date ())
-             ~current_date:bar.date))
+  let cancels () =
+    Weinstein_strategy.Split_ticket_cancel.cancellations
+      ~positions:(_positions [ tk ])
+      ~split_factor:(_split_on ~bar_reader ~date:bar.date)
+      ~current_date:bar.date
+  in
+  config.cancel_resting_entry_on_split && not (List.is_empty (cancels ()))
 
 (* {b Delisted}: the series' marker is strictly before [date]. *)
 let _delisted bars ~date =
@@ -181,14 +183,16 @@ let _f2_cancels ~(config : Weinstein_strategy.config) (r : review) live =
 
 (* The clock alone, for a suspended ticket (it is not a position, so the
    re-screen does not reach it; the suspension prunes it on the same clock). *)
+let _always_qualifies ~symbol:_ ~side:_ = true
+
 let _clock_expired ~(config : Weinstein_strategy.config) ~date (tk : ticket) =
-  not
-    (List.is_empty
-       (Weinstein_strategy.Entry_ticket_ttl.cancellations ~rescreen:false
-          ~max_rest_weeks:config.entry_order_max_rest_weeks
-          ~positions:(_positions [ tk ])
-          ~still_qualifies:(fun ~symbol:_ ~side:_ -> true)
-          ~current_date:date))
+  let cancels =
+    Weinstein_strategy.Entry_ticket_ttl.cancellations ~rescreen:false
+      ~max_rest_weeks:config.entry_order_max_rest_weeks
+      ~positions:(_positions [ tk ]) ~still_qualifies:_always_qualifies
+      ~current_date:date
+  in
+  not (List.is_empty cancels)
 
 (* #3126: the close already trades above a suspended ticket's trigger. *)
 let _above_market ~bar_reader ~date (tk : ticket) =
@@ -215,16 +219,15 @@ let review ~config ~bar_reader (r : review) (t : t) =
       if tk.suspended then _review_suspended ~config ~bar_reader r tk
       else _review_live ~cancelled r tk)
 
-let rows ~as_of (t : t) : Weekly_snapshot.standing_ticket list =
-  List.filter_map t ~f:(fun tk ->
-      if tk.suspended then None
-      else
-        Some
-          {
-            Weekly_snapshot.symbol = tk.symbol;
-            placed = tk.placed;
-            weeks_standing = Date.diff as_of tk.placed / _days_per_week;
-            entry = tk.entry;
-            stop = tk.stop;
-            shares = tk.shares;
-          })
+let _row ~as_of (tk : ticket) : Weekly_snapshot.standing_ticket =
+  {
+    symbol = tk.symbol;
+    placed = tk.placed;
+    weeks_standing = Date.diff as_of tk.placed / _days_per_week;
+    entry = tk.entry;
+    stop = tk.stop;
+    shares = tk.shares;
+  }
+
+let rows ~as_of (t : t) =
+  List.filter t ~f:(fun tk -> not tk.suspended) |> List.map ~f:(_row ~as_of)
