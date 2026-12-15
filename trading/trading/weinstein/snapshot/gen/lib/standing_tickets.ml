@@ -31,16 +31,11 @@ let armed (config : Weinstein_strategy.config) =
   config.enable_sim_entry_stoplimit
   && Float.(config.entry_extension_max_pct > 0.0)
 
-let _not_extended (c : Weekly_snapshot.candidate) =
-  match c.reconciliation with
-  | Entry_reconciliation.Extended _ -> false
-  | Entry_reconciliation.Not_reconciled | Entry_reconciliation.Valid_stop _
-  | Entry_reconciliation.Through_entry _ ->
-      true
-
-let actionable (c : Weekly_snapshot.candidate) =
-  c.sized_shares > 0 && _not_extended c
-
+(* Every reconciliation class carries a ticket, [Extended] included: the
+   simulator places its [StopLimit (E, cap)] too, and it fills if price returns
+   into the band (#2404). Candidates the record would skip are already out of
+   the long list ([Record_skip_gate]). *)
+let actionable (c : Weekly_snapshot.candidate) = c.sized_shares > 0
 let held_symbols (t : t) = List.map t ~f:(fun tk -> tk.symbol)
 
 let _live_symbols (t : t) =

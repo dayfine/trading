@@ -281,17 +281,60 @@ let test_suspended_ticket_above_market_is_dropped _ =
 
 let test_only_actionable_longs_are_placed _ =
   let bar_reader = _reader (_flat_bars ~until:_until ()) in
-  let extended =
-    Entry_reconciliation.Extended
-      { close = 130.0; overshoot_pct = 18.0; cap = 112.2 }
-  in
   let place candidates =
     ST.held_symbols
       (ST.place ~config:_config ~bar_reader ~date:_placed candidates [])
   in
   assert_that (place [ _candidate ~shares:0 () ]) is_empty;
-  assert_that (place [ _candidate ~reconciliation:extended () ]) is_empty;
   assert_that (place [ _candidate () ]) (equal_to [ _symbol ])
+
+(* An Extended candidate (close past the cap when placed) carries a ticket, as
+   the simulator places it. While every bar stays above the cap it cannot fill;
+   once price comes back under the cap without trading the band (a gap down
+   below E) it rests as an ordinary buy-stop and is listed. A bar that trades
+   into the band fills it. *)
+let _extended =
+  Entry_reconciliation.Extended
+    { close = 120.0; overshoot_pct = 9.1; cap = 112.2 }
+
+let _extended_bars ~band_day =
+  let gap_down = Date.of_string "2024-01-15" in
+  let override d =
+    if Option.exists band_day ~f:(Date.equal d) then
+      Some (_bar ~date:d ~high:111.0 ~low:104.0 ~close:105.0 ())
+    else if Date.( < ) d gap_down then
+      Some (_bar ~date:d ~high:122.0 ~low:118.0 ~close:120.0 ())
+    else Some (_bar ~date:d ~high:106.0 ~low:104.0 ~close:105.0 ())
+  in
+  _flat_bars ~override ~until:_until ()
+
+let test_extended_ticket_that_pulls_back_is_listed _ =
+  let candidates = [ _candidate ~reconciliation:_extended () ] in
+  assert_that
+    (ST.rows ~as_of:_until
+       (_run ~candidates ~bars:(_extended_bars ~band_day:None) _three_weeks))
+    (elements_are
+       [
+         equal_to
+           ({
+              symbol = _symbol;
+              placed = _placed;
+              weeks_standing = 3;
+              entry = _entry;
+              stop = _stop;
+              shares = _shares;
+            }
+             : Weekly_snapshot.standing_ticket);
+       ])
+
+let test_extended_ticket_fills_in_the_band _ =
+  let candidates = [ _candidate ~reconciliation:_extended () ] in
+  assert_that
+    (_symbols_at ~as_of:"2024-01-26"
+       (_run ~candidates
+          ~bars:(_extended_bars ~band_day:(Some (Date.of_string "2024-01-22")))
+          _three_weeks))
+    is_empty
 
 (* Under the Market fill model every entry fills on the next bar: nothing
    rests, so the generator computes no standing ticket. *)
@@ -323,6 +366,10 @@ let suite =
          >:: test_suspended_ticket_above_market_is_dropped;
          "only_actionable_longs_are_placed"
          >:: test_only_actionable_longs_are_placed;
+         "extended_ticket_that_pulls_back_is_listed"
+         >:: test_extended_ticket_that_pulls_back_is_listed;
+         "extended_ticket_fills_in_the_band"
+         >:: test_extended_ticket_fills_in_the_band;
          "market_fill_model_is_not_armed"
          >:: test_market_fill_model_is_not_armed;
        ]

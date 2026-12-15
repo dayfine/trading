@@ -15,11 +15,14 @@
       the same test as
       [Backtest.Execution_faithfulness.entry_order_kind_of_config]. Under the
       Market fill model every entry fills on the next bar, so nothing stands.
-    - {b Placement} ({!place}): an actionable long (sized, not
-      {!Entry_reconciliation.Extended}) whose symbol holds no ticket yet. The
-      trigger is the candidate's [entry] when [sim_entry_trigger_at_suggested]
-      is armed, else the placement close (the strategy's [Entry_walk] rule); the
-      limit is the do-not-chase cap [E * (1 + entry_extension_max_pct/100)]
+    - {b Placement} ({!place}): an actionable long (a sized row of the long
+      list, every reconciliation class, {!Entry_reconciliation.Extended}
+      included: the simulator places that [StopLimit (E, cap)] as well, and it
+      fills if price returns into the band) whose symbol holds no ticket yet.
+      Record-would-skip rows never reach the long list. The trigger is the
+      candidate's [entry] when [sim_entry_trigger_at_suggested] is armed, else
+      the placement close (the strategy's [Entry_walk] rule); the limit is the
+      do-not-chase cap [E * (1 + entry_extension_max_pct/100)]
       ([Order_generator]'s arithmetic).
     - {b Fill} ({!fill_through}): a daily bar on which
       {!Trading_engine.Price_path.might_fill} admits the [StopLimit (E, cap)]
@@ -84,8 +87,9 @@ val armed : Weinstein_strategy.config -> bool
 (** Whether entries rest at all under [config] (see the module doc). *)
 
 val actionable : Weekly_snapshot.candidate -> bool
-(** A sized long ticket the trader would place: [sized_shares > 0] and not
-    {!Entry_reconciliation.Extended}. *)
+(** A sized long ticket the simulator would place: [sized_shares > 0], in any
+    reconciliation class ({!Entry_reconciliation.Extended} included). The
+    record-would-skip rows are not in the long list, so they never reach it. *)
 
 val held_symbols : t -> string list
 (** Every symbol holding a ticket, live or suspended. *)
