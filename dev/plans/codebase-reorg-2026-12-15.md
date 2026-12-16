@@ -83,8 +83,8 @@ backtest/
 
 **Tasks.**
 
-- [ ] 1.1 `[pure]` Clean `bin/`: `release_perf_report` → `release_report/bin`; `trade_audit_report_bin`
-  → `trade_audit_report/bin`; fold `runner_args` into `bin/`. Blast: 3–4 dune files. Risk low.
+- [x] 1.1 `[pure]` Clean `bin/`: `release_perf_report` → `release_report/bin`; `trade_audit_report_bin`
+  → `trade_audit_report/bin`; fold `runner_args` into `bin/`. Blast: 3–4 dune files. Risk low. (#3838)
 - [ ] 1.2 `[pure]` Rehome strays: `stops_differential` → `weinstein/stops/test/surface_trace`;
   `golden_drift` → `scenarios/test`; dissolve `scripts/` (`bah_baseline_aggregator` →
   `walk_forward/bah_baseline`, `leak_repro` → `bin/dev`). Blast: 4 dune files. Risk low.
