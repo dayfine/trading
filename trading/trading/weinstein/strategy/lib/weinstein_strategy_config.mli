@@ -2436,12 +2436,13 @@ type config = {
           740-name Synthetic series after it (and inside any NYSE hole), so the
           macro's cumulative A-D 26-week change and Momentum Index average mix
           two scales across the join. With [((enabled true))] every Synthetic
-          bar the composition keeps is multiplied by one factor [k], fitted at
-          load time over the last [window] (default [504]) overlapping trading
-          days before the join; see {!Ad_bars.rescale} for why the fit is at the
-          join and not over the whole overlap. Read by the backtest runner and
-          the weekly-picks generator ([Snapshot_macro.load_breadth]); ignored
-          when [skip_ad_breadth] is set.
+          bar the composition keeps is multiplied by one factor [k] (the ratio
+          of summed absolute daily nets, NYSE over Synthetic), fitted at load
+          time over the last [window] (default [504]) overlapping trading days
+          before the join; see {!Ad_bars.rescale} for why the fit is on nets and
+          at the join, not over the whole overlap. Read by the backtest runner
+          and the weekly-picks generator ([Snapshot_macro.load_breadth]);
+          ignored when [skip_ad_breadth] is set.
 
           {b Faithfulness.} Data hygiene, not a strategy dial: Weinstein reads
           the NYSE advance-decline line (Ch. 8); this keeps the series on one

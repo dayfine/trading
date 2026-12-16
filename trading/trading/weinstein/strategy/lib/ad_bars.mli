@@ -127,6 +127,13 @@ val gap_warnings :
     multiplied by one factor [k] (advancing and declining each, rounded to the
     nearest int), fitted at load time by {!splice_rescale_factor}.
 
+    {b Why the daily net, not the issue count.} The macro reads only the daily
+    net ([advancing - declining]): the cumulative A-D line and the Momentum
+    Index are both built from it. A 740-name set of larger, more correlated
+    stocks moves together more than the whole NYSE list, so its nets are a
+    larger fraction of its issues. Fitting [k] on issues (5.57 over 2018-2020)
+    would overscale the nets by ~1.5x against the net ratio (~3.9); [k] is
+    therefore the ratio of summed absolute daily nets.
     {b Why at the join, not over the whole overlap.} The two series overlap from
     1998 to 2020 with daily-net correlation 0.89-0.97 every year, but the
     NYSE/Synthetic regression slope falls from 5.7 (1998) to 3.7-3.8 (2018-2019)
@@ -162,10 +169,11 @@ val splice_rescale_factor :
   synthetic:Macro.ad_bar list ->
   float option
 (** [splice_rescale_factor ~window ~unicorn ~synthetic] is
-    [k = sum (advancing + declining) of Unicorn / the same sum of Synthetic]
+    [k = sum |advancing - declining| of Unicorn / the same sum of Synthetic]
     over the last [window] dates, on or before Unicorn's last date, that both
     date-sorted series cover. [None] when [window < 1], [unicorn] is empty, or
-    the Synthetic sum over that window is zero (no overlap). *)
+    the Synthetic sum over that window is zero (no overlap, or every Synthetic
+    day flat). *)
 
 (** {1 Composed loader} *)
 

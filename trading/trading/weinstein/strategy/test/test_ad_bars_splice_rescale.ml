@@ -36,22 +36,23 @@ let _with_breadth ~unicorn ~synthetic f =
       _write_pair ~breadth ~prefix:"synthetic" synthetic;
       f data_dir)
 
-(* Unicorn: a first day at ratio 4 (400 vs 100 issues), then ratio 3 (300 vs
-   100) on every later day, with an 11-day hole (2019-01-03 -> 2019-01-14); the
-   series ends on 2019-01-15. Synthetic covers every Unicorn day, one day inside the
-   hole and one tail day after the join. *)
+(* Absolute daily nets (|advancing - declining|), Unicorn vs Synthetic: 100 vs
+   25 on 2019-01-02 and 2019-01-03, then 100 vs 40 on 2019-01-14 and 50 vs 10
+   on 2019-01-15, the last Unicorn day. Unicorn has an 11-day hole (2019-01-03
+   -> 2019-01-14); Synthetic also has one day inside it and one tail day after
+   the join. *)
 let _unicorn =
   [
     _bar "2019-01-02" 250 150;
     _bar "2019-01-03" 200 100;
     _bar "2019-01-14" 100 200;
-    _bar "2019-01-15" 180 120;
+    _bar "2019-01-15" 175 125;
   ]
 
 let _synthetic =
   [
-    _bar "2019-01-02" 60 40;
-    _bar "2019-01-03" 70 30;
+    _bar "2019-01-02" 60 35;
+    _bar "2019-01-03" 70 45;
     _bar "2019-01-08" 11 9;
     _bar "2019-01-14" 30 70;
     _bar "2019-01-15" 55 45;
@@ -77,13 +78,12 @@ let test_off_is_identical _ =
                  equal_to (_bar "2019-01-03" 200 100);
                  equal_to (_bar "2019-01-08" 11 9);
                  equal_to (_bar "2019-01-14" 100 200);
-                 equal_to (_bar "2019-01-15" 180 120);
+                 equal_to (_bar "2019-01-15" 175 125);
                  equal_to (_bar "2019-01-16" 10 20);
                ];
            ]))
 
-(* Window 2 covers 2019-01-14 and 2019-01-15: k = (300 + 300) / (100 + 100) =
-   3. The hole fill and the tail bar are scaled; Unicorn bars are not. *)
+(* Window 2 covers 2019-01-14 and 2019-01-15: k = (100 + 50) / (40 + 10) = 3. The hole fill and the tail bar are scaled; Unicorn bars are not. *)
 let test_on_scales_only_synthetic_fills _ =
   _with_breadth ~unicorn:_unicorn ~synthetic:_synthetic (fun data_dir ->
       assert_that
@@ -94,7 +94,7 @@ let test_on_scales_only_synthetic_fills _ =
              equal_to (_bar "2019-01-03" 200 100);
              equal_to (_bar "2019-01-08" 33 27);
              equal_to (_bar "2019-01-14" 100 200);
-             equal_to (_bar "2019-01-15" 180 120);
+             equal_to (_bar "2019-01-15" 175 125);
              equal_to (_bar "2019-01-16" 30 60);
            ]))
 
@@ -105,13 +105,13 @@ let test_factor_window_shorter_than_overlap _ =
     (is_some_and (float_equal 3.0))
 
 (* A window wider than the 4-day overlap uses all of it:
-   (400 + 300 + 300 + 300) / (100 + 100 + 100 + 100) = 3.25. The Synthetic
+   (100 + 100 + 100 + 50) / (25 + 25 + 40 + 10) = 3.5. The Synthetic
    2019-01-08 and 2019-01-16 rows have no Unicorn twin and are not counted. *)
 let test_factor_window_longer_than_overlap _ =
   assert_that
     (Ad_bars.splice_rescale_factor ~window:Ad_bars.default_splice_rescale_window
        ~unicorn:_unicorn ~synthetic:_synthetic)
-    (is_some_and (float_equal 3.25))
+    (is_some_and (float_equal 3.5))
 
 let test_factor_none_without_fit _ =
   assert_that
@@ -119,8 +119,10 @@ let test_factor_none_without_fit _ =
         ~synthetic:_synthetic,
       Ad_bars.splice_rescale_factor ~window:2 ~unicorn:[] ~synthetic:_synthetic,
       Ad_bars.splice_rescale_factor ~window:2 ~unicorn:_unicorn
-        ~synthetic:[ _bar "2019-01-16" 10 20 ] )
-    (equal_to (None, None, None))
+        ~synthetic:[ _bar "2019-01-16" 10 20 ],
+      Ad_bars.splice_rescale_factor ~window:2 ~unicorn:_unicorn
+        ~synthetic:[ _bar "2019-01-15" 50 50 ] )
+    (equal_to (None, None, None, None))
 
 (* Enabled but no overlap to fit on: the tail stays unscaled. *)
 let test_on_without_overlap_is_unscaled _ =
@@ -161,7 +163,7 @@ let suite =
          >:: test_factor_window_shorter_than_overlap;
          "factor: window longer than the overlap uses all of it"
          >:: test_factor_window_longer_than_overlap;
-         "factor: None for window < 1, no Unicorn, no overlap"
+         "factor: None for window < 1, no Unicorn, no overlap, flat nets"
          >:: test_factor_none_without_fit;
          "on: no overlap leaves the tail unscaled"
          >:: test_on_without_overlap_is_unscaled;

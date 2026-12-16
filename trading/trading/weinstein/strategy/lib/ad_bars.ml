@@ -148,7 +148,7 @@ type rescale = {
 [@@deriving sexp]
 
 let no_rescale = { enabled = false; window = default_splice_rescale_window }
-let _issues (bar : Macro.ad_bar) = bar.advancing + bar.declining
+let _abs_net (bar : Macro.ad_bar) = Int.abs (bar.advancing - bar.declining)
 
 (** Unicorn bars dated on or before [cutoff] that Synthetic also covers, each
     paired with the Synthetic bar of the same date, in date order. *)
@@ -161,16 +161,16 @@ let _overlap ~cutoff ~unicorn ~synthetic =
       if Date.( > ) u.date cutoff then None
       else Option.map (Map.find by_date u.date) ~f:(fun s -> (u, s)))
 
-let _sum_issues pairs ~f =
-  List.sum (module Int) pairs ~f:(fun pair -> _issues (f pair))
+let _sum_abs_net pairs ~f =
+  List.sum (module Int) pairs ~f:(fun pair -> _abs_net (f pair))
 
 (** k over the last [window] pairs of [pairs]; [None] when the Synthetic side
-    sums to zero (no overlap, or only placeholder rows). *)
+    sums to zero (no overlap, or every day flat). *)
 let _ratio_over_tail pairs ~window =
   let tail = List.drop pairs (List.length pairs - window) in
-  let synth = _sum_issues tail ~f:snd in
+  let synth = _sum_abs_net tail ~f:snd in
   if synth <= 0 then None
-  else Some (Float.of_int (_sum_issues tail ~f:fst) /. Float.of_int synth)
+  else Some (Float.of_int (_sum_abs_net tail ~f:fst) /. Float.of_int synth)
 
 let splice_rescale_factor ~window ~unicorn ~synthetic =
   match List.last unicorn with
