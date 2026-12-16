@@ -46,7 +46,6 @@ Status keys: `[ ]` open, `[x]` done `(#PR)`, `[~]` in progress `(branch)`, `[-]`
 
 Areas still to audit (auditor removes each line when its section lands):
 
-- `trading/analysis/data/*`
 - `trading/analysis/technical/*`
 - `trading/analysis/weinstein/*`
 - `trading/devtools/*`
@@ -260,3 +259,52 @@ weinstein/weekly_picks/   (was snapshot/; rename decided with 2.2)
 
 Overlaps: 1.2 (`stops_differential` → `stops/test`), 1.7 + 7.6 (`macro_dump`), 2.1–2.2, 3.3, 3.4 (third
 gate home), 5.1, 6.6 (`portfolio_risk` beside the new portfolio cash libraries?).
+
+## Area 8: `trading/analysis/data/{types,storage,sources,universe,synthetic,pipelines}`
+
+**Map.** 12 dune-projects, one per directory, all public libraries, so any move between them is
+`[judgement]`. `types` (4 modules, ~145 dune consumers; includes `Split_detector`, which is logic).
+`storage` (`storage.interface`, `manifest`, `metadata`). `storage/csv` is its own package `csv`
+(`csv`, `csv.registry`, plus root-level `corporate_actions`, `ex_dividend_stop`,
+`split_dividend_guard`). `sources/{eodhd,ishares,kenneth_french,shiller,stooq,wiki_sp500}` are six
+projects. `universe` (15 lib modules; 7 libraries + 7 exes in `bin/`). `synthetic` (price generators).
+`pipelines` holds only `fetch_prices`. Path strings: 580 hits in 130 files outside `data/`, so moving
+top-level dirs is expensive; moves inside each dir are cheap.
+
+**Findings.** Unused: `csv.registry` (no consumer, no test); `pipelines.fetch_prices` used only by its
+own bin. Libraries inside `bin/`: ishares 3, shiller 2, stooq 2, kenneth_french 1, wiki_sp500 1,
+manifest 1, universe 7. Wrong home: `corporate_actions`, `split_dividend_guard`, `ex_dividend_stop`
+are corporate-action and stop logic in the CSV package. `universe` depends on `eodhd`, `shiller`,
+`kenneth_french`, `synthetic`, so backtest core pulls a network client in through it. Duplication: four
+identical-shaped `*_curl_fetch` libraries; membership replay twice (ishares, wiki_sp500); universe
+builders in five places. Naming: package `csv` shadows opam `csv`; `storage.interface`;
+`universe.Snapshot` (a fifth "snapshot").
+
+**Target.**
+
+```
+data/
+  types/  storage/{interface,manifest,metadata}  storage/csv/
+  corporate_actions/{lib,ex_dividend_stop,split_dividend_guard}   (8.8)
+  sources/<vendor>/{lib,<tool>/lib,bin,test}   sources/common/curl_fetch (8.9)
+  universe/{lib,runners/<name>/lib,bin,test}   synthetic/   (pipelines/ gone)
+```
+
+**Tasks.**
+
+- [ ] 8.1 `[pure]` Add `data/README.md`: one line per dune-project, package names, project deps. Risk low.
+- [ ] 8.2 `[pure]` `sources/{ishares,kenneth_french,shiller,stooq,wiki_sp500}`: libraries out of `bin/` into `<tool>/lib`, names unchanged; one PR per source. Risk low.
+- [ ] 8.3 `[pure]` `storage/manifest/bin/manifest_rehash_lib` → `manifest/rehash/lib`. Risk low.
+- [ ] 8.4 `[pure]` `universe/bin`'s 7 libraries → `universe/runners/<name>/lib`. Risk low.
+- [ ] 8.5 `[pure]` `X/lib` + `X/test` layout for `corporate_actions`, `ex_dividend_stop`, `split_dividend_guard`. Risk low.
+- [ ] 8.6 `[judgement]` Delete `csv.registry` or give it a consumer. Risk low.
+- [ ] 8.7 `[judgement]` Retire `pipelines`, or fold `fetch_prices` into Area 4's `data_tools/`; check `dev/` callers first. Risk low.
+- [ ] 8.8 `[judgement]` One corporate-actions home for `corporate_actions`, `split_dividend_guard`, `ex_dividend_stop`, with 6.6 and 7.5. ~12 dune files. Risk medium.
+- [ ] 8.9 `[judgement]` Merge the four `*_curl_fetch` libraries into one shared helper (cross-project). Risk medium.
+- [ ] 8.10 `[judgement]` Split `universe` into types (backtest depends only on these) and builders (eodhd, shiller, french, synthetic). Drop the unused `types` dep from `universe/dune-project`. Risk medium.
+- [ ] 8.11 `[judgement]` One home for universe building (ishares/wiki builders, `analysis/scripts` universe tools), with 5.4. Risk medium.
+- [ ] 8.12 `[judgement]` Names: package `csv`, `storage.interface`, `universe.Snapshot` (with 2.2). Risk medium–high.
+- [ ] 8.13 `[judgement]` Merge the six `sources/*` projects into one `sources` project. ~30 dune files. Risk high; last.
+
+Overlaps: 2.1–2.2, 4.1 (with 8.7, 8.11), 5.4, 6.6 + 7.5 (with 8.8), 6.9 (`types`), and
+`analysis/weinstein/data_source` (uses `eodhd`, `csv`, `storage.metadata`).
