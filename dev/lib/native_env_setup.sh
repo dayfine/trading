@@ -24,7 +24,7 @@ command -v brew >/dev/null || { say "Homebrew is required"; exit 2; }
 command -v opam >/dev/null || { say "opam is required (brew install opam)"; exit 2; }
 
 say "Homebrew libraries"
-for f in openblas plplot ta-lib libffi openssl@3 zlib gmp pkgconf gcc; do
+for f in openblas plplot ta-lib libffi openssl@3 zlib gmp pkgconf gcc coreutils gnu-sed findutils gawk grep; do
   brew list "$f" >/dev/null 2>&1 || brew install "$f"
 done
 BREW=$(brew --prefix)

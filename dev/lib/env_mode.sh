@@ -1,6 +1,6 @@
 # env_mode.sh -- pick where the OCaml toolchain runs: natively on the host, or in the
-# trading-1-dev container. Sourced (POSIX sh) by run-in-env.sh, ensure_container.sh,
-# container_idle_stop.sh, docker_dune.sh and the weekly picks job.
+# trading-1-dev container. Sourced (POSIX sh) by run-in-env.sh,
+# docker_dune.sh and the weekly picks job (ensure_container.sh and container_idle_stop.sh stay docker-only).
 #
 # Modes (TRADING_ENV):
 #   native  the host's opam switch $TRADING_NATIVE_SWITCH (default trading-native), built by
@@ -50,6 +50,12 @@ if [ "$TRADING_ENV_MODE" = native ]; then
     C_INCLUDE_PATH="$_brew_prefix/include${C_INCLUDE_PATH:+:$C_INCLUDE_PATH}"
     LIBRARY_PATH="$_brew_prefix/lib${LIBRARY_PATH:+:$LIBRARY_PATH}"
     export C_INCLUDE_PATH LIBRARY_PATH
+    # GNU coreutils, sed, find, awk and grep ahead of the BSD ones: the scripts and devtools checks are
+    # written against the image's GNU tools (dev/lib/native_env_setup.sh installs them).
+    for _g in coreutils gnu-sed findutils gawk grep; do
+      if [ -d "$_brew_prefix/opt/$_g/libexec/gnubin" ]; then PATH="$_brew_prefix/opt/$_g/libexec/gnubin:$PATH"; fi
+    done
+    export PATH
   fi
 fi
 export TRADING_ENV_MODE
