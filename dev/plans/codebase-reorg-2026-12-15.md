@@ -46,7 +46,6 @@ Status keys: `[ ]` open, `[x]` done `(#PR)`, `[~]` in progress `(branch)`, `[-]`
 
 Areas still to audit (auditor removes each line when its section lands):
 
-- `trading/trading/{base,orders,engine,portfolio,strategy,simulation,data_panel}` (core layers)
 - `trading/trading/weinstein/{stops,portfolio_risk,snapshot}` (strategy and live picks are partly covered in Area 3)
 - `trading/analysis/data/*`
 - `trading/analysis/technical/*`
@@ -172,3 +171,49 @@ depends on the whole `backtest` library and `scenario_lib`, only for config-over
   `macro/breadth_*`, `strategy/ad_bars` + `ad_series_cache`).
 - [ ] 5.4 `[judgement]` "weinstein" names two trees (`analysis/weinstein` signals,
   `trading/trading/weinstein` trading); "universe" spans 10+ places.
+
+## Area 6: `trading/trading/{base,orders,engine,portfolio,strategy,simulation,data_panel}` (core layers)
+
+**Map.** All public libraries in package `trading`, layered cleanly `base` → `orders` →
+`engine`/`portfolio` → `strategy` → `simulation`. `base/lib` (2 modules, 21 consumers),
+`orders`, `engine`, `portfolio` are small and well shaped; each has its own `Types`, so `Types` means
+five things with the analysis `types` library. `strategy/lib` (7 modules) mixes the strategy contract
+(`Strategy_interface`, `Position`, `Portfolio_view`) with three demo strategies (`Ema_strategy`,
+`Buy_and_hold_strategy`, `Bah_benchmark_strategy`) and a `Strategy` factory over them.
+`simulation/lib` holds 43 modules flat: step loop (`simulator`, `step_inputs`,
+`simulator_checkpoint`), fills (`fill_router`, `next_open_fill_gate`, `entry_fill_*`, ...), exits and
+corporate actions (`stale_*`, `forced_exit*`, `delisted_*`, `split_handler`, `margin_runner`, ...),
+and ~15 metric computers. It also nests four sub-libraries inside `lib/` (`types`, `data`,
+`cash_yield`, `dividends`), which breaks the `X/lib` convention and blocks `include_subdirs`.
+`simulation/README.md` is a stale phase log. `data_panel` has its library at the directory root (no
+`lib/`).
+
+**Findings.** `trading.data_panel` depends upward on `trading.strategy`, only so
+`Get_indicator_adapter` can return `Strategy_interface.get_indicator_fn`. `weinstein/strategy/lib`
+imports `trading.simulation.cash_yield` and `.dividends`, which are portfolio cash accounting.
+`trading.simulation.data` (lazy CSV `Price_cache`, `Indicator_manager`) overlaps `data_panel`, whose
+`*_kernel` modules overlap `analysis/technical`. No library here is unused.
+
+**Target.**
+
+```
+simulation/  lib/ (include_subdirs: loop/ fills/ exits/ margin/ metrics/)  types/lib  data/lib
+data_panel/  lib/  snapshot/lib (Area 2)
+strategy/    lib/ (interface, position, portfolio_view)  reference/ (ema, buy_and_hold, bah_benchmark)
+portfolio/   ... cash_yield/  dividends/ (6.6)
+```
+
+**Tasks.**
+
+- [ ] 6.1 `[pure]` Rewrite `simulation/README.md` as a current module map; drop the phase log. Blast 0. Risk low.
+- [ ] 6.2 `[pure]` `data_panel/*.ml{,i}` + `dune` → `data_panel/lib/`; names unchanged. Blast 1 dune file. Risk low.
+- [ ] 6.3 `[pure]` `simulation/lib/{types,data,cash_yield,dividends}` → `simulation/<x>/lib`; names unchanged. Blast 4 dune files. Risk low.
+- [ ] 6.4 `[pure]` After 6.3: `(include_subdirs unqualified)` in `simulation/lib` with `loop/ fills/ exits/ margin/ metrics/`. Blast 1 dune file. Risk low.
+- [ ] 6.5 `[judgement]` Remove `data_panel` → `trading.strategy`: move `Get_indicator_adapter` to its consumers, or move `get_indicator_fn` into `trading.base`. Blast 6 dependents. Risk low–medium.
+- [ ] 6.6 `[judgement]` `cash_yield`, `dividends` → `trading.portfolio.*` so the strategy stops importing simulation. `public_name` change, ~8 dune files. Risk medium.
+- [ ] 6.7 `[judgement]` Split `trading.strategy` into the contract and `strategy/reference`; make it the home for Area 3.5's non-Weinstein strategies (decide together). Risk medium.
+- [ ] 6.8 `[judgement]` `trading.simulation.data`: retire in favour of `data_panel`, or name it as the legacy CSV path; decide the `*_kernel` duplication with Area 5.3. Risk medium–high (goldens).
+- [ ] 6.9 `[judgement]` The five `Types` modules: give specific names or leave. 30+ dune scopes. Risk high; last.
+
+Overlaps: Area 1.3 (`base/fork_pool`), 2.1–2.2 (`data_panel/snapshot`), 3.5 (with 6.7), 5.1 (arch
+exceptions), 5.3 (with 6.8).
