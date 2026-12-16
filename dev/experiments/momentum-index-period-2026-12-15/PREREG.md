@@ -106,8 +106,8 @@ end of its `params.sexp` override list and the absence of `momentum_period` and 
   cause is traced. The preflight applies the same test over three months and aborts the session on a fail.
 - **Fewer than 4 valid seeds:** INVALID. Diagnose, then rerun the affected seeds with the same specs and rules. A rerun
   needs an addendum before any cell of any seed runs, or a fresh pre-registration after.
-- **Four valid seeds:** the seed-count clauses scale (4/4, ≥ 3 of 4, medians over four). NO-HARM's "at most 3/5
-  negative" becomes "at most 2/4 negative".
+- **Four valid seeds:** the seed-count clauses scale as the decision table's last column fixes them: PASS and HARM need
+  4/4, NO-HARM allows at most 2/4 negative, the trace test needs 3 of 4, and medians are over four.
 
 ## Liveness
 
@@ -169,17 +169,28 @@ Paired Δ_k = ln(NAV_MI40 / NAV_REF) at the end (2026-06-26), same seed k. ΔDD_
 of REF, in percentage points. Only V6-valid, MIWIRED seeds count.
 
 MI40 is a faithfulness correction, a units fix toward the book's definition, with no return claim. So it is read by the
-wave's **do-no-harm rule**, checked in this order:
+wave's **do-no-harm rule**. The rows are evaluated **in this order, and the first row whose condition holds is the
+verdict**, so the rows are mutually exclusive:
 
-| verdict | condition |
-|---|---|
-| GATE-INERT / INVALID | macro trend never differs / fewer than 4 valid seeds |
-| PASS | median Δ ≥ +0.20, ≥ 4/5 positive, median ΔDD ≤ +3 pp, median Δ_BW ≥ −0.10, **and** the trace test passes |
-| HARM | median Δ ≤ −0.20 and ≥ 4/5 negative |
-| **NO-HARM** | median Δ ≥ −0.10, at most 3/5 negative, median ΔDD ≤ +3 pp, median Δ_BW ≥ −0.10 |
-| INCONCLUSIVE | anything else, including −0.19 with 5/5 negative, and a PASS shape that fails ΔDD, Δ_BW or the trace test |
+| order | verdict | condition, with five valid seeds | with exactly four valid seeds |
+|---|---|---|---|
+| 1 | GATE-INERT / INVALID | macro trend never differs / fewer than 4 valid seeds | same |
+| 2 | HARM | median Δ ≤ −0.20 and ≥ 4/5 negative | median Δ ≤ −0.20 and 4/4 negative |
+| 3 | PASS | median Δ ≥ +0.20, ≥ 4/5 positive, median ΔDD ≤ +3 pp, median Δ_BW ≥ −0.10, **and** the trace test passes | the same, with 4/4 positive |
+| 4 | **NO-HARM** | median Δ ≥ −0.10, at most 3/5 negative, median ΔDD ≤ +3 pp, median Δ_BW ≥ −0.10 | the same, with at most 2/4 negative |
+| 5 | INCONCLUSIVE | none of rows 1–4 holds | same |
 
-The verdict comes from the table first. Then these clauses apply:
+What the order decides:
+- **A PASS-sized gain that fails only the trace test is NO-HARM** (row 4 holds; row 3 does not). The gain is real at the
+  end value but not attributed to the arm's own trades, so it licenses NO-HARM's claim and not PASS's.
+- **A PASS-sized gain that fails ΔDD or Δ_BW is INCONCLUSIVE**, because row 4 has the same two clauses.
+- **−0.19 with 5/5 negative is INCONCLUSIVE** (row 2 needs ≤ −0.20; row 4 allows at most 3/5 negative).
+- HARM and PASS cannot both hold (opposite median signs), and HARM is checked first.
+
+Medians are over the valid seeds. With four valid seeds the median is the mean of the middle two.
+
+The verdict comes from the table first. Then these clauses apply (a cap only ever moves a verdict to
+INCONCLUSIVE):
 - **The 26-year path noise floor.** A single seed's Δ_k with |Δ_k| < 0.20 log that the trace does not attribute to the
   MACRODIFF episodes (M3) is one path draw (`project_26y_path_noise_floor`: untraced < 0.2 log = one draw). It is
   reported as no effect for that seed, as description. The rule's ±0.20 median bars sit at that floor.
@@ -188,7 +199,7 @@ The verdict comes from the table first. Then these clauses apply:
   - w_r = P&L ÷ NAV at entry;
   - open positions are taken at the final mark, keyed by the audit's `position_id`;
   - a seed is traced when Δ_k > 0 and Net_k ≥ 0.5 × Δ_k;
-  - the test passes on ≥ 3 seeds.
+  - the test passes on ≥ 3 seeds (≥ 3 of 4 with four valid seeds).
 - **The section-G cap.** A NO-HARM or PASS whose card reads `Changes_capture` with a negative paired difference (MI40
   catches fewer of the ≥ +100 % episodes, t ≤ −2) is capped at INCONCLUSIVE. The edge is the fat tail
   (`project_edge_is_the_fat_tail`), and an end value that hides a tail loss is not "no harm".
@@ -228,13 +239,38 @@ separate PR after this read. It is not in this kit.
 
 ## Prior, stated before the run (motivation only: none of this enters the rule)
 
-**A screen is already done.** The dispatcher ran a read-only check over 2000–2026 of the 40-week index against the
-current macro gate. Its numbers are reported in this kit's dispatch brief and are not committed as an artifact:
-- the 40-week index was **not earlier** than the current gate at the 2007, 2022 and 2026 tops;
-- it **missed** 2018, 2020 and 2025.
+**A screen is already done.** An exploratory, read-only check of the 40-week index (MI40 < 0 as a trigger) against the
+current macro gate over 2000–2026 is committed in `dayfine/trading-results`:
+- `dev/experiments/adl-early-warning-screen-2026-12-15/README.md`, section "Exploratory, not pre-registered";
+- the numbers at f7aa31a, and the corrected summary line (the 2000 top was earlier) at 40d3591.
 
-The related A-D early-warning screen (trading-results 5949e90, `adl-early-warning-screen-2026-12-15/`, CLOSE) found the
-26-week A-D change leads the gate only at narrow-breadth tops (2000, 2026) and misses the fast declines.
+Weeks after the index peak until each signal is first on:
+
+| top | MI40 < 0 | current gate Bearish |
+|---|---|---|
+| 2000 | on at the peak | +6 |
+| 2007 | +13 | +6 |
+| 2018 | never | +9 |
+| 2020 | never | never |
+| 2022 | +20 | +7 |
+| 2025 | never | never |
+| 2026 | +6 | +6 |
+
+The 40-week index was earlier than the gate only at the 2000 top. It was the same at 2026, later at 2007 and 2022, and
+never on in 2018, 2020 and 2025 (2018 the gate caught; 2020 and 2025 neither did). Over 2000–2026 it was below zero in
+28 episodes on 17 % of weeks, 2.0 flips a year, and 21 of the 28 were false alarms.
+
+**That screen read a different A-D series from this run.** It used the committed synthetic 740-name breadth
+(`trading/test_data/breadth/synthetic_{advn,decln}.csv`, 1998–2026) for every year. This run reads the backtest's own
+A-D series, `Ad_bars.load` in `trading/trading/weinstein/strategy/lib/ad_bars.ml`. That loader prefers the NYSE
+(Unicorn) daily counts (`nyse_{advn,decln}.csv`, 1965 to 2020-02-14) wherever they exist. The synthetic series fills
+only the dates after 2020-02-14 and any Unicorn hole wider than 7 calendar days (`default_max_interior_gap_days`).
+The run's data dir is the stage's `td-full`, which carries the repo's `breadth/` files. So the screen's 2000, 2007 and
+2018 rows rest on a different input than this run's, and only the 2020–2026 rows share it. The screen is a prior, not a
+preview of MI40's gate.
+
+The main screen in the same file (CLOSE, 5949e90) found that the 26-week A-D change leads the gate only at
+narrow-breadth tops (2000, 2026) and misses the fast declines.
 
 **Expected effect: a faithfulness correction with a small, possibly negative, end-value change.**
 - The faster index goes negative more often (20 % of weeks vs 9 %). Each such week casts a Bearish vote of weight 2 out
