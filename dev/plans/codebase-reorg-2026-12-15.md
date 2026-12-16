@@ -22,7 +22,7 @@ each as it is audited.
   output is wrong.
 - **Experiment chains are pinned.** `dev/experiments/*/chain.sh` kits run at their own pinned SHA and
   are never edited for a move. A new kit copied from an old one must update any moved path (e.g.
-  `trade_audit_report_bin` now lives in `backtest/trade_audit_report/bin/`).
+  `trade_audit_report_bin` now lives in `backtest/reports/trade_audit/report/bin/`).
 - **Dune constraint.** A private library (`name` only) is visible only inside its own dune-project.
   Moving within `trading/trading/` is a path move. Moving between `trading/analysis/*` and
   `trading/trading/` needs a `public_name` change and every consumer's `libraries` edited, so it is
