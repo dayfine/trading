@@ -152,6 +152,12 @@ let _apply_universe_cap ~ticker_sectors ~universe ~cap =
         (List.length universe) (List.length kept);
       (trimmed, kept)
 
+(** The composed A-D bars, rescaled per [config.ad_splice_rescale]. *)
+let _read_ad_bars ~data_dir ~(config : Weinstein_strategy.config) =
+  Weinstein_strategy.Ad_bars.load_with ~rescale:config.ad_splice_rescale
+    ~max_interior_gap_days:
+      Weinstein_strategy.Ad_bars.default_max_interior_gap_days ~data_dir
+
 (** Load AD breadth bars unless [config.skip_ad_breadth = true]. The skip path
     short-circuits to the same [[]] value [Ad_bars.load] returns when the
     underlying CSVs are absent, so downstream macro readers experience the same
@@ -164,9 +170,7 @@ let _load_ad_bars ?trace ~data_dir ~universe_size
   else (
     eprintf "Loading AD breadth bars...\n%!";
     Trace.record ?trace ~symbols_out:universe_size Trace.Phase.Macro (fun () ->
-        Weinstein_strategy.Ad_bars.load_with ~rescale:config.ad_splice_rescale
-          ~max_interior_gap_days:
-            Weinstein_strategy.Ad_bars.default_max_interior_gap_days ~data_dir))
+        _read_ad_bars ~data_dir ~config))
 
 (** Load the daily universe-breadth series, honouring the same
     [config.skip_ad_breadth] switch as {!_load_ad_bars}: the flag means "run

@@ -139,15 +139,20 @@ let gap_warnings bars ~skip ~start_date ~end_date ~max_gap_days =
 (* Splice rescale (issue #3834)                                         *)
 (* ------------------------------------------------------------------ *)
 
-let default_splice_rescale_window = 504
+let default_splice_rescale_calibration_days = 504
 
 type rescale = {
   enabled : bool; [@sexp.default false]
-  window : int; [@sexp.default default_splice_rescale_window]
+  calibration_days : int; [@sexp.default default_splice_rescale_calibration_days]
 }
 [@@deriving sexp]
 
-let no_rescale = { enabled = false; window = default_splice_rescale_window }
+let no_rescale =
+  {
+    enabled = false;
+    calibration_days = default_splice_rescale_calibration_days;
+  }
+
 let _abs_net (bar : Macro.ad_bar) = Int.abs (bar.advancing - bar.declining)
 
 (** Unicorn bars dated on or before [cutoff] that Synthetic also covers, each
@@ -164,18 +169,19 @@ let _overlap ~cutoff ~unicorn ~synthetic =
 let _sum_abs_net pairs ~f =
   List.sum (module Int) pairs ~f:(fun pair -> _abs_net (f pair))
 
-(** k over the last [window] pairs of [pairs]; [None] when the Synthetic side
-    sums to zero (no overlap, or every day flat). *)
-let _ratio_over_tail pairs ~window =
-  let tail = List.drop pairs (List.length pairs - window) in
+(** k over the last [calibration_days] pairs of [pairs]; [None] when the
+    Synthetic side sums to zero (no overlap, or every day flat). *)
+let _ratio_over_tail pairs ~calibration_days =
+  let tail = List.drop pairs (List.length pairs - calibration_days) in
   let synth = _sum_abs_net tail ~f:snd in
   if synth <= 0 then None
   else Some (Float.of_int (_sum_abs_net tail ~f:fst) /. Float.of_int synth)
 
-let splice_rescale_factor ~window ~unicorn ~synthetic =
+let splice_rescale_factor ~calibration_days ~unicorn ~synthetic =
   match List.last unicorn with
-  | Some (last : Macro.ad_bar) when window >= 1 ->
-      _ratio_over_tail ~window (_overlap ~cutoff:last.date ~unicorn ~synthetic)
+  | Some (last : Macro.ad_bar) when calibration_days >= 1 ->
+      _ratio_over_tail ~calibration_days
+        (_overlap ~cutoff:last.date ~unicorn ~synthetic)
   | _ -> None
 
 let _scale_bar k (bar : Macro.ad_bar) : Macro.ad_bar =
@@ -187,7 +193,10 @@ let _scale_bar k (bar : Macro.ad_bar) : Macro.ad_bar =
 let _fill_scaler ~rescale ~unicorn ~synthetic =
   if not rescale.enabled then Fn.id
   else
-    match splice_rescale_factor ~window:rescale.window ~unicorn ~synthetic with
+    match
+      splice_rescale_factor ~calibration_days:rescale.calibration_days ~unicorn
+        ~synthetic
+    with
     | None -> Fn.id
     | Some k -> _scale_bar k
 

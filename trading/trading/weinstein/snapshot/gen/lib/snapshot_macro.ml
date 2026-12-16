@@ -9,14 +9,17 @@ type breadth = {
 
 let no_breadth = { ad_bars = []; breadth_bars = [] }
 
+(* The A-D rows, rescaled per [config.ad_splice_rescale] as the runner does. *)
+let _load_ad_bars ~(config : Weinstein_strategy.config) ~data_dir =
+  Weinstein_strategy.Ad_bars.load_with ~rescale:config.ad_splice_rescale
+    ~max_interior_gap_days:
+      Weinstein_strategy.Ad_bars.default_max_interior_gap_days ~data_dir
+
 let load_breadth ~(config : Weinstein_strategy.config) ~data_dir =
   if config.skip_ad_breadth then no_breadth
   else
     {
-      ad_bars =
-        Weinstein_strategy.Ad_bars.load_with ~rescale:config.ad_splice_rescale
-          ~max_interior_gap_days:
-            Weinstein_strategy.Ad_bars.default_max_interior_gap_days ~data_dir;
+      ad_bars = _load_ad_bars ~config ~data_dir;
       breadth_bars = Weinstein_strategy.Breadth_bars.load ~data_dir;
     }
 

@@ -139,41 +139,44 @@ val gap_warnings :
     NYSE/Synthetic regression slope falls from 5.7 (1998) to 3.7-3.8 (2018-2019)
     because Synthetic's live-name count grows while NYSE's stays flat. A
     constant fitted on the whole overlap would average the 1998 ratio into a
-    2020+ tail it no longer describes; the last [window] overlapping days before
-    the join measure the ratio the tail actually continues from. The same [k] is
-    applied to interior-hole fills, where it is an approximation (the ratio was
-    larger earlier); the committed NYSE file has no hole wider than 7 days. *)
+    2020+ tail it no longer describes; the last [calibration_days] overlapping
+    days before the join measure the ratio the tail actually continues from. The
+    same [k] is applied to interior-hole fills, where it is an approximation
+    (the ratio was larger earlier); the committed NYSE file has no hole wider
+    than 7 days. *)
 
-val default_splice_rescale_window : int
-(** Default {!rescale.window}: [504] overlapping trading days (~2 years). *)
+val default_splice_rescale_calibration_days : int
+(** Default {!rescale.calibration_days}: [504] overlapping trading days (~2
+    years). *)
 
 type rescale = {
   enabled : bool; [@sexp.default false]
       (** Scale the Synthetic fills. Default [false]: bars bit-identical to the
           unscaled composition. *)
-  window : int; [@sexp.default default_splice_rescale_window]
+  calibration_days : int; [@sexp.default default_splice_rescale_calibration_days]
       (** Number of overlapping trading days, ending at Unicorn's last date,
           over which [k] is fitted. Below [1] no factor is fitted (no scaling).
-          A window longer than the overlap uses the whole overlap. *)
+          A span longer than the overlap uses the whole overlap. *)
 }
 [@@deriving sexp]
 (** The splice-rescale option, carried on the strategy config as
     [ad_splice_rescale]. *)
 
 val no_rescale : rescale
-(** [{ enabled = false; window = default_splice_rescale_window }]. *)
+(** [{ enabled = false; calibration_days =
+     default_splice_rescale_calibration_days }]. *)
 
 val splice_rescale_factor :
-  window:int ->
+  calibration_days:int ->
   unicorn:Macro.ad_bar list ->
   synthetic:Macro.ad_bar list ->
   float option
-(** [splice_rescale_factor ~window ~unicorn ~synthetic] is
+(** [splice_rescale_factor ~calibration_days ~unicorn ~synthetic] is
     [k = sum |advancing - declining| of Unicorn / the same sum of Synthetic]
-    over the last [window] dates, on or before Unicorn's last date, that both
-    date-sorted series cover. [None] when [window < 1], [unicorn] is empty, or
-    the Synthetic sum over that window is zero (no overlap, or every Synthetic
-    day flat). *)
+    over the last [calibration_days] dates, on or before Unicorn's last date,
+    that both date-sorted series cover. [None] when [calibration_days < 1],
+    [unicorn] is empty, or the Synthetic sum over those days is zero (no
+    overlap, or every Synthetic day flat). *)
 
 (** {1 Composed loader} *)
 

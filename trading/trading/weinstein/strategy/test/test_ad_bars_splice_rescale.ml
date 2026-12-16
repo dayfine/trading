@@ -1,7 +1,7 @@
 (** Tests for the splice-rescale option of {!Weinstein_strategy.Ad_bars} (issue
     #3834): off leaves the composed bars untouched; on scales only the Synthetic
-    bars the composition keeps, by a factor fitted over the last [window]
-    overlapping days before the join. *)
+    bars the composition keeps, by a factor fitted over the last
+    [calibration_days] overlapping days before the join. *)
 
 open OUnit2
 open Core
@@ -63,7 +63,8 @@ let _load ~rescale data_dir =
   Ad_bars.load_with ~rescale
     ~max_interior_gap_days:Ad_bars.default_max_interior_gap_days ~data_dir
 
-let _on window : Ad_bars.rescale = { enabled = true; window }
+let _on calibration_days : Ad_bars.rescale =
+  { enabled = true; calibration_days }
 
 let test_off_is_identical _ =
   _with_breadth ~unicorn:_unicorn ~synthetic:_synthetic (fun data_dir ->
@@ -100,7 +101,7 @@ let test_on_scales_only_synthetic_fills _ =
 
 let test_factor_window_shorter_than_overlap _ =
   assert_that
-    (Ad_bars.splice_rescale_factor ~window:2 ~unicorn:_unicorn
+    (Ad_bars.splice_rescale_factor ~calibration_days:2 ~unicorn:_unicorn
        ~synthetic:_synthetic)
     (is_some_and (float_equal 3.0))
 
@@ -109,18 +110,20 @@ let test_factor_window_shorter_than_overlap _ =
    2019-01-08 and 2019-01-16 rows have no Unicorn twin and are not counted. *)
 let test_factor_window_longer_than_overlap _ =
   assert_that
-    (Ad_bars.splice_rescale_factor ~window:Ad_bars.default_splice_rescale_window
+    (Ad_bars.splice_rescale_factor
+       ~calibration_days:Ad_bars.default_splice_rescale_calibration_days
        ~unicorn:_unicorn ~synthetic:_synthetic)
     (is_some_and (float_equal 3.5))
 
 let test_factor_none_without_fit _ =
   assert_that
-    ( Ad_bars.splice_rescale_factor ~window:0 ~unicorn:_unicorn
+    ( Ad_bars.splice_rescale_factor ~calibration_days:0 ~unicorn:_unicorn
         ~synthetic:_synthetic,
-      Ad_bars.splice_rescale_factor ~window:2 ~unicorn:[] ~synthetic:_synthetic,
-      Ad_bars.splice_rescale_factor ~window:2 ~unicorn:_unicorn
+      Ad_bars.splice_rescale_factor ~calibration_days:2 ~unicorn:[]
+        ~synthetic:_synthetic,
+      Ad_bars.splice_rescale_factor ~calibration_days:2 ~unicorn:_unicorn
         ~synthetic:[ _bar "2019-01-16" 10 20 ],
-      Ad_bars.splice_rescale_factor ~window:2 ~unicorn:_unicorn
+      Ad_bars.splice_rescale_factor ~calibration_days:2 ~unicorn:_unicorn
         ~synthetic:[ _bar "2019-01-15" 50 50 ] )
     (equal_to (None, None, None, None))
 
@@ -138,7 +141,10 @@ let test_rescale_sexp_defaults _ =
     ( Ad_bars.rescale_of_sexp (Sexp.of_string "((enabled true))"),
       Ad_bars.rescale_of_sexp (Sexp.of_string "()") )
     (equal_to
-       ( ({ enabled = true; window = Ad_bars.default_splice_rescale_window }
+       ( ({
+            enabled = true;
+            calibration_days = Ad_bars.default_splice_rescale_calibration_days;
+          }
            : Ad_bars.rescale),
          Ad_bars.no_rescale ))
 
@@ -163,11 +169,12 @@ let suite =
          >:: test_factor_window_shorter_than_overlap;
          "factor: window longer than the overlap uses all of it"
          >:: test_factor_window_longer_than_overlap;
-         "factor: None for window < 1, no Unicorn, no overlap, flat nets"
-         >:: test_factor_none_without_fit;
+         "factor: None for calibration_days < 1, no Unicorn, no overlap, flat \
+          nets" >:: test_factor_none_without_fit;
          "on: no overlap leaves the tail unscaled"
          >:: test_on_without_overlap_is_unscaled;
-         "rescale sexp: window defaults to 504" >:: test_rescale_sexp_defaults;
+         "rescale sexp: calibration_days defaults to 504"
+         >:: test_rescale_sexp_defaults;
          "default config: splice rescale off" >:: test_default_config_is_off;
        ]
 

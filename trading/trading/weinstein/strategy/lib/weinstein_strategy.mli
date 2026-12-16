@@ -1324,9 +1324,9 @@ type config = {
           [Weinstein_strategy_config.trailing_stop_ma_period]. *)
   ad_splice_rescale : Ad_bars.rescale; [@sexp.default Ad_bars.no_rescale]
       (** #3834: rescale the Synthetic A-D fills to the NYSE scale with one
-          factor fitted over the last [window] overlapping days before the join.
-          Default off = bit-identical (R1). Data hygiene, not a strategy dial.
-          See {!Ad_bars.rescale} and
+          factor fitted over the last [calibration_days] overlapping days before
+          the join. Default off = bit-identical (R1). Data hygiene, not a
+          strategy dial. See {!Ad_bars.rescale} and
           [Weinstein_strategy_config.ad_splice_rescale]. *)
 }
 [@@deriving sexp]
