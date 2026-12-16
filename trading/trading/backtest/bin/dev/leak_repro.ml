@@ -15,8 +15,8 @@
     external memtrace-viewer tool.
 
     Usage (inside docker container, repo root): eval $(opam env) dune build
-    trading/backtest/scripts/leak_repro.exe
-    _build/default/trading/backtest/scripts/leak_repro.exe \ --iters 3 \
+    trading/backtest/bin/dev/leak_repro.exe
+    _build/default/trading/backtest/bin/dev/leak_repro.exe \ --iters 3 \
     --fixtures-root trading/test_data/backtest_scenarios *)
 
 open Core

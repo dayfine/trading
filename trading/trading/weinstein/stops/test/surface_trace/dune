@@ -21,11 +21,10 @@
 ; 100 entry). Every `flag_off` row is byte-identical, so the default path did
 ; not move and no golden or ledger entry is affected.
 ;
-; Lives under trading/trading/backtest/ rather than beside the stops library
-; because the trace links `weinstein.types` (analysis/weinstein/), and
-; `dev/rules/qc-structural-authority.md` A2 allow-lists analysis/ imports
-; into trading/trading/ only under trading/trading/backtest/**. It is a
-; regression pin over the stops surface, so it belongs with the other goldens.
+; Lives beside the stops tests (moved from trading/trading/backtest/stops_differential/
+; in the 2026-12-15 reorg, task 1.2). It links `weinstein.types`
+; (analysis/weinstein/), which `dev/rules/qc-structural-authority.md` A2
+; allows under trading/trading/weinstein/**.
 
 (executable
  (name stops_surface_trace)
