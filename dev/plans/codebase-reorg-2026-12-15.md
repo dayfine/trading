@@ -46,7 +46,6 @@ Status keys: `[ ]` open, `[x]` done `(#PR)`, `[~]` in progress `(branch)`, `[-]`
 
 Areas still to audit (auditor removes each line when its section lands):
 
-- `trading/trading/weinstein/{stops,portfolio_risk,snapshot}` (strategy and live picks are partly covered in Area 3)
 - `trading/analysis/data/*`
 - `trading/analysis/technical/*`
 - `trading/analysis/weinstein/*`
@@ -217,3 +216,47 @@ portfolio/   ... cash_yield/  dividends/ (6.6)
 
 Overlaps: Area 1.3 (`base/fork_pool`), 2.1–2.2 (`data_panel/snapshot`), 3.5 (with 6.7), 5.1 (arch
 exceptions), 5.3 (with 6.8).
+
+## Area 7: `trading/trading/weinstein/{stops,portfolio_risk,snapshot}`
+
+**Map.** `stops/lib` (`weinstein_trading.stops`, 14 modules, 24 consumers) is a facade: `Weinstein_stops`
+includes `Stop_types` and re-exports 8 modules. `portfolio_risk/lib` (2 modules, 10 consumers).
+`snapshot/` is the live weekly-picks subsystem, with no README: `lib` (`weinstein_trading.snapshot`, 22
+modules), `gen/lib` (`snapshot_gen`, 29 modules, 22 deps), `gen/overrides/lib` (Area 3.3), `bin` (6
+exes), `gen/bin` (`generate_weekly_snapshot`, `record_fill`).
+
+**Findings.** `snapshot/lib` mixes the record (`Weekly_snapshot`, reader, writer, validator), 13
+rendering modules (`Report_*`, `Html_*`, `Svg_*`, ...), analysis (`Pick_diff`, `Forward_trace`,
+`Entry_reconciliation`) and an unrelated split/dividend checker (`Round_trip_verifier`).
+`snapshot/gen/lib` is 29 modules flat, including a third home for entry gates (`Candidate_gates`,
+`Participation_gate`, `Sparse_tail_gate`, `Spike_bar_gate`, `Rename_gate`, `Record_skip_gate`; see
+3.4). Paired names across `lib`/`gen` (`Entry_reconcile`/`Entry_reconciliation`,
+`Standing_tickets`/`Standing_ticket_replay`/`Standing_ticket_table`) hide the sound
+compute-vs-render split. Test-only upward deps: `simulation/test` → Weinstein stops and
+portfolio_risk; `analysis/weinstein/snapshot_pipeline/test` → `weinstein_trading.snapshot` (not on
+5.1's list). `backtest/macro_dump/bin` → live `snapshot_gen`. `weinstein_stops.mli` (363 lines) has
+paired variants (`compute_initial_stop` / `_with_floor` / `_with_floor_with_callbacks`, `..._of_bars`
+/ `..._of_callbacks`). No duplication of stop/risk logic found.
+
+**Target.**
+
+```
+weinstein/weekly_picks/   (was snapshot/; rename decided with 2.2)
+  README.md
+  lib/      (include_subdirs) record/ render/ analysis/
+  gen/lib/  (include_subdirs) gates/ stops/ portfolio/ tickets/ data/ config/
+```
+
+**Tasks.**
+
+- [ ] 7.1 `[pure]` Add `snapshot/README.md`: libraries, CLIs, the lib (record + render) vs gen (compute) split. Risk low.
+- [ ] 7.2 `[pure]` `(include_subdirs unqualified)` in `snapshot/lib`: `record/ render/ analysis/`. Blast 1 dune file. Risk low.
+- [ ] 7.3 `[pure]` `(include_subdirs unqualified)` in `snapshot/gen/lib`: `gates/ stops/ portfolio/ tickets/ data/ config/`. Blast 1 dune file. Risk low.
+- [ ] 7.4 `[judgement]` Rename gen-side modules so each pair reads as compute vs render (e.g. `Entry_reconcile` → `Entry_reconciliation_pass`). Risk low.
+- [ ] 7.5 `[judgement]` Move `Round_trip_verifier` + `verify_corporate_actions` to the corporate-actions code. Blast 2–3 dune files. Risk low.
+- [ ] 7.6 `[judgement]` Test-only upward deps and `macro_dump` → `snapshot_gen`: move the tests or list them in 5.1's exceptions. Risk low.
+- [ ] 7.7 `[judgement]` Rename `weinstein/snapshot` → `weinstein/weekly_picks` (+ public names), with 2.2. ~10 dune files plus `dev/weekly-picks` tooling paths. Risk medium.
+- [ ] 7.8 `[judgement]` Collapse the stops API's `_of_bars` / `_with_callbacks` pairs into one entry point. 24 consumers. Risk medium (goldens byte-identical).
+
+Overlaps: 1.2 (`stops_differential` → `stops/test`), 1.7 + 7.6 (`macro_dump`), 2.1–2.2, 3.3, 3.4 (third
+gate home), 5.1, 6.6 (`portfolio_risk` beside the new portfolio cash libraries?).
