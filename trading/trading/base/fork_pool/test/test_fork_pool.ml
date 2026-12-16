@@ -1,7 +1,7 @@
 (** Tests for {!Fork_pool}.
 
     Coverage (per PR-1 dispatch §"Tests under
-    trading/trading/backtest/fork_pool/test/"):
+    trading/trading/base/fork_pool/test/"):
 
     - parallel=1 is a no-fork direct call (verified by reading the child PID
       side-effect — if we forked, the recorded pid would differ from the
