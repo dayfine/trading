@@ -89,6 +89,7 @@ backtest/
   golden_drift's lib/ and test/ were merged into one dir, `scenarios/test/golden_drift/` (one dune
   file, the same library and test stanzas).
 - [ ] 1.3 `[pure]` `fork_pool` → `trading/trading/base/fork_pool` (generic infrastructure). Risk low.
+  fork_pool is a private library (`name fork_pool`, no `public_name`) in the same dune-project, so no name changes.
 - [ ] 1.4 `[pure]` Group `trade_audit_{report,html,basis}` under `reports/trade_audit/`. Risk low.
 - [ ] 1.5 `[pure]` Create `reports/` and move the report dirs into it. Risk medium (path strings).
 - [ ] 1.6 `[pure]` Create `experiments/` and move the experiment dirs into it. Risk medium.
