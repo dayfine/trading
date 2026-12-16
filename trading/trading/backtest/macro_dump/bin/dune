@@ -1,0 +1,19 @@
+(executable
+ (name macro_dump)
+ (libraries
+  core
+  core_unix
+  core_unix.command_unix
+  core_unix.filename_unix
+  fpath
+  csv
+  types
+  backtest
+  scenario_lib
+  weinstein.data_source
+  weinstein.macro
+  weinstein_trading.strategy
+  weinstein_trading.snapshot_gen
+  macro_dump)
+ (preprocess
+  (pps ppx_jane)))
