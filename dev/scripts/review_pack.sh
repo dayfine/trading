@@ -114,10 +114,10 @@ docker_steps() {
   cdata=$(croot_for "$src" "$DATA" "$MOUNT") || { cdata=$MOUNT/data; log "docker: --data-dir $DATA is outside the mount; the stage replay reads $cdata"; }
   cout=$(container_path "$OUT") || { echo "review_pack: --out must be inside $REPO for container steps (or pass --no-container)" >&2; exit 2; }
   log "docker: building trade_audit_report_bin + stage_chart"
-  docker exec "$CONTAINER" bash -c "cd $CROOT/trading && eval \$(opam env) && dune build trading/backtest/bin/trade_audit_report_bin.exe analysis/scripts/stage_chart/bin/stage_chart.exe" >&2
+  docker exec "$CONTAINER" bash -c "cd $CROOT/trading && eval \$(opam env) && dune build trading/backtest/trade_audit_report/bin/trade_audit_report_bin.exe analysis/scripts/stage_chart/bin/stage_chart.exe" >&2
   for l in $(labels); do
     log "docker: trade audit report $l"
-    docker exec "$CONTAINER" bash -c "[ -d $SNAP ] || exit 3; $CROOT/trading/_build/default/trading/backtest/bin/trade_audit_report_bin.exe --scenario-dir $cout/runs/$l --snapshot-dir $SNAP --out $cout/runs/$l/trade_audit_report.md --html $cout/runs/$l/trade_audit_report.html --benchmark-symbol SPY" > "$OUT/runs/$l/audit.log" 2>&1 \
+    docker exec "$CONTAINER" bash -c "[ -d $SNAP ] || exit 3; $CROOT/trading/_build/default/trading/backtest/trade_audit_report/bin/trade_audit_report_bin.exe --scenario-dir $cout/runs/$l --snapshot-dir $SNAP --out $cout/runs/$l/trade_audit_report.md --html $cout/runs/$l/trade_audit_report.html --benchmark-symbol SPY" > "$OUT/runs/$l/audit.log" 2>&1 \
       || log "audit $l failed or no snapshot dir (see runs/$l/audit.log); continuing without it"
     [ -s "$OUT/runs/$l/trade_audit_report.md" ] || log "WARNING: $l: trade_audit_report.md is missing or empty, so the conformance panel and the audit cards read n/a (runs/$l/audit.log)"
   done
