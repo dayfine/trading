@@ -87,13 +87,13 @@ Compare current vs. prior release output dirs with the
 ```sh
 docker exec -it trading-1-dev bash -c \
   'cd /workspaces/trading-1/trading && eval $(opam env) && \
-   dune build trading/backtest/bin/release_perf_report.exe && \
-   _build/default/trading/backtest/bin/release_perf_report.exe \
+   dune build trading/backtest/release_report/bin/release_perf_report.exe && \
+   _build/default/trading/backtest/release_report/bin/release_perf_report.exe \
      --current  /workspaces/trading-1/dev/perf/tier4-release-gate-<NEW>/ \
      --previous /workspaces/trading-1/dev/perf/release-v<X.Y-1>/tier4-<...>/'
 ```
 
-Source: `trading/trading/backtest/bin/release_perf_report.ml`. PR #629
+Source: `trading/trading/backtest/release_report/bin/release_perf_report.ml`. PR #629
 landed the OCaml exe; PR #651 integrated trade-audit ratings into its
 output.
 
@@ -209,5 +209,5 @@ N=1000 release-gate's `dev/perf/tier4-release-gate-<UTC-timestamp>/`).
 - `dev/scripts/perf_tier4_release_gate.sh` — the N=1000 runner script.
 - `dev/scripts/run_tier4_release_gate.sh` — the N=5000 / N=10000
   SCALE runner script.
-- `trading/trading/backtest/bin/release_perf_report.ml` — comparison
-  exe (built via `dune build trading/backtest/bin/release_perf_report.exe`).
+- `trading/trading/backtest/release_report/bin/release_perf_report.ml` — comparison
+  exe (built via `dune build trading/backtest/release_report/bin/release_perf_report.exe`).
