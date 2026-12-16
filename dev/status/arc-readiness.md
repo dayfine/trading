@@ -179,7 +179,7 @@ The hole is the **funding leg**, whose plan
       "kind: default config arms the StopLimit path" runs the DEFAULT config
       through the arming predicate and asserts a `Stop_limit_band 0.02` comes
       out — per the #2567 silent-null lesson, reading the two fields is not
-      enough) and `dune runtest trading/backtest/golden_drift/` (stale
+      enough) and `dune runtest trading/backtest/scenarios/test/golden_drift/` (stale
       `deviates_from_live` declarations removed from 12 goldens).
 
 **Why G3 matters beyond bookkeeping:** an unfundable triggered ticket is

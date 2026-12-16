@@ -20,6 +20,9 @@ each as it is audited.
   under the task. A worker never starts a `[judgement]` task without that note.
 - **No behaviour change.** Goldens and backtest output must be byte-identical. A move that changes any
   output is wrong.
+- **Experiment chains are pinned.** `dev/experiments/*/chain.sh` kits run at their own pinned SHA and
+  are never edited for a move. A new kit copied from an old one must update any moved path (e.g.
+  `trade_audit_report_bin` now lives in `backtest/trade_audit_report/bin/`).
 - **Dune constraint.** A private library (`name` only) is visible only inside its own dune-project.
   Moving within `trading/trading/` is a path move. Moving between `trading/analysis/*` and
   `trading/trading/` needs a `public_name` change and every consumer's `libraries` edited, so it is
@@ -80,9 +83,11 @@ backtest/
 - [x] 1.1 `[pure]` Clean `bin/`: `release_perf_report` → `release_report/bin`; `trade_audit_report_bin`
   → `trade_audit_report/bin`; fold `runner_args` into `bin/`. Blast: 3–4 dune files. Risk low. (#3838)
   runner_args stays a library at backtest/runner_args (it has a test consumer); it moves with core/ in 1.8.
-- [ ] 1.2 `[pure]` Rehome strays: `stops_differential` → `weinstein/stops/test/surface_trace`;
+- [x] 1.2 `[pure]` Rehome strays: `stops_differential` → `weinstein/stops/test/surface_trace`;
   `golden_drift` → `scenarios/test`; dissolve `scripts/` (`bah_baseline_aggregator` →
-  `walk_forward/bah_baseline`, `leak_repro` → `bin/dev`). Blast: 4 dune files. Risk low.
+  `walk_forward/bah_baseline`, `leak_repro` → `bin/dev`). Blast: 4 dune files. Risk low. (#3840)
+  golden_drift's lib/ and test/ were merged into one dir, `scenarios/test/golden_drift/` (one dune
+  file, the same library and test stanzas).
 - [ ] 1.3 `[pure]` `fork_pool` → `trading/trading/base/fork_pool` (generic infrastructure). Risk low.
 - [ ] 1.4 `[pure]` Group `trade_audit_{report,html,basis}` under `reports/trade_audit/`. Risk low.
 - [ ] 1.5 `[pure]` Create `reports/` and move the report dirs into it. Risk medium (path strings).

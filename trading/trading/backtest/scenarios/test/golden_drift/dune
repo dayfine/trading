@@ -1,3 +1,10 @@
+(library
+ (name golden_live_drift_lib)
+ (modules golden_live_drift)
+ (libraries core scenario_lib backtest weinstein_trading.strategy)
+ (preprocess
+  (pps ppx_sexp_conv)))
+
 ; Declares (universe) because the corpus test reads two things dune cannot
 ; track: the committed golden specs under trading/test_data/, and
 ; dev/weekly-picks/live-config-overrides.sexp, which lives OUTSIDE the dune
