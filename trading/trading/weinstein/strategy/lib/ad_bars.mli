@@ -114,18 +114,79 @@ val gap_warnings :
     load). The backtest runner prints these to stderr at setup so a missing
     breadth input is never a silent frozen indicator (issue #3238). *)
 
+(** {1 Splice rescale (issue #3834)}
+
+    Unicorn counts every NYSE issue (~3,000 a day); Synthetic counts the
+    740-name universe, of which only ~370 (1998) to ~530 (2019) trade on a given
+    day. The composed series therefore changes scale at the join (Unicorn's last
+    date, 2020-02) and inside any Unicorn hole Synthetic fills, while the
+    macro's cumulative A-D 26-week change and Momentum Index average read
+    windows that span the join.
+
+    When {!rescale.enabled} is set, every Synthetic bar the composition keeps is
+    multiplied by one factor [k] (advancing and declining each, rounded to the
+    nearest int), fitted at load time by {!splice_rescale_factor}.
+
+    {b Why at the join, not over the whole overlap.} The two series overlap from
+    1998 to 2020 with daily-net correlation 0.89-0.97 every year, but the
+    NYSE/Synthetic regression slope falls from 5.7 (1998) to 3.7-3.8 (2018-2019)
+    because Synthetic's live-name count grows while NYSE's stays flat. A
+    constant fitted on the whole overlap would average the 1998 ratio into a
+    2020+ tail it no longer describes; the last [window] overlapping days before
+    the join measure the ratio the tail actually continues from. The same [k] is
+    applied to interior-hole fills, where it is an approximation (the ratio was
+    larger earlier); the committed NYSE file has no hole wider than 7 days. *)
+
+val default_splice_rescale_window : int
+(** Default {!rescale.window}: [504] overlapping trading days (~2 years). *)
+
+type rescale = {
+  enabled : bool; [@sexp.default false]
+      (** Scale the Synthetic fills. Default [false]: bars bit-identical to the
+          unscaled composition. *)
+  window : int; [@sexp.default default_splice_rescale_window]
+      (** Number of overlapping trading days, ending at Unicorn's last date,
+          over which [k] is fitted. Below [1] no factor is fitted (no scaling).
+          A window longer than the overlap uses the whole overlap. *)
+}
+[@@deriving sexp]
+(** The splice-rescale option, carried on the strategy config as
+    [ad_splice_rescale]. *)
+
+val no_rescale : rescale
+(** [{ enabled = false; window = default_splice_rescale_window }]. *)
+
+val splice_rescale_factor :
+  window:int ->
+  unicorn:Macro.ad_bar list ->
+  synthetic:Macro.ad_bar list ->
+  float option
+(** [splice_rescale_factor ~window ~unicorn ~synthetic] is
+    [k = sum (advancing + declining) of Unicorn / the same sum of Synthetic]
+    over the last [window] dates, on or before Unicorn's last date, that both
+    date-sorted series cover. [None] when [window < 1], [unicorn] is empty, or
+    the Synthetic sum over that window is zero (no overlap). *)
+
 (** {1 Composed loader} *)
 
 val load_with :
-  max_interior_gap_days:int -> data_dir:string -> Macro.ad_bar list
-(** [load_with ~max_interior_gap_days ~data_dir] is {!load} with an explicit
-    interior-gap threshold: Synthetic fills any Unicorn hole wider than
-    [max_interior_gap_days] calendar days. *)
+  rescale:rescale ->
+  max_interior_gap_days:int ->
+  data_dir:string ->
+  Macro.ad_bar list
+(** [load_with ~rescale ~max_interior_gap_days ~data_dir] is {!load} with an
+    explicit interior-gap threshold (Synthetic fills any Unicorn hole wider than
+    [max_interior_gap_days] calendar days) and the splice-rescale option: with
+    [rescale.enabled] every Synthetic bar kept (the tail and the hole fills) is
+    scaled by {!splice_rescale_factor}; with it off, or when no factor can be
+    fitted, the bars are those of the unscaled composition. Unicorn bars are
+    never scaled. The backtest runner and the weekly-picks generator both call
+    this with the strategy config's [ad_splice_rescale]. *)
 
 val load : data_dir:string -> Macro.ad_bar list
 (** [load ~data_dir] returns the best available breadth data from the caller's
-    data directory: {!load_with} at {!default_max_interior_gap_days}. Unicorn is
-    preferred for any date it covers; Synthetic fills the tail after Unicorn's
-    last date and every interior Unicorn hole wider than the threshold. If only
-    one source is present, it is returned alone. Missing files degrade
-    gracefully to [[]]. *)
+    data directory: {!load_with} at {!default_max_interior_gap_days} with
+    {!no_rescale}. Unicorn is preferred for any date it covers; Synthetic fills
+    the tail after Unicorn's last date and every interior Unicorn hole wider
+    than the threshold. If only one source is present, it is returned alone.
+    Missing files degrade gracefully to [[]]. *)

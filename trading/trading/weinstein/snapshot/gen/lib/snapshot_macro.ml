@@ -13,7 +13,10 @@ let load_breadth ~(config : Weinstein_strategy.config) ~data_dir =
   if config.skip_ad_breadth then no_breadth
   else
     {
-      ad_bars = Weinstein_strategy.Ad_bars.load ~data_dir;
+      ad_bars =
+        Weinstein_strategy.Ad_bars.load_with ~rescale:config.ad_splice_rescale
+          ~max_interior_gap_days:
+            Weinstein_strategy.Ad_bars.default_max_interior_gap_days ~data_dir;
       breadth_bars = Weinstein_strategy.Breadth_bars.load ~data_dir;
     }
 

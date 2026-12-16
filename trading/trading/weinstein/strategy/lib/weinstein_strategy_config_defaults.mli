@@ -45,3 +45,8 @@ val default_entry_extension_max_pct : float
 val default_div_price_cap : float
 (** Default [dividend_max_price_fraction] ([0.5], #3790): the crediting module's
     [default_max_price_fraction]. *)
+
+val name : string
+(** Strategy name, always ["Weinstein"]; re-exported as
+    [Weinstein_strategy_config.name]. Kept here for the config file-length cap.
+*)

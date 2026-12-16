@@ -164,7 +164,9 @@ let _load_ad_bars ?trace ~data_dir ~universe_size
   else (
     eprintf "Loading AD breadth bars...\n%!";
     Trace.record ?trace ~symbols_out:universe_size Trace.Phase.Macro (fun () ->
-        Weinstein_strategy.Ad_bars.load ~data_dir))
+        Weinstein_strategy.Ad_bars.load_with ~rescale:config.ad_splice_rescale
+          ~max_interior_gap_days:
+            Weinstein_strategy.Ad_bars.default_max_interior_gap_days ~data_dir))
 
 (** Load the daily universe-breadth series, honouring the same
     [config.skip_ad_breadth] switch as {!_load_ad_bars}: the flag means "run

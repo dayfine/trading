@@ -62,3 +62,5 @@ let default_entry_extension_max_pct = 2.0
    [default_config] share one source. *)
 let default_div_price_cap =
   Trading_simulation_dividends.Dividend_crediting.default_max_price_fraction
+
+let name = "Weinstein"

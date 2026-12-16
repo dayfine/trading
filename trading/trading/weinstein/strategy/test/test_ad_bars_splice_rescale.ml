@@ -1,0 +1,172 @@
+(** Tests for the splice-rescale option of {!Weinstein_strategy.Ad_bars} (issue
+    #3834): off leaves the composed bars untouched; on scales only the Synthetic
+    bars the composition keeps, by a factor fitted over the last [window]
+    overlapping days before the join. *)
+
+open OUnit2
+open Core
+open Matchers
+module Ad_bars = Weinstein_strategy.Ad_bars
+
+let _bar date advancing declining : Macro.ad_bar =
+  { Macro.date = Date.of_string date; advancing; declining }
+
+(* Write [bars] as the [<prefix>_advn.csv] / [<prefix>_decln.csv] pair. *)
+let _write_pair ~breadth ~prefix (bars : Macro.ad_bar list) =
+  let line (b : Macro.ad_bar) n =
+    sprintf "%s, %d\n" (Date.to_string_iso8601_basic b.date) n
+  in
+  let write suffix f =
+    Out_channel.write_all
+      (Filename.concat breadth (prefix ^ suffix))
+      ~data:(String.concat (List.map bars ~f:(fun b -> line b (f b))))
+  in
+  write "_advn.csv" (fun b -> b.advancing);
+  write "_decln.csv" (fun b -> b.declining)
+
+let _with_breadth ~unicorn ~synthetic f =
+  let data_dir = Core_unix.mkdtemp "/tmp/test_ad_bars_splice_rescale" in
+  Fun.protect
+    ~finally:(fun () ->
+      ignore (Core_unix.system (sprintf "rm -rf %s" data_dir) : _))
+    (fun () ->
+      let breadth = Filename.concat data_dir "breadth" in
+      Core_unix.mkdir breadth;
+      _write_pair ~breadth ~prefix:"nyse" unicorn;
+      _write_pair ~breadth ~prefix:"synthetic" synthetic;
+      f data_dir)
+
+(* Unicorn: a first day at ratio 4 (400 vs 100 issues), then ratio 3 (300 vs
+   100) on every later day, with an 11-day hole (2019-01-03 -> 2019-01-14); the
+   series ends on 2019-01-15. Synthetic covers every Unicorn day, one day inside the
+   hole and one tail day after the join. *)
+let _unicorn =
+  [
+    _bar "2019-01-02" 250 150;
+    _bar "2019-01-03" 200 100;
+    _bar "2019-01-14" 100 200;
+    _bar "2019-01-15" 180 120;
+  ]
+
+let _synthetic =
+  [
+    _bar "2019-01-02" 60 40;
+    _bar "2019-01-03" 70 30;
+    _bar "2019-01-08" 11 9;
+    _bar "2019-01-14" 30 70;
+    _bar "2019-01-15" 55 45;
+    _bar "2019-01-16" 10 20;
+  ]
+
+let _load ~rescale data_dir =
+  Ad_bars.load_with ~rescale
+    ~max_interior_gap_days:Ad_bars.default_max_interior_gap_days ~data_dir
+
+let _on window : Ad_bars.rescale = { enabled = true; window }
+
+let test_off_is_identical _ =
+  _with_breadth ~unicorn:_unicorn ~synthetic:_synthetic (fun data_dir ->
+      let off = _load ~rescale:Ad_bars.no_rescale data_dir in
+      assert_that off
+        (all_of
+           [
+             equal_to (Ad_bars.load ~data_dir);
+             elements_are
+               [
+                 equal_to (_bar "2019-01-02" 250 150);
+                 equal_to (_bar "2019-01-03" 200 100);
+                 equal_to (_bar "2019-01-08" 11 9);
+                 equal_to (_bar "2019-01-14" 100 200);
+                 equal_to (_bar "2019-01-15" 180 120);
+                 equal_to (_bar "2019-01-16" 10 20);
+               ];
+           ]))
+
+(* Window 2 covers 2019-01-14 and 2019-01-15: k = (300 + 300) / (100 + 100) =
+   3. The hole fill and the tail bar are scaled; Unicorn bars are not. *)
+let test_on_scales_only_synthetic_fills _ =
+  _with_breadth ~unicorn:_unicorn ~synthetic:_synthetic (fun data_dir ->
+      assert_that
+        (_load ~rescale:(_on 2) data_dir)
+        (elements_are
+           [
+             equal_to (_bar "2019-01-02" 250 150);
+             equal_to (_bar "2019-01-03" 200 100);
+             equal_to (_bar "2019-01-08" 33 27);
+             equal_to (_bar "2019-01-14" 100 200);
+             equal_to (_bar "2019-01-15" 180 120);
+             equal_to (_bar "2019-01-16" 30 60);
+           ]))
+
+let test_factor_window_shorter_than_overlap _ =
+  assert_that
+    (Ad_bars.splice_rescale_factor ~window:2 ~unicorn:_unicorn
+       ~synthetic:_synthetic)
+    (is_some_and (float_equal 3.0))
+
+(* A window wider than the 4-day overlap uses all of it:
+   (400 + 300 + 300 + 300) / (100 + 100 + 100 + 100) = 3.25. The Synthetic
+   2019-01-08 and 2019-01-16 rows have no Unicorn twin and are not counted. *)
+let test_factor_window_longer_than_overlap _ =
+  assert_that
+    (Ad_bars.splice_rescale_factor ~window:Ad_bars.default_splice_rescale_window
+       ~unicorn:_unicorn ~synthetic:_synthetic)
+    (is_some_and (float_equal 3.25))
+
+let test_factor_none_without_fit _ =
+  assert_that
+    ( Ad_bars.splice_rescale_factor ~window:0 ~unicorn:_unicorn
+        ~synthetic:_synthetic,
+      Ad_bars.splice_rescale_factor ~window:2 ~unicorn:[] ~synthetic:_synthetic,
+      Ad_bars.splice_rescale_factor ~window:2 ~unicorn:_unicorn
+        ~synthetic:[ _bar "2019-01-16" 10 20 ] )
+    (equal_to (None, None, None))
+
+(* Enabled but no overlap to fit on: the tail stays unscaled. *)
+let test_on_without_overlap_is_unscaled _ =
+  let unicorn = [ _bar "2019-01-14" 100 200 ] in
+  let synthetic = [ _bar "2019-01-16" 10 20 ] in
+  _with_breadth ~unicorn ~synthetic (fun data_dir ->
+      assert_that
+        (_load ~rescale:(_on 2) data_dir)
+        (equal_to [ _bar "2019-01-14" 100 200; _bar "2019-01-16" 10 20 ]))
+
+let test_rescale_sexp_defaults _ =
+  assert_that
+    ( Ad_bars.rescale_of_sexp (Sexp.of_string "((enabled true))"),
+      Ad_bars.rescale_of_sexp (Sexp.of_string "()") )
+    (equal_to
+       ( ({ enabled = true; window = Ad_bars.default_splice_rescale_window }
+           : Ad_bars.rescale),
+         Ad_bars.no_rescale ))
+
+let test_default_config_is_off _ =
+  let config =
+    Weinstein_strategy.default_config ~universe:[] ~index_symbol:"GSPC.INDX"
+  in
+  assert_that config.ad_splice_rescale
+    (all_of
+       [
+         equal_to Ad_bars.no_rescale;
+         field (fun (r : Ad_bars.rescale) -> r.enabled) (equal_to false);
+       ])
+
+let suite =
+  "ad_bars_splice_rescale"
+  >::: [
+         "off: bars identical to load" >:: test_off_is_identical;
+         "on: only Synthetic fills scaled, by the window k"
+         >:: test_on_scales_only_synthetic_fills;
+         "factor: window shorter than the overlap"
+         >:: test_factor_window_shorter_than_overlap;
+         "factor: window longer than the overlap uses all of it"
+         >:: test_factor_window_longer_than_overlap;
+         "factor: None for window < 1, no Unicorn, no overlap"
+         >:: test_factor_none_without_fit;
+         "on: no overlap leaves the tail unscaled"
+         >:: test_on_without_overlap_is_unscaled;
+         "rescale sexp: window defaults to 504" >:: test_rescale_sexp_defaults;
+         "default config: splice rescale off" >:: test_default_config_is_off;
+       ]
+
+let () = run_test_tt_main suite
