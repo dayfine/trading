@@ -28,17 +28,13 @@ below apply without being restated; a brief that repeats them is wasted context.
   checked-out SHA differs from the brief's tip, the PR moved: review the new tip and say so. Never `jj`,
   never `git checkout <branch>`, never `gh pr checkout` in the parent tree. Finish with
   `git worktree remove --force <path>`.
-- **Build your own tree.** Locally (`$TRADING_IN_CONTAINER` unset) dune runs in the container, which is
-  stopped when idle: run `sh dev/lib/ensure_container.sh` before your first `docker exec` (a no-op when
-  it is up). Then:
-  `docker exec trading-1-dev bash -c 'cd /workspaces/trading-1/<your-tree>/trading && eval $(opam env) &&
-  dune build'`, where `<your-tree>` is your worktree's path relative to the repo root (it lives under
-  `.claude/worktrees/` so the container sees it). Never `cd /workspaces/trading-1/trading`: that builds the
-  parent, not your checkout. If the sandbox refuses `docker exec … bash -c`, drop the shell:
-  `docker exec -w /workspaces/trading-1/<your-tree>/trading trading-1-dev opam exec -- dune build`, or put
-  the steps in a wrapper script inside your worktree and delete it before you finish
-  (`feedback_agent_sandbox_docker_wrapper`). On GHA (`$TRADING_IN_CONTAINER=1`) you are already inside the
-  container: run `dev/lib/run-in-env.sh dune …` with your cwd inside your own worktree.
+- **Build your own tree.** With your cwd inside your own worktree, run that worktree's copy of
+  `dev/lib/run-in-env.sh dune build <dirs>` (and `dune build @fmt`). It picks the toolchain
+  (`dev/lib/env_mode.sh`): natively on the host from the `trading-native` opam switch (built by
+  `dev/lib/native_env_setup.sh`; the local default since 2026-12-16), or in the trading-1-dev container when
+  `TRADING_ENV=docker`. Keep the worktree under `.claude/worktrees/`. Never `cd /workspaces/trading-1/trading`
+  or the main checkout's `trading/`: that builds the parent, not your checkout.
+  On GHA (`$TRADING_IN_CONTAINER=1`) you are already inside the container; the same command applies.
 - **CI is the build of record.** Before any local `dune` call, read the `build-and-test` check at the
   reviewed SHA: `gh api repos/dayfine/trading/commits/<sha>/check-runs --jq '.check_runs[] |
   select(.name=="build-and-test") | "\(.status) \(.conclusion) \(.html_url)"'`. That job runs `dune build`,

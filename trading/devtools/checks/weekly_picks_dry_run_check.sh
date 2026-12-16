@@ -59,12 +59,14 @@ SYSVER=feedface0
 mkdir -p "$FIX/dev/weekly-picks" "$FIX/dev/data/snapshots" "$FIX/dev/lib" "$TMP/bin" "$TR"
 cp "$ROOT/dev/weekly-picks/weekly.sh" "$ROOT/dev/weekly-picks/weekly_lib.sh" "$ROOT/dev/weekly-picks/fetch_buckets.sh" \
   "$FIX/dev/weekly-picks/"
-cp "$ROOT/dev/lib/breadth_extend.sh" "$ROOT/dev/lib/breadth_names.txt" "$FIX/dev/lib/"
+cp "$ROOT/dev/lib/breadth_extend.sh" "$ROOT/dev/lib/breadth_names.txt" "$ROOT/dev/lib/env_mode.sh" "$FIX/dev/lib/"
 : > "$FIX/dev/data/snapshots/universe-superset-2026-11-13.sexp"
 printf '#!/bin/sh\necho "$@" >> "%s/docker.calls"\nexit 1\n' "$TMP" > "$TMP/bin/docker"
 chmod +x "$TMP/bin/docker"
 
-weekly() { PATH="$TMP/bin:$PATH" TR="$TR" SYSVER="$SYSVER" sh "$FIX/dev/weekly-picks/weekly.sh" "$@"; }
+# The container-path assertions below pin the docker mode (dev/lib/env_mode.sh); CI runs inside the image
+# (TRADING_IN_CONTAINER) and a host may have the native switch, both of which print host paths.
+weekly() { env -u TRADING_IN_CONTAINER TRADING_ENV=docker PATH="$TMP/bin:$PATH" TR="$TR" SYSVER="$SYSVER" sh "$FIX/dev/weekly-picks/weekly.sh" "$@"; }
 dry() { EODHD_API_KEY="$KEY" weekly --dry-run "$FRI" > "$TMP/out" 2> "$TMP/err"; }
 steps() { grep '^== step' "$TMP/out" | sed 's/^== step [0-9]*\/[0-9]* \([a-z-]*\).*/\1/' | tr '\n' ' '; }
 

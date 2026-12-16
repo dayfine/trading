@@ -86,7 +86,9 @@ case "$ROOT" in
   */.claude/worktrees/*) MAIN=${ROOT%%/.claude/worktrees/*} ;;
   *) MAIN=$ROOT ;;
 esac
-CROOT=${REPO_IN_CONTAINER:-/workspaces/trading-1}
+# Where the toolchain sees $MAIN: itself when it runs natively (dev/lib/env_mode.sh), else the container mount.
+. "$ROOT/dev/lib/env_mode.sh"
+if [ "$TRADING_ENV_MODE" = docker ]; then CROOT=${REPO_IN_CONTAINER:-/workspaces/trading-1}; else CROOT=${REPO_IN_CONTAINER:-$MAIN}; fi
 TR=${TR:-$(dirname "$MAIN")/trading-results}
 if [ "$ROOT" = "$MAIN" ]; then BUILD_DIR=trading; else BUILD_DIR=${ROOT#"$MAIN"/}/trading; fi
 
@@ -204,7 +206,7 @@ pinned_superset() {
 step_preflight() {
   if [ "$DRY" = 1 ]; then
     say "would check: EODHD_API_KEY is set (never printed); $TR is a git checkout; $WORK is git-ignored;"
-    say "would check: $CONFIG, $PORTFOLIO,${SFX:+ $LIVE_SIZE_CONFIG,} the csv-only list and the prior superset exist; the dev container is up"
+    say "would check: $CONFIG, $PORTFOLIO,${SFX:+ $LIVE_SIZE_CONFIG,} the csv-only list and the prior superset exist"
     return 0
   fi
   [ -n "${EODHD_API_KEY:-}" ] || die "EODHD_API_KEY is not set"

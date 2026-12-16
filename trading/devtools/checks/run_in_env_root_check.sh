@@ -85,6 +85,7 @@ make_tree() {
   : >"${tree_dir}/trading/dune-workspace"
   mkdir -p "${tree_dir}/dev/lib"
   cp "$SCRIPT" "${tree_dir}/dev/lib/run-in-env.sh"
+  cp "$(dirname "$SCRIPT")/env_mode.sh" "${tree_dir}/dev/lib/env_mode.sh"
   git init -q "$tree_dir"
 }
 
@@ -153,6 +154,7 @@ fi
 TREE_D="${BASE_DIR}/treeD"
 mkdir -p "${TREE_D}/dev/lib"
 cp "$SCRIPT" "${TREE_D}/dev/lib/run-in-env.sh"
+cp "$(dirname "$SCRIPT")/env_mode.sh" "${TREE_D}/dev/lib/env_mode.sh"
 git init -q "$TREE_D"
 # Deliberately no trading/dune-workspace under treeD.
 
