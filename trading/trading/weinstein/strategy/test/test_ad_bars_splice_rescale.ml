@@ -159,6 +159,32 @@ let test_default_config_is_off _ =
          field (fun (r : Ad_bars.rescale) -> r.enabled) (equal_to false);
        ])
 
+(* The shared loader of the runner and the weekly-picks macro honours the config:
+   armed, it returns the scaled bars; the default config returns [Ad_bars.load]. *)
+let test_config_loader_honours_rescale _ =
+  let default =
+    Weinstein_strategy.default_config ~universe:[] ~index_symbol:"GSPC.INDX"
+  in
+  let armed = { default with ad_splice_rescale = _on 2 } in
+  _with_breadth ~unicorn:_unicorn ~synthetic:_synthetic (fun data_dir ->
+      assert_that
+        ( Weinstein_strategy.load_ad_bars ~config:armed ~data_dir,
+          Weinstein_strategy.load_ad_bars ~config:default ~data_dir )
+        (all_of
+           [
+             field fst
+               (equal_to
+                  [
+                    _bar "2019-01-02" 250 150;
+                    _bar "2019-01-03" 200 100;
+                    _bar "2019-01-08" 33 27;
+                    _bar "2019-01-14" 100 200;
+                    _bar "2019-01-15" 175 125;
+                    _bar "2019-01-16" 30 60;
+                  ]);
+             field snd (equal_to (Ad_bars.load ~data_dir));
+           ]))
+
 let suite =
   "ad_bars_splice_rescale"
   >::: [
@@ -176,6 +202,8 @@ let suite =
          "rescale sexp: calibration_days defaults to 504"
          >:: test_rescale_sexp_defaults;
          "default config: splice rescale off" >:: test_default_config_is_off;
+         "load_ad_bars: armed config scales, default equals load"
+         >:: test_config_loader_honours_rescale;
        ]
 
 let () = run_test_tt_main suite

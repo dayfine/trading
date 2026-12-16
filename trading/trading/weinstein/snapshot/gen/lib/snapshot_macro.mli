@@ -28,8 +28,8 @@
 
 type breadth = {
   ad_bars : Macro.ad_bar list;
-      (** Daily advance/decline rows ({!Weinstein_strategy.Ad_bars.load_with},
-          honouring [config.ad_splice_rescale] as the runner does). *)
+      (** Daily advance/decline rows ({!Weinstein_strategy.load_ad_bars}, the
+          backtest runner's loader, so [config.ad_splice_rescale] applies). *)
   breadth_bars : Macro.breadth_bar list;
       (** Daily participation-breadth rows
           ({!Weinstein_strategy.Breadth_bars.load}). *)

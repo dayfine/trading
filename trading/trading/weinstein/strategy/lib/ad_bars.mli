@@ -191,8 +191,9 @@ val load_with :
     [rescale.enabled] every Synthetic bar kept (the tail and the hole fills) is
     scaled by {!splice_rescale_factor}; with it off, or when no factor can be
     fitted, the bars are those of the unscaled composition. Unicorn bars are
-    never scaled. The backtest runner and the weekly-picks generator both call
-    this with the strategy config's [ad_splice_rescale]. *)
+    never scaled. The backtest runner and the weekly-picks generator both reach
+    it through [Weinstein_strategy.load_ad_bars], which passes the strategy
+    config's [ad_splice_rescale]. *)
 
 val load : data_dir:string -> Macro.ad_bar list
 (** [load ~data_dir] returns the best available breadth data from the caller's

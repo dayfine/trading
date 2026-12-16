@@ -1349,6 +1349,11 @@ val default_config : universe:string list -> index_symbol:string -> config
     @param universe Ticker symbols to screen.
     @param index_symbol US benchmark index (becomes [indices.primary]). *)
 
+val load_ad_bars : config:config -> data_dir:string -> Macro.ad_bar list
+(** The A-D bars with [config.ad_splice_rescale] applied; the shared loader of
+    the backtest runner and the weekly-picks macro. See
+    {!Weinstein_strategy_config.load_ad_bars}. *)
+
 (** {1 Factory} *)
 
 val name : string

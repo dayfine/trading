@@ -2440,10 +2440,10 @@ type config = {
           of summed absolute daily nets, NYSE over Synthetic), fitted at load
           time over the last [calibration_days] (default [504]) overlapping
           trading days before the join; see {!Ad_bars.rescale} for why the fit
-          is on nets and at the join, not over the whole overlap. Read by the
-          backtest runner and the weekly-picks generator
-          ([Snapshot_macro.load_breadth]); ignored when [skip_ad_breadth] is
-          set.
+          is on nets and at the join, not over the whole overlap. Read through
+          {!load_ad_bars}, the one loader of the backtest runner and the
+          weekly-picks generator ([Snapshot_macro.load_breadth]); ignored when
+          [skip_ad_breadth] is set.
 
           {b Faithfulness.} Data hygiene, not a strategy dial: Weinstein reads
           the NYSE advance-decline line (Ch. 8); this keeps the series on one
@@ -2487,6 +2487,15 @@ val volume_confirm_at_fill_armed : config -> bool
     {!Volume_eject_runner} at-fill confirmation read this same predicate, so a
     ticket can never be placed without volume {i and} then held without the
     at-fill check. *)
+
+val load_ad_bars : config:config -> data_dir:string -> Macro.ad_bar list
+(** [load_ad_bars ~config ~data_dir] is the composed A-D bars
+    ({!Ad_bars.load_with} at {!Ad_bars.default_max_interior_gap_days}) with
+    [config.ad_splice_rescale] applied. The one A-D loader of the backtest
+    runner and [Snapshot_macro.load_breadth] (weekly picks, [macro_dump]), so
+    both read the rescale the same way. With the default config it equals
+    {!Ad_bars.load}. It does not read [config.skip_ad_breadth]: callers check
+    that flag first. *)
 
 val name : string
 (** Strategy name, always ["Weinstein"]. *)
