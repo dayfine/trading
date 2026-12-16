@@ -44,13 +44,7 @@ Status keys: `[ ]` open, `[x]` done `(#PR)`, `[~]` in progress `(branch)`, `[-]`
 
 ## Audit queue
 
-Areas still to audit (auditor removes each line when its section lands):
-
-- `trading/analysis/technical/*`
-- `trading/analysis/weinstein/*`
-- `trading/devtools/*`
-- `trading/base`, `trading/scripts`, `trading/docs`, `trading/test_data` layout
-- `dev/` (scripts, lib, experiments layout)
+All areas audited 2026-12-15 (Areas 6–13). Add a new area section here when a new top-level directory appears.
 
 ---
 
@@ -308,3 +302,208 @@ data/
 
 Overlaps: 2.1–2.2, 4.1 (with 8.7, 8.11), 5.4, 6.6 + 7.5 (with 8.8), 6.9 (`types`), and
 `analysis/weinstein/data_source` (uses `eodhd`, `csv`, `storage.metadata`).
+
+## Area 9: `trading/analysis/technical/{indicators,ta_ocaml,trend}`
+
+**Map.** Three dune-projects, no README. `indicators` (6 libraries: `atr` simple-mean true range;
+`ema` via TA-Lib FFI rounded to 2 dp; `sma` + WMA; `relative_strength` Mansfield RS; `time_period`
+daily→weekly conversion and week bucketing; `indicators.types` in folder `types/` but named
+`indicator_types`), plus a one-off `ema/bin/compute_ema`. `ta_ocaml` is the TA-Lib ctypes binding,
+used only by `ema`. `trend` (`Regression`, `Segmentation`, `Trend_type`, `Visualization` via
+owl-plplot) plus a demo exe. `time_period` has 16 consumer dune files; `atr` only stops;
+`relative_strength` only `weinstein.rs`; `trend` only `weinstein.stage`.
+
+**Findings.** Two ATRs: `indicators.atr` (simple mean, used by stops) vs `data_panel/atr_kernel`
+(Wilder). Two EMAs: TA-Lib 2-dp `indicators.ema` (stage, simulation.data, strategy) vs unrounded
+`ema_kernel`, documented as intentionally different. Two SMA paths (with 6.8). `time_period` is bar
+cadence infrastructure, not an indicator. `weinstein.stage` links `owl-plplot` through
+`trend.Visualization`. Mansfield RS is split across two projects. `ta_ocaml` + system TA-Lib in CI
+exist for one 2-dp EMA.
+
+**Target.**
+
+```
+technical/
+  README.md
+  indicators/  atr/ ema/ sma/ types/   (relative_strength → weinstein/rs, 9.6)
+  trend/       lib/  viz/lib  bin/
+time_period → a bar-cadence home with Area 8 types (9.5)
+```
+
+**Tasks.**
+
+- [ ] 9.1 `[pure]` Add `technical/README.md` (projects, libraries, consumers, TA-Lib requirement, pointers to the `*_kernel` counterparts); fix `CLAUDE.md:39`. Risk low.
+- [ ] 9.2 `[pure]` `ema/bin/compute_ema` → `ema/compute_ema/bin` (or Area 4 `research/`); update `docs/howtos/compute_ema.md`. Risk low.
+- [ ] 9.3 `[judgement]` `types/` folder vs `indicator_types` name; decide with 6.9. Risk low.
+- [ ] 9.4 `[judgement]` `Visualization` → `trend/viz` library so `weinstein.stage` stops linking `owl-plplot`. 2–3 dune files. Risk low.
+- [ ] 9.5 `[judgement]` `time_period` → bar-cadence home (`analysis/data/types` or new `bars`). 16 consumers. Risk medium.
+- [ ] 9.6 `[judgement]` Fold `relative_strength` into `weinstein/rs`, or keep and drop `wrapped false`. Risk low–medium.
+- [ ] 9.7 `[judgement]` ATR naming: make simple-mean `indicators.atr` explicit vs Wilder `atr_kernel`. Do not unify (changes stops output). Risk medium.
+- [ ] 9.8 `[judgement]` Scalar vs panel indicators: name `indicators.*` as the legacy scalar path or retire it (and `ta_ocaml` + TA-Lib with it); decide with 6.8. Risk high (2-dp EMA feeds goldens).
+
+Overlaps: 4.1, 5.1, 5.3 + 6.8 (9.8), 6.9 (9.3), 7.8 (9.7), 8.10/8.12 (9.5), analysis/weinstein (9.6).
+
+## Area 10: `trading/analysis/weinstein/*` (signal libraries, `data_source`)
+
+**Map.** One dune-project (`weinstein`), 17 public libraries in `X/lib` + `X/test`, no README. Most are
+`wrapped false`; most folder/library names differ from `public_name` (`stage` → `weinstein.stage`,
+`synthetic_adl` → `weinstein.breadth`). Layers: base `types` (35 consumers); signals `stage` (20),
+`rs`, `volume`, `resistance`, `support`, `continuation`; composites `stock_analysis`, `screener` (11
+modules, 2,050 lines of `.mli`; `screener.mli` 811 lines re-exports the rest), `sector`; market
+`macro` (9 modules), `breadth` (one consumer, a script); held-position exits `stage3_force_exit`,
+`laggard_rotation` (one consumer each, the strategy); data `data_source` (32 consumers) and its
+test-only `testing`; warehouse `snapshot_pipeline`, `snapshot_runtime` (Area 2). ~800 references to
+`analysis/weinstein/` across 210 files.
+
+**Findings.** Trading code in the signal tree: `stage3_force_exit`, `laggard_rotation`
+(exits); `stock_analysis` `Entry_freshness`, `Stale_entry_cap`; screener `Screener_entry_anchor`,
+`Screener_prices`, `Screener_admission` (a fourth entry-gate home after 3.4, 7.3);
+`macro/Index_circuit_breaker` (SPY-sleeve state machine, belongs with 3.5). Breadth in four places
+(`breadth`, `macro` breadth modules, strategy `ad_bars` + `ad_series_cache`;
+`Breadth_series_cache` calls itself the "breadth twin of `Ad_series_cache`"). `data_source` is
+data-layer code (a third `Universe`, inventory, sector map; depends on `eodhd`, `csv`,
+`storage.metadata`). `dune-project` depends list is missing `trading`, `trend`, `storage`, `file`,
+`bos`. No unused libraries.
+
+**Target.**
+
+```
+analysis/weinstein/
+  README.md
+  types/  signals/{stage,rs,volume,resistance,support,continuation}
+  stock_analysis/  screener/lib (include_subdirs: scoring/ admission/ ranking/ diagnostics/)
+  sector/  macro/lib (include_subdirs: regime/ breadth/ breaker/)
+  data_source → analysis/data (10.7); exits → trading/weinstein/strategy (10.5)
+```
+
+**Tasks.**
+
+- [ ] 10.1 `[pure]` Add `analysis/weinstein/README.md` (folder → name → public_name, layers, which libraries are signals vs trading code). Risk low.
+- [ ] 10.2 `[pure]` Fix the `dune-project` depends list. Risk low.
+- [ ] 10.3 `[pure]` `(include_subdirs unqualified)` in `screener/lib`: `scoring/ admission/ ranking/ diagnostics/`. Risk low.
+- [ ] 10.4 `[pure]` `(include_subdirs unqualified)` in `macro/lib`: `regime/ breadth/ breaker/`. Risk low.
+- [ ] 10.5 `[judgement]` `stage3_force_exit`, `laggard_rotation` → `trading/weinstein/strategy` exits (cross-project). Risk low–medium.
+- [ ] 10.6 `[judgement]` One breadth home (this is 5.3); rename or move `synthetic_adl`. ~6 dune files. Risk medium.
+- [ ] 10.7 `[judgement]` `data_source` (+ `testing`) → `analysis/data`; fold `Universe` into 8.10/8.11. 32 consumers. Risk medium–high.
+- [ ] 10.8 `[judgement]` Ticket-level entry logic in `stock_analysis` and the screener: move to the trading side or label it as the screener's ticket stage; decide with 3.4 and 7.3. Risk medium–high.
+- [ ] 10.9 `[judgement]` `Index_circuit_breaker` → the SPY-sleeve strategy's home (with 3.5, 6.7). Risk low–medium.
+- [ ] 10.10 `[judgement]` Naming: names vs `public_name`, drop `wrapped false` (16 libraries), rename the tree (e.g. `analysis/signals`, 5.4). 210 files. Risk high; last.
+
+Overlaps: 2.1–2.2, 3.4 + 7.3 (10.8), 3.5 + 6.7 (10.9), 4.1, 5.1, 5.3 (10.6), 5.4 (10.10), 6.8 + 9.8,
+8.10–8.11 (10.7), 9.4, 9.6.
+
+## Area 11: `trading/devtools/*` (OCaml linters, `checks/`)
+
+**Map.** No README; part of the `trading` dune-project. Seven OCaml tools in three layouts
+(`cc_linter`, `fn_length_linter`, `nesting_linter` single exe at root; `sexp_default_drift_linter`
+5 modules at root, no `lib/`, no `.mli`; `magic_numbers_linter`, `findings_registry` with `lib/` + exe +
+`test/`; `list_active_exceptions`). `checks/` holds 117 `.sh` files (62 are tests, smokes or runners),
+one 1,691-line `dune` with 114 rules, 3 exception `.conf` files, `fixtures/`, and `deep_scan/`.
+`devtools/checks` appears in ~145 non-log files (`dev/experiments` 22, `.claude/agents` 11,
+`dev/scripts` 9, workflows 4).
+
+**Findings.** Five kinds of thing in one flat list: code/repo linters (~40), domain-invariant checks
+(~10: `goldens_affected`, `findings_registry`, `validator_diff`, ...), harness/process checks (~12:
+`agent_compliance`, `status_file_integrity`, `jj_*`, ...), QC tools agents call directly
+(`write_audit.sh`, `record_qc_audit.sh`, `deep_scan.sh`), and tests of `dev/` scripts (~42, in two
+styles: 11 shims around `dev/scripts/*_test.sh`, ~31 tests kept here). Naming has no pattern
+(`_check`, `_test`, `_smoke`, `_test_runner`, `_self_test`/`_selftest`, `linter_` prefix vs
+`_linter` suffix); `arch_layer_test.sh` is a check, `budget_rollup_check.sh` is a test. Nine
+`deep_scan_*_check.sh` tests sit outside `deep_scan/`. Three exception files in different formats.
+**Hazard:** `check_universe_deps`, `sete_diagnostics_check`, `posix_sh_check` scan only `checks/*.sh`,
+so a script moved into a subfolder silently drops out of them; widen first.
+
+**Target.**
+
+```
+devtools/
+  README.md
+  linters/{cc,fn_length,nesting,magic_numbers,sexp_default_drift}/{lib,bin,test}
+  exceptions/  findings_registry/
+  checks/  _check_lib.sh  dune (code linters)
+    invariants/  harness/  qc_tools/  deep_scan/{lib,test}  dev_tests/{dune,fixtures}
+```
+
+**Tasks.**
+
+- [ ] 11.1 `[pure]` Add `devtools/README.md` (tools, kinds of check, how a check is wired, why `dev/` tests live here). Risk low.
+- [ ] 11.2 `[pure]` Widen the `checks/*.sh` globs in the three meta-checks to recurse. Prerequisite for 11.4–11.6. Risk low.
+- [ ] 11.3 `[pure]` OCaml linters → `linters/`, exe names unchanged; update `%{exe:../...}` paths and `.claude/agents/health-scanner.md`. Risk low.
+- [ ] 11.4 `[pure]` `deep_scan_*_check.sh` → `deep_scan/test/` with its own `dune`. Risk low–medium.
+- [ ] 11.5 `[pure]` Tests of `dev/` scripts + fixtures → `checks/dev_tests/`, one group per PR. ~42 scripts. Risk medium.
+- [ ] 11.6 `[pure]` Split the rest into `invariants/`, `harness/`, `qc_tools/`; update agent callers. Risk medium.
+- [ ] 11.7 `[judgement]` One naming scheme (`<x>_check.sh` + `<x>_check_test.sh`; `_runner` only for shims). Risk medium.
+- [ ] 11.8 `[judgement]` One way to test `dev/` scripts (shim vs test kept here). Risk low.
+- [ ] 11.9 `[judgement]` One exception-file format read by `list_active_exceptions`. Risk medium.
+- [ ] 11.10 `[judgement]` Shared AST walker for the three `compiler-libs` linters, if the code shows duplication. Risk low–medium.
+
+Overlaps: 5.1 (`arch_layer_test.sh`), Areas 1 and 3 path strings in several checks, 3.2, 7.7, 2.1,
+and the queued `dev/` area (11.5, 11.8).
+
+## Area 12: `trading/base`, `trading/scripts`, `trading/docs`, `trading/test_data`
+
+**Map.** `trading/base` is a dune-project with one library, `file.sexp` (Sexpable save/load, 8
+consumers), unrelated to `trading/trading/base`. `trading/scripts` holds one finished 2025 bar
+migration (0 references). `trading/docs` holds four Feb 2026 MVP design docs (0 references; live
+design docs are in `docs/design`). `trading/test_data` (750 files) is both the CI data dir
+(`sectors.csv`, `share_classes.sexp`, `breadth/`, `macro/`, `split_corpus/`, private `<A-Z>/` bars)
+and a fixture store: `backtest_scenarios/` (392 files, 24 families: goldens, smoke, perf, `pit-v*`,
+`universes`, `sweeps`, `experiments/`, seven `staging-*`), plus `goldens-custom-universe/` (297),
+`walk_forward/` (34), `tuner/`, `888-quicklook/` and two loose sexps.
+
+**Findings.** `test_data/S/Y/manifest.sexp` looks stray. Experiment specs sit beside CI goldens with
+nothing marking which ones tests read (`staging-*`, `experiments/` have 0 code hits). Names mix `_` and
+`-`. `goldens-custom-universe` (universe data) vs `goldens-custom-universe-scenarios` (scenarios). No
+README.
+
+**Target.**
+
+```
+test_data/  README.md   (data-dir files stay put)
+  backtest_scenarios/   (only what tests and CI read)
+  experiment_specs/{walk_forward,tuner,quicklook,sweeps,staging,experiments}
+```
+
+**Tasks.**
+
+- [ ] 12.1 `[judgement]` Delete `test_data/S/Y/manifest.sexp` after confirming `no_tracked_bars_check` doesn't need it. Risk low.
+- [ ] 12.2 `[pure]` `trading/docs/*.md` → `docs/design/` (or a logs folder if superseded). Risk low.
+- [ ] 12.3 `[judgement]` Delete `trading/scripts/` (finished one-shot migration). Risk low.
+- [ ] 12.4 `[pure]` Add `test_data/README.md` (data-dir files vs fixtures, one line per family, who reads it). Risk low.
+- [ ] 12.5 `[pure]` `888-quicklook`, `tuner/`, the two loose sexps → `experiment_specs/`. ~20 files. Risk low.
+- [ ] 12.6 `[pure]` `walk_forward/` → `experiment_specs/`. 54 files, 5 code. Risk low–medium.
+- [ ] 12.7 `[judgement]` `staging-*`, `backtest_scenarios/experiments` → `experiment_specs/`; check how `--fixtures-root` resolves `universes/` first. Risk medium.
+- [ ] 12.8 `[judgement]` `trading/base/file` → `trading/trading/base/` or `analysis/data/storage`, so "base" means one place. Risk low–medium.
+- [ ] 12.9 `[judgement]` One name separator; `goldens-custom-universe` → `universes/custom/`. 371 files. Risk medium–high; last.
+
+Overlaps: 1.3, 1.6, 2.1, 3.2, 5.3/10.6, 8.10–8.11, 13.6.
+
+## Area 13: `dev/`
+
+**Map.** 31 entries. Tooling: `scripts/` (~60 entry points, 16 tests, its own `lib/`) and `lib/` (sourced
+helpers plus 6 entry points and `review_pack/`). Config: `config/`, `findings/`, `rules/`. Live
+coordination: `status/`, `plans/`, `notes/` (372, flat), `decisions.md`, `agent-memory/`. Logs
+written by agents and workflows: `health/`, `budget/`, `reviews/`, `audit/` (last 2026-11-09),
+`daily/` (last 2026-11-15). Results: `experiments/` (11,271 files), `backtest/` (golden-run
+workflows), plus one-off `all_eligible`, `warmup-fix-runs`, `charts`, `runs`, `reports`, `ops`,
+`sweep`, `metrics`. `weekly-picks/` mixes tool, live config, universe snapshots and output.
+
+**Findings.** `dev/README.md` lists 6 of 31 entries and describes the April `run.sh` flow. `lib/` holds
+entry points (`budget_rollup`, `consolidate_day`, `ensure_container`, `container_idle_stop`,
+`run-in-env`, `cleanup-stale-worktrees`) while `scripts/lib/` is a second helper dir. Three
+worktree-cleanup scripts. Results have two homes plus 8 one-off folders; OCaml uses `dev/all_eligible`
+as a default output path. Top-level dirs are referenced hundreds of times (`plans/` 330 live hits,
+`experiments/` 260, `notes/` 252), so they stay where they are; historical logs are never rewritten.
+
+**Tasks.**
+
+- [ ] 13.1 `[pure]` Rewrite `dev/README.md` as a layout map (kind, writer, live or frozen). Risk low.
+- [ ] 13.2 `[judgement]` Delete `charts/`, `runs/` (0 hits); move `reports/`, `ops/` into `notes/`. Risk low.
+- [ ] 13.3 `[pure]` `scripts/lib/extract_metrics.sh` → `lib/`. 5 files. Risk low.
+- [ ] 13.4 `[pure]` `lib/`'s 6 entry points → `scripts/`; `lib/` keeps sourced helpers only. ~30 live files. Risk medium.
+- [ ] 13.5 `[judgement]` One worktree-cleanup script; `_` in names. Risk low.
+- [ ] 13.6 `[judgement]` `sweep/`, `warmup-fix-runs/`, `all_eligible/`, `backtest/` one-offs → `experiments/` (`backtest/` is workflow output; `all_eligible` is a code default). Risk medium.
+- [ ] 13.7 `[judgement]` Split `weekly-picks/` into tool / config / output, with 7.7. Risk medium.
+- [ ] 13.8 `[judgement]` Mark `daily/`, `audit/` frozen or retire them with `run.sh` and the matching orchestrator steps. Risk low–medium.
+
+Overlaps: 11.5/11.8, 11.6 (`write_audit.sh` writes `audit/`), 7.7, 1.x (`all_eligible` default), 12.5, 2.1.
