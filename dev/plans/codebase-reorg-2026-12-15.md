@@ -90,7 +90,7 @@ backtest/
   file, the same library and test stanzas).
 - [x] 1.3 `[pure]` `fork_pool` → `trading/trading/base/fork_pool` (generic infrastructure). Risk low. (#3841)
   fork_pool is a private library (`name fork_pool`, no `public_name`) in the same dune-project, so no name changes.
-- [ ] 1.4 `[pure]` Group `trade_audit_{report,html,basis}` under `reports/trade_audit/`. Risk low.
+- [x] 1.4 `[pure]` Group `trade_audit_{report,html,basis}` under `reports/trade_audit/`. Risk low. (#3842)
 - [ ] 1.5 `[pure]` Create `reports/` and move the report dirs into it. Risk medium (path strings).
 - [ ] 1.6 `[pure]` Create `experiments/` and move the experiment dirs into it. Risk medium.
 - [ ] 1.7 `[pure]` Create `counterfactuals/` and move those dirs into it. Risk medium.
