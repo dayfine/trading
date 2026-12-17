@@ -107,6 +107,9 @@ die() { log "ABORT: $*"; exit 1; }
 dx() { if [ "$CONTAINER" = none ]; then "$@"; else docker exec "$CONTAINER" "$@"; fi; }
 cp_in() { if [ "$CONTAINER" = none ]; then cp "$1" "$2"; else docker cp "$1" "$CONTAINER:$2"; fi; }       # host file -> exe side
 cp_out() { if [ "$CONTAINER" = none ]; then cp -R "$1" "$2"; else docker cp "$CONTAINER:$1" "$2"; fi; }  # exe side -> host
+# GNU time for the chunk RSS reads: the image's /usr/bin/time, or natively TRADING_GNU_TIME (gtime; empty when the host
+# has none, which preflight refuses: macOS /usr/bin/time rejects -f and -o).
+if [ "$CONTAINER" = none ]; then RSS_TIME=${TRADING_GNU_TIME:-}; else RSS_TIME=/usr/bin/time; fi
 syms_of() { grep -o '(symbol [^)]*)' "$@" | sed 's/.*(symbol //; s/)$//'; }
 n_of() { wc -l < "$1" | tr -d ' '; }
 
@@ -374,6 +377,7 @@ runner_extras() {
 
 phase_preflight() {
   [ -n "$RUN_TREE" ] || die "RUN_TREE (container path of a pinned, built tree) is required"
+  [ -n "$RSS_TIME" ] || die "no GNU time for the chunk RSS reads (brew install gnu-time, or run sh dev/lib/native_env_setup.sh)"
   git -C "$HOST_TREE" rev-parse --git-dir >/dev/null 2>&1 || die "run tree $HOST_TREE is not a git tree (set HOST_ROOT)"
   [ -z "$(git -C "$HOST_TREE" status --porcelain)" ] || die "run tree $HOST_TREE is dirty"
   git -C "$HOST_TREE" merge-base --is-ancestor 6141b23c3239cca9e9c4a0927694ec163adfb610 HEAD || die "run tree lacks #2724 (6141b23c3)"
@@ -525,6 +529,7 @@ wh_resume_guard() {
 }
 
 phase_warehouse() {
+  [ -n "$RSS_TIME" ] || die "no GNU time for the chunk RSS reads (brew install gnu-time, or run sh dev/lib/native_env_setup.sh)"
   wh_syms; W=$WORK/wh
   wh_resume_guard
   rm -f "$W"/chunk-*.txt
@@ -536,7 +541,7 @@ phase_warehouse() {
     [ -f "$W/chunk-$c.done" ] && { log "WH chunk $c: done (marker)"; continue; }
     pinned_spec "$W/chunk-$c.txt" > "$W/chunk-$c.sexp"; cp_in "$W/chunk-$c.sexp" "/tmp/sm-chunk-$c.sexp" || die "chunk $c copy"
     log "WH BUILD chunk $c ($(n_of "$W/chunk-$c.txt") symbols) -> $OUT"; t0=$(date +%s)
-    dx "${TRADING_GNU_TIME:-/usr/bin/time}" -f 'peak_rss_kb=%M' -o "/tmp/sm-chunk-$c.rss" "$SNAP_EXE" -universe-path "/tmp/sm-chunk-$c.sexp" \
+    dx "$RSS_TIME" -f 'peak_rss_kb=%M' -o "/tmp/sm-chunk-$c.rss" "$SNAP_EXE" -universe-path "/tmp/sm-chunk-$c.sexp" \
       -csv-data-dir "$DATA_C" -output-dir "$OUT" -benchmark-symbol GSPC.INDX -start-date "$WH_START" -end-date "$WH_END" \
       -incremental -tail-exceptions /tmp/sm-warehouse_exceptions.sexp > "$W/chunk-$c.build.log" 2>&1 \
       || die "chunk $c did not exit 0 (see $W/chunk-$c.build.log; 137 = OOM)"

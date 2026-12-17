@@ -1,7 +1,3 @@
-if [ -z "${CONTAINER:-}" ]; then   # (sourced by the guard smoke with CONTAINER set: $0 is then the smoke)
-  . "$(cd "$(dirname "$0")/../.." && pwd)/dev/lib/env_mode.sh" || exit 2
-  if [ "$TRADING_ENV_MODE" = docker ]; then CONTAINER=trading-1-dev; else CONTAINER=none; fi
-fi
 #!/bin/sh
 # Build the PIT snapshot warehouse /tmp/snap_top3000_pit_v12pit from the pit-v12 true-dollar-volume lists (#3136).
 # POSIX sh. NOT run by the author of this file: the dispatcher launches it when the container is free.
