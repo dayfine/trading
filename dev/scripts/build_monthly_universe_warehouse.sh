@@ -64,14 +64,14 @@
 set -u
 
 PHASE=${1:-}
-# CONTAINER defaults to none where dev/lib/env_mode.sh finds the native toolchain, else the dev container. The guard
-# smokes source this file from elsewhere ($0 is then the smoke), so a missing env_mode.sh keeps the container default.
-_env_mode="$(cd "$(dirname "$0")/../.." && pwd)/dev/lib/env_mode.sh"
-if [ -z "${CONTAINER:-}" ] && [ -f "$_env_mode" ]; then
-  . "$_env_mode" || exit 2
-  if [ "$TRADING_ENV_MODE" = docker ]; then CONTAINER=trading-1-dev; else CONTAINER=none; fi
+# Where the toolchain runs (dev/lib/env_mode.sh): it sets TRADING_GNU_TIME, and, when CONTAINER is unset, CONTAINER
+# defaults to none natively (the trading-native switch), else the dev container. ENV_MODE_SH overrides its path: the
+# guard smoke sources this file from elsewhere ($0 is then the smoke). A missing env_mode.sh keeps the container default.
+_env_mode=${ENV_MODE_SH:-"$(cd "$(dirname "$0")/../.." && pwd)/dev/lib/env_mode.sh"}
+if [ -f "$_env_mode" ]; then . "$_env_mode" || exit 2; fi
+if [ -z "${CONTAINER:-}" ]; then
+  if [ "${TRADING_ENV_MODE:-docker}" = docker ]; then CONTAINER=trading-1-dev; else CONTAINER=none; fi
 fi
-CONTAINER=${CONTAINER:-trading-1-dev}
 HOST_ROOT=${HOST_ROOT:-/Users/difan/Projects/trading-1}
 FROM=${FROM:-1999-05-31}
 TO=${TO:-2025-12-31}
@@ -110,6 +110,7 @@ cp_out() { if [ "$CONTAINER" = none ]; then cp -R "$1" "$2"; else docker cp "$CO
 # GNU time for the chunk RSS reads: the image's /usr/bin/time, or natively TRADING_GNU_TIME (gtime; empty when the host
 # has none, which preflight refuses: macOS /usr/bin/time rejects -f and -o).
 if [ "$CONTAINER" = none ]; then RSS_TIME=${TRADING_GNU_TIME:-}; else RSS_TIME=/usr/bin/time; fi
+require_rss_time() { [ -n "$RSS_TIME" ] || die "no GNU time for the chunk RSS reads (brew install gnu-time, or run sh dev/lib/native_env_setup.sh)"; }
 syms_of() { grep -o '(symbol [^)]*)' "$@" | sed 's/.*(symbol //; s/)$//'; }
 n_of() { wc -l < "$1" | tr -d ' '; }
 
@@ -377,7 +378,7 @@ runner_extras() {
 
 phase_preflight() {
   [ -n "$RUN_TREE" ] || die "RUN_TREE (container path of a pinned, built tree) is required"
-  [ -n "$RSS_TIME" ] || die "no GNU time for the chunk RSS reads (brew install gnu-time, or run sh dev/lib/native_env_setup.sh)"
+  require_rss_time
   git -C "$HOST_TREE" rev-parse --git-dir >/dev/null 2>&1 || die "run tree $HOST_TREE is not a git tree (set HOST_ROOT)"
   [ -z "$(git -C "$HOST_TREE" status --porcelain)" ] || die "run tree $HOST_TREE is dirty"
   git -C "$HOST_TREE" merge-base --is-ancestor 6141b23c3239cca9e9c4a0927694ec163adfb610 HEAD || die "run tree lacks #2724 (6141b23c3)"
@@ -529,7 +530,7 @@ wh_resume_guard() {
 }
 
 phase_warehouse() {
-  [ -n "$RSS_TIME" ] || die "no GNU time for the chunk RSS reads (brew install gnu-time, or run sh dev/lib/native_env_setup.sh)"
+  require_rss_time
   wh_syms; W=$WORK/wh
   wh_resume_guard
   rm -f "$W"/chunk-*.txt

@@ -64,7 +64,8 @@ export TRADING_ENV_MODE
 
 # TRADING_GNU_TIME: GNU time, for the scripts' peak-RSS reads (-f %M, in kB). The image's /usr/bin/time is GNU; macOS's
 # is BSD (no -f), so natively it is Homebrew gnu-time's gtime (dev/lib/native_env_setup.sh installs it). Empty when
-# the host has none: callers then skip the RSS read.
+# the host has none: perf_pit_smoke then reports RSS as ?; the forward-track kit and the monthly warehouse builder
+# refuse to start.
 if [ "$TRADING_ENV_MODE" = native ]; then TRADING_GNU_TIME=$(command -v gtime 2>/dev/null || true)
 else TRADING_GNU_TIME=/usr/bin/time; fi
 export TRADING_GNU_TIME

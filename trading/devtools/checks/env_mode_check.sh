@@ -117,6 +117,9 @@ expect_eq "docker: REPO_IN_CONTAINER moves croot; TRADING_CONTAINER_NAME names t
 expect_eq "container mode: croot is the given checkout, trading_sh runs locally" \
   "/host/main | T/d s3cret |  | /usr/bin/time" "$(helpers "$T/with" TRADING_IN_CONTAINER=1 SECRET=s3cret)"
 
+expect_eq "native with no gtime on PATH: TRADING_GNU_TIME is empty (never the BSD /usr/bin/time)" "-" \
+  "$(env -u TRADING_IN_CONTAINER -u TRADING_ENV OPAMROOT="$T/with" PATH="/usr/bin:/bin" sh -c '. "$1"; echo "${TRADING_GNU_TIME:--}"' _ "$ENV_MODE")"
+
 if [ "$FAILED" -ne 0 ]; then
   echo "FAIL: ${LABEL} -- ${PASSED} passed, ${FAILED} failed." >&2
   exit 1
