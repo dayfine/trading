@@ -1,6 +1,8 @@
 # env_mode.sh -- pick where the OCaml toolchain runs: natively on the host, or in the
-# trading-1-dev container. Sourced (POSIX sh) by run-in-env.sh,
-# docker_dune.sh and the weekly picks job (ensure_container.sh and container_idle_stop.sh stay docker-only).
+# trading-1-dev container. Sourced (POSIX sh) by run-in-env.sh, docker_dune.sh, the weekly picks job and the
+# scripts that run dune or the executables themselves (promote_config, review_pack, perf_pit_smoke,
+# run_delisted_pipeline, the two warehouse builders, the forward-track kit). ensure_container.sh,
+# container_idle_stop.sh, launch_sweep.sh and sweep_disk_watcher.sh stay docker-only.
 #
 # Modes (TRADING_ENV):
 #   native  the host's opam switch $TRADING_NATIVE_SWITCH (default trading-native), built by
@@ -60,6 +62,13 @@ if [ "$TRADING_ENV_MODE" = native ]; then
 fi
 export TRADING_ENV_MODE
 
+# TRADING_GNU_TIME: GNU time, for the scripts' peak-RSS reads (-f %M, in kB). The image's /usr/bin/time is GNU; macOS's
+# is BSD (no -f), so natively it is Homebrew gnu-time's gtime (dev/lib/native_env_setup.sh installs it). Empty when
+# the host has none: callers then skip the RSS read.
+if [ "$TRADING_ENV_MODE" = native ]; then TRADING_GNU_TIME=$(command -v gtime 2>/dev/null || true)
+else TRADING_GNU_TIME=/usr/bin/time; fi
+export TRADING_GNU_TIME
+
 # trading_native_defaults REPO_ROOT: in native mode, point TRADING_DATA_DIR (when unset) at the main
 # checkout's data/, as the container's default /workspaces/trading-1/data did (the container mounts the main
 # checkout there; a jj workspace or worktree under .claude/worktrees/ resolves to its parent). Tests still
@@ -69,5 +78,28 @@ trading_native_defaults() {
   if [ -z "${TRADING_DATA_DIR:-}" ]; then
     TRADING_DATA_DIR="${1%%/.claude/worktrees/*}/data"
     export TRADING_DATA_DIR
+  fi
+}
+
+# trading_croot HOST_MAIN: the main checkout's path as the toolchain sees it. The container mounts it at
+# /workspaces/trading-1 ($REPO_IN_CONTAINER); natively, and inside a container or on GHA, it is HOST_MAIN itself.
+# Scripts that build container paths with ${path#$HOST_MAIN} prefixes then work unchanged in every mode.
+trading_croot() {
+  if [ "$TRADING_ENV_MODE" = docker ]; then printf '%s' "${REPO_IN_CONTAINER:-/workspaces/trading-1}"
+  else printf '%s' "$1"; fi
+}
+
+# trading_sh DIR CMD: run the bash command CMD in DIR (a trading_croot-side path) with the opam env loaded,
+# wherever the toolchain runs: `docker exec` into $TRADING_CONTAINER_NAME (default trading-1-dev) in docker
+# mode, a host bash otherwise. Variables named in TRADING_SH_ENV (space-separated, e.g. EODHD_API_KEY) are
+# passed into the container; a host bash inherits the environment anyway. Returns CMD's exit status.
+trading_sh() {
+  if [ "$TRADING_ENV_MODE" = docker ]; then
+    _tsh_e=
+    for _tsh_v in ${TRADING_SH_ENV:-}; do _tsh_e="$_tsh_e -e $_tsh_v"; done
+    # shellcheck disable=SC2086  # word-split the -e NAME pairs
+    docker exec $_tsh_e -w "$1" "${TRADING_CONTAINER_NAME:-trading-1-dev}" bash -c "eval \$(opam env) 2>/dev/null; $2"
+  else
+    (cd "$1" && bash -c "eval \$(opam env) 2>/dev/null; $2")
   fi
 }

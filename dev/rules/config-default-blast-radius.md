@@ -55,10 +55,9 @@ For such a PR, before requesting merge:
    only the one knob (a one-line spec diff, or `--config-overrides` on the
    CLI if the runner supports it):
    ```sh
-   docker exec trading-1-dev bash -c \
-     'cd /workspaces/trading-1/trading && eval $(opam env) && \
-      dune exec trading/backtest/scenarios/bin/scenario_runner.exe -- \
-        --spec <golden.sexp> --config-overrides "((<knob> <old-value>))"'
+   sh dev/lib/run-in-env.sh \
+     dune exec trading/backtest/scenarios/bin/scenario_runner.exe -- \
+       --spec <golden.sexp> --config-overrides "((<knob> <old-value>))"
    # then again with <new-value>
    ```
 

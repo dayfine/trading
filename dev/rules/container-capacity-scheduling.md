@@ -1,5 +1,10 @@
 # Container capacity scheduling — keeping the pipe full without killing the runs
 
+> **Since #3843 (2026-12-16) local builds run natively** on the host (`dev/lib/env_mode.sh`), so the shared
+> resource is the Mac itself: no VM cap, but host RAM and swap (the Mac runs near its swap limit). The container
+> figures below apply in docker mode (`TRADING_ENV=docker`); the scheduling rules (waves of at most 3, no QC
+> beside a multi-hour run) still hold natively.
+
 `trading-1-dev` is a **fixed, shared 5 GB / 6-CPU resource** (7.75 GB / 10 CPUs until 2026-11-08, when
 backtests moved to cloud sessions by default, `docs/howtos/claude_cloud_sessions.md`; a 26y or other
 long run goes to the cloud, and runs locally only after raising the VM back). Every kind of

@@ -24,7 +24,8 @@
 # it, so a moving main never changes the track's code. Its HEAD must be FROZEN and it must be clean (whole tree), checked
 # before build, run, monsters and card. This checkout (the KIT) supplies only the scripts: run.sh, make_specs.sh,
 # dev/lib/breadth_extend.sh and breadth_names.txt, dev/weekly-picks/{weekly_lib,fetch_buckets}.sh. Runs on the host;
-# dune and the executables run in the dev container ($CTR) through docker exec, so both trees sit under $MAIN.
+# dune and the executables run where dev/lib/env_mode.sh puts the toolchain: natively (the trading-native switch) or
+# in the dev container ($TRADING_CONTAINER_NAME) through docker exec, so both trees sit under $MAIN.
 # One run per END at a time (lock $OUT.lock).
 set -u
 
@@ -36,8 +37,9 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 KIT=$(cd "$HERE/../../.." && pwd)
 MAIN=${MAIN:-${KIT%%/.claude/worktrees/*}}
 RUN=${RUN:-$MAIN/.claude/worktrees/forward-track-$(echo "$FROZEN" | cut -c1-9)}
-CTR=${CTR:-trading-1-dev}
-CROOT=${CROOT:-/workspaces/trading-1}
+. "$KIT/dev/lib/env_mode.sh" || exit 2
+CROOT=${CROOT:-$(trading_croot "$MAIN")}
+[ -n "$TRADING_GNU_TIME" ] || { echo "run.sh: no GNU time for the RSS reads (brew install gnu-time)" >&2; exit 2; }
 TR=${TR:-$MAIN/../trading-results}
 FT=$MAIN/.sweep-output/forward-track       # git-ignored; shared by runs (fetch logs, warehouses, TDs)
 OUT=$FT/run-$END
@@ -67,7 +69,7 @@ cpath() { printf '%s%s' "$CROOT" "${1#"$MAIN"}"; }        # host path under $MAI
 hpath() { printf '%s%s' "$MAIN" "${1#"$CROOT"}"; }        # and back
 CRUN=$(cpath "$RUN")
 CKIT=$(cpath "$KIT")
-dk() { docker exec -w "$CRUN/trading" "$CTR" bash -c "eval \$(opam env) 2>/dev/null; $1"; }
+dk() { trading_sh "$CRUN/trading" "$1"; }
 
 case "$KIT" in "$MAIN"|"$MAIN"/*) ;; *) echo "run.sh: $KIT is not under MAIN=$MAIN" >&2; exit 2 ;; esac
 case "$RUN" in "$MAIN"/.claude/worktrees/?*) ;; *) echo "run.sh: RUN=$RUN must be a worktree under $MAIN/.claude/worktrees/" >&2; exit 2 ;; esac
@@ -111,8 +113,8 @@ fetch_list() {
   bucket_shards "$fd/retry.txt" "$fd/retry/batch" "$FETCH_BUCKETS" 2> /dev/null; fetch_buckets "$fd/retry"
 }
 fetch_buckets() { # $1 a dir of batch_NN.txt
-  docker exec -e EODHD_API_KEY -w "$CROOT" "$CTR" sh $CKIT/dev/weekly-picks/fetch_buckets.sh \
-    "$CRUN/trading/$B/analysis/scripts/fetch_symbols/fetch_symbols.exe" "$CROOT/data" "$(cpath "$1")" "$(cpath "$1")/logs" \
+  TRADING_SH_ENV=EODHD_API_KEY trading_sh "$CROOT" "sh '$CKIT/dev/weekly-picks/fetch_buckets.sh' \
+    '$CRUN/trading/$B/analysis/scripts/fetch_symbols/fetch_symbols.exe' '$CROOT/data' '$(cpath "$1")' '$(cpath "$1")/logs'" \
     > "$1/run.log" 2>&1 || die "fetch_buckets failed (see $1/run.log)"
   log "FETCH $(cat "$1/run.log")"
 }
@@ -204,7 +206,7 @@ run_cell() { # $1 seed
   rm -rf "$d"; mkdir -p "$d"; rm -f "$a/$tag"-* "$a/$tag".*; cp "$OUT/specs/$tag.sexp" "$d/"
   log "RUN $tag (timeout ${CELL_TIMEOUT}s)"; t0=$(date +%s)
   dk "TRADING_DATA_DIR=$(cpath "$TD") TRADING_PATH_SEED_SALT=0 SNAPSHOT_CACHE_MB=1024 SNAPSHOT_MAX_MMAP_HANDLES=16000 \
-    /usr/bin/time -f 'peak_rss_kb=%M' -o $(cpath "$a")/$tag.rss timeout $CELL_TIMEOUT $B/trading/backtest/scenarios/scenario_runner.exe \
+    $TRADING_GNU_TIME -f 'peak_rss_kb=%M' -o $(cpath "$a")/$tag.rss timeout $CELL_TIMEOUT $B/trading/backtest/scenarios/scenario_runner.exe \
     --dir $(cpath "$d") --fixtures-root $CRUN/trading/test_data/backtest_scenarios --snapshot-dir $(cpath "$WH") \
     --no-emit-all-eligible --progress-every 26 --parallel 1 > $(cpath "$a")/$tag.log 2>&1; echo exit=\$? >> $(cpath "$a")/$tag.log"
   root=$(hpath "$(grep 'Output root' "$a/$tag.log" | tail -1 | sed 's/.*: //')")

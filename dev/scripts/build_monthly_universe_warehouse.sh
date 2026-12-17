@@ -64,6 +64,13 @@
 set -u
 
 PHASE=${1:-}
+# CONTAINER defaults to none where dev/lib/env_mode.sh finds the native toolchain, else the dev container. The guard
+# smokes source this file from elsewhere ($0 is then the smoke), so a missing env_mode.sh keeps the container default.
+_env_mode="$(cd "$(dirname "$0")/../.." && pwd)/dev/lib/env_mode.sh"
+if [ -z "${CONTAINER:-}" ] && [ -f "$_env_mode" ]; then
+  . "$_env_mode" || exit 2
+  if [ "$TRADING_ENV_MODE" = docker ]; then CONTAINER=trading-1-dev; else CONTAINER=none; fi
+fi
 CONTAINER=${CONTAINER:-trading-1-dev}
 HOST_ROOT=${HOST_ROOT:-/Users/difan/Projects/trading-1}
 FROM=${FROM:-1999-05-31}
@@ -76,7 +83,7 @@ WH_END=${WH_END:-2026-10-07}
 CHUNK_SIZE=${CHUNK_SIZE:-2500}
 SMOKE_SYMBOLS=${SMOKE_SYMBOLS:-}
 HANDLE_CAP=${SNAPSHOT_MAX_MMAP_HANDLES:-12000}
-DATA_C=/workspaces/trading-1/data
+if [ "$CONTAINER" = none ]; then DATA_C=$HOST_ROOT/data; else DATA_C=/workspaces/trading-1/data; fi   # the bar store, exe side
 DATA_H=$HOST_ROOT/data
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 DEST=${DEST:-$HERE/trading/test_data/backtest_scenarios/pit-v12-monthly}
@@ -96,7 +103,10 @@ SCHED_PREFIX=pit-v12-monthly/composition
 
 log() { mkdir -p "$WORK"; echo "[$(date '+%m-%d %H:%M:%S')] $*" | tee -a "$WORK/build.log"; }
 die() { log "ABORT: $*"; exit 1; }
-dx() { docker exec "$CONTAINER" "$@"; }
+# dx runs a command where the bar store and exes live: in the container, or here with CONTAINER=none.
+dx() { if [ "$CONTAINER" = none ]; then "$@"; else docker exec "$CONTAINER" "$@"; fi; }
+cp_in() { if [ "$CONTAINER" = none ]; then cp "$1" "$2"; else docker cp "$1" "$CONTAINER:$2"; fi; }       # host file -> exe side
+cp_out() { if [ "$CONTAINER" = none ]; then cp -R "$1" "$2"; else docker cp "$CONTAINER:$1" "$2"; fi; }  # exe side -> host
 syms_of() { grep -o '(symbol [^)]*)' "$@" | sed 's/.*(symbol //; s/)$//'; }
 n_of() { wc -l < "$1" | tr -d ' '; }
 
@@ -375,7 +385,7 @@ phase_preflight() {
     [ -f "$f" ] || die "missing input $f"
   done
   if dx pgrep -f 'build_snapshots|scenario_runner|panel_runner|bayesian_runner|build_composition_universes' >/dev/null; then die "another build/backtest is running in $CONTAINER"; fi
-  log "run tree HEAD=$(git -C "$HOST_TREE" rev-parse --short HEAD); container mem $(docker stats --no-stream --format '{{.MemUsage}}' "$CONTAINER")"
+  log "run tree HEAD=$(git -C "$HOST_TREE" rev-parse --short HEAD)$([ "$CONTAINER" = none ] || echo "; container mem $(docker stats --no-stream --format "{{.MemUsage}}" "$CONTAINER")")"
   free_gb=$(df -g / | awk 'NR==2{print $4}'); [ "$free_gb" -gt 30 ] || die "host free ${free_gb} GB < 30 GB"
   if dx test -e "$OUT" && ! ls "$WORK"/wh/chunk-*.done >/dev/null 2>&1; then die "$OUT exists with no chunk marker in $WORK/wh: move it or set OUT"; fi
   late=$(dx awk -F, '$1 > "2009-11-03" && $1 ~ /^[0-9]/' "$DATA_C/S/1/SGP_old1/data.csv" | wc -l | tr -d ' ')
@@ -401,7 +411,7 @@ phase_lists() {
       --month-ends "$lo,$hi" --top-n 3000 --true-dollar-volume > "$WORK/lists-$y.log" 2>&1 || die "builder failed for $y (see $WORK/lists-$y.log)"
     grep -q 'skipped=0$' "$WORK/lists-$y.log" || die "builder skipped anchors in $y (see $WORK/lists-$y.log)"
     n=$(sed -n 's/.*written=\([0-9]*\) .*/\1/p' "$WORK/lists-$y.log"); [ "${n:-0}" -gt 0 ] || die "builder wrote no list for $y"
-    docker cp "$CONTAINER:$d/." "$WORK/raw/" || die "docker cp $d"; dx rm -rf "$d"
+    cp_out "$d/." "$WORK/raw/" || die "copy out $d"; dx rm -rf "$d"
     w=$(( $(date +%s) - t0 )); write_list_marker "$WORK/raw" "$y" "$lo" "$hi" "$prov"
     log "lists $y: $n lists $lo..$hi (wall ${w}s, $((w / n))s per list)"
   done 3< "$WORK/lists-plan.txt"
@@ -509,7 +519,7 @@ wh_resume_guard() {
     dx cat "$OUT/.sm-build.stamp" > "$W/out.stamp" 2>/dev/null || rm -f "$W/out.stamp"
     check_out_stamp "$OUT" "$W/out.stamp" "$W/build.stamp.new"
   else
-    rm -f "$W"/chunk-*.done; dx mkdir -p "$OUT"; docker cp "$W/build.stamp.new" "$CONTAINER:$OUT/.sm-build.stamp" || die "stamp $OUT"
+    rm -f "$W"/chunk-*.done; dx mkdir -p "$OUT"; cp_in "$W/build.stamp.new" "$OUT/.sm-build.stamp" || die "stamp $OUT"
   fi
   mv "$W/build.stamp.new" "$W/build.stamp"
 }
@@ -521,12 +531,12 @@ phase_warehouse() {
   grep -v -x GSPC.INDX "$W/syms.txt" > "$W/syms-nobench.txt"
   awk -v d="$W" -v k="$CHUNK_SIZE" '{ print > (d "/chunk-" (int((NR - 1) / k) + 1) ".txt") }' "$W/syms-nobench.txt"
   echo GSPC.INDX >> "$W/chunk-1.txt"
-  docker cp "$EXC" "$CONTAINER:/tmp/sm-warehouse_exceptions.sexp" || die "docker cp exceptions"
+  cp_in "$EXC" /tmp/sm-warehouse_exceptions.sexp || die "copy exceptions"
   for c in $(ls "$W"/chunk-*.txt | sed 's#.*/chunk-##; s#\.txt$##' | sort -n); do
     [ -f "$W/chunk-$c.done" ] && { log "WH chunk $c: done (marker)"; continue; }
-    pinned_spec "$W/chunk-$c.txt" > "$W/chunk-$c.sexp"; docker cp "$W/chunk-$c.sexp" "$CONTAINER:/tmp/sm-chunk-$c.sexp" || die "chunk $c copy"
+    pinned_spec "$W/chunk-$c.txt" > "$W/chunk-$c.sexp"; cp_in "$W/chunk-$c.sexp" "/tmp/sm-chunk-$c.sexp" || die "chunk $c copy"
     log "WH BUILD chunk $c ($(n_of "$W/chunk-$c.txt") symbols) -> $OUT"; t0=$(date +%s)
-    dx /usr/bin/time -f 'peak_rss_kb=%M' -o "/tmp/sm-chunk-$c.rss" "$SNAP_EXE" -universe-path "/tmp/sm-chunk-$c.sexp" \
+    dx "${TRADING_GNU_TIME:-/usr/bin/time}" -f 'peak_rss_kb=%M' -o "/tmp/sm-chunk-$c.rss" "$SNAP_EXE" -universe-path "/tmp/sm-chunk-$c.sexp" \
       -csv-data-dir "$DATA_C" -output-dir "$OUT" -benchmark-symbol GSPC.INDX -start-date "$WH_START" -end-date "$WH_END" \
       -incremental -tail-exceptions /tmp/sm-warehouse_exceptions.sexp > "$W/chunk-$c.build.log" 2>&1 \
       || die "chunk $c did not exit 0 (see $W/chunk-$c.build.log; 137 = OOM)"
@@ -553,7 +563,7 @@ phase_verify() {
 # On-demand container (user decision 2026-11-16): every phase runs work in it, and it is stopped when idle.
 case "$PHASE" in
   preflight|lists|post|twinscan|install|warehouse|verify|all)
-    DOCKER_CONTAINER="$CONTAINER" sh "$HERE/dev/lib/ensure_container.sh" || die "container $CONTAINER is not up" ;;
+    [ "$CONTAINER" = none ] || DOCKER_CONTAINER="$CONTAINER" sh "$HERE/dev/lib/ensure_container.sh" || die "container $CONTAINER is not up" ;;
 esac
 
 case "$PHASE" in

@@ -157,11 +157,11 @@ for QC agents in this repo":
    worktree addresses and mutates the parent workspace, not the agent's own
    checkout; that is the exact contamination `isolation: "worktree"` exists
    to prevent.
-2. Run every `dune build` / `dune runtest` via `docker exec trading-1-dev`,
-   with the container `cwd` set to the **agent's own checkout** — never
-   `cd /workspaces/trading-1/trading` (the parent tree). Native invocations
-   produce ENVFAIL on the ocamlformat / opam skew between host and
-   container; parent-tree invocations build the wrong PR entirely. See
+2. Run every `dune build` / `dune runtest` through the **agent's own
+   checkout's** `dev/lib/run-in-env.sh` (native `trading-native` switch since
+   #3843) — never against the parent tree. A bare host `dune` on the default
+   opam switch produces ENVFAIL on the ocamlformat / opam skew;
+   parent-tree invocations build the wrong PR entirely. See
    `dev/rules/qc-structural-authority.md` item 2 for the exact
    incantation and `dev/rules/worktree-isolation.md` §"jj workspace
    isolation" for the authority on dune cwd (issue #2386).
