@@ -251,5 +251,27 @@ ln_done=$(grep -n 'twinscan_stamp .*> "\$WORK/twinscan.done"' "$N/phase.sh" | he
 if [ -n "$ln_unh" ] && [ -n "$ln_done" ] && [ "$ln_done" -gt "$ln_unh" ]; then ok "o: twinscan.done is written after report_unhandled"
 else bad "o: twinscan.done must be written after report_unhandled (lines ${ln_unh:-none} / ${ln_done:-none})"; fi
 
+
+# --- p. GNU time for the chunk RSS reads (#3844): with CONTAINER=none the builder still loads env_mode.sh, so it finds
+# the host's gtime (or the image's /usr/bin/time in a container); with none on the host, require_rss_time refuses
+ENV_MODE_REAL="$(repo_root)/dev/lib/env_mode.sh"
+mkdir -p "$SB/opam/trading-native" "$SB/gt"
+printf '#!/bin/sh\nexit 0\n' > "$SB/gt/gtime"; chmod +x "$SB/gt/gtime"
+# rss <PATH> [VAR=VALUE...]: source the builder natively with CONTAINER=none; print "<RSS_TIME or -> <require rc> <msg?>"
+rss() {
+  _p=$1; shift
+  env -u TRADING_IN_CONTAINER -u TRADING_ENV -u TRADING_GNU_TIME OPAMROOT="$SB/opam" PATH="$_p" CONTAINER=none \
+    SM_LIB_ONLY=1 ENV_MODE_SH="$ENV_MODE_REAL" WORK="$SB/workp" "$@" \
+    sh -c '. "$1"; rc=0; ( require_rss_time ) > "$2" 2>&1 || rc=$?
+      grep -q "no GNU time" "$2" && m=refused || m=-; echo "${RSS_TIME:--} $rc $m"' _ "$SCRIPT" "$SB/p.out"
+}
+mkdir -p "$SB/workp"
+r=$(rss "$SB/gt:/usr/bin:/bin")
+[ "$r" = "$SB/gt/gtime 0 -" ] && ok "p: CONTAINER=none natively picks the host's gtime" || bad "p: CONTAINER=none natively should pick gtime (got: $r)"
+r=$(rss "/usr/bin:/bin")
+[ "$r" = "- 1 refused" ] && ok "p: no GNU time on the host: require_rss_time refuses with the install hint" || bad "p: no GNU time should refuse (got: $r)"
+r=$(rss "/usr/bin:/bin" TRADING_IN_CONTAINER=1)
+[ "$r" = "/usr/bin/time 0 -" ] && ok "p: in a container (TRADING_IN_CONTAINER) the image's /usr/bin/time" || bad "p: container mode should use /usr/bin/time (got: $r)"
+
 echo "build_monthly_universe_guard_smoke: $passes passed, $fails failed"
 [ "$fails" = 0 ]

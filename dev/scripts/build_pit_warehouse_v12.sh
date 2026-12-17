@@ -45,13 +45,18 @@
 # checkout, CSV to $HERE/data (pull it with dev/scripts/r2_bars.sh pull), the container-only guards are skipped.
 # Recipe: docs/howtos/claude_cloud_sessions.md section "Building a PIT warehouse in a session".
 #
-# Env: RUN_TREE (required unless CONTAINER=none), CONTAINER (trading-1-dev, or none), HOST_ROOT (/Users/difan/Projects/trading-1),
+# Env: RUN_TREE (required unless CONTAINER=none), CONTAINER (none natively, else trading-1-dev), HOST_ROOT (/Users/difan/Projects/trading-1),
 #      OUT (/tmp/snap_top<TOPN>_pit_<VERSION>pit), WORK (/tmp/pit-$VERSION-work), END (today), START (1998-01-01),
 #      VERSION (v12), TOPN (3000), CHUNKS (4), CSV (the bar store).
 set -u
 
 PHASE=${1:-}
-CONTAINER=${CONTAINER:-trading-1-dev}
+# Default: none where dev/lib/env_mode.sh finds the native toolchain (the trading-native switch, or a container or GHA
+# run), else the trading-1-dev container.
+if [ -z "${CONTAINER:-}" ]; then   # (the guard smoke sources this file with CONTAINER set; $0 is then the smoke)
+  . "$(cd "$(dirname "$0")/../.." && pwd)/dev/lib/env_mode.sh" || exit 2
+  if [ "$TRADING_ENV_MODE" = docker ]; then CONTAINER=trading-1-dev; else CONTAINER=none; fi
+fi
 HOST_ROOT=${HOST_ROOT:-/Users/difan/Projects/trading-1}
 VERSION=${VERSION:-v12}
 TOPN=${TOPN:-3000}

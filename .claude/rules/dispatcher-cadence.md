@@ -17,7 +17,7 @@ costs 2.3× one at 150k.
    | a chain cell / lane | `sh dev/scripts/wait_for.sh --max-minutes 240 log <chain.log> '^RESULT <tag>'` |
    | CI on a PR | `sh dev/scripts/wait_for.sh --max-minutes 60 checks <PR>` |
    | a QC review to post | `sh dev/scripts/wait_for.sh --max-minutes 60 reviews <PR> <count>` |
-   | dune in the container | the `proc` command under "Dune lock" below |
+   | a running dune | the `proc` command under "Dune lock" below |
 
    It exits 0 when the condition holds and 2 on timeout. Every fired or timed-out exit prints the UTC time and the elapsed
    seconds. A `checks` exit says only that every check run registered on the PR head has completed: read
@@ -39,18 +39,18 @@ costs 2.3× one at 150k.
    only waits, such as a chain running or PRs waiting on reviewers, and not partway through a merge wave.
    Compaction thresholds stay as `session-rampup.md` Step 3 sets them; there is no flat context cap.
 
-5. **Stop the idle container.** The local container is on-demand (user decision 2026-11-16;
-   `sh dev/lib/ensure_container.sh` starts it): after a build or QC wave and at session end, run
-   `sh dev/lib/container_idle_stop.sh`.
+5. **Stop the idle container, if one is up.** Builds run natively since #3843 (`dev/lib/env_mode.sh`). In docker mode
+   (`TRADING_ENV=docker`) the container is on demand (user decision 2026-11-16): after a build or QC wave and at
+   session end, run `sh dev/lib/container_idle_stop.sh`.
 
 ## Known hazards the helper accounts for
 
-- **Zombie dune.** A `docker exec` killed at its time limit leaves defunct `dune` entries, and
+- **Zombie dune.** A `dune` (or `docker exec`) killed at its time limit leaves defunct `dune` entries, and
   `pgrep -x dune` keeps matching after dune has exited. `wait_for.sh proc` ignores `Z` state.
 - **Dune lock.** A backgrounded build that outlives its tool call still holds the dune lock, and the next
   foreground `dune` aborts with "Another Dune instance is currently running". Wait on
-  `proc 'dune (build|runtest)'` before starting the next build:
-  `WAIT_FOR_PS='docker exec trading-1-dev ps -eo stat=,args=' sh dev/scripts/wait_for.sh proc 'dune (build|runtest)'`.
+  `proc 'dune (build|runtest)'` before starting the next build: `sh dev/scripts/wait_for.sh proc 'dune (build|runtest)'`
+  (in docker mode prefix `WAIT_FOR_PS='docker exec trading-1-dev ps -eo stat=,args='`).
 
 ## Related
 

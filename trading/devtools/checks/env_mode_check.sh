@@ -14,6 +14,9 @@
 #                    native mode
 #   docker_dune.sh   native: --dir resolves against the main checkout even from a worktree copy, dune's exit
 #                    code passes through, docker is never called
+#   helpers          trading_croot is the host checkout natively and in a container, the mount (or
+#                    REPO_IN_CONTAINER) in docker mode; trading_sh runs locally in DIR, or as docker exec -e VAR -w DIR
+#                    into TRADING_CONTAINER_NAME; TRADING_GNU_TIME is gtime natively, /usr/bin/time elsewhere
 set -eu
 . "$(dirname "$0")/_check_lib.sh"
 ROOT=$(repo_root)
@@ -88,6 +91,34 @@ expect_eq "native docker_dune: --dir resolves against the main checkout, from a 
   "$(cd "$M/trading" && pwd -P) build|$(cd "$M/trading" && pwd -P) build x.exe" \
   "$(sed "s|^$(cd "$M/trading" && pwd)|$(cd "$M/trading" && pwd -P)|" "$T/dune.calls" | tr '\n' '|' | sed 's/|$//')"
 expect_eq "native docker_dune never calls docker" no "$([ -s "$T/docker.calls" ] && echo yes || echo no)"
+
+
+# trading_croot / trading_sh / TRADING_GNU_TIME: the helpers the long-running scripts (promote_config, review_pack,
+# perf_pit_smoke, run_delisted_pipeline, the forward-track kit) run their dune and executables through.
+helpers() { # ROOT [VAR=VALUE...]: "<croot> | <trading_sh output> | <docker calls> | <gnu time or ->"
+  _root=$1
+  shift
+  rm -f "$T/docker.calls"
+  env -u TRADING_IN_CONTAINER -u TRADING_ENV -u REPO_IN_CONTAINER OPAMROOT="$_root" PATH="$T/bin:$PATH" "$@" \
+    sh -c '. "$1"; mkdir -p "$2/d"
+      printf "%s | %s | " "$(trading_croot /host/main)" "$(TRADING_SH_ENV="SECRET" trading_sh "$2/d" "echo \$PWD \${SECRET:-unset}" 2>&1 | sed "s|$2|T|")"
+      printf "%s | %s\n" "$(cat "$2/docker.calls" 2>/dev/null | sed "s|$2|T|" || true)" "${TRADING_GNU_TIME:--}"' \
+    _ "$ENV_MODE" "$T"
+}
+printf '#!/bin/sh\necho gtime\n' > "$T/bin/gtime"; chmod +x "$T/bin/gtime"
+expect_eq "native: croot is the host checkout, trading_sh runs here in DIR, env inherited, no docker" \
+  "/host/main | T/d s3cret |  | $T/bin/gtime" "$(helpers "$T/with" SECRET=s3cret)"
+expect_eq "docker: croot is the container mount, trading_sh is docker exec -e VAR -w DIR" \
+  "/workspaces/trading-1 |  | exec -e SECRET -w T/d trading-1-dev bash -c eval \$(opam env) 2>/dev/null; echo \$PWD \${SECRET:-unset} | /usr/bin/time" \
+  "$(helpers "$T/without" SECRET=s3cret)"
+expect_eq "docker: REPO_IN_CONTAINER moves croot; TRADING_CONTAINER_NAME names the container" \
+  "/w2 |  | exec -e SECRET -w T/d other bash -c eval \$(opam env) 2>/dev/null; echo \$PWD \${SECRET:-unset} | /usr/bin/time" \
+  "$(helpers "$T/without" REPO_IN_CONTAINER=/w2 TRADING_CONTAINER_NAME=other)"
+expect_eq "container mode: croot is the given checkout, trading_sh runs locally" \
+  "/host/main | T/d s3cret |  | /usr/bin/time" "$(helpers "$T/with" TRADING_IN_CONTAINER=1 SECRET=s3cret)"
+
+expect_eq "native with no gtime on PATH: TRADING_GNU_TIME is empty (never the BSD /usr/bin/time)" "-" \
+  "$(env -u TRADING_IN_CONTAINER -u TRADING_ENV OPAMROOT="$T/with" PATH="/usr/bin:/bin" sh -c '. "$1"; echo "${TRADING_GNU_TIME:--}"' _ "$ENV_MODE")"
 
 if [ "$FAILED" -ne 0 ]; then
   echo "FAIL: ${LABEL} -- ${PASSED} passed, ${FAILED} failed." >&2

@@ -1,5 +1,10 @@
 # Sweep hygiene — operational rules for multi-hour BO / random / tuner runs
 
+> **Since #3843 (2026-12-16) local builds run natively** (`dev/lib/env_mode.sh`) and the Docker disk image was
+> deleted. `launch_sweep.sh` and `sweep_disk_watcher.sh` are still docker-only: a local Bayesian sweep needs
+> `TRADING_ENV=docker` and a recreated container, or runs in a cloud session. The checks below describe that
+> docker path.
+
 Today's session (2026-05-23/24) lost ~16 hours of sweep wall-time
 across five attempts (v1/v2/v3/v4/v5) to a combination of jj-tree-state
 issues, Docker.raw runaway growth, and host disk exhaustion. Each

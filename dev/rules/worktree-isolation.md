@@ -109,12 +109,12 @@ Standard boilerplate for every feat-* / harness-maintainer / ops-data agent:
 # Without this step, concurrent agents race the shared op_heads / default WorkspaceName.
 # See dev/rules/worktree-isolation.md §"jj workspace isolation".
 #
-# CRITICAL: the workspace MUST live under the repo (.claude/worktrees/) so it is
-# visible inside the Docker container via the bind-mount. A /tmp path is
-# INVISIBLE to `docker exec trading-1-dev` — the agent would edit files jj+host
-# can see but dune (run in the container) cannot, silently building the parent
-# tree instead. This was the 2026-06-07 contamination root cause. See
-# memory/project_jj_workspace_docker_path.
+# CRITICAL: the workspace MUST live under the repo (.claude/worktrees/): run-in-env.sh
+# resolves the main checkout from it, and in docker mode (TRADING_ENV=docker) only paths
+# under the repo are visible inside the container via the bind-mount. A /tmp path there
+# is INVISIBLE to the container — the agent would edit files dune cannot see, silently
+# building the parent tree instead. This was the 2026-06-07 contamination root cause.
+# See memory/project_jj_workspace_docker_path.
 
 AGENT_ID="${HOSTNAME}-$$-$(date +%s)"
 AGENT_WS=".claude/worktrees/jjws-${AGENT_ID}"          # repo-local → container-visible
@@ -125,9 +125,8 @@ cd "$AGENT_WS"
 jj log -n 1 -r @
 
 # Run EVERY dune command against THIS workspace's trading dir (NOT the parent):
-#   docker exec trading-1-dev bash -c \
-#     'cd /workspaces/trading-1/'"$AGENT_WS"'/trading && eval $(opam env) && dune build'
-# If you cd the container to /workspaces/trading-1/trading you build the parent,
+#   sh dev/lib/run-in-env.sh dune build <dirs>      (cwd: the workspace, from the cd above)
+# If you build the main checkout's trading/ you build the parent,
 # not your edits — that is the bug this whole section exists to prevent.
 ```
 

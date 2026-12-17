@@ -4,10 +4,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Development Environment
 
-- Development environment runs in Docker
-- All commands must be executed inside Docker container:
-  `docker exec <container-name> bash -c 'cd /workspaces/trading-1/trading && eval \$(opam env) && <command>'`
-- The container is stopped when idle: run `sh dev/lib/ensure_container.sh` before the first `docker exec`
+- The OCaml toolchain runs natively on the Mac, in the `trading-native` opam switch (#3843; rebuild it only with
+  `sh dev/lib/native_env_setup.sh`). Docker is an optional fallback (`TRADING_ENV=docker`); CI still runs in the Linux image
+- Run dune through `sh dev/lib/run-in-env.sh <command>` from your checkout (e.g. `sh dev/lib/run-in-env.sh dune build`): it
+  picks the switch, the checkout's `trading/` dir and the data dir (`dev/lib/env_mode.sh`)
 - OCaml codebase built with Dune build system
 - Uses Core library extensively for standard data structures and utilities
 

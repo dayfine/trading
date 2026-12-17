@@ -26,14 +26,14 @@
 #                      comparison accordingly. auto = seed when every label is k<N>, else
 #                      salt when every label is <base>s<N> with one shared base (s0 s1,
 #                      null-s0 null-s1), else arm
-#   --no-container     skip the three docker steps (audit report, stage replay,
+#   --no-container     skip the three toolchain steps (audit report, stage replay,
 #                      their build): the site still builds, without conformance
 #                      rows, audit fields or weekly stage overlays
 #
 # Steps, all re-runnable (each overwrites its own outputs; the stage replay
 # skips trades already replayed):
 #   1. stage   copy each run's files into DIR/runs/<label>/ without the prefix
-#   2. docker  build + run trade_audit_report per run and stage_chart per trade
+#   2. dune    build + run trade_audit_report per run and stage_chart per trade
 #              of the charts run (~1.3 s/trade)          [skipped: --no-container]
 #   3. host    per-trade extraction over the CSV bar store, period tables,
 #              join, then DIR/site/{index.html,data/*.json}
@@ -101,28 +101,38 @@ spy_covers_runs() { # SPY bars must start by every run's first equity date (#326
   done
 }
 
-# ---- 2. docker ----------------------------------------------------------------
-container_path() { # host path -> container path (must sit under the repo)
+# ---- 2. toolchain (native or docker) -------------------------------------------
+container_path() { # host path -> toolchain-side path (must sit under the repo)
   case "$1" in "$REPO"/*) printf '%s%s' "$CROOT" "${1#"$REPO"}" ;; *) return 1 ;; esac
 }
 docker_steps() {
-  # on-demand container (user decision 2026-11-16): it is stopped when idle, so bring it up first
-  DOCKER_CONTAINER="$CONTAINER" sh "$REPO/dev/lib/ensure_container.sh" || { echo "review_pack: container $CONTAINER is not up" >&2; exit 2; }
-  # this checkout's container path, not the mount root: a worktree builds and runs its own tree (#3262)
-  src=$(mount_source "$CONTAINER" "$MOUNT"); [ -n "$src" ] || { src=$REPO; log "docker: no mount at $MOUNT found by docker inspect; assuming it is $REPO"; }
-  CROOT=$(croot_for "$src" "$REPO" "$MOUNT") || { echo "review_pack: $REPO is not under $src, the directory $CONTAINER mounts at $MOUNT" >&2; exit 2; }
-  cdata=$(croot_for "$src" "$DATA" "$MOUNT") || { cdata=$MOUNT/data; log "docker: --data-dir $DATA is outside the mount; the stage replay reads $cdata"; }
-  cout=$(container_path "$OUT") || { echo "review_pack: --out must be inside $REPO for container steps (or pass --no-container)" >&2; exit 2; }
-  log "docker: building trade_audit_report_bin + stage_chart"
-  docker exec "$CONTAINER" bash -c "cd $CROOT/trading && eval \$(opam env) && dune build trading/backtest/reports/trade_audit/report/bin/trade_audit_report_bin.exe analysis/scripts/stage_chart/bin/stage_chart.exe" >&2
+  . "$REPO/dev/lib/env_mode.sh" || exit 2
+  TRADING_CONTAINER_NAME=$CONTAINER
+  if [ "$TRADING_ENV_MODE" = docker ]; then
+    # on-demand container (user decision 2026-11-16): it is stopped when idle, so bring it up first
+    DOCKER_CONTAINER="$CONTAINER" sh "$REPO/dev/lib/ensure_container.sh" || { echo "review_pack: container $CONTAINER is not up" >&2; exit 2; }
+    # this checkout's container path, not the mount root: a worktree builds and runs its own tree (#3262)
+    src=$(mount_source "$CONTAINER" "$MOUNT"); [ -n "$src" ] || { src=$REPO; log "docker: no mount at $MOUNT found by docker inspect; assuming it is $REPO"; }
+    CROOT=$(croot_for "$src" "$REPO" "$MOUNT") || { echo "review_pack: $REPO is not under $src, the directory $CONTAINER mounts at $MOUNT" >&2; exit 2; }
+    cdata=$(croot_for "$src" "$DATA" "$MOUNT") || { cdata=$MOUNT/data; log "docker: --data-dir $DATA is outside the mount; the stage replay reads $cdata"; }
+    cout=$(container_path "$OUT") || { echo "review_pack: --out must be inside $REPO for container steps (or pass --no-container)" >&2; exit 2; }
+  else
+    CROOT=$REPO; cdata=$(cd "$DATA" && pwd); cout=$OUT   # the toolchain runs here: host paths (absolute; OUT already is)
+  fi
+  log "$TRADING_ENV_MODE: building trade_audit_report_bin + stage_chart"
+  trading_sh "$CROOT/trading" "dune build trading/backtest/reports/trade_audit/report/bin/trade_audit_report_bin.exe analysis/scripts/stage_chart/bin/stage_chart.exe" >&2
   for l in $(labels); do
-    log "docker: trade audit report $l"
-    docker exec "$CONTAINER" bash -c "[ -d $SNAP ] || exit 3; $CROOT/trading/_build/default/trading/backtest/reports/trade_audit/report/bin/trade_audit_report_bin.exe --scenario-dir $cout/runs/$l --snapshot-dir $SNAP --out $cout/runs/$l/trade_audit_report.md --html $cout/runs/$l/trade_audit_report.html --benchmark-symbol SPY" > "$OUT/runs/$l/audit.log" 2>&1 \
+    log "$TRADING_ENV_MODE: trade audit report $l"
+    trading_sh "$CROOT/trading" "[ -d $SNAP ] || exit 3; $CROOT/trading/_build/default/trading/backtest/reports/trade_audit/report/bin/trade_audit_report_bin.exe --scenario-dir '$cout/runs/$l' --snapshot-dir $SNAP --out '$cout/runs/$l/trade_audit_report.md' --html '$cout/runs/$l/trade_audit_report.html' --benchmark-symbol SPY" > "$OUT/runs/$l/audit.log" 2>&1 \
       || log "audit $l failed or no snapshot dir (see runs/$l/audit.log); continuing without it"
     [ -s "$OUT/runs/$l/trade_audit_report.md" ] || log "WARNING: $l: trade_audit_report.md is missing or empty, so the conformance panel and the audit cards read n/a (runs/$l/audit.log)"
   done
-  cl=$(charts_label); log "docker: stage replay for $cl ($(($(wc -l < "$OUT/runs/$cl/trades.csv") - 1)) trades)"
-  docker exec "$CONTAINER" sh "$CROOT/dev/lib/review_pack/stages.sh" "$CROOT" "${cout#"$CROOT"/}/runs/$cl" "$cdata"
+  cl=$(charts_label); log "$TRADING_ENV_MODE: stage replay for $cl ($(($(wc -l < "$OUT/runs/$cl/trades.csv") - 1)) trades)"
+  if [ "$TRADING_ENV_MODE" = docker ]; then
+    docker exec "$CONTAINER" sh "$CROOT/dev/lib/review_pack/stages.sh" "$CROOT" "${cout#"$CROOT"/}/runs/$cl" "$cdata"
+  else
+    sh "$REPO/dev/lib/review_pack/stages.sh" "$CROOT" "$cout/runs/$cl" "$cdata"
+  fi
 }
 
 # ---- 3. host ------------------------------------------------------------------
