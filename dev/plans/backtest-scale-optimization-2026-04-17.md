@@ -181,7 +181,7 @@ documents is exactly what happens when that step gets skipped.
 |---|---|
 | `all_eligible/` | Fixed-dollar all-eligible trade-grading diagnostic — allocates a fixed amount to every cascade-admissible Stage-2 signal, bypassing portfolio-level rejections, to measure opportunity cost. |
 | `barbell/` | Pure blend core for the deployable barbell overlay — two capital sleeves (FLOOR/ENGINE) rebalanced on a configurable cadence to a target NAV split. |
-| `bin/` | The backtest executables: `backtest_runner.exe` (CLI runner), `release_perf_report.exe` (batch-vs-batch perf comparison), `trade_audit_report_bin.exe` (per-scenario markdown/HTML audit). |
+| `bin/` | The backtest executables: `backtest_runner.exe` (CLI runner), `release_perf_report.exe` (batch-vs-batch perf comparison), `trade_audit_report_bin.exe` (per-scenario markdown/HTML audit; now in `reports/trade_audit/report/bin/`). |
 | `cost_model/` | Cost-model overlay — per-trade commission, per-share commission, bid-ask spread, and other fill-cost components, each independently parameterized per scenario. |
 | `decision_audit/` | Per-screen decision-audit ("faithfulness lens") — reports whether any captured screener feature separates funded entries from cash-rejected near-misses. |
 | `decision_grading/` | Exit-decision grading — turns post-exit price movement into a verdict (`Premature` vs `Good_exit`) on each exit decision. |
@@ -194,6 +194,7 @@ documents is exactly what happens when that step gets skipped.
 | `optimal/` | Optimal-strategy counterfactual — compares the actual run's round-trips against Constrained/Score_picked/Relaxed_macro variants and renders the comparison as markdown. |
 | `readme_toplines/` | Idempotent comment-delimited block replacement, used to regenerate README topline results mechanically without disturbing the rest of the file. |
 | `release_report/` | Release perf report — compares two batches of scenario runs (current vs. prior release-gate run) and emits a markdown report. |
+| `reports/` | Post-run report tools, grouped by the 2026-12-15 reorg (`dev/plans/codebase-reorg-2026-12-15.md`). `trade_audit/report/` (was `trade_audit_report/`, task 1.4): trade-audit markdown renderer — joins the per-trade decision trail with round-trip P&L records and summarizes what the strategy decided on each entry; its `bin/` holds `trade_audit_report_bin.exe`. `trade_audit/html/` (was `trade_audit_html/`): pure serializer rendering a scenario's trade-audit data into a complete, self-contained interactive HTML document. `trade_audit/basis/` (was `trade_audit_basis/`): price-basis selection for the trade-audit report's on-demand bar reads — chooses between the snapshot daily view's raw vs. split-adjusted close columns depending on whether the consumer compares prices across time or multiplies by a share count. |
 | `rolling_start/` | Rolling-start factor-decomposition lens — reads precomputed snapshot-warehouse cells and computes dispersion/convexity stats across many simulated start dates. |
 | `runner_args/` | CLI argument parsing for `backtest_runner.exe`, extracted into its own library so parsing is unit-testable independent of the executable's `main`. |
 | `snapshot_warehouse/` | Pure derivation of the snapshot-warehouse build parameters (warmup-windowed date range + complete symbol set) a scenario needs to run correctly in snapshot mode; includes `audit_bars`/twin-detector sub-libraries. |
@@ -202,9 +203,6 @@ documents is exactly what happens when that step gets skipped.
 | `strategy_profile/` | Strategy profile card -- reads one or more finished run cells (equity curve, trades, macro trend, summary) plus the index bars and writes `profile.sexp` and a markdown card describing trade payoff, weekly market convexity, tail dependence, seed fragility, pain and deployment. Runs no simulation. |
 | `sweep_weekly_start/` | Weekly-start sweep — for each Monday in a trailing window, runs a Buy-and-Hold simulation through `end_date` and collects the resulting return/drawdown/Sharpe dispersion. |
 | `tax_lens/` | Pure post-run report layer over an existing scenario output directory (`trades.csv` + `equity_curve.csv`) — re-reads realized trades and the pre-tax equity path and projects an after-tax equity path under a configurable tax model. Runs no simulation and touches no core trading module. |
-| `trade_audit_basis/` | Price-basis selection for the trade-audit report's on-demand bar reads — chooses between the snapshot daily view's raw vs. split-adjusted close columns depending on whether the consumer compares prices across time or multiplies by a share count. |
-| `trade_audit_html/` | Pure serializer rendering a scenario's trade-audit data into a complete, self-contained interactive HTML document. |
-| `trade_audit_report/` | Trade-audit markdown renderer — joins the per-trade decision trail with round-trip P&L records and summarizes what the strategy decided on each entry. |
 | `tuner/` | Bayesian-optimization tuner — each BO iteration drives the walk-forward CV harness once per suggestion and scores the cell. |
 | `validation/` | The 11 post-run invariant/expectation checks (V1-V11) + their driver, each a pure function over parsed rows and injected lookups. |
 | `walk_forward/` | On-disk spec + fold-gate consumed by `walk_forward_runner.exe` — the walk-forward CV harness. |

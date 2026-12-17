@@ -93,7 +93,7 @@
 # measured violators, only three live under a `bin/` or `scripts/<tool>/`
 # directory (`build_runner.ml`, `shiller_weinstein_decades.ml`,
 # `backtest_runner.ml`). The other six live in directories with arbitrary
-# feature names (`release_report/`, `trade_audit_report/`, `scenarios/`,
+# feature names (`release_report/`, `reports/trade_audit/report/`, `scenarios/`,
 # `differential/`) that no small allowlist of directory names would ever
 # enumerate completely -- the actual invariant this codebase uses is "one
 # `dune` stanza directory per module", not "modules live under `lib/`".
