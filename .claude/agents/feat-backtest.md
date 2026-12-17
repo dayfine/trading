@@ -53,17 +53,13 @@ below apply without being restated; a brief that repeats them is wasted context.
   signature change also touches its callers' dirs; include the new test file's directory so it compiles)
   and `dune build @fmt`. Write the tests, make them compile, push, and stop: the dispatcher waits on CI
   and sends a failure back as a rework.
-- **Build your own tree.** Locally (`$TRADING_IN_CONTAINER` unset) dune runs in the container, which is
-  stopped when idle: run `sh dev/lib/ensure_container.sh` before your first `docker exec` (a no-op when
-  it is up). Then:
-  `docker exec trading-1-dev bash -c 'cd /workspaces/trading-1/<your-tree>/trading && eval $(opam env) &&
-  dune build'`, where `<your-tree>` is your worktree's path relative to the repo root (it lives under
-  `.claude/worktrees/` so the container sees it). Never `cd /workspaces/trading-1/trading`: that builds the
-  parent, not your checkout. If the sandbox refuses `docker exec … bash -c`, drop the shell:
-  `docker exec -w /workspaces/trading-1/<your-tree>/trading trading-1-dev opam exec -- dune build`, or put
-  the steps in a wrapper script inside your worktree and delete it before you finish
-  (`feedback_agent_sandbox_docker_wrapper`). On GHA (`$TRADING_IN_CONTAINER=1`) you are already inside the
-  container: run `dev/lib/run-in-env.sh dune …` with your cwd inside your own worktree.
+- **Build your own tree.** With your cwd inside your own worktree, run that worktree's copy of
+  `dev/lib/run-in-env.sh dune build <dirs>` (and `dune build @fmt`). It picks the toolchain
+  (`dev/lib/env_mode.sh`): natively on the host from the `trading-native` opam switch (built by
+  `dev/lib/native_env_setup.sh`; the local default since 2026-12-16), or in the trading-1-dev container when
+  `TRADING_ENV=docker`. Keep the worktree under `.claude/worktrees/`. Never `cd /workspaces/trading-1/trading`
+  or the main checkout's `trading/`: that builds the parent, not your checkout.
+  On GHA (`$TRADING_IN_CONTAINER=1`) you are already inside the container; the same command applies.
 - **Finish protocol, in the foreground, without ending the turn in between.** Local gates
   (`dune build @fmt && dune build` on the touched dirs, exit code read from a file) → commit with the
   trailers your session's attribution rules require → push the branch → open the PR (`gh pr create`, or the

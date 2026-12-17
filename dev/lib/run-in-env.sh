@@ -5,11 +5,12 @@
 #   dev/lib/run-in-env.sh dune build
 #   dev/lib/run-in-env.sh dune runtest trading/backtest/test/
 #
-# Locally (default): wraps with `docker exec` into trading-1-dev,
-# cd's to the workspace, and sources opam env.
-#
-# In GHA / devcontainer: set TRADING_IN_CONTAINER=1 and the script
-# runs natively (cd + opam env, no docker wrapping).
+# Where it runs is chosen by dev/lib/env_mode.sh:
+#   - native (the macOS default once dev/lib/native_env_setup.sh has built the
+#     trading-native opam switch): cd + opam env on the host, no Docker;
+#   - container (GHA / devcontainer, TRADING_IN_CONTAINER=1): the same, inside the image;
+#   - docker (TRADING_ENV=docker, or no native switch): wraps with `docker exec`
+#     into trading-1-dev, cd's to the workspace, and sources opam env.
 #
 # Project root resolution (in-container path):
 #   Two INDEPENDENT candidates are derived and cross-checked — H-RUNENV-WORKTREE-BLIND
@@ -23,8 +24,10 @@
 #   (PR #2139 shipped with this exact signature: PR body claimed "green",
 #   CI was red on the same SHA).
 #
-#   cwd candidate:    `git rev-parse --show-toplevel` from the invoker's
-#                     current directory, +/trading. Correct whenever the
+#   cwd candidate:    the nearest directory at or above the invoker's cwd
+#                     that holds trading/dune-workspace, +/trading. (Not
+#                     `git rev-parse`: a jj workspace has no .git of its own,
+#                     so git resolves it to the parent checkout.) Correct whenever the
 #                     invoker's shell is actually positioned inside the tree
 #                     they mean to build — the normal case for every agent,
 #                     worktree or not.
@@ -81,21 +84,28 @@
 set -euo pipefail
 
 CONTAINER_NAME="${TRADING_CONTAINER_NAME:-trading-1-dev}"
+# shellcheck source=env_mode.sh
+. "$(cd "$(dirname "$0")" && pwd)/env_mode.sh"
 
 if [ $# -eq 0 ]; then
   echo "Usage: dev/lib/run-in-env.sh <command> [args...]" >&2
   exit 1
 fi
 
-if [ -n "${TRADING_IN_CONTAINER:-}" ]; then
+if [ "$TRADING_ENV_MODE" != docker ]; then
   # --- In-container path (GHA or devcontainer) ---
   # See "Project root resolution (in-container path)" in the header comment
   # for the full rationale (H-RUNENV-WORKTREE-BLIND).
 
-  _cwd_git_root="$(git rev-parse --show-toplevel 2>/dev/null || true)"
+  _cwd_repo_root=""
+  _d="$PWD"
+  while [ "$_d" != / ]; do
+    if [ -f "$_d/trading/dune-workspace" ]; then _cwd_repo_root="$_d"; break; fi
+    _d="$(dirname "$_d")"
+  done
   _cwd_candidate=""
-  if [ -n "$_cwd_git_root" ] && [ -f "${_cwd_git_root}/trading/dune-workspace" ]; then
-    _cwd_candidate="${_cwd_git_root}/trading"
+  if [ -n "$_cwd_repo_root" ] && [ -f "${_cwd_repo_root}/trading/dune-workspace" ]; then
+    _cwd_candidate="${_cwd_repo_root}/trading"
   fi
 
   _script_dir="$(cd "$(dirname "$0")" && pwd)"
@@ -141,6 +151,7 @@ if [ -n "${TRADING_IN_CONTAINER:-}" ]; then
   fi
 
   cd "$PROJECT_ROOT"
+  trading_native_defaults "$(dirname "$PROJECT_ROOT")"
   eval "$(opam env)"
   exec "$@"
 else
