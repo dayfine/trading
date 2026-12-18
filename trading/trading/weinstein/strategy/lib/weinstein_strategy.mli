@@ -1351,8 +1351,8 @@ val default_config : universe:string list -> index_symbol:string -> config
 
 val load_ad_bars : config:config -> data_dir:string -> Macro.ad_bar list
 (** The A-D bars with [config.ad_splice_rescale] applied; the shared loader of
-    the backtest runner and the weekly-picks macro. See
-    {!Weinstein_strategy_config.load_ad_bars}. *)
+    the backtest runner and the weekly-picks macro. See {!Ad_bars_loader.load}.
+*)
 
 (** {1 Factory} *)
 

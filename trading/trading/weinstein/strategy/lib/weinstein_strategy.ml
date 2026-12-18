@@ -75,6 +75,9 @@ module Exit_audit_capture = Exit_audit_capture
 include Weinstein_strategy_config
 module Weinstein_strategy_macro = Weinstein_strategy_macro
 module Weinstein_strategy_config = Weinstein_strategy_config
+
+let load_ad_bars = Ad_bars_loader.load
+
 module S = Weinstein_strategy_screening
 
 let held_symbols = Entry_walk.held_symbols
