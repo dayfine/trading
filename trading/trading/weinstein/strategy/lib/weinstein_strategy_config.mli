@@ -2430,6 +2430,29 @@ type config = {
           {b R2:} a [Variant_matrix] axis as
           [((flag trailing_stop_ma_period) (values (() (10))))]. {b R3:} no
           default flip without a ledger ACCEPT. *)
+  ad_splice_rescale : Ad_bars.rescale; [@sexp.default Ad_bars.no_rescale]
+      (** #3834 — rescale the Synthetic A-D fills to the NYSE scale at the join.
+          The A-D bars read NYSE counts (~3,000 issues) to 2020-02 and the
+          740-name Synthetic series after it (and inside any NYSE hole), so the
+          macro's cumulative A-D 26-week change and Momentum Index average mix
+          two scales across the join. With [((enabled true))] every Synthetic
+          bar the composition keeps is multiplied by one factor [k] (the ratio
+          of summed absolute daily nets, NYSE over Synthetic), fitted at load
+          time over the last [calibration_days] (default [504]) overlapping
+          trading days before the join; see {!Ad_bars.rescale} for why the fit
+          is on nets and at the join, not over the whole overlap. Read through
+          {!Ad_bars_loader.load}, the one loader of the backtest runner and the
+          weekly-picks generator ([Snapshot_macro.load_breadth]); ignored when
+          [skip_ad_breadth] is set.
+
+          {b Faithfulness.} Data hygiene, not a strategy dial: Weinstein reads
+          the NYSE advance-decline line (Ch. 8); this keeps the series on one
+          scale. No spine item changes.
+
+          {b R1:} default [{ enabled = false; ... }] is bit-identical to every
+          existing golden. {b R2:} a [Variant_matrix] axis as
+          [((flag ad_splice_rescale) (values (((enabled true)) ((enabled
+           false)))))]. {b R3:} no default flip without a ledger ACCEPT. *)
 }
 [@@deriving sexp]
 (** Complete Weinstein strategy configuration. All parameters configurable for

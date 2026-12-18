@@ -136,6 +136,71 @@ let gap_warnings bars ~skip ~start_date ~end_date ~max_gap_days =
     |> List.map ~f:_format_gap_warning
 
 (* ------------------------------------------------------------------ *)
+(* Splice rescale (issue #3834)                                         *)
+(* ------------------------------------------------------------------ *)
+
+let default_splice_rescale_calibration_days = 504
+
+type rescale = {
+  enabled : bool; [@sexp.default false]
+  calibration_days : int; [@sexp.default default_splice_rescale_calibration_days]
+}
+[@@deriving sexp]
+
+let no_rescale =
+  {
+    enabled = false;
+    calibration_days = default_splice_rescale_calibration_days;
+  }
+
+let _abs_net (bar : Macro.ad_bar) = Int.abs (bar.advancing - bar.declining)
+
+(** Unicorn bars dated on or before [cutoff] that Synthetic also covers, each
+    paired with the Synthetic bar of the same date, in date order. *)
+let _overlap ~cutoff ~unicorn ~synthetic =
+  let by_date =
+    List.map synthetic ~f:(fun (b : Macro.ad_bar) -> (b.date, b))
+    |> Date.Map.of_alist_reduce ~f:(fun _ latest -> latest)
+  in
+  List.filter_map unicorn ~f:(fun (u : Macro.ad_bar) ->
+      if Date.( > ) u.date cutoff then None
+      else Option.map (Map.find by_date u.date) ~f:(fun s -> (u, s)))
+
+let _sum_abs_net pairs ~f =
+  List.sum (module Int) pairs ~f:(fun pair -> _abs_net (f pair))
+
+(** k over the last [calibration_days] pairs of [pairs]; [None] when the
+    Synthetic side sums to zero (no overlap, or every day flat). *)
+let _ratio_over_tail pairs ~calibration_days =
+  let tail = List.drop pairs (List.length pairs - calibration_days) in
+  let synth = _sum_abs_net tail ~f:snd in
+  if synth <= 0 then None
+  else Some (Float.of_int (_sum_abs_net tail ~f:fst) /. Float.of_int synth)
+
+let splice_rescale_factor ~calibration_days ~unicorn ~synthetic =
+  match List.last unicorn with
+  | Some (last : Macro.ad_bar) when calibration_days >= 1 ->
+      _ratio_over_tail ~calibration_days
+        (_overlap ~cutoff:last.date ~unicorn ~synthetic)
+  | _ -> None
+
+let _scale_bar k (bar : Macro.ad_bar) : Macro.ad_bar =
+  let scale n = Float.iround_nearest_exn (k *. Float.of_int n) in
+  { bar with advancing = scale bar.advancing; declining = scale bar.declining }
+
+(** The function applied to every Synthetic bar the composition keeps: the
+    identity when [rescale] is off or no factor can be fitted. *)
+let _fill_scaler ~rescale ~unicorn ~synthetic =
+  if not rescale.enabled then Fn.id
+  else
+    match
+      splice_rescale_factor ~calibration_days:rescale.calibration_days ~unicorn
+        ~synthetic
+    with
+    | None -> Fn.id
+    | Some k -> _scale_bar k
+
+(* ------------------------------------------------------------------ *)
 (* Composition: Unicorn preferred, Synthetic fills tail + interior gaps *)
 (* ------------------------------------------------------------------ *)
 
@@ -148,29 +213,32 @@ let _compare_bar_dates (a : Macro.ad_bar) (b : Macro.ad_bar) =
 
 (** Keep the Synthetic bars [s] that fall after [cutoff] (Unicorn's last date)
     or inside a Unicorn hole wider than [max_gap_days], and merge them into the
-    sorted Unicorn series [u]. *)
-let _fill_from_synthetic ~max_gap_days ~cutoff u s =
+    sorted Unicorn series [u], each passed through [scale]. *)
+let _fill_from_synthetic ~max_gap_days ~cutoff ~scale u s =
   let holes = gaps u ~max_gap_days in
   let fill =
     List.filter s ~f:(fun (bar : Macro.ad_bar) ->
         Date.( > ) bar.date cutoff || _in_any_hole holes bar.date)
+    |> List.map ~f:scale
   in
   List.merge u fill ~compare:_compare_bar_dates
 
 (** Compose Unicorn and Synthetic: Unicorn wins for every date it covers;
     Synthetic fills everything after Unicorn's last date and every interior
-    Unicorn gap wider than [max_gap_days]. *)
-let _compose ~max_gap_days ~unicorn ~synthetic =
+    Unicorn gap wider than [max_gap_days], rescaled per [rescale]. *)
+let _compose ~rescale ~max_gap_days ~unicorn ~synthetic =
   match (synthetic, List.last unicorn) with
   | s, None -> s
   | [], Some _ -> unicorn
   | s, Some (last : Macro.ad_bar) ->
-      _fill_from_synthetic ~max_gap_days ~cutoff:last.date unicorn s
+      let scale = _fill_scaler ~rescale ~unicorn ~synthetic:s in
+      _fill_from_synthetic ~max_gap_days ~cutoff:last.date ~scale unicorn s
 
-let load_with ~max_interior_gap_days ~data_dir =
+let load_with ~rescale ~max_interior_gap_days ~data_dir =
   let unicorn = Unicorn.load ~data_dir in
   let synthetic = Synthetic.load ~data_dir in
-  _compose ~max_gap_days:max_interior_gap_days ~unicorn ~synthetic
+  _compose ~rescale ~max_gap_days:max_interior_gap_days ~unicorn ~synthetic
 
 let load ~data_dir =
-  load_with ~max_interior_gap_days:default_max_interior_gap_days ~data_dir
+  load_with ~rescale:no_rescale
+    ~max_interior_gap_days:default_max_interior_gap_days ~data_dir
