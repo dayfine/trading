@@ -94,25 +94,26 @@ let _base_price ~screen_date (bars : Types.Daily_price.t list) : float option =
          Date.compare a.date b.date)
   |> Option.map ~f:(fun (b : Types.Daily_price.t) -> b.close_price)
 
-(** Signed forward return of one candidate from [screen_date] over
-    [horizon_weeks], reusing {!PE.post_exit_metrics}'s [continuation_pct] with
-    the screen-date base price standing in for the exit price. [None] when the
-    symbol has no bar at/after the screen date. *)
-let _forward_return ~bar_reader ~screen_date ~horizon_weeks (c : _candidate) :
+let signed_forward_return ~bar_reader ~symbol ~side ~from_date ~horizon_weeks :
     float option =
-  let as_of = Date.add_days screen_date (horizon_weeks * _days_per_week) in
+  let as_of = Date.add_days from_date (horizon_weeks * _days_per_week) in
   let bars =
-    Bar_reader.weekly_bars_for bar_reader ~symbol:c.c_symbol
+    Bar_reader.weekly_bars_for bar_reader ~symbol
       ~n:(horizon_weeks + _horizon_buffer_weeks)
       ~as_of
   in
-  match _base_price ~screen_date bars with
+  match _base_price ~screen_date:from_date bars with
   | None -> None
   | Some base ->
-      PE.post_exit_metrics ~side:c.c_side ~exit_price:base
-        ~exit_date:screen_date ~bars ~horizons_weeks:[ horizon_weeks ]
+      PE.post_exit_metrics ~side ~exit_price:base ~exit_date:from_date ~bars
+        ~horizons_weeks:[ horizon_weeks ]
       |> List.hd
       |> Option.map ~f:(fun (r : PE.horizon_result) -> r.continuation_pct)
+
+let _forward_return ~bar_reader ~screen_date ~horizon_weeks (c : _candidate) :
+    float option =
+  signed_forward_return ~bar_reader ~symbol:c.c_symbol ~side:c.c_side
+    ~from_date:screen_date ~horizon_weeks
 
 let _forward_of_candidate ~bar_reader ~screen_date ~horizon_weeks
     (c : _candidate) : candidate_forward =

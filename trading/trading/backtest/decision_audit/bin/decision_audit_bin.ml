@@ -44,7 +44,10 @@
     warehouse the run was produced against; when given, the counterfactual
     section is computed and appended. [--horizon-weeks] (default 12) is the
     forward horizon the counterfactual measures returns over. [--displayed-k]
-    (default 3) is the displayed-cut for the weekly-picks adapter. *)
+    (default 3) is the displayed-cut for the weekly-picks adapter.
+
+    [--lifecycle-csv] / [--lifecycle-summary-csv] write the candidate-lifecycle
+    CSVs ({!Decision_audit.Candidate_lifecycle}, #3851). *)
 
 open Core
 module TA = Backtest.Trade_audit
@@ -72,7 +75,8 @@ let _usage () =
   eprintf
     "Usage: decision_audit (--audit <trade_audit.sexp> | --weekly-picks-dir \
      <dir> [--displayed-k 3]) [--out report.md] [--snapshot-dir <warehouse>] \
-     [--horizon-weeks 12]\n";
+     [--horizon-weeks 12] [--lifecycle-csv <path>] [--lifecycle-summary-csv \
+     <path>]\n";
   Stdlib.exit 1
 
 type _parse_acc = {
@@ -82,6 +86,8 @@ type _parse_acc = {
   mutable out_path : string option;
   mutable snapshot_dir : string option;
   mutable horizon_weeks : int option;
+  mutable lifecycle_csv : string option;
+  mutable lifecycle_summary_csv : string option;
 }
 
 (** Parse a required-positive int flag, exiting with a clear message otherwise.
@@ -103,6 +109,8 @@ let _parse_flag args =
       out_path = None;
       snapshot_dir = None;
       horizon_weeks = None;
+      lifecycle_csv = None;
+      lifecycle_summary_csv = None;
     }
   in
   let rec loop = function
@@ -122,6 +130,12 @@ let _parse_flag args =
     | "--snapshot-dir" :: p :: rest ->
         acc.snapshot_dir <- Some p;
         loop rest
+    | "--lifecycle-csv" :: p :: rest ->
+        acc.lifecycle_csv <- Some p;
+        loop rest
+    | "--lifecycle-summary-csv" :: p :: rest ->
+        acc.lifecycle_summary_csv <- Some p;
+        loop rest
     | "--horizon-weeks" :: s :: rest ->
         acc.horizon_weeks <-
           Some (_parse_pos_int ~flag:"--horizon-weeks" ~min:1 s);
@@ -130,13 +144,14 @@ let _parse_flag args =
   in
   loop args
 
-(** Load the audit records from [path]. Accepts both the combined
-    {!TA.audit_blob} envelope and the bare {!TA.audit_records} list, matching
-    the loader in [decision_grading_bin]. *)
-let _load_audit_records ~path : TA.audit_record list =
+(** Load the audit blob from [path]. Accepts both the combined {!TA.audit_blob}
+    envelope and the bare {!TA.audit_records} list (read with no cascade
+    summaries), matching the loader in [decision_grading_bin]. *)
+let _load_audit_blob ~path : TA.audit_blob =
   let sexp = Sexp.load_sexp path in
-  try (TA.audit_blob_of_sexp sexp).audit_records
-  with _ -> TA.audit_records_of_sexp sexp
+  try TA.audit_blob_of_sexp sexp
+  with _ ->
+    { audit_records = TA.audit_records_of_sexp sexp; cascade_summaries = [] }
 
 (** Read one weekly snapshot from [file], exiting on a parse / schema error so a
     bad file surfaces immediately rather than being silently dropped. *)
@@ -175,7 +190,7 @@ let _screens_of_mode acc : DA.Screen_record.t list =
       eprintf "one of --audit / --weekly-picks-dir is required\n";
       _usage ()
   | Some audit_path, None ->
-      let records = _load_audit_records ~path:audit_path in
+      let records = (_load_audit_blob ~path:audit_path).audit_records in
       let screens = DA.Screen_record.of_audit_records records in
       eprintf "decision_audit: %d entries across %d screens from %s\n%!"
         (List.length records) (List.length screens) audit_path;
@@ -236,12 +251,43 @@ let _counterfactual_section ~snapshot_dir ~horizon_weeks screens : string =
         horizon_weeks (List.length forwards);
       "\n" ^ DA.Report.counterfactual_to_markdown forwards
 
+(* Forward horizons (weeks) of the candidate-lifecycle CSVs (#3851). *)
+let _lifecycle_horizons_weeks = [ 4; 8; 12 ]
+
+(** Write the candidate-lifecycle CSVs ([--lifecycle-csv] rows and/or
+    [--lifecycle-summary-csv] side x skip-reason summary); both need [--audit]
+    and [--snapshot-dir]. *)
+let _lifecycle_step acc =
+  let module LR = DA.Candidate_lifecycle_report in
+  let horizons_weeks = _lifecycle_horizons_weeks in
+  match (acc.lifecycle_csv, acc.lifecycle_summary_csv) with
+  | None, None -> ()
+  | rows_path, summary_path -> (
+      match (acc.audit_path, acc.snapshot_dir) with
+      | Some path, Some snapshot_dir ->
+          let rows =
+            DA.Candidate_lifecycle.of_audit_blob (_load_audit_blob ~path)
+              ~bar_reader:(_bar_reader_of_snapshot ~snapshot_dir)
+              ~horizons_weeks
+          in
+          eprintf "decision_audit: %d lifecycle episodes\n%!" (List.length rows);
+          Option.iter rows_path ~f:(fun p ->
+              Out_channel.write_all p
+                ~data:(LR.rows_to_csv ~horizons_weeks rows));
+          Option.iter summary_path ~f:(fun p ->
+              Out_channel.write_all p
+                ~data:(LR.summary_to_csv ~horizons_weeks (LR.summarize rows)))
+      | _ ->
+          eprintf "--lifecycle-*-csv need --audit and --snapshot-dir\n";
+          _usage ())
+
 let () =
   let acc = _parse_flag (List.tl_exn (Array.to_list (Sys.get_argv ()))) in
   let horizon_weeks =
     Option.value acc.horizon_weeks ~default:_default_horizon_weeks
   in
   let screens = _screens_of_mode acc in
+  _lifecycle_step acc;
   let markdown =
     DA.Report.to_markdown screens
     ^ _counterfactual_section ~snapshot_dir:acc.snapshot_dir ~horizon_weeks
