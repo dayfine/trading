@@ -97,6 +97,36 @@ let test_sides_are_separate_candidates _ =
            (equal_to Trading_base.Types.Short);
        ])
 
+(* A listing dated off the screen dates (a Monday) adds no episode. *)
+let test_off_date_listing_ignored _ =
+  let off_date =
+    { (_listing ~symbol:"BBB" 0) with screen_date = Date.add_days _anchor 3 }
+  in
+  assert_that
+    (CL.episodes ~screen_dates:(_fridays 2)
+       [ _listing ~symbol:"AAA" 0; off_date ])
+    (elements_are [ field (fun (e : CL.episode) -> e.symbol) (equal_to "AAA") ])
+
+(* Listed twice on Friday 0: one week, and the first row's outcome wins (the
+   second row's [Placed] is dropped, so the episode was never placed). *)
+let test_duplicate_listing_first_row_wins _ =
+  let listings =
+    [ _listing ~symbol:"AAA" 0; _listing ~symbol:"AAA" ~outcome:TA.Placed 0 ]
+  in
+  assert_that
+    (CL.episodes ~screen_dates:(_fridays 2) listings)
+    (elements_are
+       [
+         all_of
+           [
+             field (fun (e : CL.episode) -> e.weeks_listed) (equal_to 1);
+             field
+               (fun (e : CL.episode) -> e.first_outcome)
+               (equal_to (TA.Skipped TA.Insufficient_cash));
+             field (fun (e : CL.episode) -> e.ever_placed) (equal_to false);
+           ];
+       ])
+
 (* --- resolve ------------------------------------------------------------- *)
 
 let test_trigger_past_window_ignored _ =
@@ -141,6 +171,27 @@ let test_short_trigger_mirrors _ =
     (CL.resolve (_episode ~side:Trading_base.Types.Short ()) levels ~bars)
     (equal_to (CL.Triggered (_friday 1)))
 
+(* One bar that both hits the trigger and closes through the invalidation level
+   counts as [Triggered] (the stop fills intra-week, before the close). Long:
+   high 106 >= 105 and close 94 < 95; short mirror: low 94 <= 95 and close 106 >
+   105. *)
+let test_same_bar_trigger_and_invalidation_is_triggered _ =
+  let short_levels = { CL.trigger = 95.0; invalidation = 105.0 } in
+  let long_bar = _bar ~week:1 ~high:106.0 ~low:93.0 ~close:94.0 in
+  let short_bar = _bar ~week:1 ~high:107.0 ~low:94.0 ~close:106.0 in
+  assert_that
+    [
+      CL.resolve (_episode ()) _levels ~bars:[ long_bar ];
+      CL.resolve
+        (_episode ~side:Trading_base.Types.Short ())
+        short_levels ~bars:[ short_bar ];
+    ]
+    (elements_are
+       [
+         equal_to (CL.Triggered (_friday 1));
+         equal_to (CL.Triggered (_friday 1));
+       ])
+
 (* --- build_rows: forward returns ---------------------------------------- *)
 
 (* Listing week closes 100 (high 101), then the close climbs 10 a week. *)
@@ -149,11 +200,19 @@ let _rising =
       let c = 100.0 +. (10.0 *. Float.of_int k) in
       _bar ~week:k ~high:(c +. 1.0) ~low:(c -. 1.0) ~close:c)
 
-let _row side =
+let _row ?(first_outcome = TA.Skipped TA.Insufficient_cash) ?(fills = []) side =
   let bar_reader = Bar_reader.of_in_memory_bars [ ("AAA", _rising) ] in
-  CL.build_rows ~bar_reader ~horizons_weeks:[ 4 ] ~fills:[]
-    [ _episode ~side () ]
+  CL.build_rows ~bar_reader ~horizons_weeks:[ 4 ] ~fills
+    [ { (_episode ~side ()) with first_outcome } ]
   |> List.hd_exn
+
+let _fill ?(side = Trading_base.Types.Long) ~placed ~filled () : CL.fill =
+  {
+    symbol = "AAA";
+    side;
+    placement_date = _friday placed;
+    fill_date = _friday filled;
+  }
 
 (* Long on a rising tape: triggered in week 1, +40 % over 4 weeks from listing,
    +36.36 % from the trigger week's close (110 -> 150). *)
@@ -193,6 +252,23 @@ let test_short_forward_return_sign_adjusted _ =
            (elements_are [ is_none ]);
        ])
 
+(* The long episode (listed Friday 0 only) reports a fill of a long ticket placed
+   during it, skipping a short fill listed first; a long ticket placed after the
+   episode (Friday 1) is not its fill. *)
+let test_actual_fill_matches_side_and_episode _ =
+  let row fills = _row ~fills Trading_base.Types.Long in
+  assert_that
+    [
+      (row
+         [
+           _fill ~side:Trading_base.Types.Short ~placed:0 ~filled:1 ();
+           _fill ~placed:0 ~filled:2 ();
+         ])
+        .actual_fill;
+      (row [ _fill ~placed:1 ~filled:2 () ]).actual_fill;
+    ]
+    (elements_are [ is_some_and (equal_to (_friday 2)); is_none ])
+
 (* --- summary ------------------------------------------------------------- *)
 
 let test_summary_groups_by_side_and_reason _ =
@@ -221,6 +297,62 @@ let test_summary_groups_by_side_and_reason _ =
            ];
        ])
 
+(* Same side, different first outcomes are separate groups; same side and
+   reason share one. Sorted by label within the side ("Insufficient_cash" sorts
+   before "placed"), whatever the input order. *)
+let test_summary_splits_same_side_by_reason _ =
+  let row first_outcome = _row ~first_outcome Trading_base.Types.Long in
+  let summary_row ~reason ~n =
+    all_of
+      [
+        field
+          (fun (s : LR.summary_row) -> s.side)
+          (equal_to Trading_base.Types.Long);
+        field (fun (s : LR.summary_row) -> s.reason) (equal_to reason);
+        field (fun (s : LR.summary_row) -> s.counts.n) (equal_to n);
+      ]
+  in
+  assert_that
+    (LR.summarize
+       [
+         row TA.Placed;
+         row (TA.Skipped TA.Insufficient_cash);
+         row (TA.Skipped TA.Insufficient_cash);
+       ])
+    (elements_are
+       [
+         summary_row ~reason:"Insufficient_cash" ~n:2;
+         summary_row ~reason:"placed" ~n:1;
+       ])
+
+(* --- CSV ----------------------------------------------------------------- *)
+
+(* The long row on the rising tape: levels 101/99, triggered in week 1, no fill,
+   +40 % from listing and 40/110 from the trigger. *)
+let test_rows_to_csv _ =
+  assert_that
+    (LR.rows_to_csv ~horizons_weeks:[ 4 ] [ _row Trading_base.Types.Long ]
+    |> String.split_lines)
+    (elements_are
+       [
+         equal_to
+           "symbol,side,episode_index,first_outcome,ever_placed,first_listed,last_listed,weeks_listed,trigger_level,invalidation_level,status,event_date,weeks_to_trigger,actual_fill,fwd_listing_4w,fwd_trigger_4w";
+         equal_to
+           "AAA,long,1,Insufficient_cash,false,2020-01-03,2020-01-03,1,101.0000,99.0000,triggered,2020-01-10,1,,0.4000,0.3636";
+       ])
+
+let test_summary_to_csv _ =
+  assert_that
+    (LR.summary_to_csv ~horizons_weeks:[ 4 ]
+       (LR.summarize [ _row Trading_base.Types.Long ])
+    |> String.split_lines)
+    (elements_are
+       [
+         equal_to
+           "side,first_outcome,n,triggered,invalidated,dropped,still_listed,median_weeks_to_trigger,median_fwd_listing_4w,median_fwd_trigger_4w";
+         equal_to "long,Insufficient_cash,1,1,0,0,0,1.0000,0.4000,0.3636";
+       ])
+
 let suite =
   "Decision_audit.Candidate_lifecycle"
   >::: [
@@ -236,6 +368,17 @@ let suite =
          >:: test_short_forward_return_sign_adjusted;
          "summary groups by side and reason"
          >:: test_summary_groups_by_side_and_reason;
+         "listing off screen dates ignored" >:: test_off_date_listing_ignored;
+         "duplicate listing first row wins"
+         >:: test_duplicate_listing_first_row_wins;
+         "same bar trigger and invalidation is triggered"
+         >:: test_same_bar_trigger_and_invalidation_is_triggered;
+         "actual fill matches side and episode"
+         >:: test_actual_fill_matches_side_and_episode;
+         "summary splits same side by reason"
+         >:: test_summary_splits_same_side_by_reason;
+         "rows to csv" >:: test_rows_to_csv;
+         "summary to csv" >:: test_summary_to_csv;
        ]
 
 let () = run_test_tt_main suite
