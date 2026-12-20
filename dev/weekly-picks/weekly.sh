@@ -284,12 +284,20 @@ step_breadth() {
 }
 
 # Issue #3850: the earlier Fridays' records of this profile, copied from $TR into the work dir (the
-# container sees only the checkout) for the generator's watchlist. One file per date: oldest-modified
-# first, so a re-run's newer record of the same date wins.
+# container sees only the checkout) for the generator's watchlist. One file per date: copied oldest
+# first, so the newest record of a date wins. A record's age is its trading-results commit time, or
+# its mtime when it is not committed (a local re-run): a fresh clone resets every mtime.
+record_time() {
+  _t=$(git -C "$TR" log -1 --format=%ct -- "$1" 2>/dev/null || true)
+  [ -n "$_t" ] || _t=$(stat -c %Y "$1" 2>/dev/null || stat -f %m "$1")
+  echo "$_t"
+}
 stage_prior_records() {
   run mkdir -p "$WORK/prior"
-  ls -tr "$TR"/dev/weekly-picks/*$SUBDIR/????-??-??.sexp 2>/dev/null |
-    awk -v cut="$FRIDAY" '{ n = split($0, p, "/"); if (substr(p[n], 1, 10) < cut) print }' |
+  for f in "$TR"/dev/weekly-picks/*$SUBDIR/????-??-??.sexp; do
+    if [ -e "$f" ]; then printf '%s %s\n' "$(record_time "$f")" "$f"; fi
+  done | sort -k1,1n -k2,2 |
+    awk -v cut="$FRIDAY" '{ sub(/^[^ ]* /, ""); n = split($0, p, "/"); if (substr(p[n], 1, 10) < cut) print }' |
     while IFS= read -r f; do run cp "$f" "$WORK/prior/$(basename "$f")"; done
   writes local "$WORK/prior"
 }

@@ -233,6 +233,138 @@ let test_skips_window_and_latest_levels _ =
            ];
        ])
 
+(* A short listed on 12-11 with trigger 40 and stop 44, and a bar that stays
+   inside both of its levels. *)
+let _zion = _candidate ~symbol:"ZION" ~entry:40.0 ~stop:44.0
+let _short_prior = [ _record ~shorts:[ _zion ] "2026-12-11" ]
+let _short_quiet = _bar ~date:"2026-12-15" ~high:43.0 ~low:41.0 ~close:42.0
+
+let _status_is status =
+  field (fun (r : Weekly_snapshot.watch_row) -> r.status) (equal_to status)
+
+(* A short is invalidated by a high at or above its stop, with the low still
+   above the trigger. *)
+let test_short_invalidated_on_stop_breach _ =
+  let bars =
+    [ _short_quiet; _bar ~date:"2026-12-16" ~high:44.5 ~low:41.0 ~close:43.0 ]
+  in
+  assert_that
+    (_build ~stage:(Some 4)
+       ~current:(_record ~shorts:[ _zion ] "2026-12-18")
+       bars _short_prior)
+    (elements_are
+       [ _status_is (Weekly_snapshot.Invalidated (_date "2026-12-16")) ])
+
+let test_short_dropped_left_stage_4 _ =
+  assert_that
+    (_build ~stage:(Some 3) ~current:(_record "2026-12-18") [ _short_quiet ]
+       _short_prior)
+    (elements_are
+       [ _status_is (Weekly_snapshot.Dropped "left Stage 4 (now Stage 3)") ])
+
+(* Listed long earlier and short this week: the long is not waiting. *)
+let test_opposite_side_listing_is_not_waiting _ =
+  let current =
+    _record
+      ~shorts:[ _candidate ~symbol:"UNM" ~entry:44.0 ~stop:49.0 ]
+      "2026-12-18"
+  in
+  assert_that
+    (_build ~current _quiet_bars _prior)
+    (elements_are
+       [
+         _row_fields ~symbol:"UNM" ~side:"long" ~first_listed:"2026-12-11"
+           ~weeks_listed:1
+           ~status:(Weekly_snapshot.Dropped "not in this week's screen");
+       ])
+
+(* Two records of one date: the later in the input list gives the levels (52,
+   which the 51 high does not reach), and the date counts once. *)
+let test_same_date_records_later_wins _ =
+  let prior =
+    [
+      _record ~longs:[ _unm ] "2026-12-11";
+      _record
+        ~longs:[ _candidate ~symbol:"UNM" ~entry:52.0 ~stop:45.0 ]
+        "2026-12-11";
+    ]
+  in
+  let bars = [ _bar ~date:"2026-12-15" ~high:51.0 ~low:47.0 ~close:50.0 ] in
+  assert_that
+    (_build ~current:(_record ~longs:[ _unm ] "2026-12-18") bars prior)
+    (elements_are
+       [
+         all_of
+           [
+             _row_fields ~symbol:"UNM" ~side:"long" ~first_listed:"2026-12-11"
+               ~weeks_listed:2 ~status:Weekly_snapshot.Waiting;
+             field
+               (fun (r : Weekly_snapshot.watch_row) -> r.trigger)
+               (float_equal 52.0);
+           ];
+       ])
+
+(* Rows sort by first-listed date, then symbol, then side; the symbol order of
+   the records differs from it. *)
+let test_rows_ordered_by_first_listed_symbol_side _ =
+  let c symbol = _candidate ~symbol ~entry:500.0 ~stop:1.0 in
+  let prior =
+    [
+      _record ~longs:[ c "ZZZ" ] "2026-12-04";
+      _record
+        ~longs:[ c "BBB"; c "AAA" ]
+        ~shorts:[ _candidate ~symbol:"AAA" ~entry:1.0 ~stop:500.0 ]
+        "2026-12-11";
+    ]
+  in
+  let key symbol side =
+    all_of
+      [
+        field
+          (fun (r : Weekly_snapshot.watch_row) -> r.symbol)
+          (equal_to symbol);
+        field (fun (r : Weekly_snapshot.watch_row) -> r.side) (equal_to side);
+      ]
+  in
+  assert_that
+    (_build ~current:(_record "2026-12-18") _quiet_bars prior)
+    (elements_are
+       [
+         key "ZZZ" "long"; key "AAA" "long"; key "AAA" "short"; key "BBB" "long";
+       ])
+
+(* Levels and bars come from the latest listing (trigger 55 on 12-11): the 12-08
+   bar that crossed both the older 50 and the newer 55 is before it, and the
+   later 53 high crosses only the older trigger. *)
+let test_levels_from_latest_listing_ignore_earlier_cross _ =
+  let prior =
+    [
+      _record ~longs:[ _unm ] "2026-12-04";
+      _record
+        ~longs:[ _candidate ~symbol:"UNM" ~entry:55.0 ~stop:45.0 ]
+        "2026-12-11";
+    ]
+  in
+  let bars =
+    [
+      _bar ~date:"2026-12-08" ~high:56.0 ~low:49.0 ~close:52.0;
+      _bar ~date:"2026-12-15" ~high:53.0 ~low:48.0 ~close:52.0;
+    ]
+  in
+  assert_that
+    (_build ~current:(_record ~longs:[ _unm ] "2026-12-18") bars prior)
+    (elements_are
+       [
+         all_of
+           [
+             _row_fields ~symbol:"UNM" ~side:"long" ~first_listed:"2026-12-04"
+               ~weeks_listed:3 ~status:Weekly_snapshot.Waiting;
+             field
+               (fun (r : Weekly_snapshot.watch_row) -> r.trigger)
+               (float_equal 55.0);
+           ];
+       ])
+
 let test_window_is_configurable _ =
   assert_that
     (_build ~config:{ weeks = 0 } ~current:(_record "2026-12-18") _quiet_bars
@@ -351,6 +483,16 @@ let suite =
          "skips_window_and_latest_levels"
          >:: test_skips_window_and_latest_levels;
          "window_is_configurable" >:: test_window_is_configurable;
+         "short_invalidated_on_stop_breach"
+         >:: test_short_invalidated_on_stop_breach;
+         "short_dropped_left_stage_4" >:: test_short_dropped_left_stage_4;
+         "opposite_side_listing_is_not_waiting"
+         >:: test_opposite_side_listing_is_not_waiting;
+         "same_date_records_later_wins" >:: test_same_date_records_later_wins;
+         "rows_ordered_by_first_listed_symbol_side"
+         >:: test_rows_ordered_by_first_listed_symbol_side;
+         "levels_from_latest_listing_ignore_earlier_cross"
+         >:: test_levels_from_latest_listing_ignore_earlier_cross;
          "cells" >:: test_cells;
          "markdown_section" >:: test_markdown_section;
          "no_watchlist_no_section" >:: test_no_watchlist_no_section;
