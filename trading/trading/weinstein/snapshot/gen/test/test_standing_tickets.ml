@@ -88,17 +88,44 @@ let _candidate ?(shares = _shares)
     score_components = [];
   }
 
-let _review ?(suspends = false) ?(qualifies = true) date : ST.review =
+(* A macro read with [trend]; only [trend] is read by the ticket review. *)
+let _macro trend : Macro.result =
+  {
+    index_stage =
+      {
+        stage = Weinstein_types.Stage4 { weeks_declining = 3 };
+        ma_value = 100.0;
+        ma_direction = Weinstein_types.Declining;
+        ma_slope_pct = -0.01;
+        transition = None;
+        above_ma_count = 0;
+      };
+    indicators = [];
+    trend;
+    breadth_state = Weinstein_types.Bearish_breadth;
+    confidence = 0.8;
+    regime_changed = false;
+    rationale = [ "fixture" ];
+  }
+
+let _review ?(suspends = false) ?(qualifies = true) ?(short_qualifies = true)
+    ?(trend = Weinstein_types.Bearish) date : ST.review =
   {
     date = Date.of_string date;
+    macro = _macro trend;
     suspends;
-    still_qualifies = (fun _ -> qualifies);
+    still_qualifies =
+      (fun ~symbol:_ ~(side : Trading_base.Types.position_side) ->
+        match side with Long -> qualifies | Short -> short_qualifies);
   }
 
 (* Place on [_placed], then fill and review on each review date in turn. *)
-let _run ?(config = _config) ?(candidates = [ _candidate () ]) ~bars reviews =
+let _run ?(config = _config) ?(candidates = [ _candidate () ]) ?shorts ~bars
+    reviews =
   let bar_reader = _reader bars in
-  let ledger = ST.place ~config ~bar_reader ~date:_placed candidates [] in
+  let ledger =
+    ST.place ?shorts ~config ~bar_reader ~date:_placed candidates []
+  in
   List.fold reviews ~init:ledger ~f:(fun ledger (r : ST.review) ->
       ST.fill_through ~config ~bar_reader ~date:r.date ledger
       |> ST.review ~config ~bar_reader r)
@@ -127,6 +154,7 @@ let test_unfilled_valid_ticket_is_listed _ =
               entry = _entry;
               stop = _stop;
               shares = _shares;
+              side = "long";
             }
              : Weekly_snapshot.standing_ticket);
        ])
@@ -323,6 +351,7 @@ let test_screen_held_keeps_cancelled_drops_above_market _ =
   let ticket symbol ~placed ~entry ~suspended : ST.ticket =
     {
       symbol;
+      side = Long;
       placed = Date.of_string placed;
       entry;
       limit = entry *. 1.02;
@@ -423,6 +452,7 @@ let test_extended_ticket_that_pulls_back_is_listed _ =
               entry = _entry;
               stop = _stop;
               shares = _shares;
+              side = "long";
             }
              : Weekly_snapshot.standing_ticket);
        ])
@@ -446,6 +476,205 @@ let test_market_fill_model_is_not_armed _ =
   assert_that
     (ST.armed { _config with entry_extension_max_pct = 0.0 })
     (equal_to false)
+
+(* {1 Short tickets (issue #3849)}
+
+   A short candidate for [XYZ] screened on [_placed] at [E = 90] (stop 105,
+   unsized, as the snapshot leaves shorts) against the same flat bars at 100:
+   its sell-stop never triggers unless the case says so. The macro read is
+   Bearish unless the case says otherwise. *)
+let _short_entry = 90.0
+let _short_stop = 105.0
+
+let _short_candidate () =
+  { (_candidate ~shares:0 ()) with entry = _short_entry; stop = _short_stop }
+
+let _run_short ?(config = _config) ~bars reviews =
+  _run ~config ~candidates:[] ~shorts:[ _short_candidate () ] ~bars reviews
+
+let _short_row weeks : Weekly_snapshot.standing_ticket =
+  {
+    symbol = _symbol;
+    placed = _placed;
+    weeks_standing = weeks;
+    entry = _short_entry;
+    stop = _short_stop;
+    shares = 0;
+    side = "short";
+  }
+
+(* Placed on Friday F, listed on F+1, F+2, F+3 while it neither fills nor is
+   cancelled. *)
+let test_short_ticket_rests_week_after_week _ =
+  let bars = _flat_bars ~until:_until () in
+  let listed_at as_of reviews =
+    ST.rows ~as_of:(Date.of_string as_of) (_run_short ~bars reviews)
+  in
+  assert_that
+    (listed_at "2024-01-12" [ _review "2024-01-12" ])
+    (elements_are [ equal_to (_short_row 1) ]);
+  assert_that
+    (listed_at "2024-01-19" [ _review "2024-01-12"; _review "2024-01-19" ])
+    (elements_are [ equal_to (_short_row 2) ]);
+  assert_that
+    (listed_at "2024-01-26" _three_weeks)
+    (elements_are [ equal_to (_short_row 3) ])
+
+(* The sell-stop fills on a bar whose low reaches E and whose high reaches the
+   do-not-chase cap [E * 0.98]; a bar that gaps below the cap and never trades
+   back does not. *)
+let test_short_ticket_fills_on_sell_stop _ =
+  let bars_with day_bar =
+    let day = Date.of_string "2024-01-17" in
+    _flat_bars
+      ~override:(fun d -> if Date.equal d day then Some (day_bar d) else None)
+      ~until:_until ()
+  in
+  let fill d = _bar ~date:d ~high:91.0 ~low:89.0 ~close:89.5 () in
+  let gap d = _bar ~date:d ~high:80.0 ~low:75.0 ~close:78.0 () in
+  assert_that
+    (_symbols_at ~as_of:"2024-01-26"
+       (_run_short ~bars:(bars_with fill) _three_weeks))
+    is_empty;
+  assert_that
+    (_symbols_at ~as_of:"2024-01-26"
+       (_run_short ~bars:(bars_with gap) _three_weeks))
+    (equal_to [ _symbol ])
+
+(* [enable_short_side false]: no short ticket is placed, and a long-only ledger
+   is the same whether or not short candidates are passed. *)
+let test_short_side_off_places_no_short _ =
+  let config = { _config with enable_short_side = false } in
+  let bars = _flat_bars ~until:_until () in
+  assert_that (ST.held_symbols (_run_short ~config ~bars _three_weeks)) is_empty;
+  assert_that
+    (_run ~config
+       ~shorts:[ { (_short_candidate ()) with symbol = "SHT" } ]
+       ~bars _three_weeks)
+    (equal_to (_run ~config ~bars _three_weeks))
+
+(* Rule [short_cancel_on_non_bearish]: a non-Bearish read cancels a resting
+   short (not when the flag is off, and never a long). *)
+let test_short_cancel_macro_not_bearish _ =
+  let bars = _flat_bars ~until:_until () in
+  let neutral =
+    [
+      _review "2024-01-12"; _review ~trend:Weinstein_types.Neutral "2024-01-19";
+    ]
+  in
+  let on = { _config with short_cancel_on_non_bearish = true } in
+  assert_that
+    (_symbols_at ~as_of:"2024-01-19" (_run_short ~bars neutral))
+    (equal_to [ _symbol ]);
+  assert_that
+    (_symbols_at ~as_of:"2024-01-19" (_run_short ~config:on ~bars neutral))
+    is_empty;
+  assert_that
+    (_symbols_at ~as_of:"2024-01-19" (_run ~config:on ~bars neutral))
+    (equal_to [ _symbol ])
+
+(* Rule [short_entry_order_max_rest_weeks]: a [Some 2] short clock cancels the
+   short at week 3 while the long clock (52) would keep it; [None] inherits the
+   long clock. *)
+let test_short_cancel_short_clock _ =
+  let bars = _flat_bars ~until:_until () in
+  let listed config =
+    _symbols_at ~as_of:"2024-01-26" (_run_short ~config ~bars _three_weeks)
+  in
+  assert_that (listed _config) (equal_to [ _symbol ]);
+  assert_that
+    (listed { _config with short_entry_order_max_rest_weeks = Some 2 })
+    is_empty;
+  assert_that (listed { _config with entry_order_max_rest_weeks = 2 }) is_empty;
+  assert_that
+    (_symbols_at ~as_of:"2024-01-26"
+       (_run
+          ~config:{ _config with short_entry_order_max_rest_weeks = Some 2 }
+          ~bars _three_weeks))
+    (equal_to [ _symbol ])
+
+(* Rule [enable_entry_ticket_rescreen]: the re-screen is asked with
+   [~side:Short]. *)
+let test_short_cancel_rescreen _ =
+  let bars = _flat_bars ~until:_until () in
+  let failing =
+    [ _review "2024-01-12"; _review ~short_qualifies:false "2024-01-19" ]
+  in
+  let on = { _config with enable_entry_ticket_rescreen = true } in
+  assert_that
+    (_symbols_at ~as_of:"2024-01-19" (_run_short ~bars failing))
+    (equal_to [ _symbol ]);
+  assert_that
+    (_symbols_at ~as_of:"2024-01-19" (_run_short ~config:on ~bars failing))
+    is_empty
+
+(* Rule [cancel_resting_entry_on_split]: a 2:1 split while resting. The raw bars
+   after the split trade at 50 with high 51, so they would also fill the
+   sell-stop at 90 — the cap 88.2 is out of reach, so they do not. *)
+let test_short_cancel_split _ =
+  let split_day = Date.of_string "2024-01-17" in
+  let override d =
+    if Date.( < ) d split_day then
+      Some
+        (_bar ~adjusted_ratio:0.5 ~date:d ~high:101.0 ~low:99.0 ~close:100.0 ())
+    else Some (_bar ~date:d ~high:51.0 ~low:49.0 ~close:50.0 ())
+  in
+  let bars = _flat_bars ~override ~until:_until () in
+  assert_that
+    (_symbols_at ~as_of:"2024-01-26" (_run_short ~bars _three_weeks))
+    (equal_to [ _symbol ]);
+  assert_that
+    (_symbols_at ~as_of:"2024-01-26"
+       (_run_short
+          ~config:{ _config with cancel_resting_entry_on_split = true }
+          ~bars _three_weeks))
+    is_empty
+
+(* Rule delisted: the marker strictly before the review date retires the
+   short. *)
+let test_short_cancel_delisted _ =
+  let bars =
+    _flat_bars
+      ~active_through:(Some (Date.of_string "2024-01-18"))
+      ~until:(Date.of_string "2024-01-18")
+      ()
+  in
+  assert_that
+    (_symbols_at ~as_of:"2024-01-26" (_run_short ~bars _three_weeks))
+    is_empty
+
+(* The #2976 suspension is long-only: a short keeps resting through it. *)
+let test_short_rests_through_long_suspension _ =
+  let bars = _flat_bars ~until:_until () in
+  assert_that
+    (_symbols_at ~as_of:"2024-01-19"
+       (_run_short ~bars
+          [ _review "2024-01-12"; _review ~suspends:true "2024-01-19" ]))
+    (equal_to [ _symbol ])
+
+(* A long row serializes without a [side] atom, exactly as before the field
+   existed, so a long-only weekly record is byte-identical; a short row carries
+   it. *)
+let test_long_row_sexp_has_no_side _ =
+  let bars = _flat_bars ~until:_until () in
+  let sexp_of ledger =
+    List.map (ST.rows ~as_of:_until ledger) ~f:(fun r ->
+        Sexp.to_string (Weekly_snapshot.sexp_of_standing_ticket r))
+  in
+  assert_that
+    (sexp_of (_run ~bars _three_weeks))
+    (equal_to
+       [
+         "((symbol XYZ)(placed 2024-01-05)(weeks_standing 3)(entry 110)(stop \
+          95)(shares 50))";
+       ]);
+  assert_that
+    (sexp_of (_run_short ~bars _three_weeks))
+    (equal_to
+       [
+         "((symbol XYZ)(placed 2024-01-05)(weeks_standing 3)(entry 90)(stop \
+          105)(shares 0)(side short))";
+       ])
 
 let suite =
   "standing_tickets"
@@ -480,6 +709,21 @@ let suite =
          >:: test_extended_ticket_fills_in_the_band;
          "market_fill_model_is_not_armed"
          >:: test_market_fill_model_is_not_armed;
+         "short_ticket_rests_week_after_week"
+         >:: test_short_ticket_rests_week_after_week;
+         "short_ticket_fills_on_sell_stop"
+         >:: test_short_ticket_fills_on_sell_stop;
+         "short_side_off_places_no_short"
+         >:: test_short_side_off_places_no_short;
+         "short_cancel_macro_not_bearish"
+         >:: test_short_cancel_macro_not_bearish;
+         "short_cancel_short_clock" >:: test_short_cancel_short_clock;
+         "short_cancel_rescreen" >:: test_short_cancel_rescreen;
+         "short_cancel_split" >:: test_short_cancel_split;
+         "short_cancel_delisted" >:: test_short_cancel_delisted;
+         "short_rests_through_long_suspension"
+         >:: test_short_rests_through_long_suspension;
+         "long_row_sexp_has_no_side" >:: test_long_row_sexp_has_no_side;
        ]
 
 let () = run_test_tt_main suite

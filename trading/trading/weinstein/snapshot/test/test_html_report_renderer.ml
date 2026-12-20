@@ -1103,6 +1103,7 @@ let test_standing_tickets_rendered _ =
               entry = 41.5;
               stop = 37.25;
               shares = 120;
+              side = "long";
             };
           ];
       }

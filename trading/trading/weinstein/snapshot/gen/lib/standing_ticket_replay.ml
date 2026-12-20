@@ -11,13 +11,6 @@ type week = {
 
 let _days_per_week = 7
 
-(* The ticket predicates take the library config record, of which
-   [Weinstein_strategy.config] is a re-declared twin: cross over by sexp, as
-   [Snapshot_macro] does. *)
-let _library_config (config : Weinstein_strategy.config) =
-  Weinstein_strategy.Weinstein_strategy_config.config_of_sexp
-    (Weinstein_strategy.sexp_of_config config)
-
 let _stage_table (stocks : Stock_analysis.t list) =
   let stage_of = String.Table.create () in
   List.iter stocks ~f:(fun (a : Stock_analysis.t) ->
@@ -27,16 +20,17 @@ let _stage_table (stocks : Stock_analysis.t list) =
 (* This review date's resting-ticket review inputs: the macro suspension and the
    F2 re-screen, both the strategy's own predicates over this week's reads. *)
 let _review_of ~config ~date (w : week) : Standing_tickets.review =
-  let config = _library_config config in
+  let config = Standing_tickets.library_config config in
   let stage_of = _stage_table w.stocks in
-  let still_qualifies symbol =
+  let still_qualifies ~symbol ~side =
     Weinstein_strategy.Entry_ticket_requalify.still_qualifies ~config
       ~macro_result:w.macro ~sector_map:w.sector_map
       ~stage:(Hashtbl.find stage_of symbol)
-      ~side:Trading_base.Types.Long ~symbol
+      ~side ~symbol
   in
   {
     date;
+    macro = w.macro;
     suspends =
       Weinstein_strategy.Entry_ticket_suspend.suspends ~config
         ~macro_result:w.macro;
@@ -67,11 +61,20 @@ let _is_review_day ~(config : Weinstein_strategy.config) ~bar_reader date =
   |> List.last
   |> Option.exists ~f:(fun (b : Types.Daily_price.t) -> Date.equal b.date date)
 
+(* The weeks back a ticket can still be standing: the long clock, or the short
+   clock ([short_entry_order_max_rest_weeks]) when shorts rest and it is longer. *)
+let _window_weeks (config : Weinstein_strategy.config) =
+  let long_weeks = config.entry_order_max_rest_weeks in
+  match config.short_entry_order_max_rest_weeks with
+  | Some short_weeks when config.enable_short_side ->
+      Int.max long_weeks short_weeks
+  | Some _ | None -> long_weeks
+
 (* The earlier Fridays a ticket still standing on [as_of] can have been placed
-   on: the TTL clock's [entry_order_max_rest_weeks] weeks back, oldest first. *)
+   on: {!_window_weeks} back, oldest first. *)
 let _earlier_review_dates ~(config : Weinstein_strategy.config) ~bar_reader
     ~as_of =
-  List.range ~stride:(-1) config.entry_order_max_rest_weeks 0
+  List.range ~stride:(-1) (_window_weeks config) 0
   |> List.map ~f:(fun k -> Date.add_days as_of (-(k * _days_per_week)))
   |> List.filter ~f:(_is_review_day ~config ~bar_reader)
 
@@ -82,8 +85,8 @@ let _ledger_before ~config ~bar_reader ~as_of ~week_at =
     let reviewed, snapshot =
       _review_step ~config ~bar_reader ~week_at ~date ledger
     in
-    Standing_tickets.place ~config ~bar_reader ~date snapshot.long_candidates
-      reviewed
+    Standing_tickets.place ~config ~bar_reader ~date
+      ~shorts:snapshot.short_candidates snapshot.long_candidates reviewed
   in
   List.fold (_earlier_review_dates ~config ~bar_reader ~as_of) ~init:[] ~f:step
 

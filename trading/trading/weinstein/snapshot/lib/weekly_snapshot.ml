@@ -12,6 +12,7 @@ type standing_ticket = {
   entry : float;
   stop : float;
   shares : int;
+  side : string; [@sexp.default "long"] [@sexp_drop_default String.equal]
 }
 [@@deriving sexp, eq, show]
 

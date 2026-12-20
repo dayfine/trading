@@ -110,7 +110,8 @@ let _candidate : Weekly_snapshot.candidate =
     score_components = [];
   }
 
-let _snapshot ~date ~long_candidates : Weekly_snapshot.t =
+let _snapshot ?(short_candidates = []) ~date ~long_candidates () :
+    Weekly_snapshot.t =
   {
     schema_version = Weekly_snapshot.current_schema_version;
     system_version = "test";
@@ -119,7 +120,7 @@ let _snapshot ~date ~long_candidates : Weekly_snapshot.t =
     sectors_strong = [];
     sectors_weak = [];
     long_candidates;
-    short_candidates = [];
+    short_candidates;
     long_eligible_beyond_cap = 0;
     short_eligible_beyond_cap = 0;
     record_would_skip = [];
@@ -131,14 +132,17 @@ let _snapshot ~date ~long_candidates : Weekly_snapshot.t =
 
 (* A [week_at] stub that appends every (date, extra_held) it is asked for to
    [calls]. *)
-let _stub calls date : Replay.week =
+let _stub ?(short = false) calls date : Replay.week =
   let snapshot ~extra_held =
     calls := !calls @ [ (date, extra_held) ];
     let lists_xyz =
       Date.equal date _placed
       && not (List.mem extra_held _symbol ~equal:String.equal)
     in
-    _snapshot ~date ~long_candidates:(if lists_xyz then [ _candidate ] else [])
+    let listed = if lists_xyz then [ _candidate ] else [] in
+    if short then
+      _snapshot ~short_candidates:listed ~date ~long_candidates:[] ()
+    else _snapshot ~date ~long_candidates:listed ()
   in
   {
     macro = _macro;
@@ -147,11 +151,11 @@ let _stub calls date : Replay.week =
     snapshot;
   }
 
-let _generate config =
+let _generate ?short config =
   let calls = ref [] in
   let snapshot =
     Replay.generate ~config ~bar_reader:_reader ~as_of:_as_of
-      ~week_at:(_stub calls)
+      ~week_at:(_stub ?short calls)
   in
   (snapshot, !calls)
 
@@ -183,6 +187,7 @@ let test_replay_order_held_and_listed _ =
                    entry = 110.0;
                    stop = 95.0;
                    shares = 50;
+                   side = "long";
                  };
                ]
                 : Weekly_snapshot.standing_ticket list));
@@ -216,12 +221,40 @@ let test_unbounded_clock_warns _ =
               ]);
        ])
 
+(* Issue #3849: a short candidate listed on 01-05 (sell-stop at 110 over bars
+   at 100, so it rests) is held out of the later screens and listed as a
+   standing short on the as-of date; with [enable_short_side false] it is never
+   placed. *)
+let test_short_ticket_replayed_and_listed _ =
+  let snapshot, calls = _generate ~short:true _config in
+  assert_that calls
+    (equal_to
+       [
+         _call "2024-01-05" [];
+         _call "2024-01-19" [ _symbol ];
+         _call "2024-01-26" [ _symbol ];
+       ]);
+  assert_that snapshot.standing_tickets
+    (elements_are
+       [
+         field
+           (fun (s : Weekly_snapshot.standing_ticket) ->
+             (s.symbol, s.side, s.placed, s.weeks_standing))
+           (equal_to (_symbol, "short", _placed, 3));
+       ]);
+  let off, _ =
+    _generate ~short:true { _config with enable_short_side = false }
+  in
+  assert_that off.standing_tickets is_empty
+
 let suite =
   "standing_ticket_replay"
   >::: [
          "replay_order_held_and_listed" >:: test_replay_order_held_and_listed;
          "not_armed_replays_nothing" >:: test_not_armed_replays_nothing;
          "unbounded_clock_warns" >:: test_unbounded_clock_warns;
+         "short_ticket_replayed_and_listed"
+         >:: test_short_ticket_replayed_and_listed;
        ]
 
 let () = run_test_tt_main suite
