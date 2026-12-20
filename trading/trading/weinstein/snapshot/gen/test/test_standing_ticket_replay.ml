@@ -187,7 +187,7 @@ let test_replay_order_held_and_listed _ =
                    entry = 110.0;
                    stop = 95.0;
                    shares = 50;
-                   side = "long";
+                   ticket_side = "long";
                  };
                ]
                 : Weekly_snapshot.standing_ticket list));
@@ -239,7 +239,7 @@ let test_short_ticket_replayed_and_listed _ =
        [
          field
            (fun (s : Weekly_snapshot.standing_ticket) ->
-             (s.symbol, s.side, s.placed, s.weeks_standing))
+             (s.symbol, s.ticket_side, s.placed, s.weeks_standing))
            (equal_to (_symbol, "short", _placed, 3));
        ]);
   let off, _ =

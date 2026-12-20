@@ -836,7 +836,7 @@ let _standing_ticket : Weekly_snapshot.standing_ticket =
     entry = 41.5;
     stop = 37.25;
     shares = 120;
-    side = "long";
+    ticket_side = "long";
   }
 
 let test_standing_tickets_section_rendered _ =

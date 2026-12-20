@@ -284,7 +284,7 @@ let _row ~as_of (tk : ticket) : Weekly_snapshot.standing_ticket =
     entry = tk.entry;
     stop = tk.stop;
     shares = tk.shares;
-    side = _side_label tk.side;
+    ticket_side = _side_label tk.side;
   }
 
 let rows ~as_of (t : t) =

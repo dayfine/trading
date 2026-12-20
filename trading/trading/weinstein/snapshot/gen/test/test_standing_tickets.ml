@@ -154,7 +154,7 @@ let test_unfilled_valid_ticket_is_listed _ =
               entry = _entry;
               stop = _stop;
               shares = _shares;
-              side = "long";
+              ticket_side = "long";
             }
              : Weekly_snapshot.standing_ticket);
        ])
@@ -452,7 +452,7 @@ let test_extended_ticket_that_pulls_back_is_listed _ =
               entry = _entry;
               stop = _stop;
               shares = _shares;
-              side = "long";
+              ticket_side = "long";
             }
              : Weekly_snapshot.standing_ticket);
        ])
@@ -500,7 +500,7 @@ let _short_row weeks : Weekly_snapshot.standing_ticket =
     entry = _short_entry;
     stop = _short_stop;
     shares = 0;
-    side = "short";
+    ticket_side = "short";
   }
 
 (* Placed on Friday F, listed on F+1, F+2, F+3 while it neither fills nor is
@@ -652,7 +652,7 @@ let test_short_rests_through_long_suspension _ =
           [ _review "2024-01-12"; _review ~suspends:true "2024-01-19" ]))
     (equal_to [ _symbol ])
 
-(* A long row serializes without a [side] atom, exactly as before the field
+(* A long row serializes without a [ticket_side] atom, exactly as before the field
    existed, so a long-only weekly record is byte-identical; a short row carries
    it. *)
 let test_long_row_sexp_has_no_side _ =
@@ -673,7 +673,7 @@ let test_long_row_sexp_has_no_side _ =
     (equal_to
        [
          "((symbol XYZ)(placed 2024-01-05)(weeks_standing 3)(entry 90)(stop \
-          105)(shares 0)(side short))";
+          105)(shares 0)(ticket_side short))";
        ])
 
 let suite =

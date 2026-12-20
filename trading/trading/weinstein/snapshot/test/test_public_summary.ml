@@ -53,7 +53,7 @@ let _standing : Weekly_snapshot.standing_ticket =
     entry = 133.33;
     stop = 122.22;
     shares = 5151;
-    side = "long";
+    ticket_side = "long";
   }
 
 let _snapshot ?(standing = []) ?(longs = []) ?(shorts = []) ?(strong = [])

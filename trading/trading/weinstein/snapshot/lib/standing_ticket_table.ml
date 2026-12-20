@@ -6,8 +6,8 @@ let columns =
   [ "Symbol"; "Placed"; "Weeks standing"; "Entry"; "Stop"; "Shares" ]
 
 let symbol_label (s : Weekly_snapshot.standing_ticket) =
-  if String.equal s.side "long" then s.symbol
-  else Printf.sprintf "%s (%s)" s.symbol s.side
+  if String.equal s.ticket_side "long" then s.symbol
+  else Printf.sprintf "%s (%s)" s.symbol s.ticket_side
 
 let cells (s : Weekly_snapshot.standing_ticket) =
   [
