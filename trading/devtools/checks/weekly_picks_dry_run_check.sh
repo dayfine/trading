@@ -145,7 +145,7 @@ expect_eq "shorts profile: its own superset, private dir and public file" "1 5 1
   "$(grep -c "^  writes\[local\]: $FIX/dev/data/snapshots/universe-superset-$FRI-shorts.sexp\$" "$TMP/out") \
 $(grep -c "^  writes\[private\]: $TR/dev/weekly-picks/$SYSVER/shorts/" "$TMP/out") \
 $(grep -c "^  writes\[public\]: $FIX/dev/weekly-picks/$SYSVER/shorts/$FRI-picks.md\$" "$TMP/out")"
-expect_eq "shorts-overrides.sexp turns on the short side and nothing else" "((enable_short_side true))|" \
+expect_eq "shorts-overrides.sexp turns on the short side and widens the short list, nothing else" "((enable_short_side true))|((screening_config ((max_short_candidates 100))))|" \
   "$(grep -v '^;' "$ROOT/dev/weekly-picks/shorts-overrides.sexp" | grep -v '^$' | tr '\n' '|')"
 rc=0; (export WEEKLY_PROFILE=bogus; weekly --dry-run "$FRI") > /dev/null 2>&1 || rc=$?
 expect_eq "an unknown WEEKLY_PROFILE is a usage error" 2 "$rc"

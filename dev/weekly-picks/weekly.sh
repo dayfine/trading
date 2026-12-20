@@ -45,9 +45,10 @@
 # to $100k; its work dir, superset, private records and public summary carry a -live-size
 # suffix, so both profiles can run for one Friday. WEEKLY_MIN_PRICE / WEEKLY_MIN_ADV override
 # the profile's universe floors (defaults: 5.0, and 1000000.0 record / 100000.0 live-size).
-# WEEKLY_PROFILE=shorts (#3849) layers shorts-overrides.sexp (enable_short_side true) on the record
-# config at the record's floors, with a -shorts suffix: a watch run that lists the short candidates and
-# carries their resting tickets, while the record run stays the record.
+# WEEKLY_PROFILE=shorts (#3849) layers shorts-overrides.sexp on the record config at the record's
+# floors, with a -shorts suffix: a watch run that widens the short list to 100 (the record lists the
+# top 10, which the record-would-skip gate mostly empties) and turns on the short side, so the
+# standing-ticket table carries each short's resting sell-stop ticket (#3852).
 set -eu
 
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -133,7 +134,7 @@ BREADTH=$WORK/breadth
 # token: run-in-env.sh re-splits container arguments on whitespace (check_container_args).
 SUMMARY_CONFIG=$CONFIG${SFX:++$PROFILE-overrides.sexp}
 
-# The newest superset of either profile dated before the Friday (a live-size superset holds the
+# The newest superset of any profile dated before the Friday (a live-size superset holds the
 # record one, so either serves as last week's warehouse universe).
 PRIOR=${WEEKLY_PRIOR_SUPERSET:-$(ls "$SNAP" 2>/dev/null | grep -E '^universe-superset-[0-9]{4}-[0-9]{2}-[0-9]{2}(-live-size|-shorts)?\.sexp$' |
   sort | awk -v dir="$SNAP" -v cut="$FRIDAY" 'substr($0, 19, 10) < cut { last = $0 } END { if (last != "") print dir "/" last }')}
