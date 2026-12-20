@@ -1,6 +1,6 @@
 # Status: decision-audit
 
-## Last updated: 2026-07-01
+## Last updated: 2026-12-20
 
 ## Status
 MERGED
@@ -98,6 +98,19 @@ not "did the picks make money" (which is WAI-poor).
   counterfactual + 5 weekly_adapter). Smoke: `dune exec
   trading/backtest/decision_audit/bin/decision_audit_bin.exe -- --weekly-picks-dir
   dev/weekly-picks/<version> --displayed-k 3`.
+- [x] **Candidate lifecycle (#3851 [merge] items)**. New
+  `Candidate_lifecycle` (pure: listings from `cascade_summary.decisions` ->
+  episodes of consecutive screening Fridays -> triggered / invalidated /
+  dropped / still listed against listing-bar proxy levels, re-listings as new
+  episodes; forward returns at 4/8/12w from listing and from trigger via the now
+  exported `Counterfactual.signed_forward_return`) and
+  `Candidate_lifecycle_report` (side x first-outcome summary + both CSVs).
+  `decision_audit_bin` gains `--lifecycle-csv` / `--lifecycle-summary-csv`
+  (need `--audit` + `--snapshot-dir`). Covers every top-N candidate the entry
+  walk classified (both sides, Placed + every skip reason); not covered:
+  pre-top-N cascade drops and walk-unreached admits (only in `candidates.sexp`).
+  Verify: CI `test_candidate_lifecycle`. Open: the [after-merge] 26y top-3000
+  run + reading.
 
 ## Follow-ups
 

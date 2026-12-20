@@ -73,3 +73,23 @@ val compute :
       side-adjusted per the candidate's [side].
 
     Pure given a fixed [bar_reader]: same inputs → same output. *)
+
+val signed_forward_return :
+  bar_reader:Weinstein_strategy.Bar_reader.t ->
+  symbol:string ->
+  side:Trading_base.Types.position_side ->
+  from_date:Date.t ->
+  horizon_weeks:int ->
+  float option
+(** [signed_forward_return ~bar_reader ~symbol ~side ~from_date ~horizon_weeks]
+    is the one forward-return computation {!compute} applies per candidate,
+    exposed so other decision-audit lenses (e.g. {!Candidate_lifecycle}) reuse
+    the arithmetic rather than re-deriving it.
+
+    Base price = close of the first weekly bar dated at/after [from_date]; the
+    result is {!Decision_grading.Post_exit.post_exit_metrics}'s
+    [continuation_pct] at [horizon_weeks] with that base as the exit price and
+    [from_date] as the exit date, side-adjusted (a short's sign is mirrored, so
+    positive = the move continued in the candidate's direction). [None] when the
+    symbol has no bar at/after [from_date] or the horizon window holds no bar.
+*)
