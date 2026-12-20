@@ -7,8 +7,8 @@ if [ ! -f "$repo/.codex/dune-workspace.cloud" ]; then
   exit 1
 fi
 setup_dir=${TRADING_CLOUD_SETUP_DIR:-/workspace/.trading-cloud}
-image=trading-cloud-ci:2026-10-18
-source_image=ghcr.io/dayfine/trading-ci@sha256:9bd613007268f458ad935126c53b1d76368374f3032807b174908bdb3bba28e5
+image=trading-cloud-ci:ocaml-5.4.1
+source_image=ghcr.io/dayfine/trading-ci@sha256:1b471c307c789e8a79184508f67304e704505633401bc2eb835e79e37df1f328
 # Always use the managed local daemon; preserve registry credentials and proxies.
 unset DOCKER_HOST DOCKER_CONTEXT DOCKER_TLS DOCKER_TLS_VERIFY DOCKER_CERT_PATH
 docker() { command docker --host=unix:///var/run/docker.sock "$@"; }
@@ -44,6 +44,12 @@ else
   mounted_repo=$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/workspaces/trading-1"}}{{.Source}}{{end}}{{end}}' trading-1-dev)
   if [ "$mounted_repo" != "$repo" ]; then
     echo "Existing trading-1-dev mounts $mounted_repo; run startup from that repository root." >&2
+    exit 1
+  fi
+  # A container from the pre-5.4.1 image lacks the 5.4.1+flambda switch.
+  running_image=$(docker inspect --format "{{.Config.Image}}" trading-1-dev)
+  if [ "$running_image" != "$image" ]; then
+    echo "Existing trading-1-dev runs $running_image, want $image: if it is yours, docker rm -f trading-1-dev and re-run." >&2
     exit 1
   fi
   docker start trading-1-dev >/dev/null
