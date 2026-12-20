@@ -7,7 +7,7 @@
 #   - --dry-run: the first pending arm is chosen, and a status on the lane-results branch beats HEAD's queue (none
 #     pending: the drift mode); each cell's reuse decision (run; trading-results for the seeds finished there; finished
 #     in OUT); the batches at PAR = (15 - 3) / 6 = 2; the tripwire's md5 and its source; the drift pair; the publish
-#     lists (price-bearing kinds private, mark-free kinds public, trade_audit never); and that it copies nothing;
+#     lists (price-bearing kinds private, mark-free kinds public, trade_audit never, kept in OUT for #3851); and that it copies nothing;
 #   - specs: obs-S-kK is rk-kK below the header, the arm adds exactly its overrides after the tiebreak line, and an arm
 #     that resets a field the record sets (a scalar and a list) replaces the record's line: the field appears once,
 #     and the spec is S with exactly that line replaced, matched on the full field path (a sibling under the same
@@ -212,6 +212,8 @@ echo "((gate_max_stop_distance_pct 0.13))" > "$TMP/out/runs/$C2/up-arm/obs-up-ar
 v6ok "$TMP/out/runs/$C2/up-arm" up-arm S; v6ok "$TMP/out/runs/$C2/dead-arm" dead-arm S; v6ok "$TMP/out/runs/$C2/S" S "$C1"
 mkdir -p "$TMP/out/spy"; printf '%s\n' date,open,high,low,close,adjusted_close,volume 2009-12-31,1,1,1,50,1,1 \
   2010-12-31,1,1,1,60,1,1 2011-12-30,1,1,1,55,1,1 2016-12-30,1,1,1,70,1,1 > "$TMP/out/spy/data.csv"
+# a cell keeps its trade_audit.sexp in OUT for decision_audit (#3851); collect must route it nowhere
+AUD=runs/$C2/up-arm/obs-up-arm-k0-s0-trade_audit.sexp; echo "((audit fixture))" > "$TMP/out/$AUD"
 rc=0; lane read up-arm > "$TMP/R1" 2>&1 || rc=$?; expect "read up-arm" 0 "$rc"
 cp "$TMP/out/state/surface.tsv" "$TMP/s1"   # the first read's surface, for the re-read below
 S1=$TMP/out/state/surface.tsv
@@ -234,6 +236,10 @@ for f in "runs/$C2/up-arm/obs-up-arm-k0-s0-trades.csv" "runs/$C2/S/obs-S-k0-s0-e
   "drift/$C2-vs-$C1/D.tsv" "runs/$C2/up-arm/obs-up-arm-k0-s0.ok" "runs/$C2/up-arm/obs-up-arm-k0-s0-summary.sexp" \
   "runs/$C2/up-arm/obs-up-arm-k0-s0-validator-config.sexp"; do
   expect "private has $f" yes "$([ -f "$PRV/$f" ] && echo yes || echo no)"; done
+for t in "$PUB" "$PRV"; do expect "no trade_audit under ${t##*/results/}" "" "$(find "$t" -name "*trade_audit*" | head -1)"; done
+expect "the trade_audit stays in OUT" yes "$([ -f "$TMP/out/$AUD" ] && echo yes || echo no)"
+expect "run_cell copies KEEP_KINDS (trade_audit.sexp) into the cell dir" 1 \
+  "$(grep -c 'for f in \$KINDS \$KEEP_KINDS; do cp' "$ROOT/$EXP/lane.sh")"
 
 rc=0; lane read dead-arm > "$TMP/R2" 2>&1 || rc=$?; expect "read dead-arm" 0 "$rc"
 expect "a dead arm logs DEAD" 1 "$(grep -c 'DEAD dead-arm: trades.csv identical to S on every seed; no read' "$TMP/R2")"

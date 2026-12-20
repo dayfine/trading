@@ -52,6 +52,7 @@ DISK_MIN_GB=${DISK_MIN_GB:-8}; DISK_STAGE_GB=${DISK_STAGE_GB:-12}
 NEED="20824663d 8ee1ed797"                            # #3510 (upper-case shards), #3547 (relocatable warehouse)
 KINDS="actual.sexp trades.csv splits.csv params.sexp summary.sexp open_positions.csv force_liquidations.sexp equity_curve.csv macro_trend.sexp"
 NEED_KINDS="actual.sexp trades.csv equity_curve.csv open_positions.csv summary.sexp macro_trend.sexp validator.sexp.sexp"
+KEEP_KINDS="trade_audit.sexp"   # kept in the cell dir for decision_audit --lifecycle-* (#3851); classify skips it, never published
 
 case $CMD in years|'') PURE=1 ;; *) PURE=0 ;; esac            # years and the usage line write nothing
 [ "$PURE" = 1 ] || { mkdir -p "$OUT" && OUT=$(cd "$OUT" && pwd); }   # absolute: the reads link cells by path
@@ -391,7 +392,7 @@ run_cell() { # $1 arm, $2 seed
   log "RUN $tag"; t0=$(date +%s)
   runner "$d" "$dest/$tag.log" "/usr/bin/time -f 'peak_rss_kb=%M' -o $(cpath "$dest")/$tag.rss timeout $CELL_TIMEOUT"
   root=$(out_of "$dest/$tag.log"); ex=$(tail -1 "$dest/$tag.log"); rss=$(tail -1 "$dest/$tag.rss" 2> /dev/null)
-  for f in $KINDS; do cp "$root/$name/$f" "$dest/$tag-$f" 2> /dev/null; done
+  for f in $KINDS $KEEP_KINDS; do cp "$root/$name/$f" "$dest/$tag-$f" 2> /dev/null; done
   if [ "$ex" != exit=0 ] || [ ! -s "$dest/$tag-actual.sexp" ] || [ ! -s "$dest/$tag-trades.csv" ]; then
     rm -f "$dest/$tag"-*; log "CELL FAILED $tag: $ex ${rss:-no rss} (wall $(( $(date +%s) - t0 ))s)"; return 1; fi
   [ ! -s "$SPECS/obs-$1.validator-config.sexp" ] || cp "$SPECS/obs-$1.validator-config.sexp" "$dest/$tag-validator-config.sexp" \
@@ -510,7 +511,7 @@ publish_lists() { # dry run: where each file of this plan goes, by the classify 
   [ -z "$PREV" ] || log "PUBLIC $EXP/runs/$HEAD9/S/obs-S-k*-s0.v6diff-$PREV.log"
   [ -z "$LABEL" ] || log "PRIVATE $EXP/reads/$LABEL@$HEAD9/ (D.tsv, steps-kK, years-kK, firstdiff-kK, seeds, row, obs_read.log)"
   [ -z "$PREV" ] || log "PRIVATE $EXP/drift/$HEAD9-vs-$PREV/ (the same files for the drift read)"
-  log "SKIP trade_audit.sexp and candidates.sexp (never published)"
+  log "SKIP trade_audit.sexp and candidates.sexp (never published; each cell keeps its trade_audit.sexp in OUT for decision_audit, #3851)"
 }
 lane() { # $1 run | drift
   MODE=$1; PAR=$(par_n)
