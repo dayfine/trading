@@ -105,6 +105,11 @@ expect_eq "dry run created nothing" "" \
 expect_eq "publish block present" 2 \
   "$(grep -c -e "git -C $TR commit" -e "^  2. public summary $PUB" "$TMP/out")"
 
+# Issue #3850: the generator reads the earlier records staged into the work dir.
+expect_eq "generate gets the staged prior records" "1 1" \
+  "$(grep -c -- "--prior-records-dir /workspaces/trading-1/dev/data/weekly-picks-$FRI/prior " "$TMP/out") \
+$(grep -c "^  writes\[local\]: $FIX/dev/data/weekly-picks-$FRI/prior\$" "$TMP/out")"
+
 # Profiles and universe floors (issue #3693). floors: the -min-price / -min-adv pair of each
 # eligible-universe call (fetch-set and eligible), one line each.
 floors() { grep -o -e '-min-price [^ ]* -min-adv [^ ]*' "$TMP/out" | tr '\n' '|'; }

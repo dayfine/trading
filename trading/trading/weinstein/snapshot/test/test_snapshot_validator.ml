@@ -48,6 +48,7 @@ let _snapshot ?(longs = []) ?(shorts = [])
     short_eligible_beyond_cap = 0;
     record_would_skip = [];
     standing_tickets = [];
+    watchlist = [];
     held_positions = [];
     warnings = [];
   }

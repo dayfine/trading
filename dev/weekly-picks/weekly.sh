@@ -283,6 +283,17 @@ step_breadth() {
   writes local "$BREADTH/macro/breadth"
 }
 
+# Issue #3850: the earlier Fridays' records of this profile, copied from $TR into the work dir (the
+# container sees only the checkout) for the generator's watchlist. One file per date: oldest-modified
+# first, so a re-run's newer record of the same date wins.
+stage_prior_records() {
+  run mkdir -p "$WORK/prior"
+  ls -tr "$TR"/dev/weekly-picks/*$SUBDIR/????-??-??.sexp 2>/dev/null |
+    awk -v cut="$FRIDAY" '{ n = split($0, p, "/"); if (substr(p[n], 1, 10) < cut) print }' |
+    while IFS= read -r f; do run cp "$f" "$WORK/prior/$(basename "$f")"; done
+  writes local "$WORK/prior"
+}
+
 step_generate() {
   gen_config=../$CONFIG
   if [ "$PROFILE" = live-size ]; then
@@ -290,10 +301,11 @@ step_generate() {
     writes local "$LAYERED_CONFIG"
     gen_config=$(cpath "$LAYERED_CONFIG")
   fi
+  stage_prior_records
   crun_log "$WORK/logs/generate.log" $B/trading/weinstein/snapshot/gen/bin/generate_weekly_snapshot.exe \
     --as-of "$FRIDAY" --universe "$CWORK/universe.sexp" --bars-snapshot-dir "$CWAREHOUSE" \
     --snapshot-dir "$CWORK/out" --system-version "$SYSVER" --config-overrides "$gen_config" --portfolio "../$PORTFOLIO" \
-    --breadth-data-dir "$(cpath "$BREADTH/macro")"
+    --breadth-data-dir "$(cpath "$BREADTH/macro")" --prior-records-dir "$CWORK/prior"
   writes local "$PICKS"
 }
 

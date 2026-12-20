@@ -249,6 +249,45 @@ type screened_skip = {
     Listed in the report without shares or an order, so the sized ticket list
     holds only what the record would place. *)
 
+(** Where a watched setup stands this week (issue #3850). *)
+type watch_status =
+  | Waiting
+      (** Neither level hit since the latest listing, and this week's screen
+          still lists or skips the name on the same side. *)
+  | Triggered of Date.t
+      (** The first daily bar after the latest listing that reached the trigger
+          (high at or above it for a long, low at or below it for a short). *)
+  | Invalidated of Date.t
+      (** The first daily bar after the latest listing that breached the stop
+          before the trigger was reached (low at or below it for a long, high at
+          or above it for a short). A bar that touches both counts as a breach:
+          the order within the bar is unknown, and the cautious read is that the
+          setup failed. *)
+  | Dropped of string
+      (** Neither level hit, and this week's screen no longer carries the name;
+          the payload says why (e.g. ["left Stage 2 (now Stage 3)"]). *)
+[@@deriving sexp, eq, show]
+
+type watch_row = {
+  symbol : string;  (** Ticker. *)
+  side : string;  (** ["long"] or ["short"], as listed. *)
+  first_listed : Date.t;
+      (** The earliest Friday in the window that listed it. *)
+  weeks_listed : int;
+      (** Fridays in the window (this one included) that listed or skipped it on
+          this side. *)
+  trigger : float;  (** Entry [E] from the latest earlier listing. *)
+  stop : float;  (** Initial stop from the latest earlier listing. *)
+  close : float option;
+      (** Last daily close on or before the snapshot date. [None] without bars.
+      *)
+  stage : int option;  (** Current Weinstein stage (1-4), when classified. *)
+  status : watch_status;  (** See {!watch_status}. *)
+}
+[@@deriving sexp, eq, show]
+(** One row of the watchlist: a name an earlier Friday listed (long or short) or
+    screened but skipped, followed to this week. Built by {!Watchlist.build}. *)
+
 type held_position = {
   symbol : string;  (** Ticker of the held position. *)
   entered : Date.t;  (** Date the position was opened. *)
@@ -336,6 +375,10 @@ type t = {
           #2083 fix 3 — see [Spike_bar_gate]; the line says so explicitly, so a
           reader does not go looking for a missing row). Empty when no gate
           fired. Additive field: old snapshots without it parse as [[]]. *)
+  watchlist : watch_row list; [@sexp.default []]
+      (** Names listed or skipped on earlier Fridays, followed to this week (see
+          {!watch_row}; issue #3850). Additive field: old snapshots without it
+          parse as [[]], which renders no section. *)
 }
 [@@deriving sexp, eq, show]
 (** A complete weekly snapshot. *)

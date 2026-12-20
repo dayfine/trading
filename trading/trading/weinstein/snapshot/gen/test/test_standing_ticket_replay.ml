@@ -125,6 +125,7 @@ let _snapshot ~date ~long_candidates : Weekly_snapshot.t =
     record_would_skip = [];
     held_positions = [];
     standing_tickets = [];
+    watchlist = [];
     warnings = [];
   }
 

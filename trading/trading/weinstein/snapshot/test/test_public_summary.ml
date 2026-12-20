@@ -70,6 +70,7 @@ let _snapshot ?(standing = []) ?(longs = []) ?(shorts = []) ?(strong = [])
     short_eligible_beyond_cap = short_beyond;
     record_would_skip = [];
     standing_tickets = standing;
+    watchlist = [];
     held_positions = [ _held ];
     warnings = [ "SPARSE: ZZZZ closed at 11.11" ];
   }

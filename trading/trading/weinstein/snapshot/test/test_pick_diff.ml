@@ -52,6 +52,7 @@ let _snapshot ?(system_version = "v1") ?(date = _common_date)
     short_eligible_beyond_cap = 0;
     record_would_skip = [];
     standing_tickets = [];
+    watchlist = [];
     held_positions = [];
     warnings = [];
   }
