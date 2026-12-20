@@ -77,8 +77,9 @@ let _shorts (snap : Weekly_snapshot.t) =
    Friday, weeks standing). Omitted when there is none, so a week without them
    renders byte-identically to before. *)
 let _standing_row (s : Weekly_snapshot.standing_ticket) =
-  sprintf "| %s | %s | %d |\n" s.symbol (Date.to_string s.placed)
-    s.weeks_standing
+  sprintf "| %s | %s | %d |\n"
+    (Standing_ticket_table.symbol_label s)
+    (Date.to_string s.placed) s.weeks_standing
 
 let _standing (snap : Weekly_snapshot.t) =
   match snap.standing_tickets with

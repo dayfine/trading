@@ -836,6 +836,7 @@ let _standing_ticket : Weekly_snapshot.standing_ticket =
     entry = 41.5;
     stop = 37.25;
     shares = 120;
+    ticket_side = "long";
   }
 
 let test_standing_tickets_section_rendered _ =
@@ -851,6 +852,21 @@ let test_standing_tickets_section_rendered _ =
         | RESTCO | 2020-12-18 | 3 | $41.50 | $37.25 | 120 |\n\n\
         ## Warnings")
 
+(* Issue #3849: a short ticket is labelled "(short)" and, unsized, shows
+   "unsized" in the Shares column; a long ticket keeps the bare symbol and its
+   share count. *)
+let test_standing_ticket_cells_short_and_long _ =
+  let short =
+    { _standing_ticket with symbol = "XYZ"; shares = 0; ticket_side = "short" }
+  in
+  assert_that
+    (List.map [ short; _standing_ticket ] ~f:Standing_ticket_table.cells)
+    (equal_to
+       [
+         [ "XYZ (short)"; "2020-12-18"; "3"; "$41.50"; "$37.25"; "unsized" ];
+         [ "RESTCO"; "2020-12-18"; "3"; "$41.50"; "$37.25"; "120" ];
+       ])
+
 let test_no_standing_tickets_no_section _ =
   assert_that
     (String.is_substring
@@ -865,6 +881,8 @@ let suite =
          >:: test_standing_tickets_section_rendered;
          "no_standing_tickets_no_section"
          >:: test_no_standing_tickets_no_section;
+         "standing_ticket_cells_short_and_long"
+         >:: test_standing_ticket_cells_short_and_long;
          "record_skip_section_rendered" >:: test_record_skip_section_rendered;
          "empty_record_skip_section_renders_marker"
          >:: test_empty_record_skip_section_renders_marker;
