@@ -93,7 +93,7 @@ grep -v '^  writes\[' "$TMP/out" | tr ' ' '\n' | grep -E '\.(sexp|md|html|txt|lo
   sed "s|^/workspaces/trading-1|$FIX|" |
   awk -v tr="$TR/" -v dd="$FIX/dev/data/" -v data="$FIX/data/" -v pub="$PUB" -v names="$FIX/dev/lib/breadth_names.txt" '
     index($0, tr) == 1 || index($0, dd) == 1 || index($0, data) == 1 || $0 == pub || $0 == names ||
-    $0 ~ /^(\.\.\/)?dev\/weekly-picks\/(record-config-overrides(\+live-size-overrides)?|live-size-overrides|portfolio)\.sexp$/ { ok++; next }
+    $0 ~ /^(\.\.\/)?dev\/weekly-picks\/(record-config-overrides(\+(live-size|shorts)-overrides)?|live-size-overrides|shorts-overrides|portfolio)\.sexp$/ { ok++; next }
     { bad++ }
     END { printf "%d\n", bad + 0 }' > "$TMP/stray"
 expect_eq "no artifact path outside \$TR / dev/data / the public file" 0 "$(cat "$TMP/stray")"
@@ -134,6 +134,19 @@ expect_eq "live-size profile: every other write is under its own work dir" 0 \
 expect_eq "live-size-overrides.sexp sets exactly the three fields the layering test pins" \
   "((liquidity_config ((max_entry_adv_participation (0.10)))))|((liquidity_config ((min_entry_dollar_adv 100000.0))))|((liquidity_config ((min_hold_dollar_adv 50000.0))))|" \
   "$(grep -v '^;' "$ROOT/dev/weekly-picks/live-size-overrides.sexp" | grep -v '^$' | tr '\n' '|')"
+rc=0; (export WEEKLY_PROFILE=shorts; EODHD_API_KEY="$KEY" weekly --dry-run "$FRI") > "$TMP/out" 2> "$TMP/err" || rc=$?
+SWORK="$FIX/dev/data/weekly-picks-$FRI-shorts"
+expect_eq "shorts profile (#3849): exits 0 with the record's floors" \
+  "0 -min-price 5.0 -min-adv 1000000.0|-min-price 5.0 -min-adv 1000000.0|" "$rc $(floors)"
+expect_eq "shorts profile: layers shorts-overrides.sexp on the record's and generates on the result" "1 1" \
+  "$(grep -c "layer_config $FIX/dev/weekly-picks/record-config-overrides.sexp $FIX/dev/weekly-picks/shorts-overrides.sexp $SWORK/config-overrides.sexp\$" "$TMP/out") \
+$(grep -c -- "--config-overrides /workspaces/trading-1/dev/data/weekly-picks-$FRI-shorts/config-overrides.sexp " "$TMP/out")"
+expect_eq "shorts profile: its own superset, private dir and public file" "1 5 1" \
+  "$(grep -c "^  writes\[local\]: $FIX/dev/data/snapshots/universe-superset-$FRI-shorts.sexp\$" "$TMP/out") \
+$(grep -c "^  writes\[private\]: $TR/dev/weekly-picks/$SYSVER/shorts/" "$TMP/out") \
+$(grep -c "^  writes\[public\]: $FIX/dev/weekly-picks/$SYSVER/shorts/$FRI-picks.md\$" "$TMP/out")"
+expect_eq "shorts-overrides.sexp turns on the short side and nothing else" "((enable_short_side true))|" \
+  "$(grep -v '^;' "$ROOT/dev/weekly-picks/shorts-overrides.sexp" | grep -v '^$' | tr '\n' '|')"
 rc=0; (export WEEKLY_PROFILE=bogus; weekly --dry-run "$FRI") > /dev/null 2>&1 || rc=$?
 expect_eq "an unknown WEEKLY_PROFILE is a usage error" 2 "$rc"
 rc=0; (export WEEKLY_MIN_ADV=1e6; weekly --dry-run "$FRI") > /dev/null 2>&1 || rc=$?
