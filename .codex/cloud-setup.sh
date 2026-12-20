@@ -36,7 +36,7 @@ if ! docker image inspect "$image" >/dev/null 2>&1; then
 fi
 if ! docker container inspect trading-1-dev >/dev/null 2>&1; then
   docker run -d --name trading-1-dev --user "$(id -u):$(id -g)" \
-    -e OPAMROOT=/home/opam/.opam -e OPAMSWITCH=5.3.0+flambda \
+    -e OPAMROOT=/home/opam/.opam -e OPAMSWITCH=5.4.1+flambda \
     -e TRADING_DATA_DIR=/workspaces/trading-1/trading/test_data \
     -v "$repo:/workspaces/trading-1" \
     -w /workspaces/trading-1/trading "$image" /usr/bin/tail -f /dev/null
@@ -49,6 +49,6 @@ else
   docker start trading-1-dev >/dev/null
 fi
 # Drop unused base-image caches, retaining the active flambda switch.
-docker exec trading-1-dev bash -c 'set -eu; if opam switch list --short | grep -Fxq 5.3; then opam switch remove 5.3 --yes; fi; rm -rf /home/opam/opam-repository'
+docker exec trading-1-dev bash -c 'set -eu; if opam switch list --short | grep -Fxq 5.4; then opam switch remove 5.4 --yes; fi; rm -rf /home/opam/opam-repository'
 docker cp "$repo/.codex/dune-workspace.cloud" trading-1-dev:/tmp/trading-cloud-workspace
 docker exec trading-1-dev bash -c 'set -eu; eval "$(opam env)"; ocamlc -version; ocamlformat --version; dune --version'

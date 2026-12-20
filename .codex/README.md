@@ -16,8 +16,8 @@ Startup reuses the container and copies `.codex/dune-workspace.cloud` to
 `/tmp/trading-cloud-workspace`. Run it from the original repository root, not a
 worktree; it checks for the workspace template before any Docker operation and
 refuses to reuse a container mounted from another root. Every startup removes
-the unused `5.3` switch (if present) and `/home/opam/opam-repository`, retaining
-the active `5.3.0+flambda` switch. Do not
+the unused `5.4` switch (if present) and `/home/opam/opam-repository`, retaining
+the active `5.4.1+flambda` switch. Do not
 remove another task's container to resolve that refusal.
 
 ## Disk and validation
