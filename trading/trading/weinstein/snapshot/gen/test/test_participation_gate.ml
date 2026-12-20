@@ -175,6 +175,43 @@ let test_live_size_layering _ =
                 .adv_lookback_days);
        ])
 
+(* The shorts profile (#3849): the record overrides followed by
+   dev/weekly-picks/shorts-overrides.sexp (weekly_picks_dry_run_check.sh pins
+   these two lines to that file). It arms the short side and widens the short
+   list, and leaves the record's other fields alone. *)
+let _shorts_lines =
+  "((enable_short_side true))\n\
+   ((screening_config ((max_short_candidates 100))))\n"
+
+let test_shorts_layering _ =
+  let path = Filename_unix.temp_file "layered_overrides" ".sexp" in
+  Out_channel.write_all path
+    ~data:(_record_lines ^ "((enable_short_side false))\n" ^ _shorts_lines);
+  let config =
+    Config_overrides_loader.load_and_apply ~overrides_path:path
+      (Weinstein_strategy.default_config ~universe:[ _symbol ]
+         ~index_symbol:"GSPC.INDX")
+  in
+  assert_that config
+    (all_of
+       [
+         field
+           (fun (c : Weinstein_strategy.config) -> c.enable_short_side)
+           (equal_to true);
+         field
+           (fun (c : Weinstein_strategy.config) ->
+             c.screening_config.max_short_candidates)
+           (equal_to 100);
+         field
+           (fun (c : Weinstein_strategy.config) ->
+             c.liquidity_config.min_entry_dollar_adv)
+           (float_equal 1_000_000.0);
+         field
+           (fun (c : Weinstein_strategy.config) ->
+             c.portfolio_config.max_position_pct_long)
+           (float_equal 0.14);
+       ])
+
 let suite =
   "participation_gate"
   >::: [
@@ -182,6 +219,7 @@ let suite =
          "override arms field" >:: test_override_arms_field;
          "gate warning order" >:: test_gate_warning_order;
          "live-size layering" >:: test_live_size_layering;
+         "shorts layering" >:: test_shorts_layering;
        ]
 
 let () = run_test_tt_main suite
