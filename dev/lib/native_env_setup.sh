@@ -14,6 +14,8 @@
 set -eu
 
 SW=${TRADING_NATIVE_SWITCH:-trading-native}
+# Keep in step with the CI image (.devcontainer/Dockerfile `opam switch create`).
+OCAML_VERSION=5.4.1
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 MATCHERS="git+https://github.com/dayfine/matchers.git#$(sed -n 's/^MATCHERS_SHA=//p' "$REPO/.devcontainer/pin_matchers.sh")"
 OCAMLFORMAT=$(sed -n 's/^version *= *//p' "$REPO/trading/.ocamlformat")
@@ -32,9 +34,16 @@ GCC="$BREW/bin/gcc-$(brew list --versions gcc | awk '{print $2}' | cut -d. -f1)"
 [ -x "$GCC" ] || { say "no Homebrew GCC at $GCC"; exit 2; }
 
 if ! opam switch list --short | grep -qx "$SW"; then
-  say "creating switch $SW (OCaml 5.3.0 + flambda, as the CI image)"
-  opam switch create "$SW" --packages=ocaml-variants.5.3.0+options,ocaml-option-flambda --yes --no-switch
+  say "creating switch $SW (OCaml $OCAML_VERSION + flambda, as the CI image)"
+  opam switch create "$SW" --packages="ocaml-variants.$OCAML_VERSION+options,ocaml-option-flambda" --yes --no-switch
 fi
+# An existing switch on another compiler is not upgraded in place: opam would recompile owl without
+# the workarounds below. Rebuild it instead.
+HAVE=$(opam exec --switch="$SW" -- ocamlc -version)
+[ "$HAVE" = "$OCAML_VERSION" ] || {
+  say "switch $SW has OCaml $HAVE, want $OCAML_VERSION: run 'opam switch remove $SW --yes', then re-run this script"
+  exit 2
+}
 export OPAMSWITCH="$SW"
 export PKG_CONFIG_PATH="$BREW/opt/openblas/lib/pkgconfig:$BREW/opt/zlib/lib/pkgconfig:$BREW/opt/libffi/lib/pkgconfig:$BREW/opt/openssl@3/lib/pkgconfig"
 export C_INCLUDE_PATH="$BREW/include:$BREW/opt/openblas/include"

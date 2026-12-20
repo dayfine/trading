@@ -23,18 +23,18 @@
 # =============================================================================
 # Stage: ci — everything needed to compile + test from a fresh PR checkout
 # =============================================================================
-FROM docker.io/ocaml/opam:ubuntu-22.04-ocaml-5.3 AS ci
+FROM docker.io/ocaml/opam:ubuntu-22.04-ocaml-5.4 AS ci
 
 # -----------------------------------------------------------------------------
-# Flambda switch — ubuntu-22.04-ocaml-5.3-flambda does not exist on Docker Hub
-# (only the base ubuntu-22.04-ocaml-5.3 tag is available). Instead, create the
-# 5.3.0+flambda variant via opam so all subsequent RUN layers use it.
+# Flambda switch — ubuntu-22.04-ocaml-5.4-flambda does not exist on Docker Hub
+# (only the base ubuntu-22.04-ocaml-5.4 tag is available). Instead, create the
+# 5.4.1+flambda variant via opam so all subsequent RUN layers use it.
 # OPAMSWITCH is set as an ENV variable so it persists across Docker RUN layers.
 # This enables cross-module inlining + -O3 optimisation in release builds.
 # See dev/plans/v7-sweep-speedup-2026-05-26.md §Win #3.
 # -----------------------------------------------------------------------------
-RUN opam switch create 5.3.0+flambda --packages=ocaml-variants.5.3.0+options,ocaml-option-flambda --yes
-ENV OPAMSWITCH=5.3.0+flambda
+RUN opam switch create 5.4.1+flambda --packages=ocaml-variants.5.4.1+options,ocaml-option-flambda --yes
+ENV OPAMSWITCH=5.4.1+flambda
 
 # -----------------------------------------------------------------------------
 # System Dependencies
@@ -150,7 +150,7 @@ RUN find /workspaces/trading-1/trading -name "*.opam" -type f ! -path "*/_build/
 # Pinned Dependencies
 # -----------------------------------------------------------------------------
 # owl.1.2 / owl-plplot.1.1 / plplot.5.12.0 are the versions known to work with
-# OCaml 5.3 — the solver may otherwise pick an older line constrained to < 5.x.
+# OCaml 5.4 — the solver may otherwise pick an older line constrained to < 5.x.
 # -----------------------------------------------------------------------------
 RUN opam install --yes \
     async async_ssl async_unix \
@@ -231,7 +231,9 @@ FROM ci AS devcontainer
 # -----------------------------------------------------------------------------
 # Editor / dev tools — none of these are invoked by CI.
 # -----------------------------------------------------------------------------
-RUN opam install --yes ocaml-lsp-server odoc utop
+# stdune < 3.25: ocaml-lsp-server 1.26.1 (the 5.4 line) calls Pid.of_int, which stdune 3.25.0 dropped,
+# and its opam file sets no upper bound (image build failed 2026-12-20 on 5.4.1).
+RUN opam install --yes ocaml-lsp-server "stdune<3.25" odoc utop
 
 # -----------------------------------------------------------------------------
 # vim — useful for in-container editing during interactive sessions.

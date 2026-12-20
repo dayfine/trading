@@ -177,7 +177,9 @@ let rec count_decisions expr =
       bindings_n + count_decisions body
   | Pexp_sequence (e1, e2) -> count_decisions e1 + count_decisions e2
   | Pexp_constraint (e, _) -> count_decisions e
-  | Pexp_tuple es -> List.fold_left (fun acc e -> acc + count_decisions e) 0 es
+  | Pexp_tuple es ->
+      (* OCaml 5.4 labelled tuples: elements are (label option, expr). *)
+      List.fold_left (fun acc (_, e) -> acc + count_decisions e) 0 es
   | Pexp_construct (_, Some e) -> count_decisions e
   | Pexp_field (e, _) -> count_decisions e
   | Pexp_setfield (e1, _, e2) -> count_decisions e1 + count_decisions e2
