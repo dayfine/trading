@@ -51,4 +51,7 @@ val generate :
       account had that week; sized shares and held-out symbols follow today.
     - Holiday Fridays: a Friday the primary index did not trade is skipped (the
       strategy's default); [screen_holiday_friday_weeks], which moves that
-      review to the prior trading day, is not consulted. *)
+      review to the prior trading day, is not consulted.
+    - Unbounded short clock ([short_entry_order_max_rest_weeks = Some k] with
+      [k <= 0]): the window stays at the long clock, so a short placed before it
+      is not replayed, although the simulator would still hold it. *)

@@ -172,6 +172,20 @@ let test_standing_tickets_section _ =
           |---|---|---|\n\
           | RESTCO | 2026-10-30 | 3 |\n\n"))
 
+(* Issue #3849: a standing short prints its symbol with the "(short)" label. *)
+let test_standing_short_row_labelled _ =
+  let short =
+    { _standing with symbol = "XYZ"; shares = 0; ticket_side = "short" }
+  in
+  assert_that
+    (Public_summary.render (_snapshot ~standing:[ short ] ()))
+    (equal_to
+       (Public_summary.render (_snapshot ())
+       ^ "## Standing tickets from earlier weeks\n\n\
+          | Symbol | Placed | Weeks standing |\n\
+          |---|---|---|\n\
+          | XYZ (short) | 2026-10-30 | 3 |\n\n"))
+
 let test_config_path_names_the_overrides_file _ =
   assert_that
     (Public_summary.render ~config_path:"cfg/other.sexp" (_snapshot ())
@@ -224,6 +238,7 @@ let suite =
          "short_note_appears_only_beyond_the_display_cap"
          >:: test_short_note_appears_only_beyond_the_display_cap;
          "standing_tickets_section" >:: test_standing_tickets_section;
+         "standing_short_row_labelled" >:: test_standing_short_row_labelled;
          "config_path_names_the_overrides_file"
          >:: test_config_path_names_the_overrides_file;
          "no_price_bearing_value_reaches_the_output"
