@@ -63,6 +63,26 @@ type screened_skip = {
 }
 [@@deriving sexp, eq, show]
 
+type watch_status =
+  | Waiting
+  | Triggered of Date.t
+  | Invalidated of Date.t
+  | Dropped of string
+[@@deriving sexp, eq, show]
+
+type watch_row = {
+  symbol : string;
+  side : string;
+  first_listed : Date.t;
+  weeks_listed : int;
+  trigger : float;
+  stop : float;
+  close : float option;
+  stage : int option;
+  status : watch_status;
+}
+[@@deriving sexp, eq, show]
+
 type held_position = {
   symbol : string;
   entered : Date.t;
@@ -91,5 +111,6 @@ type t = {
   held_positions : held_position list;
   standing_tickets : standing_ticket list; [@sexp.default []]
   warnings : string list; [@sexp.default []]
+  watchlist : watch_row list; [@sexp.default []]
 }
 [@@deriving sexp, eq, show]

@@ -275,6 +275,7 @@ let _snapshot_of_week ~(inputs : inputs) ~extra_held (w : _week) :
     record_would_skip;
     held_positions = w.held_positions;
     standing_tickets = [];
+    watchlist = [];
     warnings = w.hygiene_warnings @ spike_warnings;
   }
 

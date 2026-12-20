@@ -289,6 +289,25 @@ step_breadth() {
   writes local "$BREADTH/macro/breadth"
 }
 
+# Issue #3850: the earlier Fridays' records of this profile, copied from $TR into the work dir (the
+# container sees only the checkout) for the generator's watchlist. One file per date: copied oldest
+# first, so the newest record of a date wins. A record's age is its trading-results commit time, or
+# its mtime when it is not committed (a local re-run): a fresh clone resets every mtime.
+record_time() {
+  _t=$(git -C "$TR" log -1 --format=%ct -- "$1" 2>/dev/null || true)
+  [ -n "$_t" ] || _t=$(stat -c %Y "$1" 2>/dev/null || stat -f %m "$1")
+  echo "$_t"
+}
+stage_prior_records() {
+  run mkdir -p "$WORK/prior"
+  for f in "$TR"/dev/weekly-picks/*$SUBDIR/????-??-??.sexp; do
+    if [ -e "$f" ]; then printf '%s %s\n' "$(record_time "$f")" "$f"; fi
+  done | sort -k1,1n -k2,2 |
+    awk -v cut="$FRIDAY" '{ sub(/^[^ ]* /, ""); n = split($0, p, "/"); if (substr(p[n], 1, 10) < cut) print }' |
+    while IFS= read -r f; do run cp "$f" "$WORK/prior/$(basename "$f")"; done
+  writes local "$WORK/prior"
+}
+
 step_generate() {
   gen_config=../$CONFIG
   if [ "$PROFILE" != record ]; then
@@ -296,10 +315,11 @@ step_generate() {
     writes local "$LAYERED_CONFIG"
     gen_config=$(cpath "$LAYERED_CONFIG")
   fi
+  stage_prior_records
   crun_log "$WORK/logs/generate.log" $B/trading/weinstein/snapshot/gen/bin/generate_weekly_snapshot.exe \
     --as-of "$FRIDAY" --universe "$CWORK/universe.sexp" --bars-snapshot-dir "$CWAREHOUSE" \
     --snapshot-dir "$CWORK/out" --system-version "$SYSVER" --config-overrides "$gen_config" --portfolio "../$PORTFOLIO" \
-    --breadth-data-dir "$(cpath "$BREADTH/macro")"
+    --breadth-data-dir "$(cpath "$BREADTH/macro")" --prior-records-dir "$CWORK/prior"
   writes local "$PICKS"
 }
 

@@ -105,6 +105,40 @@ expect_eq "dry run created nothing" "" \
 expect_eq "publish block present" 2 \
   "$(grep -c -e "git -C $TR commit" -e "^  2. public summary $PUB" "$TMP/out")"
 
+# Issue #3850: the generator reads the earlier records staged into the work dir.
+expect_eq "generate gets the staged prior records" "1 1" \
+  "$(grep -c -- "--prior-records-dir /workspaces/trading-1/dev/data/weekly-picks-$FRI/prior " "$TMP/out") \
+$(grep -c "^  writes\[local\]: $FIX/dev/data/weekly-picks-$FRI/prior\$" "$TMP/out")"
+
+# Which earlier records are staged (#3850): records dated before the Friday, of this profile
+# only, copied oldest first so the newest of a date wins; a record's age is its trading-results
+# commit time, or its mtime when untracked. sysB's 11-13 has the newest mtime but the older
+# commit, so an mtime order would copy it last; sysA's untracked 11-06 is newer than sysC's commit.
+TR2="$TMP/tr-prior"
+P2="$TR2/dev/weekly-picks"
+mkdir -p "$P2/sysA/live-size" "$P2/sysB" "$P2/sysC"
+for f in sysA/2026-11-13 sysB/2026-11-13 sysC/2026-11-06 sysA/2026-11-06 sysA/2026-11-20 sysA/live-size/2026-11-13; do
+  : > "$P2/$f.sexp"
+done
+git init -q "$TR2"
+commit_at() { # <date> <file>
+  git -C "$TR2" add "$2"
+  GIT_AUTHOR_DATE="$1" GIT_COMMITTER_DATE="$1" git -C "$TR2" -c user.name=t -c user.email=t@t commit -q -m "$2"
+}
+commit_at 2026-11-14T12:00:00Z dev/weekly-picks/sysB/2026-11-13.sexp
+commit_at 2026-11-15T12:00:00Z dev/weekly-picks/sysA/2026-11-13.sexp
+commit_at 2026-11-16T12:00:00Z dev/weekly-picks/sysC/2026-11-06.sexp
+touch -t 202611171200 "$P2/sysA/2026-11-06.sexp" "$P2/sysA/2026-11-20.sexp" "$P2/sysA/live-size/2026-11-13.sexp"
+touch -t 202611191200 "$P2/sysB/2026-11-13.sexp"
+staged() { grep "^  + cp $P2/" "$TMP/prior.out" | sed "s|^  + cp $P2/\([^ ]*\) .*|\1|" | tr '\n' ' '; }
+rc=0; (TR="$TR2"; EODHD_API_KEY="$KEY" weekly --dry-run "$FRI") > "$TMP/prior.out" 2>&1 || rc=$?
+expect_eq "prior records: before the Friday, record profile only, oldest commit (else mtime) first" \
+  "0 sysB/2026-11-13.sexp sysA/2026-11-13.sexp sysC/2026-11-06.sexp sysA/2026-11-06.sexp " "$rc $(staged)"
+expect_eq "prior records: each copied to the work dir under its date" 4 \
+  "$(grep -c -E "^  \+ cp $P2/[^ ]* $FIX/dev/data/weekly-picks-$FRI/prior/2026-11-(13|06)\.sexp\$" "$TMP/prior.out")"
+rc=0; (TR="$TR2"; export WEEKLY_PROFILE=live-size; EODHD_API_KEY="$KEY" weekly --dry-run "$FRI") > "$TMP/prior.out" 2>&1 || rc=$?
+expect_eq "prior records: the live-size profile stages only its own records" "0 sysA/live-size/2026-11-13.sexp " "$rc $(staged)"
+
 # Profiles and universe floors (issue #3693). floors: the -min-price / -min-adv pair of each
 # eligible-universe call (fetch-set and eligible), one line each.
 floors() { grep -o -e '-min-price [^ ]* -min-adv [^ ]*' "$TMP/out" | tr '\n' '|'; }

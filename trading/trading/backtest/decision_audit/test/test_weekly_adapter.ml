@@ -56,6 +56,7 @@ let _snapshot ?(date = _date "2024-03-01") ?(long_candidates = [])
     short_eligible_beyond_cap = 0;
     record_would_skip = [];
     standing_tickets = [];
+    watchlist = [];
     held_positions = [];
     warnings = [];
   }
