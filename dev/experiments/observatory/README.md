@@ -234,7 +234,7 @@ LANE_SHA=<LANE_SHA> setsid nohup sh dev/experiments/observatory/lane.sh run > .s
 |---|---|
 | branch `observatory/lane-results` of dayfine/trading (public) | `surface.tsv`, `drift.tsv`, `events.tsv`, `queue.tsv`, `spy_years.tsv`; per cell under `runs/<head>/<arm>/`: `actual.sexp`, `summary.sexp`, `params.sexp`, `macro_trend.sexp`, `.rss`, `.validator.log`, the V6 logs, `-validator-config.sexp` (arms that set the stop gate); `lane-logs/<head>-<label>.log` |
 | dayfine/trading-results main (private), same paths | every file above, plus each cell's `trades.csv`, `equity_curve.csv`, `open_positions.csv`, `splits.csv`, `force_liquidations.sexp`, validator reports, runner log and `.ok` marker; `obs_read.sh`'s out dirs `reads/<label>@<head>/` and `drift/<head>-vs-<prev>/` |
-| nowhere | `trade_audit.sexp`, `candidates.sexp` |
+| nowhere: the host's out dir only | `trade_audit.sexp` (each cell keeps it in `OUT/runs/<head>/<arm>/` for `decision_audit --lifecycle-*`, #3851), `candidates.sexp` |
 
 - `classify` in `lane.sh` draws this line once, and the dry run prints it file by file.
 - `surface.tsv`, `drift.tsv` and `events.tsv` merge as a union (`.gitattributes`), so two lanes that publish at once
