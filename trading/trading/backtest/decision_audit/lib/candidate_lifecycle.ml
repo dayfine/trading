@@ -55,7 +55,7 @@ let _indexed_listings ~index listings =
       [%compare: string * int * int]
         (a.symbol, _side_rank a.side, i)
         (b.symbol, _side_rank b.side, j))
-  |> List.remove_consecutive_duplicates
+  |> List.remove_consecutive_duplicates ~which_to_keep:`First
        ~equal:(fun (i, (a : listing)) (j, (b : listing)) ->
          i = j
          && String.equal a.symbol b.symbol
