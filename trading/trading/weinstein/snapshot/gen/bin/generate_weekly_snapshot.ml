@@ -157,60 +157,6 @@ let _breadth ~breadth_data_dir ~config =
   in
   Weinstein_snapshot_gen.Snapshot_macro.load_breadth ~config ~data_dir
 
-(* The watchlist flags (issue #3850): where the earlier Fridays' records sit,
-   and how many weeks back to follow them. *)
-type watchlist_flags = { prior_records_dir : string option; weeks : int }
-
-(* Every [<YYYY-MM-DD>.sexp] record in [dir]. A record that does not parse is
-   reported and skipped: a missing earlier week shortens the watchlist, it does
-   not stop the Friday run. *)
-let _prior_records dir =
-  let is_record name =
-    match String.chop_suffix name ~suffix:".sexp" with
-    | Some stem ->
-        Option.is_some (Option.try_with (fun () -> Date.of_string stem))
-    | None -> false
-  in
-  Sys_unix.ls_dir dir |> List.filter ~f:is_record
-  |> List.sort ~compare:String.compare
-  |> List.filter_map ~f:(fun name ->
-      match Snapshot_reader.read_from_file (Filename.concat dir name) with
-      | Ok t -> Some t
-      | Error err ->
-          eprintf "Skipping prior record %s: %s\n" name (Status.show err);
-          None)
-
-let _stage_number : Weinstein_types.stage -> int = function
-  | Stage1 _ -> 1
-  | Stage2 _ -> 2
-  | Stage3 _ -> 3
-  | Stage4 _ -> 4
-
-(* The watchlist market view: the generator's own bar reader, and the stage
-   the generator's own per-stock analysis classifies today. *)
-let _watch_market (inputs : Weekly_snapshot_generator.inputs) : Watchlist.market
-    =
-  {
-    bars_for =
-      (fun ~symbol ->
-        Bar_reader.daily_bars_for inputs.bar_reader ~symbol ~as_of:inputs.as_of);
-    stage_of =
-      (fun symbol ->
-        Weekly_snapshot_generator.analyze_ticker inputs symbol
-        |> Option.map ~f:(fun (a : Stock_analysis.t) ->
-            _stage_number a.stage.stage));
-  }
-
-let _with_watchlist inputs (flags : watchlist_flags) snapshot =
-  match flags.prior_records_dir with
-  | None -> snapshot
-  | Some dir ->
-      let watchlist =
-        Watchlist.build ~config:{ weeks = flags.weeks }
-          ~market:(_watch_market inputs) ~current:snapshot (_prior_records dir)
-      in
-      { snapshot with Weekly_snapshot.watchlist }
-
 let _run ~as_of ~universe_path ~bar_source ~snapshot_dir ~system_version
     ~index_symbol ~config_overrides_path ~portfolio_path ~breadth_data_dir
     ~validate_strict ~watchlist () =
@@ -238,7 +184,7 @@ let _run ~as_of ~universe_path ~bar_source ~snapshot_dir ~system_version
   in
   let snapshot =
     Weekly_snapshot_generator.generate inputs
-    |> _with_watchlist inputs watchlist
+    |> Watchlist_flags.attach inputs watchlist
   in
   match
     Snapshot_writer.write_to_file ~root:snapshot_dir ~system_version snapshot
@@ -320,20 +266,7 @@ let command =
            " Escalate any Snapshot_validator finding over the just-written \
             snapshot to a non-zero exit (fail-loud). Default: warn to stderr \
             and exit 0 (#2122)."
-     and prior_records_dir =
-       flag "--prior-records-dir"
-         (optional Filename_unix.arg_type)
-         ~doc:
-           "PATH Directory of earlier weekly records (<YYYY-MM-DD>.sexp). When \
-            given, the snapshot carries a watchlist of the names those records \
-            listed or skipped, followed to this week (issue #3850). weekly.sh \
-            stages them from the trading-results checkout"
-     and watchlist_weeks =
-       flag "--watchlist-weeks"
-         (optional_with_default Watchlist.default_config.weeks int)
-         ~doc:"N Earlier weeks the watchlist follows (default: 8)"
-     in
-     let watchlist = { prior_records_dir; weeks = watchlist_weeks } in
+     and watchlist = Watchlist_flags.param in
      fun () ->
        let bar_source =
          match (bars_dir, bars_snapshot_dir) with

@@ -50,15 +50,14 @@ let _standing_sections ~section tickets =
 
 (* Issue #3850: names from earlier lists followed to this week; a section only
    when there is one, like the standing tickets. *)
+let _watchlist_table rows =
+  _plain_table ~cls:"skips" ~columns:Watchlist.columns
+    (List.map rows ~f:Watchlist.cells)
+
 let _watchlist_sections ~section rows =
   match rows with
   | [] -> []
-  | _ ->
-      [
-        section ~title:Watchlist.title
-          (_plain_table ~cls:"skips" ~columns:Watchlist.columns
-             (List.map rows ~f:Watchlist.cells));
-      ]
+  | _ -> [ section ~title:Watchlist.title (_watchlist_table rows) ]
 
 (* ---- Charts ---- *)
 
