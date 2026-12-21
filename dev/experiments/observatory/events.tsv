@@ -1,3 +1,4 @@
 date	head	kind	label	detail
 2026-11-17	ecd77c760	drift-none	S	vs 3c367cca7
 2026-11-17	96cacbe20	drift-none	S	vs ecd77c760
+2026-12-21	d7697dec5	baseline-drift	S	S k0 trades md5 3ee10dca319e54a85f5e0a7842d8c537, expected 0928cfe40333560429f5a6e57c9c18de (S@96cacbe20 in trading-results)

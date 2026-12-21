@@ -1,0 +1,100 @@
+[12-20 21:43:49Z] observatory lane run; LANE_SHA=d7697dec543ae7788a9b82501ae41c4c86192a9b PAR=2 CELL_TIMEOUT=20000s
+[12-20 21:44:00Z] TR push check ok (/home/user/trading/../trading-results)
+[12-20 21:44:00Z] public push check ok
+[12-20 21:44:00Z] HEAD=d7697dec5 image=ghcr.io/dayfine/trading-ci:latest sha256:1823356a4cd3 mem=15G par=2
+[12-20 21:44:00Z] disk free 49G
+[12-20 21:44:00Z] STATE from HEAD (no observatory/lane-results yet)
+[12-20 21:44:00Z] ARM sho-1: ((enable_short_side true)) ((screening_config ((max_short_candidates 100)))) (ledger: #3851 candidate lifecycle (user 12-20): shorts on as in the weekly shorts profile (#3855); the read is decision_audit --lifecycle on each cell's trade_audit, not the pair D_end)
+[12-20 21:44:00Z] disk free 49G
+[12-20 21:44:00Z] PULL warehouse v12wk-9236
+[12-20 21:53:04Z] PULL corpact corpact-2026-10-27
+[12-20 21:53:06Z] PULL bars data-20261102
+[12-20 21:53:29Z] TD: removed 0 dividends/splits files newer than corpact-2026-10-27
+[12-20 21:53:29Z] STAGE OK: warehouse 9236 entries, TD 11880 dividends.csv
+[12-20 21:53:29Z] SPY YEARS from /home/user/trading/.sweep-output/observatory-lane/spy/data.csv: 19 bull, 8 bear
+[12-20 21:53:29Z] BUILD
+[12-20 21:54:02Z] BUILD_DONE
+[12-20 21:54:02Z] OVERRIDE enable_short_side: false -> true
+[12-20 21:54:02Z] SPEC CHECKS OK: obs-S-kK = rk-kK; obs-sho-1-kK = obs-S-kK + ((enable_short_side true)) ((screening_config ((max_short_candidates 100))))
+[12-20 21:54:02Z] VALIDATOR CONFIG sho-1 default (no -config)
+[12-20 21:54:02Z] PARALLEL 2 cells at a time (MemTotal 15 GB, reserve 3 GB, 6 GB per cell)
+[12-20 21:54:02Z] CELL obs-S-k0-s0 run
+[12-20 21:54:02Z] CELL obs-S-k1-s0 run
+[12-20 21:54:02Z] CELL obs-S-k2-s0 run
+[12-20 21:54:02Z] CELL obs-S-k3-s0 run
+[12-20 21:54:02Z] CELL obs-S-k4-s0 run
+[12-20 21:54:02Z] CELL obs-sho-1-k0-s0 run
+[12-20 21:54:02Z] CELL obs-sho-1-k1-s0 run
+[12-20 21:54:02Z] CELL obs-sho-1-k2-s0 run
+[12-20 21:54:02Z] CELL obs-sho-1-k3-s0 run
+[12-20 21:54:02Z] CELL obs-sho-1-k4-s0 run
+[12-20 21:54:02Z] BATCH 1: obs-S-k0-s0 obs-S-k1-s0
+[12-20 21:54:02Z] BATCH 2: obs-S-k2-s0 obs-S-k3-s0
+[12-20 21:54:02Z] BATCH 3: obs-S-k4-s0 obs-sho-1-k0-s0
+[12-20 21:54:02Z] BATCH 4: obs-sho-1-k1-s0 obs-sho-1-k2-s0
+[12-20 21:54:02Z] BATCH 5: obs-sho-1-k3-s0 obs-sho-1-k4-s0
+[12-20 21:54:02Z] PREFLIGHT obs-sho-1-k0 (to 2000-03-31)
+[12-20 21:57:33Z] PREFLIGHT_OK d7697dec5 obs-sho-1-k0 (n_symbols=9200 absent=1)
+[12-20 21:57:33Z] RUN obs-S-k1-s0
+[12-20 21:57:33Z] RUN obs-S-k0-s0
+[12-20 23:44:52Z] RESULT obs-S-k0-s0 => total_return_pct 1175.0450649153679 total_trades 559 max_drawdown_pct 39.571104816052646 peak_rss_kb=5744108 (wall 6439s)
+[12-20 23:44:56Z] RESULT obs-S-k1-s0 => total_return_pct 1156.2772947842182 total_trades 536 max_drawdown_pct 35.242800294416462 peak_rss_kb=5723480 (wall 6443s)
+[12-20 23:44:56Z] disk free 43G
+[12-20 23:44:56Z] RUN obs-S-k3-s0
+[12-20 23:44:56Z] RUN obs-S-k2-s0
+[12-20 23:52:30Z] observatory lane run; LANE_SHA=d7697dec543ae7788a9b82501ae41c4c86192a9b PAR=2 CELL_TIMEOUT=20000s
+[12-20 23:52:38Z] TR push check ok (/home/user/trading/../trading-results)
+[12-20 23:52:38Z] public push check ok
+[12-20 23:52:38Z] HEAD=d7697dec5 image=ghcr.io/dayfine/trading-ci:latest sha256:1823356a4cd3 mem=15G par=2
+[12-20 23:52:38Z] disk free 43G
+[12-20 23:52:39Z] STATE from HEAD (no observatory/lane-results yet)
+[12-20 23:52:39Z] ARM sho-1: ((enable_short_side true)) ((screening_config ((max_short_candidates 100)))) (ledger: #3851 candidate lifecycle (user 12-20): shorts on as in the weekly shorts profile (#3855); the read is decision_audit --lifecycle on each cell's trade_audit, not the pair D_end)
+[12-20 23:54:57Z] STAGE OK: warehouse 9236 entries, TD 11880 dividends.csv
+[12-20 23:54:57Z] SPY YEARS from /home/user/trading/.sweep-output/observatory-lane/spy/data.csv: 19 bull, 8 bear
+[12-20 23:54:58Z] BUILD
+[12-20 23:55:10Z] BUILD_DONE
+[12-20 23:55:10Z] OVERRIDE enable_short_side: false -> true
+[12-20 23:55:10Z] SPEC CHECKS OK: obs-S-kK = rk-kK; obs-sho-1-kK = obs-S-kK + ((enable_short_side true)) ((screening_config ((max_short_candidates 100))))
+[12-20 23:55:10Z] VALIDATOR CONFIG sho-1 default (no -config)
+[12-20 23:55:11Z] PARALLEL 2 cells at a time (MemTotal 15 GB, reserve 3 GB, 6 GB per cell)
+[12-20 23:55:11Z] CELL obs-S-k0-s0 reuse: finished in OUT
+[12-20 23:55:11Z] CELL obs-S-k1-s0 reuse: finished in OUT
+[12-20 23:55:11Z] CELL obs-S-k2-s0 run
+[12-20 23:55:11Z] CELL obs-S-k3-s0 run
+[12-20 23:55:11Z] CELL obs-S-k4-s0 run
+[12-20 23:55:11Z] CELL obs-sho-1-k0-s0 run
+[12-20 23:55:11Z] CELL obs-sho-1-k1-s0 run
+[12-20 23:55:11Z] CELL obs-sho-1-k2-s0 run
+[12-20 23:55:11Z] CELL obs-sho-1-k3-s0 run
+[12-20 23:55:11Z] CELL obs-sho-1-k4-s0 run
+[12-20 23:55:11Z] BATCH 1: obs-S-k2-s0 obs-S-k3-s0
+[12-20 23:55:11Z] BATCH 2: obs-S-k4-s0 obs-sho-1-k0-s0
+[12-20 23:55:11Z] BATCH 3: obs-sho-1-k1-s0 obs-sho-1-k2-s0
+[12-20 23:55:11Z] BATCH 4: obs-sho-1-k3-s0 obs-sho-1-k4-s0
+[12-20 23:55:11Z] SKIP preflight obs-sho-1-k0 (done)
+[12-20 23:55:11Z] RUN obs-S-k2-s0
+[12-20 23:55:11Z] RUN obs-S-k3-s0
+[12-21 01:42:49Z] RESULT obs-S-k3-s0 => total_return_pct 692.23304842563664 total_trades 557 max_drawdown_pct 31.909436134228468 peak_rss_kb=5765668 (wall 6458s)
+[12-21 01:42:49Z] RESULT obs-S-k2-s0 => total_return_pct 929.92329308243859 total_trades 540 max_drawdown_pct 28.455175900718487 peak_rss_kb=5743348 (wall 6458s)
+[12-21 01:42:49Z] disk free 43G
+[12-21 01:42:49Z] RUN obs-S-k4-s0
+[12-21 01:42:49Z] RUN obs-sho-1-k0-s0
+[12-21 03:27:51Z] RESULT obs-S-k4-s0 => total_return_pct 1095.3356450493227 total_trades 555 max_drawdown_pct 26.239375564985686 peak_rss_kb=5751164 (wall 6302s)
+[12-21 03:31:39Z] RESULT obs-sho-1-k0-s0 => total_return_pct 682.015500336465 total_trades 673 max_drawdown_pct 43.519216210659792 peak_rss_kb=5822304 (wall 6530s)
+[12-21 03:31:39Z] disk free 43G
+[12-21 03:31:39Z] RUN obs-sho-1-k1-s0
+[12-21 03:31:39Z] RUN obs-sho-1-k2-s0
+[12-21 05:23:11Z] RESULT obs-sho-1-k2-s0 => total_return_pct 902.94281401367994 total_trades 638 max_drawdown_pct 29.69256039944645 peak_rss_kb=5813252 (wall 6692s)
+[12-21 05:23:38Z] RESULT obs-sho-1-k1-s0 => total_return_pct 1097.3441707410689 total_trades 625 max_drawdown_pct 39.739133683476219 peak_rss_kb=5801168 (wall 6719s)
+[12-21 05:23:38Z] disk free 43G
+[12-21 05:23:38Z] RUN obs-sho-1-k3-s0
+[12-21 05:23:38Z] RUN obs-sho-1-k4-s0
+[12-21 07:18:28Z] RESULT obs-sho-1-k3-s0 => total_return_pct 634.41785183968227 total_trades 649 max_drawdown_pct 36.246808785849815 peak_rss_kb=5794632 (wall 6890s)
+[12-21 07:18:29Z] RESULT obs-sho-1-k4-s0 => total_return_pct 815.184721075766 total_trades 651 max_drawdown_pct 31.035715205143354 peak_rss_kb=5813924 (wall 6891s)
+[12-21 07:18:29Z] disk free 43G
+[12-21 07:18:29Z] BASELINE-DRIFT S k0 trades.csv md5 3ee10dca319e54a85f5e0a7842d8c537 at d7697dec5, expected 0928cfe40333560429f5a6e57c9c18de (S@96cacbe20 in trading-results)
+[12-21 07:18:31Z] V6 OK sho-1 (k0-k4 against S)
+[12-21 07:18:31Z] LIVE sho-1: trades.csv differs from S on 5 of 5 seeds
+[12-21 07:18:33Z] READ sho-1: obs_read: sho-1 row 6 appended -> median D_end -0.0758, flag none
+[12-21 07:18:33Z] QUEUE sho-1 -> done@d7697dec5
+[12-21 07:18:37Z] READ drift@96cacbe20: obs_read: drift@96cacbe20 row 1 appended -> median D_end -0.3475, flag none
