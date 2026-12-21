@@ -1,0 +1,10 @@
+side,first_outcome,n,triggered,invalidated,dropped,still_listed,median_weeks_to_trigger,median_fwd_listing_4w,median_fwd_listing_8w,median_fwd_listing_12w,median_fwd_trigger_4w,median_fwd_trigger_8w,median_fwd_trigger_12w
+long,Insufficient_cash,230,108,45,77,0,1.0000,0.0079,0.0257,0.0326,0.0134,0.0358,0.0431
+long,No_structural_stop,14659,9426,1889,3334,10,1.0000,0.0049,0.0104,0.0142,0.0043,0.0083,0.0121
+long,Sized_to_zero,114,56,18,40,0,1.0000,0.0216,0.0001,-0.0055,0.0068,0.0102,0.0276
+long,placed,488,257,68,163,0,1.0000,0.0092,0.0113,0.0175,0.0063,0.0030,0.0212
+short,Insufficient_cash,21,9,6,6,0,1.0000,-0.0450,-0.0603,-0.0604,-0.0115,-0.0394,-0.0085
+short,No_structural_stop,8649,5562,1374,1713,0,1.0000,-0.0096,-0.0196,-0.0123,-0.0124,-0.0186,-0.0156
+short,Short_notional_cap,620,288,174,158,0,1.0000,-0.0095,-0.0306,-0.0275,-0.0097,-0.0491,-0.0268
+short,Sized_to_zero,247,117,51,79,0,1.0000,0.0045,0.0089,0.0147,0.0250,-0.0448,-0.0104
+short,placed,71,36,12,23,0,1.0000,0.0150,0.0084,0.0185,0.0194,-0.0040,-0.0161
