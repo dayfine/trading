@@ -156,3 +156,104 @@ Per cell:
     one Friday's trend changed.
 - **Not exercised:** anything that needs the cloud stage or a build (R2, build, preflight, cells, V6, packprep,
   collect, publish, `pack`, `card`), and `flock` (not on macOS).
+
+## Result
+
+**INCONCLUSIVE (row 5).** `momentum_period` stays 200 and stays an axis. MI40, the book's 200-day index, costs a median
+−0.113 log (4/5 seeds negative; about −11 % of end NAV, −0.4 pp a year), and the cost is one episode: the 40-week NYSE
+A-D mean was positive through 2001–02, so MI40 opened the gate in a bear that REF's four-year mean kept shut.
+
+Validity: rule `PREREG.md` at bc36b7803, unchanged; ten cells at bc36b7803 on one image (sha256:5f1044e66a5a), top-3000
+pit-v13 minus BASFY, no sp500 cell; REF's trades.csv equals the wave's `sa-S3-kK` on all seeds. k0–k4: V6 `agree`, exit
+0 (`*.v6diff-REF.log`); MIWIRED differs on 4/4 preflight dates and every shared entry date (`chain-kK.log`); MACRODIFF
+95 of 1,335 Fridays, one set on all seeds (`*-macrodiff.tsv`, one md5). A duplicate launch of all five seeds on
+2026-12-22 at 69f47e0cf reproduced REF-k1's trades.csv md5 (cloud session log only, not committed); it is not used here.
+
+| seed | ln end REF / MI40 | Δ_k | ΔDD_k pp | Δ_BW (2000–03 part) | Δ_rest | M3 in / out |
+|---|---|---:|---:|---:|---:|---|
+| k0 | 2.642 / 2.531 | −0.111 | +0.84 | −0.115 (−0.115) | +0.004 | −0.114 / +0.003 |
+| k1 | 2.259 / 2.267 | +0.008 | −0.49 | −0.077 (−0.101) | +0.085 | −0.071 / +0.078 |
+| k2 | 2.028 / 1.905 | −0.123 | −0.86 | −0.091 (−0.112) | −0.032 | −0.099 / −0.024 |
+| k3 | 1.896 / 1.783 | −0.113 | −0.79 | −0.114 (−0.130) | +0.001 | −0.121 / +0.009 |
+| k4 | 2.112 / 1.994 | −0.118 | −0.69 | −0.091 (−0.134) | −0.027 | −0.122 / +0.004 |
+| median | 2.112 / 1.994 | **−0.113** | −0.69 | −0.091 | +0.001 | −0.114 / +0.004 |
+
+ln end and max DD: `RESULT` lines, `chain-kK.log`. Δ_BW, Δ_rest and M3 (log-gap change inside the 23 MACRODIFF
+episodes plus 13 weeks each, vs outside): private `mi-{REF,MI40}-kK-s0-equity_curve.csv` in trading-results
+(md5s in `evidence-manifest.md5`).
+
+**Rows in order.** 1 GATE-INERT/INVALID: no. 2 HARM: no (−0.113 > −0.20; 4/5 negative holds). 3 PASS: no. 4 NO-HARM:
+no (−0.113 < −0.10; 4/5 negative > 3/5; ΔDD −0.69 ≤ +3 pp and Δ_BW −0.091 ≥ −0.10 hold, the latter narrowly). 5:
+**INCONCLUSIVE**; the trace test, section-G cap and bar walk cannot move it (G reads `Redraw`: MI40 26.2 caught vs 26.0,
+t 1.00, Jaccard 0.96, `card/card.md`). Noise floor: all |Δ_k| < 0.20, but M3 puts 80–108 % of Δ inside the MACRODIFF
+spans on k0, k2, k3, k4; k1's +0.008 is untraced (−0.071 in, +0.078 out) and reads as no effect.
+
+### Why
+- **Where the gate moved (M1).** 67 of 95 Fridays fall in 8 episodes, 2001-01-12 → 2003-04-25, all opening the gate
+  (Bearish → Neutral 48, Neutral → Bullish 19). The 40-week index is < 0 on all 16 decision dates of 2000 (counts are the union over seeds), like REF's,
+  and > 0 on all 29 of 2001–02, where REF's, still carrying 1997–2000, is ≤ 0 on all 7 (`mival.tsv`). On MI40's
+  Neutral 2001 entries Index Stage, NH-NL and Global vote Bearish, A-D Line ("diverging bullishly") and Momentum
+  Bullish: 0.4, Neutral; REF's Bearish momentum vote leaves the same tape at 0.2, Bearish (private `trade_audit`).
+  The other 28 Fridays (2007–08, 2009, 2015–16, 2022–23) all close the gate.
+- **Tops (M2).** First Bearish Friday identical at every top: 2000 +6 weeks (SPY −6.5 %), 2007 +6 (−7.9 %), 2018 +9
+  (−10.3 %), 2022 +6 (−9.1 %), 2025 +7 (−12.9 %), 2020 never. First Bullish after the trough identical except 2003
+  (MI40 a week earlier) and 2009 (a week later). Private `macro_trend.sexp`; SPY close from the pack
+  (`pack-data/spy_price.json` in trading-results).
+- **What the opened Fridays did (M3).** On them MI40 was 28.1 % invested vs 9.1 % (median, marked; 27.8 vs 28.4 % on
+  the other 28). It placed 23–29 more longs in 2001–02 per seed and dropped none of REF's (private `entries.tsv`). The
+  19–23 extra round trips decided before 2003 had 2–4 winners, best +13.9 %, no doubler, Σw (P&L ÷ NAV at entry)
+  −0.090 to −0.122, against a 2000–03 gap change of −0.101 to −0.134; shared trades' Σw agree to 0.0001. Fifteen
+  recur on all five seeds (their w sums to −0.084 per seed). Card B, 2000–02: −10.2 % vs REF's +3.9 % (index −49.1 %).
+- **Then the books re-synchronise.** Gap at end-2002 −0.127/−0.113/−0.124/−0.142/−0.146. Ln by era (median, REF/MI40):
+  2000–08 0.371/0.246, 2009–16 1.062/1.062, 2017–26 0.755/0.785. Δ_BW with 2000–03 left out: median +0.021 (2007–09
+  out −0.102, 2022–23 out −0.116). Description only: Δ net of 2000–02 is +0.016/+0.121/+0.001/+0.029/+0.028.
+- **The rest is single trades.** Later episodes lean MI40 (2008 +0.009 on four seeds, 2022 up to +0.033; a 2022-09-16
+  REF entry, −14.6 %, w −0.011, was blocked by MI40's Bearish read). k1's 2024 +0.10 is not the gate: a ticket both
+  arms placed on 2023-08-18 filled in 9 of 10 cells (+300 %, w +0.27 in MI40-k1); REF-k1 was 1.5 % short of cash at the
+  fill and the ticket died. k0's 2018 −0.068 has no MACRODIFF Friday (nine MI40-only placements, mostly stopped).
+- **Exposure by regime and period** (Friday-marked % invested, median REF/MI40, pack `kK_nav.json`): 2000–08 Bullish
+  62.7/59.1, Neutral 30.7/38.5, Bearish 15.9/20.4; 2009–16 63.8/63.5, 55.6/60.3, 24.5/24.0; 2017–26 66.5/66.5,
+  40.8/38.9, 20.6/20.3. Inside BW 21.0/24.1, outside 67.0/66.9.
+
+### How it fits
+- Confirms `project_breadth_fix_ad_frozen` (`../breadth-fix-rb1-2026-10-11/README.md`): the NYSE A-D line "diverged
+  bullishly" in 2001 and buying it cost ~0.10 log. The fast index doubles that vote in the same episode, at the same
+  size; refined: in 2007–08 it is the counterweight (MI40 stricter, +0.009). Also confirms the gate as the bear brake
+  (`project_gate_before_cap_run`) and `project_edge_is_the_fat_tail` (`Redraw`, no doubler among the added trades).
+  k1's sign is one ticket death (`project_ticket_dies_on_cash_shortfall` G2, still live).
+- Contradicts the prior's mechanism (MI40 stricter in bull chop, costly in post-bear ramps): that side exists, 28
+  Fridays, small and slightly helpful. The cost came from the other side, on NYSE counts the prior's screen never read.
+
+### What it implies
+- **Default:** 200 stays (row 5: default and axis stay; the faithfulness call goes to the user with this bound).
+- **§2.3 (separate PR):** the strategy's index averages 200 weekly bars (~4 years), not the book's 200 days. The book's
+  version measured −0.113 log median, 4/5 negative, 2000–26, all from 2001–02, and moves no top call (M2) and no tail
+  (G): a measured deviation resting on one episode, not evidence that the slow index is better.
+- **Options (the user's):** (a) keep 200 and record the deviation; (b) flip as a units fix and accept ≈ −0.11 log
+  (blast-radius goldens; moves the weekly picks' macro, `snapshot_macro.ml`; not licensed by this run); (c) first
+  replay both indexes over 2001–02 on a second breadth source, to split period from NYSE input; (d) stop here
+  (macro-gate dials are not return levers at this capacity).
+
+### Calibration
+One history and one macro trace under five seeds; 15 identical added trades make the 4/5 one episode reproduced
+(n ≈ 1). It can say that on 2000–26, with this A-D input, the book's index opens the gate on 67 Fridays of the 2001–02
+bear and the added trades lose on every seed, and that otherwise the arms differ by single-trade redraws, call tops the
+same and catch the same tail. It cannot say MI40 is worse in general, out of sample or after 2026-06-26 (the 2026 top
+is outside); 2020 on rests on synthetic breadth. Not computed: measure 6 (cascade by regime), NSS beyond k0.
+
+### Review-pack look
+Both packs (`review-{REF,MI40}/render/`, local; nav and years data in trading-results `pack-data/`) were read
+before this section was written. Overview: REF +1,304 % (k0), CAGR 10.5 %, max DD −43.0 %, 572 trades; MI40 +1,157 %,
+10.0 %, −43.9 %, 597. The eras-vs-SPY line is the reading in one sentence: REF built 1.00 → 1.69× SPY over 2000–02,
+MI40 1.00 → 1.49×; every later era builds or erodes by the same factor in both packs. The macro-gate strip shows the
+2001–02 Bearish block thinned in MI40 and nothing else visibly different. The packs' "eroded" items (2003–05 cash
+through rebounds, 2009, 2015–19, 2021–22) appear in both arms with near-identical numbers, so none is an MI40 effect.
+The concentrated-gain item (2021 peak, open gain in two names) is shared.
+
+### Defects
+- The kit's `private-manifest.md5` omits `equity_curve.csv` (6,899 lines); `evidence-manifest.md5` here lists it and
+  every other private file the reading cites.
+- Pack: SPY scaled to $1M against a $100k NAV (#3760, `dev/lib/review_pack/index.html:143`; REF `part-2.png` axis
+  ends 0.17 where the text says 1.74×); MI40 parts 6–14 and 23–28 blank or partly blank, 23–25 identical (#3762);
+  MI40 k0 "Concentrated gains at NAV peak 2000-12-28: n/a for 1 position", not traced.
+- Entry ticket killed by a 1.5 % cash shortfall (G2) set k1's sign (private `mi-REF-k1-s0.log`); 35–45 per cell.
