@@ -2,7 +2,7 @@
     weekly snapshot ({!Public_summary.render}) to stdout.
 
     Usage:
-    [public_picks_summary <pick-file> [-config-path PATH] [-overrides PATH]]
+    [public_picks_summary <pick-file> [-overrides PATH] [-config-path PATH]]
 
     [-config-path] names the overrides file the record was generated with, for
     the summary's header line (default {!Public_summary.default_config_path}).
@@ -14,7 +14,7 @@ open Weinstein_snapshot
 
 let _usage () =
   eprintf
-    "Usage: public_picks_summary <pick-file> [-config-path PATH] [-overrides \
+    "Usage: public_picks_summary <pick-file> [-overrides PATH] [-config-path \
      PATH]\n";
   exit 2
 
@@ -42,6 +42,6 @@ let () =
   match Sys.get_argv () |> Array.to_list with
   | [ _; pick_path ] -> _run pick_path
   | [ _; pick_path; "-config-path"; config_path ] -> _run ~config_path pick_path
-  | [ _; pick_path; "-config-path"; config_path; "-overrides"; overrides ] ->
+  | [ _; pick_path; "-overrides"; overrides; "-config-path"; config_path ] ->
       _run ~config_path ~overrides pick_path
   | _ -> _usage ()

@@ -340,7 +340,7 @@ step_render() {
     "$CPICKS" -bars-snapshot-dir "$CWAREHOUSE" -html-out "$COUT/$FRIDAY.html"
   writes local "$OUTDIR/$FRIDAY.md"
   writes local "$OUTDIR/$FRIDAY.html"
-  crun_out "$OUTDIR/$FRIDAY-picks.md" "$WORK/logs/summary.err" $B/trading/weinstein/snapshot/bin/public_picks_summary.exe "$CPICKS" -config-path "$SUMMARY_CONFIG" -overrides "$summary_overrides"
+  crun_out "$OUTDIR/$FRIDAY-picks.md" "$WORK/logs/summary.err" $B/trading/weinstein/snapshot/bin/public_picks_summary.exe "$CPICKS" -overrides "$summary_overrides" -config-path "$SUMMARY_CONFIG"
   writes local "$OUTDIR/$FRIDAY-picks.md"
   [ "$DRY" = 1 ] || check_public_price_free "$OUTDIR/$FRIDAY-picks.md"
 }
