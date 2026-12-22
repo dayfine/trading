@@ -88,6 +88,14 @@ Cumulative daily figure: (advancing issues) − (declining issues), added to run
 **Sell signals:** Jan 1962, early 1969, early 1972, spring 1981, Jan 1984, Oct 1987.
 **Buy signals:** Feb 1961, spring 1963, Apr 1967, Jan 1971, early 1975, Aug 1982, Jan 1985.
 
+**Implementation (resolved 2026-12-22, #3831):** the strategy feeds the Momentum Index weekly A-D bars
+(`Ad_bars_aggregation.daily_to_weekly`), so `momentum_period` counts weeks. The default is **40 weekly bars ~ the
+book's 200-day MA**. Until this change it was 200, which averaged 200 weekly bars (~4 years): a units mix-up
+between days and weekly bars. The user chose the book over the measured result ("200d -- just follow the book
+faithfully", 2026-12-22). Measured cost of the fix on the 26-year top-3000 5-seed A/B (PR #3872,
+`dev/experiments/momentum-index-period-2026-12-15/`): median −0.113 log end NAV, 4/5 seeds negative, all of it from
+the 2001–02 bear, where the 40-week mean was positive and opened the gate the 4-year mean kept shut.
+
 ### 2.4 New Highs minus New Lows (Ch. 8)
 
 Weekly (preferred): new 52-week highs minus new 52-week lows on NYSE.
