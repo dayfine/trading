@@ -125,6 +125,25 @@ let test_full_summary_pins_every_section _ =
          _Shorts are report-only: the record config sets enable_short_side \
          false._\n"))
 
+(* The note follows the config's [enable_short_side]: report-only when false,
+   shorts-on when true. *)
+let test_shorts_note_follows_enable_short_side _ =
+  let note shorts_enabled =
+    Public_summary.render ~shorts_enabled (_snapshot ~shorts:(_shorts 1) ())
+    |> String.split_lines
+    |> List.find ~f:(String.is_prefix ~prefix:"_Shorts are")
+  in
+  assert_that (note false)
+    (is_some_and
+       (equal_to
+          "_Shorts are report-only: the record config sets enable_short_side \
+           false._"));
+  assert_that (note true)
+    (is_some_and
+       (equal_to
+          "_Shorts are on: the config sets enable_short_side true, so short \
+           tickets are placed and carried in the standing-ticket table._"))
+
 let test_empty_lists_print_none _ =
   assert_that
     (Public_summary.render (_snapshot ()))
@@ -239,6 +258,8 @@ let suite =
          >:: test_short_note_appears_only_beyond_the_display_cap;
          "standing_tickets_section" >:: test_standing_tickets_section;
          "standing_short_row_labelled" >:: test_standing_short_row_labelled;
+         "shorts_note_follows_enable_short_side"
+         >:: test_shorts_note_follows_enable_short_side;
          "config_path_names_the_overrides_file"
          >:: test_config_path_names_the_overrides_file;
          "no_price_bearing_value_reaches_the_output"

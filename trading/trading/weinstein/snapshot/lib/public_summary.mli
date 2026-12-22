@@ -19,7 +19,8 @@ val default_config_path : string
 (** The overrides file the weekly record is generated with:
     ["dev/weekly-picks/record-config-overrides.sexp"]. *)
 
-val render : ?config_path:string -> Weekly_snapshot.t -> string
+val render :
+  ?config_path:string -> ?shorts_enabled:bool -> Weekly_snapshot.t -> string
 (** [render ?config_path snapshot] is the Markdown summary, ending in a newline.
 
     Layout: a title line, a header paragraph naming the system version and
@@ -31,9 +32,10 @@ val render : ?config_path:string -> Weekly_snapshot.t -> string
     table in snapshot order, ranks from 1. Scores print as the sexp prints them
     ([100], [87.5]). The short heading gains
     ["; the rendered report shows the top K"] when the list is longer than
-    {!Report_renderer.default_short_display_limit}. A line saying shorts are
-    report-only follows the short table when it is non-empty; it describes the
-    record config, which sets [enable_short_side false].
+    {!Report_renderer.default_short_display_limit}. A note follows the short
+    table when it is non-empty, following the config's [enable_short_side]
+    ([shorts_enabled], default [false]): "report-only" when false, "Shorts are
+    on" (tickets placed and carried in the standing-ticket table) when true.
 
     A [## Standing tickets from earlier weeks] table
     ([| Symbol | Placed | Weeks standing |], issue #3825) follows, only when the

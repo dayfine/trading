@@ -23,3 +23,8 @@ val load_and_apply :
     [overrides_path] as one overlay and deep-merges them (left-to-right) into
     [config]. Raises [Failure] on an unreadable file, a malformed sexp, or an
     overlay key path that does not resolve to a real field. *)
+
+val enable_short_side : ?overrides_path:string -> unit -> bool
+(** [enable_short_side ?overrides_path ()] is [enable_short_side] of the config
+    the weekly generator builds: [Weinstein_strategy.default_config] with the
+    overrides file applied when given (default config alone otherwise). *)

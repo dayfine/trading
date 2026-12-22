@@ -149,6 +149,10 @@ expect_eq "record profile: generates on the record config" 1 \
 rc=0; (export WEEKLY_MIN_PRICE=2.5 WEEKLY_MIN_ADV=250000; EODHD_API_KEY="$KEY" weekly --dry-run "$FRI") > "$TMP/out" 2> "$TMP/err" || rc=$?
 expect_eq "WEEKLY_MIN_PRICE / WEEKLY_MIN_ADV set both floors" \
   "0 -min-price 2.5 -min-adv 250000|-min-price 2.5 -min-adv 250000|" "$rc $(floors)"
+# The summary's shorts note is read from -overrides (#3869): without it the CLI falls back to the
+# default config and the record profile would publish "Shorts are on".
+expect_eq "record profile: the public summary reads the record overrides (-overrides)" 1 \
+  "$(grep -c -- "public_picks_summary.exe .* -overrides ../dev/weekly-picks/record-config-overrides.sexp -config-path " "$TMP/out")"
 rc=0; (export WEEKLY_PROFILE=live-size; EODHD_API_KEY="$KEY" weekly --dry-run "$FRI") > "$TMP/out" 2> "$TMP/err" || rc=$?
 LWORK="$FIX/dev/data/weekly-picks-$FRI-live-size"
 expect_eq "live-size profile: exits 0 with the \$100k ADV floor" \
@@ -162,6 +166,8 @@ $(grep -c "^  writes\[private\]: $TR/dev/weekly-picks/$SYSVER/live-size/" "$TMP/
 $(grep -c "^  writes\[public\]: $FIX/dev/weekly-picks/$SYSVER/live-size/$FRI-picks.md\$" "$TMP/out")"
 expect_eq "live-size profile: the public summary names both layered files, as one token" 1 \
   "$(grep -c -- "-config-path dev/weekly-picks/record-config-overrides.sexp+live-size-overrides.sexp > " "$TMP/out")"
+expect_eq "live-size profile: the public summary reads the layered overrides (-overrides)" 1 \
+  "$(grep -c -- "public_picks_summary.exe .* -overrides /workspaces/trading-1/dev/data/weekly-picks-$FRI-live-size/config-overrides.sexp -config-path " "$TMP/out")"
 expect_eq "live-size profile: every other write is under its own work dir" 0 \
   "$(grep '^  writes\[local\]' "$TMP/out" | grep -v -e "$LWORK" -e "universe-superset-$FRI-live-size" -e ": $FIX/data\$" -e ": $FIX/data/" -c || true)"
 # The three live-size overlay lines, as test_participation_gate.ml "live-size layering" loads them.
@@ -175,6 +181,8 @@ expect_eq "shorts profile (#3849): exits 0 with the record's floors" \
 expect_eq "shorts profile: layers shorts-overrides.sexp on the record's and generates on the result" "1 1" \
   "$(grep -c "layer_config $FIX/dev/weekly-picks/record-config-overrides.sexp $FIX/dev/weekly-picks/shorts-overrides.sexp $SWORK/config-overrides.sexp\$" "$TMP/out") \
 $(grep -c -- "--config-overrides /workspaces/trading-1/dev/data/weekly-picks-$FRI-shorts/config-overrides.sexp " "$TMP/out")"
+expect_eq "shorts profile: the public summary reads the layered overrides (-overrides)" 1 \
+  "$(grep -c -- "public_picks_summary.exe .* -overrides /workspaces/trading-1/dev/data/weekly-picks-$FRI-shorts/config-overrides.sexp -config-path " "$TMP/out")"
 expect_eq "shorts profile: its own superset, private dir and public file" "1 5 1" \
   "$(grep -c "^  writes\[local\]: $FIX/dev/data/snapshots/universe-superset-$FRI-shorts.sexp\$" "$TMP/out") \
 $(grep -c "^  writes\[private\]: $TR/dev/weekly-picks/$SYSVER/shorts/" "$TMP/out") \
