@@ -245,10 +245,12 @@ is outside); 2020 on rests on synthetic breadth. Not computed: measure 6 (cascad
 Both packs (`review-{REF,MI40}/render/`, local; nav and years data in trading-results `pack-data/`) were read
 before this section was written. Overview: REF +1,304 % (k0), CAGR 10.5 %, max DD −43.0 %, 572 trades; MI40 +1,157 %,
 10.0 %, −43.9 %, 597. The eras-vs-SPY line is the reading in one sentence: REF built 1.00 → 1.69× SPY over 2000–02,
-MI40 1.00 → 1.49×; every later era builds or erodes by the same factor in both packs. The macro-gate strip shows the
-2001–02 Bearish block thinned in MI40 and nothing else visibly different. The packs' "eroded" items (2003–05 cash
-through rebounds, 2009, 2015–19, 2021–22) appear in both arms with near-identical numbers, so none is an MI40 effect.
-The concentrated-gain item (2021 peak, open gain in two names) is shared.
+MI40 1.00 → 1.49×. After 2002 the era factors agree to within about ±0.07 log on k0 (2015–19 is k0's traced 2018
+−0.068; 2025–26 is an untraced +0.06 redraw), and MI40's extra "eroded 2021–22" era is a ±15 % threshold cut (gap
+change −0.011), not an MI40 effect. The macro-gate strip shows the 2001–02 Bearish block thinned in MI40 and nothing
+else visibly different. The eroded items common to both packs (2003–05 cash through rebounds, 2009, 2015–19) carry
+near-identical numbers; REF's 2025–26 item and MI40's 2021–22 item are the era cuts above. The concentrated-gain item
+(2021 peak, open gain in two names) is shared.
 
 ### Defects
 - The kit's `private-manifest.md5` omits `equity_curve.csv` (6,899 lines); `evidence-manifest.md5` here lists it and
