@@ -334,11 +334,13 @@ step_validate() {
 }
 
 step_render() {
+  summary_overrides=../$CONFIG
+  [ "$PROFILE" = record ] || summary_overrides=$(cpath "$LAYERED_CONFIG")
   crun_out "$OUTDIR/$FRIDAY.md" "$WORK/logs/render.err" $B/trading/weinstein/snapshot/bin/render_weekly_report.exe \
     "$CPICKS" -bars-snapshot-dir "$CWAREHOUSE" -html-out "$COUT/$FRIDAY.html"
   writes local "$OUTDIR/$FRIDAY.md"
   writes local "$OUTDIR/$FRIDAY.html"
-  crun_out "$OUTDIR/$FRIDAY-picks.md" "$WORK/logs/summary.err" $B/trading/weinstein/snapshot/bin/public_picks_summary.exe "$CPICKS" -config-path "$SUMMARY_CONFIG"
+  crun_out "$OUTDIR/$FRIDAY-picks.md" "$WORK/logs/summary.err" $B/trading/weinstein/snapshot/bin/public_picks_summary.exe "$CPICKS" -config-path "$SUMMARY_CONFIG" -overrides "$summary_overrides"
   writes local "$OUTDIR/$FRIDAY-picks.md"
   [ "$DRY" = 1 ] || check_public_price_free "$OUTDIR/$FRIDAY-picks.md"
 }

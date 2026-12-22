@@ -140,7 +140,8 @@ let test_gate_warning_order _ =
 let _record_lines =
   "((liquidity_config ((min_entry_dollar_adv 1000000.0))))\n\
    ((liquidity_config ((min_hold_dollar_adv 500000.0))))\n\
-   ((portfolio_config ((max_position_pct_long 0.14))))\n"
+   ((portfolio_config ((max_position_pct_long 0.14))))\n\
+   ((screening_config ((tiebreak_seed 0))))\n"
 
 let _live_size_lines =
   "((liquidity_config ((max_entry_adv_participation (0.10)))))\n\
@@ -202,6 +203,10 @@ let test_shorts_layering _ =
            (fun (c : Weinstein_strategy.config) ->
              c.screening_config.max_short_candidates)
            (equal_to 100);
+         field
+           (fun (c : Weinstein_strategy.config) ->
+             c.screening_config.tiebreak_seed)
+           (equal_to 0);
          field
            (fun (c : Weinstein_strategy.config) ->
              c.liquidity_config.min_entry_dollar_adv)
