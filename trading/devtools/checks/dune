@@ -1701,3 +1701,14 @@
  (deps _check_lib.sh (universe))
  (action
   (run sh %{dep:env_mode_check.sh})))
+
+; Milestone counter for the agent-harness team report (dev/harness-contract.conf):
+; dev/scripts/milestones.sh with a fake gh over JSON fixtures, no network. The
+; script lives outside this dune dir and is read via repo_root() at RUN TIME,
+; so (universe).
+
+(rule
+ (alias runtest)
+ (deps _check_lib.sh (universe))
+ (action
+  (run sh %{dep:milestones_test.sh})))
