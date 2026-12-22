@@ -167,7 +167,7 @@ Validity: rule `PREREG.md` at bc36b7803, unchanged; ten cells at bc36b7803 on on
 pit-v13 minus BASFY, no sp500 cell; REF's trades.csv equals the wave's `sa-S3-kK` on all seeds. k0–k4: V6 `agree`, exit
 0 (`*.v6diff-REF.log`); MIWIRED differs on 4/4 preflight dates and every shared entry date (`chain-kK.log`); MACRODIFF
 95 of 1,335 Fridays, one set on all seeds (`*-macrodiff.tsv`, one md5). A duplicate launch of all five seeds on
-2026-12-22 at 69f47e0cf reproduced REF-k1's trades.csv md5 exactly; it is not used here.
+2026-12-22 at 69f47e0cf reproduced REF-k1's trades.csv md5 (cloud session log only, not committed); it is not used here.
 
 | seed | ln end REF / MI40 | Δ_k | ΔDD_k pp | Δ_BW (2000–03 part) | Δ_rest | M3 in / out |
 |---|---|---:|---:|---:|---:|---|
@@ -190,7 +190,7 @@ spans on k0, k2, k3, k4; k1's +0.008 is untraced (−0.071 in, +0.078 out) and r
 
 ### Why
 - **Where the gate moved (M1).** 67 of 95 Fridays fall in 8 episodes, 2001-01-12 → 2003-04-25, all opening the gate
-  (Bearish → Neutral 48, Neutral → Bullish 19). The 40-week index is < 0 on all 16 decision dates of 2000, like REF's,
+  (Bearish → Neutral 48, Neutral → Bullish 19). The 40-week index is < 0 on all 16 decision dates of 2000 (counts are the union over seeds), like REF's,
   and > 0 on all 29 of 2001–02, where REF's, still carrying 1997–2000, is ≤ 0 on all 7 (`mival.tsv`). On MI40's
   Neutral 2001 entries Index Stage, NH-NL and Global vote Bearish, A-D Line ("diverging bullishly") and Momentum
   Bullish: 0.4, Neutral; REF's Bearish momentum vote leaves the same tape at 0.2, Bearish (private `trade_audit`).
@@ -203,8 +203,8 @@ spans on k0, k2, k3, k4; k1's +0.008 is untraced (−0.071 in, +0.078 out) and r
   the other 28). It placed 23–29 more longs in 2001–02 per seed and dropped none of REF's (private `entries.tsv`). The
   19–23 extra round trips decided before 2003 had 2–4 winners, best +13.9 %, no doubler, Σw (P&L ÷ NAV at entry)
   −0.090 to −0.122, against a 2000–03 gap change of −0.101 to −0.134; shared trades' Σw agree to 0.0001. Fifteen
-  recur on all five seeds (w −0.084 each). Card B, 2000–02: −10.2 % vs REF's +3.9 % (index −49.1 %).
-- **Then the books re-synchronise.** Gap at end-2002 −0.127/−0.113/−0.124/−0.141/−0.146. Ln by era (median, REF/MI40):
+  recur on all five seeds (their w sums to −0.084 per seed). Card B, 2000–02: −10.2 % vs REF's +3.9 % (index −49.1 %).
+- **Then the books re-synchronise.** Gap at end-2002 −0.127/−0.113/−0.124/−0.142/−0.146. Ln by era (median, REF/MI40):
   2000–08 0.371/0.246, 2009–16 1.062/1.062, 2017–26 0.755/0.785. Δ_BW with 2000–03 left out: median +0.021 (2007–09
   out −0.102, 2022–23 out −0.116). Description only: Δ net of 2000–02 is +0.016/+0.121/+0.001/+0.029/+0.028.
 - **The rest is single trades.** Later episodes lean MI40 (2008 +0.009 on four seeds, 2022 up to +0.033; a 2022-09-16
@@ -240,6 +240,15 @@ One history and one macro trace under five seeds; 15 identical added trades make
 bear and the added trades lose on every seed, and that otherwise the arms differ by single-trade redraws, call tops the
 same and catch the same tail. It cannot say MI40 is worse in general, out of sample or after 2026-06-26 (the 2026 top
 is outside); 2020 on rests on synthetic breadth. Not computed: measure 6 (cascade by regime), NSS beyond k0.
+
+### Review-pack look
+Both packs (`review-{REF,MI40}/render/`, local; nav and years data in trading-results `pack-data/`) were read
+before this section was written. Overview: REF +1,304 % (k0), CAGR 10.5 %, max DD −43.0 %, 572 trades; MI40 +1,157 %,
+10.0 %, −43.9 %, 597. The eras-vs-SPY line is the reading in one sentence: REF built 1.00 → 1.69× SPY over 2000–02,
+MI40 1.00 → 1.49×; every later era builds or erodes by the same factor in both packs. The macro-gate strip shows the
+2001–02 Bearish block thinned in MI40 and nothing else visibly different. The packs' "eroded" items (2003–05 cash
+through rebounds, 2009, 2015–19, 2021–22) appear in both arms with near-identical numbers, so none is an MI40 effect.
+The concentrated-gain item (2021 peak, open gain in two names) is shared.
 
 ### Defects
 - The kit's `private-manifest.md5` omits `equity_curve.csv` (6,899 lines); `evidence-manifest.md5` here lists it and
