@@ -217,6 +217,32 @@ let test_shorts_layering _ =
            (float_equal 0.14);
        ])
 
+(* Non-default base seed: the default is 0, so only a non-zero value proves the
+   shorts overlay merges into [screening_config] rather than replacing it. *)
+let test_shorts_layering_keeps_non_default_seed _ =
+  let path = Filename_unix.temp_file "layered_overrides" ".sexp" in
+  Out_channel.write_all path
+    ~data:
+      (_record_lines ^ "((screening_config ((tiebreak_seed 7))))\n"
+     ^ _shorts_lines);
+  let config =
+    Config_overrides_loader.load_and_apply ~overrides_path:path
+      (Weinstein_strategy.default_config ~universe:[ _symbol ]
+         ~index_symbol:"GSPC.INDX")
+  in
+  assert_that config
+    (all_of
+       [
+         field
+           (fun (c : Weinstein_strategy.config) ->
+             c.screening_config.tiebreak_seed)
+           (equal_to 7);
+         field
+           (fun (c : Weinstein_strategy.config) ->
+             c.screening_config.max_short_candidates)
+           (equal_to 100);
+       ])
+
 let suite =
   "participation_gate"
   >::: [
@@ -225,6 +251,8 @@ let suite =
          "gate warning order" >:: test_gate_warning_order;
          "live-size layering" >:: test_live_size_layering;
          "shorts layering" >:: test_shorts_layering;
+         "shorts layering keeps non-default seed"
+         >:: test_shorts_layering_keeps_non_default_seed;
        ]
 
 let () = run_test_tt_main suite
