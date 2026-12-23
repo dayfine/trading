@@ -216,7 +216,8 @@
   ;; RE-PINNED 2026-10-13 for the #3266 ISO week-year bucketing fix (a week crossing 1 January is one weekly bar). +-15% around the new actual (total_return_pct: at least +-5pp); paired main-vs-branch table in PR #3283. Correctness re-pin: no return claim attaches to the delta.
   ;; RE-PINNED 2026-10-25 for the Seeded candidate_ranking default (#3425; ties broken by a seeded hash, not by symbol name). +-15% (total_return_pct: at least +-5pp) around the Seeded actual, failing metrics only; Alphabetical->Seeded: OPV 6,561,276->4,432,184 (GHA 40232163695 vs main 40198082542). Tie-order path change: no return claim.
   ;; RE-PINNED 2026-10-31 for the same-day fill insertion order (#3483, #3477). +-15% around the new actual (total_return_pct: at least +-5pp). Base 1323351cc -> PR c65897fdf: ret 978.73->1344.33, trades 472->476, DD 78.18->77.67. A same-day order change is one draw of the path (dev/experiments/path-stability-2026-10-23/): no return claim attaches to the delta.
-  ((total_return_pct ((min 1142.6829) (max 1545.9827)))
+  ;; RE-PINNED 2026-12-22 for the Momentum Index default flip (#3874, momentum_period 200 -> 40 weekly bars, the book's 200 days; USER decision 2026-12-22). +-15% around the new actual (total_return_pct: at least +-5pp), failing metrics only. Nightly 69f47e0cf (run 50870865639) -> 3dbe88571 (run 51109632278): ret 1344.33->869.47, trades 476->475, sortino 0.71->0.60, calmar 0.23->0.19, DD 77.67->77.67. Book-faithfulness re-pin on a sp500 regression cell: no return claim attaches to the delta (the broad 26y A/B is dev/experiments/momentum-index-period-2026-12-15/).
+  ((total_return_pct ((min 739.0495) (max 999.8905)))
    (total_trades ((min 404.6000) (max 547.4000)))
    (win_rate ((min 34.2857) (max 46.3866)))
    (sharpe_ratio ((min 0.4687) (max 0.6341)))
@@ -228,8 +229,8 @@
    ;; Headline metrics (return/Sharpe/DD/trades) stayed in-band — only the
    ;; terminal-MTM composition moved. Was ~18.1M floor-off pre-flip.
    (open_positions_value ((min 5933056.9160) (max 8027077.0040)))
-   (sortino_ratio_annualized ((min 0.6035) (max 0.8165)))
-   (calmar_ratio ((min 0.1945) (max 0.2631)))
+   (sortino_ratio_annualized ((min 0.5100) (max 0.6900)))
+   (calmar_ratio ((min 0.1615) (max 0.2185)))
    (ulcer_index ((min 24.5213) (max 33.1758)))
    ;; Floor-off does more work than the halted floor-on run; keep wall band wide.
    (wall_seconds       ((min 0.0)           (max 3600.0))))))
