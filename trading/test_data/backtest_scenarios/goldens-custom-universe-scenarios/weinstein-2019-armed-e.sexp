@@ -125,10 +125,11 @@
   ;; RE-PINNED 2026-10-13 for the #3266 ISO week-year bucketing fix (a week crossing 1 January is one weekly bar). +-15% around the new actual (total_return_pct: at least +-5pp); paired main-vs-branch table in the PR. Correctness re-pin: no return claim attaches to the delta.
   ;; RE-PINNED 2026-10-25 for the Seeded candidate_ranking default (#3425; ties broken by a seeded hash, not by symbol name). +-15% (total_return_pct: at least +-5pp) around the Seeded actual, failing metrics only; Alphabetical->Seeded: ret 42.2->55.84, win_rate 31.0->35.84 (GHA 40232161522 vs main 40229425967; values from the run logs, 1-2 dp). Tie-order path change: no return claim.
   ;; RE-PINNED 2026-10-31 for the same-day fill insertion order (#3483, #3477). +-15% around the new actual (total_return_pct: at least +-5pp). Base 1323351cc -> PR c65897fdf: ret 55.8->67.12, trades 173->166, DD 21.1->20.16. A same-day order change is one draw of the path (dev/experiments/path-stability-2026-10-23/): no return claim attaches to the delta.
-  ((total_return_pct ((min 57.0505) (max 77.1860)))
-   (total_trades ((min 141.1000) (max 190.9000)))
-   (win_rate ((min 28.1627) (max 38.1024)))
-   (sharpe_ratio ((min 0.5901) (max 0.7983)))
-   (max_drawdown_pct ((min 17.1369) (max 23.1852)))
-   (avg_holding_days ((min 55.8798) (max 75.6021)))
+  ;; RE-PINNED 2026-12-22 for momentum_period 200 -> 40 (#3874, #3831; user decision 2026-12-22): the macro Momentum Index now averages 40 weekly A-D bars (~200 days, the book) instead of 200 weekly bars. +-15% around the new actual (total_return_pct: at least +-5pp), every pinned metric. Paired local run at 091d7d215, committed test bars, only the knob changed (200 -> 40): ret 67.12->99.00, trades 166->154, win 33.13->35.71, sharpe 0.694->0.906, DD 20.16->19.91, hold 65.74->69.68. The 200 arm reproduces the prior pin exactly, so the move is the macro gate. Correctness re-pin: no return claim attaches to the delta.
+  ((total_return_pct ((min 84.1525) (max 113.8534)))
+   (total_trades ((min 130.9000) (max 177.1000)))
+   (win_rate ((min 30.3571) (max 41.0714)))
+   (sharpe_ratio ((min 0.7702) (max 1.0420)))
+   (max_drawdown_pct ((min 16.9213) (max 22.8936)))
+   (avg_holding_days ((min 59.2295) (max 80.1341)))
    (wall_seconds      ((min 0.0)      (max 1800.0))))))

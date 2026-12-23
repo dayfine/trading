@@ -55,7 +55,11 @@ trap 'rm -rf "$FAKE_BIN" "$WORK"' EXIT INT TERM
 
 # The wrapper first runs dev/lib/ensure_container.sh (the container is on-demand). Switch off its in-container
 # no-ops (GHA runs this check inside one) and shorten its wait so a container that never comes up costs 2 s.
+# It also pins the docker mode: a host with the native opam switch would otherwise run dune directly
+# (dev/lib/env_mode.sh), and these cases test the container path.
 unset TRADING_IN_CONTAINER
+TRADING_ENV=docker
+export TRADING_ENV
 ENSURE_CONTAINER_ENV_FILES="${WORK}/no-such-file"
 ENSURE_CONTAINER_POLL=1
 ENSURE_CONTAINER_START_TIMEOUT=2

@@ -49,6 +49,23 @@
       close trades above its trigger
       ({!Weinstein_strategy.Entry_ticket_suspend}).
 
+    {1 Short tickets (issue #3849)}
+
+    Under [enable_short_side] each short candidate also places a ticket
+    ([?shorts] of {!place}): the same trigger rule, a sell-stop
+    [StopLimit (E, E * (1 - entry_extension_max_pct/100))] filled when the low
+    reaches [E] and the high reaches the cap. Its cancels are
+    {!Weinstein_strategy.Short_ticket_policy.run}, the strategy's own pass: the
+    macro-not-Bearish cancel under [short_cancel_on_non_bearish], the clock at
+    [short_entry_order_max_rest_weeks] (inheriting [entry_order_max_rest_weeks]
+    when [None]), and the re-screen asked with [~side:Short]; the split and
+    delisted cancels are side-agnostic. The #2976 suspension is long-only, so a
+    short ticket rests through it. The snapshot does not size shorts, so every
+    listed short candidate places a ticket (its [shares] stay the candidate's,
+    [0] when unsized); the strategy's short-only entry gates (min price, borrow)
+    are not re-applied. With [enable_short_side] off no short ticket exists and
+    every function behaves exactly as before.
+
     The portfolio-rejection cancel (not enough cash at fill time) only happens
     on a bar that triggers the ticket, which this ledger already counts as the
     ticket's end. *)
@@ -58,6 +75,7 @@ open Weinstein_snapshot
 
 type ticket = {
   symbol : string;
+  side : Trading_base.Types.position_side;  (** Long buys, short sells. *)
   placed : Date.t;  (** Review date that placed it. *)
   entry : float;  (** Trigger [E]. *)
   limit : float;  (** Do-not-chase cap. *)
@@ -73,11 +91,15 @@ type t = ticket list
 
 type review = {
   date : Date.t;  (** The weekly review (Friday) date. *)
+  macro : Macro.result;
+      (** This week's macro read, for the short macro cancel
+          ([short_cancel_on_non_bearish]). *)
   suspends : bool;
       (** {!Weinstein_strategy.Entry_ticket_suspend.suspends} for this week's
           macro read. *)
-  still_qualifies : string -> bool;
-      (** The F2 re-screen for a resting long on [symbol]
+  still_qualifies :
+    symbol:string -> side:Trading_base.Types.position_side -> bool;
+      (** The F2 re-screen for a resting ticket on [symbol] and [side]
           ({!Weinstein_strategy.Entry_ticket_requalify.still_qualifies}). Read
           only when [enable_entry_ticket_rescreen] is armed. *)
 }
@@ -85,6 +107,12 @@ type review = {
 
 val armed : Weinstein_strategy.config -> bool
 (** Whether entries rest at all under [config] (see the module doc). *)
+
+val library_config :
+  Weinstein_strategy.config ->
+  Weinstein_strategy.Weinstein_strategy_config.config
+(** The strategy library's config record for [config] (a re-declared twin,
+    crossed over by sexp), which the strategy's ticket predicates take. *)
 
 val actionable : Weekly_snapshot.candidate -> bool
 (** A sized long ticket the simulator would place: [sized_shares > 0], in any
@@ -95,6 +123,7 @@ val held_symbols : t -> string list
 (** Every symbol holding a ticket, live or suspended. *)
 
 val place :
+  ?shorts:Weekly_snapshot.candidate list ->
   config:Weinstein_strategy.config ->
   bar_reader:Weinstein_strategy.Bar_reader.t ->
   date:Date.t ->
@@ -102,8 +131,9 @@ val place :
   t ->
   t
 (** [place ~config ~bar_reader ~date candidates ledger] appends one ticket per
-    {!actionable} candidate whose symbol holds no ticket yet, placed on [date].
-*)
+    {!actionable} candidate whose symbol holds no ticket yet, placed on [date];
+    then, only under [enable_short_side], one short ticket per candidate in
+    [shorts] (default [[]]) whose symbol still holds none. *)
 
 val fill_through :
   config:Weinstein_strategy.config ->
@@ -123,11 +153,12 @@ val review :
   t ->
   t
 (** [review ~config r ledger] is the strategy's weekly review of the resting
-    tickets on [r.date], after the day's fills: the TTL / re-screen cancels on
-    live tickets, then the clock prune of suspended ones, then either suspending
-    every live ticket ([r.suspends]) or dropping the suspended tickets whose
-    close trades above their trigger and re-issuing the rest. A re-issued ticket
-    keeps its placement date (the clock counts suspension time). *)
+    tickets on [r.date], after the day's fills: the TTL / re-screen / short
+    cancels ({!Weinstein_strategy.Short_ticket_policy.run}) on live tickets,
+    then the clock prune of suspended ones, then either suspending every live
+    long ticket ([r.suspends]) or dropping the suspended tickets whose close
+    trades above their trigger and re-issuing the rest. A re-issued ticket keeps
+    its placement date (the clock counts suspension time). *)
 
 val screen_held : before:t -> after:t -> string list
 (** The symbols the strategy treats as held when it screens on a review day: the

@@ -1,0 +1,12 @@
+(tests
+ (names test_macro_dump_row)
+ (libraries
+  ounit2
+  core
+  matchers
+  weinstein.stage
+  weinstein.macro
+  weinstein.types
+  macro_dump)
+ (preprocess
+  (pps ppx_jane)))

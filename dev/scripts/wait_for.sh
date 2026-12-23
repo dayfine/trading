@@ -26,7 +26,8 @@
 #
 # `proc` ignores zombie (Z) processes: a docker exec killed at its time limit
 # leaves defunct dune entries that `pgrep -x dune` still matches (#2738,
-# 2026-10-13). For a process inside the container, set
+# 2026-10-13). Natively (dev/lib/env_mode.sh, the default since #3843) dune runs on the host and the default
+# ps sees it. For a process inside the container (TRADING_ENV=docker), set
 #   WAIT_FOR_PS='docker exec trading-1-dev ps -eo stat=,args='
 # The container is stopped when idle (dev/lib/ensure_container.sh): a failing ps (container stopped, daemon
 # down) reads as "no live process", so `proc` fires at once. It never starts the container.

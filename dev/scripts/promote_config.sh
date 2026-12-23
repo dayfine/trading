@@ -269,7 +269,7 @@ sp500-2019-2023 trading/test_data/backtest_scenarios/goldens-sp500/sp500-2019-20
 EOF
 
 validation_sexp="$target_dir/validation.sexp"
-# Place validation_dir under the repo bind-mount so docker (running
+# Place validation_dir under the repo bind-mount so the toolchain (running
 # scenario_runner.exe) can see the composed scratch scenarios. Host TMPDIR
 # (/var/folders/... on macOS) is NOT bind-mounted into trading-1-dev.
 mkdir -p "$trading_repo_root/dev/_tmp"
@@ -320,22 +320,25 @@ else
     echo "Composed scratch scenario: $scratch_path"
   done <<< "$PROMOTE_VALIDATION_PANEL"
 
-  # Build scenario_runner.exe via docker (idempotent if already built).
-  # This repo's OCaml toolchain lives in the trading-1-dev container; the
-  # host opam switch is intentionally minimal and missing libraries like
-  # core_unix.
-  # On-demand container (user decision 2026-11-16): it is stopped when idle, so bring it up first.
-  DOCKER_CONTAINER="${PROMOTE_DOCKER_CONTAINER:-trading-1-dev}" \
-    sh "$trading_repo_root/dev/lib/ensure_container.sh" || {
-      echo "Error: container ${PROMOTE_DOCKER_CONTAINER:-trading-1-dev} is not up" >&2
-      rm -rf "$target_dir"
-      exit 1
-    }
-  echo "Building scenario_runner.exe (inside docker)..."
-  docker exec "${PROMOTE_DOCKER_CONTAINER:-trading-1-dev}" bash -c \
-    'cd /workspaces/trading-1/trading && eval $(opam env) && dune build trading/backtest/scenarios/scenario_runner.exe' \
+  # Build scenario_runner.exe where dev/lib/env_mode.sh puts the toolchain
+  # (idempotent if already built): natively (the trading-native switch), or
+  # in the trading-1-dev container. The container is on demand (user
+  # decision 2026-11-16), so docker mode brings it up first.
+  TRADING_CONTAINER_NAME="${PROMOTE_DOCKER_CONTAINER:-trading-1-dev}"
+  . "$trading_repo_root/dev/lib/env_mode.sh" || { rm -rf "$target_dir"; exit 1; }
+  croot=$(trading_croot "$trading_repo_root")
+  if [ "$TRADING_ENV_MODE" = docker ]; then
+    DOCKER_CONTAINER="$TRADING_CONTAINER_NAME" \
+      sh "$trading_repo_root/dev/lib/ensure_container.sh" || {
+        echo "Error: container $TRADING_CONTAINER_NAME is not up" >&2
+        rm -rf "$target_dir"
+        exit 1
+      }
+  fi
+  echo "Building scenario_runner.exe ($TRADING_ENV_MODE)..."
+  trading_sh "$croot/trading" 'dune build trading/backtest/scenarios/scenario_runner.exe' \
     >/dev/null 2>&1 || {
-      echo "Error: dune build scenario_runner.exe failed inside docker" >&2
+      echo "Error: dune build scenario_runner.exe failed ($TRADING_ENV_MODE)" >&2
       rm -rf "$target_dir"
       exit 1
     }
@@ -347,7 +350,7 @@ else
     exit 1
   fi
 
-  # Run all scratch scenarios via docker (same toolchain as the build). We
+  # Run all scratch scenarios with the same toolchain as the build. We
   # tolerate non-zero exit because the runner's PASS/FAIL gate compares
   # against pinned cell-E ranges that the candidate may legitimately exceed
   # (in either direction). The validation gate below reads actual.sexp
@@ -358,14 +361,13 @@ else
   pre_run_marker="$validation_dir/pre_run_marker"
   touch "$pre_run_marker"
   echo "Running scratch scenarios (this may take 15-60 min per scenario)..."
-  # Translate host paths to docker-visible paths (the bind-mount maps
-  # /Users/difan/Projects/trading-1 → /workspaces/trading-1).
-  docker_repo_root="/workspaces/trading-1"
+  # Translate host paths to toolchain-side paths (the container bind-mounts
+  # the checkout at /workspaces/trading-1; natively they are unchanged).
+  docker_repo_root="$croot"
   docker_scratch_dir="${scratch_scenarios_dir/$trading_repo_root/$docker_repo_root}"
   docker_runner_exe="${scenario_runner_exe/$trading_repo_root/$docker_repo_root}"
   set +e
-  docker exec "${PROMOTE_DOCKER_CONTAINER:-trading-1-dev}" bash -c "
-    cd $docker_repo_root/trading && eval \$(opam env) &&
+  trading_sh "$docker_repo_root/trading" "
     $docker_runner_exe \\
       --dir $docker_scratch_dir \\
       --fixtures-root $docker_repo_root/trading/test_data/backtest_scenarios \\
@@ -570,12 +572,11 @@ To run a backtest with this config:
 
 \`\`\`sh
 # After --config-path flag lands (separate PR), this becomes:
-docker exec trading-1-dev bash -c '
-  cd /workspaces/trading-1/trading && eval \$(opam env) &&
-  dune exec --no-build trading/backtest/bin/backtest_runner.exe -- \
-    2010-01-01 2026-04-30 \
-    --config-path \$TRADING_PARAMS_DIR/configs/$label/config.sexp \
-    --experiment-name $label-validation'
+sh dev/lib/run-in-env.sh \\
+  dune exec --no-build trading/backtest/bin/backtest_runner.exe -- \\
+    2010-01-01 2026-04-30 \\
+    --config-path \$TRADING_PARAMS_DIR/configs/$label/config.sexp \\
+    --experiment-name $label-validation
 
 # In the interim, use the --override mechanism with the cells from config.sexp.
 \`\`\`

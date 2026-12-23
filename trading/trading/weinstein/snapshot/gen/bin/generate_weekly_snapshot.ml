@@ -159,7 +159,7 @@ let _breadth ~breadth_data_dir ~config =
 
 let _run ~as_of ~universe_path ~bar_source ~snapshot_dir ~system_version
     ~index_symbol ~config_overrides_path ~portfolio_path ~breadth_data_dir
-    ~validate_strict () =
+    ~validate_strict ~watchlist () =
   let ticker_sectors = _ticker_sectors_of_universe universe_path in
   let config =
     _config_for ~ticker_sectors ~index_symbol ~config_overrides_path
@@ -170,18 +170,21 @@ let _run ~as_of ~universe_path ~bar_source ~snapshot_dir ~system_version
   let live_portfolio, portfolio_is_placeholder =
     _live_portfolio ~portfolio_path ~as_of
   in
+  let inputs : Weekly_snapshot_generator.inputs =
+    {
+      config;
+      system_version;
+      as_of;
+      bar_reader;
+      ticker_sectors;
+      live_portfolio;
+      portfolio_is_placeholder;
+      breadth = _breadth ~breadth_data_dir ~config;
+    }
+  in
   let snapshot =
-    Weekly_snapshot_generator.generate
-      {
-        config;
-        system_version;
-        as_of;
-        bar_reader;
-        ticker_sectors;
-        live_portfolio;
-        portfolio_is_placeholder;
-        breadth = _breadth ~breadth_data_dir ~config;
-      }
+    Weekly_snapshot_generator.generate inputs
+    |> Watchlist_flags.attach inputs watchlist
   in
   match
     Snapshot_writer.write_to_file ~root:snapshot_dir ~system_version snapshot
@@ -263,7 +266,7 @@ let command =
            " Escalate any Snapshot_validator finding over the just-written \
             snapshot to a non-zero exit (fail-loud). Default: warn to stderr \
             and exit 0 (#2122)."
-     in
+     and watchlist = Watchlist_flags.param in
      fun () ->
        let bar_source =
          match (bars_dir, bars_snapshot_dir) with
@@ -282,6 +285,6 @@ let command =
        in
        _run ~as_of ~universe_path ~bar_source ~snapshot_dir ~system_version
          ~index_symbol ~config_overrides_path ~portfolio_path ~breadth_data_dir
-         ~validate_strict ())
+         ~validate_strict ~watchlist ())
 
 let () = Command_unix.run command

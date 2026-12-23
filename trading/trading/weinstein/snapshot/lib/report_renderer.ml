@@ -206,6 +206,18 @@ let _standing_section tickets =
            :: List.map tickets ~f:row))
       ^ "\n\n"
 
+(* Issue #3850: names from earlier lists followed to this week. Emitted only
+   when there is one, so a record without a watchlist renders as before. *)
+let _watchlist_section rows =
+  match rows with
+  | [] -> ""
+  | _ ->
+      let row r = "| " ^ String.concat ~sep:" | " (Watchlist.cells r) ^ " |" in
+      _section ~title:Watchlist.title
+        (String.concat ~sep:"\n"
+           (_table_header Watchlist.columns :: List.map rows ~f:row))
+      ^ "\n\n"
+
 let _sector_list sectors =
   match sectors with
   | [] -> _empty_marker
@@ -258,6 +270,7 @@ let render ?(long_limit = default_long_display_limit)
     (_section ~title:"Held positions" (_held_table t.held_positions));
   Buffer.add_string buf "\n\n";
   Buffer.add_string buf (_standing_section t.standing_tickets);
+  Buffer.add_string buf (_watchlist_section t.watchlist);
   Buffer.add_string buf (_section ~title:"Warnings" (_warnings_list t.warnings));
   Buffer.add_string buf "\n";
   Buffer.contents buf

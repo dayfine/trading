@@ -1689,3 +1689,26 @@
  (deps _check_lib.sh (universe))
  (action
   (run sh %{dep:experiment_privatize_test_runner.sh})))
+
+; Native toolchain selection (#3843): dev/lib/env_mode.sh and docker_dune.sh's
+; native path. CI runs inside the image, so this is the only test of the macOS
+; default; a fake opam root and stand-in opam/dune/docker make it run the same
+; everywhere. The scripts it copies live outside this dune dir and are read via
+; repo_root() at RUN TIME, so (universe) is required (H-CHECK-CACHE-BLIND).
+
+(rule
+ (alias runtest)
+ (deps _check_lib.sh (universe))
+ (action
+  (run sh %{dep:env_mode_check.sh})))
+
+; Milestone counter for the agent-harness team report (dev/harness-contract.conf):
+; dev/scripts/milestones.sh with a fake gh over JSON fixtures, no network. The
+; script lives outside this dune dir and is read via repo_root() at RUN TIME,
+; so (universe).
+
+(rule
+ (alias runtest)
+ (deps _check_lib.sh (universe))
+ (action
+  (run sh %{dep:milestones_test.sh})))

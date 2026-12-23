@@ -794,7 +794,7 @@ mechanics + release-gate procedure.
 - **`feat/backtest-perf-release-report`** (Step 6 — release_perf_report
   OCaml exe) — open for review. Adds
   `trading/trading/backtest/release_report/` library +
-  `trading/trading/backtest/bin/release_perf_report.ml` binary +
+  `trading/trading/backtest/release_report/bin/release_perf_report.ml` binary +
   11-test fixture (`test_release_perf_report.ml`). Replaces the
   deleted Python `perf_sweep_report.py`. End-to-end smoke verified:
   feeding two synthetic scenario dirs reproduces the full markdown
@@ -1308,7 +1308,7 @@ Historical. Kept verbatim; none of this is pending work.
 6. (DONE on `feat/backtest-perf-release-report`) **`release_perf_report`
    OCaml exe.** New library
    `trading/trading/backtest/release_report/` (`release_report.{ml,mli}`,
-   `dune`) + binary `trading/trading/backtest/bin/release_perf_report.ml`
+   `dune`) + binary `trading/trading/backtest/release_report/bin/release_perf_report.ml`
    + 11 tests in `trading/trading/backtest/test/test_release_perf_report.ml`.
    Reads two release `dev/backtest/scenarios-<ts>/` directories (each
    subdirectory = one scenario with `actual.sexp`, `summary.sexp`, and
@@ -1322,8 +1322,8 @@ Historical. Kept verbatim; none of this is pending work.
    > +25%); both thresholds are CLI-overridable via
    `--threshold-rss-pct N` / `--threshold-wall-pct M`. Verify:
    `dune build trading/backtest/release_report
-   trading/backtest/bin/release_perf_report.exe` then run
-   `_build/default/trading/backtest/bin/release_perf_report.exe
+   trading/backtest/release_report/bin/release_perf_report.exe` then run
+   `_build/default/trading/backtest/release_report/bin/release_perf_report.exe
    --current <dir> --prior <dir>`; tests via
    `dune test trading/backtest/test/test_release_perf_report.exe`
    (11/11 PASS). Pure OCaml per `.claude/rules/no-python.md`.

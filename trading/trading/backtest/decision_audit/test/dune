@@ -3,7 +3,9 @@
   test_screen_record
   test_report
   test_counterfactual
-  test_weekly_adapter)
+  test_weekly_adapter
+  test_candidate_lifecycle
+  test_candidate_lifecycle_blob)
  (libraries
   ounit2
   core

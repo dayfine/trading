@@ -159,6 +159,7 @@ let _empty_snapshot : Weekly_snapshot.t =
     short_eligible_beyond_cap = 0;
     record_would_skip = [];
     standing_tickets = [];
+    watchlist = [];
     held_positions = [];
     warnings = [];
   }
@@ -1102,6 +1103,7 @@ let test_standing_tickets_rendered _ =
               entry = 41.5;
               stop = 37.25;
               shares = 120;
+              ticket_side = "long";
             };
           ];
       }

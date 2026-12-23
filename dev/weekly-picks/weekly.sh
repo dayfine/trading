@@ -16,7 +16,7 @@
 #   warehouse  build_snapshots through the Friday
 #   breadth    synthetic A-D extended through the Friday on the committed rows' name set (dev/lib/breadth_extend.sh),
 #              into the work dir: the generator's macro reads it, as the backtest does (#3753)
-#   generate   generate_weekly_snapshot on the profile's config (record, or record + live-size)
+#   generate   generate_weekly_snapshot on the profile's config (record, or record + live-size / shorts)
 #   validate   validate_weekly_snapshot; errors do not stop the run (README "Weekly cadence")
 #   render     full .md/.html and the price-free public summary
 #   stage      full records -> $TR/dev/weekly-picks/<sysver>/, summary -> dev/weekly-picks/<sysver>/
@@ -45,6 +45,10 @@
 # to $100k; its work dir, superset, private records and public summary carry a -live-size
 # suffix, so both profiles can run for one Friday. WEEKLY_MIN_PRICE / WEEKLY_MIN_ADV override
 # the profile's universe floors (defaults: 5.0, and 1000000.0 record / 100000.0 live-size).
+# WEEKLY_PROFILE=shorts (#3849) layers shorts-overrides.sexp on the record config at the record's
+# floors, with a -shorts suffix: a watch run that widens the short list to 100 (the record lists the
+# top 10, which the record-would-skip gate mostly empties) and turns on the short side, so the
+# standing-ticket table carries each short's resting sell-stop ticket (#3852).
 set -eu
 
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -86,7 +90,9 @@ case "$ROOT" in
   */.claude/worktrees/*) MAIN=${ROOT%%/.claude/worktrees/*} ;;
   *) MAIN=$ROOT ;;
 esac
-CROOT=${REPO_IN_CONTAINER:-/workspaces/trading-1}
+# Where the toolchain sees $MAIN: itself when it runs natively (dev/lib/env_mode.sh), else the container mount.
+. "$ROOT/dev/lib/env_mode.sh"
+if [ "$TRADING_ENV_MODE" = docker ]; then CROOT=${REPO_IN_CONTAINER:-/workspaces/trading-1}; else CROOT=${REPO_IN_CONTAINER:-$MAIN}; fi
 TR=${TR:-$(dirname "$MAIN")/trading-results}
 if [ "$ROOT" = "$MAIN" ]; then BUILD_DIR=trading; else BUILD_DIR=${ROOT#"$MAIN"/}/trading; fi
 
@@ -102,7 +108,8 @@ PROFILE=${WEEKLY_PROFILE:-record}
 case "$PROFILE" in
   record) SFX=""; SUBDIR=""; DEFAULT_MIN_ADV=1000000.0 ;;
   live-size) SFX=-live-size; SUBDIR=/live-size; DEFAULT_MIN_ADV=100000.0 ;;
-  *) printf 'weekly.sh: WEEKLY_PROFILE=%s: expected record or live-size\n' "$PROFILE" >&2; exit 2 ;;
+  shorts) SFX=-shorts; SUBDIR=/shorts; DEFAULT_MIN_ADV=1000000.0 ;;
+  *) printf 'weekly.sh: WEEKLY_PROFILE=%s: expected record, live-size or shorts\n' "$PROFILE" >&2; exit 2 ;;
 esac
 
 WORK=${WEEKLY_WORK:-$MAIN/dev/data/weekly-picks-$FRIDAY$SFX}
@@ -116,7 +123,8 @@ CSV_ONLY=${WEEKLY_CSV_ONLY:-$TR/dev/weekly-picks/89a08b1fe/controls/csv-only-exc
 TR_OUT=$TR/dev/weekly-picks/$SYSVER$SUBDIR
 PUBLIC=${WEEKLY_PUBLIC_ROOT:-$ROOT}/dev/weekly-picks/$SYSVER$SUBDIR/$FRIDAY-picks.md
 CONFIG=dev/weekly-picks/record-config-overrides.sexp
-LIVE_SIZE_CONFIG=dev/weekly-picks/live-size-overrides.sexp
+# The profile's overlay on the record config (none for record).
+PROFILE_CONFIG=dev/weekly-picks/${PROFILE}-overrides.sexp
 LAYERED_CONFIG=$WORK/config-overrides.sexp
 PORTFOLIO=dev/weekly-picks/portfolio.sexp
 BREADTH_COMMITTED=$ROOT/trading/test_data/breadth
@@ -124,11 +132,11 @@ BREADTH_NAMES=$ROOT/dev/lib/breadth_names.txt
 BREADTH=$WORK/breadth
 # What the public summary names as its config: the record file, or the two layered files. One
 # token: run-in-env.sh re-splits container arguments on whitespace (check_container_args).
-SUMMARY_CONFIG=$CONFIG${SFX:++live-size-overrides.sexp}
+SUMMARY_CONFIG=$CONFIG${SFX:++$PROFILE-overrides.sexp}
 
-# The newest superset of either profile dated before the Friday (a live-size superset holds the
+# The newest superset of any profile dated before the Friday (a live-size superset holds the
 # record one, so either serves as last week's warehouse universe).
-PRIOR=${WEEKLY_PRIOR_SUPERSET:-$(ls "$SNAP" 2>/dev/null | grep -E '^universe-superset-[0-9]{4}-[0-9]{2}-[0-9]{2}(-live-size)?\.sexp$' |
+PRIOR=${WEEKLY_PRIOR_SUPERSET:-$(ls "$SNAP" 2>/dev/null | grep -E '^universe-superset-[0-9]{4}-[0-9]{2}-[0-9]{2}(-live-size|-shorts)?\.sexp$' |
   sort | awk -v dir="$SNAP" -v cut="$FRIDAY" 'substr($0, 19, 10) < cut { last = $0 } END { if (last != "") print dir "/" last }')}
 [ -n "$PRIOR" ] || PRIOR="$SNAP/universe-superset-<none before $FRIDAY: set WEEKLY_PRIOR_SUPERSET>.sexp"
 
@@ -204,7 +212,7 @@ pinned_superset() {
 step_preflight() {
   if [ "$DRY" = 1 ]; then
     say "would check: EODHD_API_KEY is set (never printed); $TR is a git checkout; $WORK is git-ignored;"
-    say "would check: $CONFIG, $PORTFOLIO,${SFX:+ $LIVE_SIZE_CONFIG,} the csv-only list and the prior superset exist; the dev container is up"
+    say "would check: $CONFIG, $PORTFOLIO,${SFX:+ $PROFILE_CONFIG,} the csv-only list and the prior superset exist"
     return 0
   fi
   [ -n "${EODHD_API_KEY:-}" ] || die "EODHD_API_KEY is not set"
@@ -212,7 +220,7 @@ step_preflight() {
   case "$WORK" in "$MAIN"/*) ;; *) die "WEEKLY_WORK must be under $MAIN (the container mount)" ;; esac
   git -C "$MAIN" check-ignore -q "$WORK/x" || die "$WORK is not git-ignored; refusing to write bar-derived files there"
   for f in "$ROOT/$CONFIG" "$ROOT/$PORTFOLIO" "$BREADTH_NAMES" "$BREADTH_COMMITTED/synthetic_advn.csv" "$CSV_ONLY" "$PRIOR"; do [ -f "$f" ] || die "missing input: $f"; done
-  [ "$PROFILE" = record ] || [ -f "$ROOT/$LIVE_SIZE_CONFIG" ] || die "missing input: $ROOT/$LIVE_SIZE_CONFIG"
+  [ "$PROFILE" = record ] || [ -f "$ROOT/$PROFILE_CONFIG" ] || die "missing input: $ROOT/$PROFILE_CONFIG"
   grep -q "(symbol GSPC.INDX)" "$PRIOR" || die "$PRIOR has no GSPC.INDX: it is not a warehouse superset"
   mkdir -p "$DONE" "$WORK/fetch/logs" "$WORK/logs" "$OUTDIR"
 }
@@ -281,17 +289,37 @@ step_breadth() {
   writes local "$BREADTH/macro/breadth"
 }
 
+# Issue #3850: the earlier Fridays' records of this profile, copied from $TR into the work dir (the
+# container sees only the checkout) for the generator's watchlist. One file per date: copied oldest
+# first, so the newest record of a date wins. A record's age is its trading-results commit time, or
+# its mtime when it is not committed (a local re-run): a fresh clone resets every mtime.
+record_time() {
+  _t=$(git -C "$TR" log -1 --format=%ct -- "$1" 2>/dev/null || true)
+  [ -n "$_t" ] || _t=$(stat -c %Y "$1" 2>/dev/null || stat -f %m "$1")
+  echo "$_t"
+}
+stage_prior_records() {
+  run mkdir -p "$WORK/prior"
+  for f in "$TR"/dev/weekly-picks/*$SUBDIR/????-??-??.sexp; do
+    if [ -e "$f" ]; then printf '%s %s\n' "$(record_time "$f")" "$f"; fi
+  done | sort -k1,1n -k2,2 |
+    awk -v cut="$FRIDAY" '{ sub(/^[^ ]* /, ""); n = split($0, p, "/"); if (substr(p[n], 1, 10) < cut) print }' |
+    while IFS= read -r f; do run cp "$f" "$WORK/prior/$(basename "$f")"; done
+  writes local "$WORK/prior"
+}
+
 step_generate() {
   gen_config=../$CONFIG
-  if [ "$PROFILE" = live-size ]; then
-    run layer_config "$ROOT/$CONFIG" "$ROOT/$LIVE_SIZE_CONFIG" "$LAYERED_CONFIG"
+  if [ "$PROFILE" != record ]; then
+    run layer_config "$ROOT/$CONFIG" "$ROOT/$PROFILE_CONFIG" "$LAYERED_CONFIG"
     writes local "$LAYERED_CONFIG"
     gen_config=$(cpath "$LAYERED_CONFIG")
   fi
+  stage_prior_records
   crun_log "$WORK/logs/generate.log" $B/trading/weinstein/snapshot/gen/bin/generate_weekly_snapshot.exe \
     --as-of "$FRIDAY" --universe "$CWORK/universe.sexp" --bars-snapshot-dir "$CWAREHOUSE" \
     --snapshot-dir "$CWORK/out" --system-version "$SYSVER" --config-overrides "$gen_config" --portfolio "../$PORTFOLIO" \
-    --breadth-data-dir "$(cpath "$BREADTH/macro")"
+    --breadth-data-dir "$(cpath "$BREADTH/macro")" --prior-records-dir "$CWORK/prior"
   writes local "$PICKS"
 }
 
@@ -306,11 +334,13 @@ step_validate() {
 }
 
 step_render() {
+  summary_overrides=../$CONFIG
+  [ "$PROFILE" = record ] || summary_overrides=$(cpath "$LAYERED_CONFIG")
   crun_out "$OUTDIR/$FRIDAY.md" "$WORK/logs/render.err" $B/trading/weinstein/snapshot/bin/render_weekly_report.exe \
     "$CPICKS" -bars-snapshot-dir "$CWAREHOUSE" -html-out "$COUT/$FRIDAY.html"
   writes local "$OUTDIR/$FRIDAY.md"
   writes local "$OUTDIR/$FRIDAY.html"
-  crun_out "$OUTDIR/$FRIDAY-picks.md" "$WORK/logs/summary.err" $B/trading/weinstein/snapshot/bin/public_picks_summary.exe "$CPICKS" -config-path "$SUMMARY_CONFIG"
+  crun_out "$OUTDIR/$FRIDAY-picks.md" "$WORK/logs/summary.err" $B/trading/weinstein/snapshot/bin/public_picks_summary.exe "$CPICKS" -overrides "$summary_overrides" -config-path "$SUMMARY_CONFIG"
   writes local "$OUTDIR/$FRIDAY-picks.md"
   [ "$DRY" = 1 ] || check_public_price_free "$OUTDIR/$FRIDAY-picks.md"
 }

@@ -59,12 +59,14 @@ SYSVER=feedface0
 mkdir -p "$FIX/dev/weekly-picks" "$FIX/dev/data/snapshots" "$FIX/dev/lib" "$TMP/bin" "$TR"
 cp "$ROOT/dev/weekly-picks/weekly.sh" "$ROOT/dev/weekly-picks/weekly_lib.sh" "$ROOT/dev/weekly-picks/fetch_buckets.sh" \
   "$FIX/dev/weekly-picks/"
-cp "$ROOT/dev/lib/breadth_extend.sh" "$ROOT/dev/lib/breadth_names.txt" "$FIX/dev/lib/"
+cp "$ROOT/dev/lib/breadth_extend.sh" "$ROOT/dev/lib/breadth_names.txt" "$ROOT/dev/lib/env_mode.sh" "$FIX/dev/lib/"
 : > "$FIX/dev/data/snapshots/universe-superset-2026-11-13.sexp"
 printf '#!/bin/sh\necho "$@" >> "%s/docker.calls"\nexit 1\n' "$TMP" > "$TMP/bin/docker"
 chmod +x "$TMP/bin/docker"
 
-weekly() { PATH="$TMP/bin:$PATH" TR="$TR" SYSVER="$SYSVER" sh "$FIX/dev/weekly-picks/weekly.sh" "$@"; }
+# The container-path assertions below pin the docker mode (dev/lib/env_mode.sh); CI runs inside the image
+# (TRADING_IN_CONTAINER) and a host may have the native switch, both of which print host paths.
+weekly() { env -u TRADING_IN_CONTAINER TRADING_ENV=docker PATH="$TMP/bin:$PATH" TR="$TR" SYSVER="$SYSVER" sh "$FIX/dev/weekly-picks/weekly.sh" "$@"; }
 dry() { EODHD_API_KEY="$KEY" weekly --dry-run "$FRI" > "$TMP/out" 2> "$TMP/err"; }
 steps() { grep '^== step' "$TMP/out" | sed 's/^== step [0-9]*\/[0-9]* \([a-z-]*\).*/\1/' | tr '\n' ' '; }
 
@@ -91,7 +93,7 @@ grep -v '^  writes\[' "$TMP/out" | tr ' ' '\n' | grep -E '\.(sexp|md|html|txt|lo
   sed "s|^/workspaces/trading-1|$FIX|" |
   awk -v tr="$TR/" -v dd="$FIX/dev/data/" -v data="$FIX/data/" -v pub="$PUB" -v names="$FIX/dev/lib/breadth_names.txt" '
     index($0, tr) == 1 || index($0, dd) == 1 || index($0, data) == 1 || $0 == pub || $0 == names ||
-    $0 ~ /^(\.\.\/)?dev\/weekly-picks\/(record-config-overrides(\+live-size-overrides)?|live-size-overrides|portfolio)\.sexp$/ { ok++; next }
+    $0 ~ /^(\.\.\/)?dev\/weekly-picks\/(record-config-overrides(\+(live-size|shorts)-overrides)?|live-size-overrides|shorts-overrides|portfolio)\.sexp$/ { ok++; next }
     { bad++ }
     END { printf "%d\n", bad + 0 }' > "$TMP/stray"
 expect_eq "no artifact path outside \$TR / dev/data / the public file" 0 "$(cat "$TMP/stray")"
@@ -103,6 +105,40 @@ expect_eq "dry run created nothing" "" \
 expect_eq "publish block present" 2 \
   "$(grep -c -e "git -C $TR commit" -e "^  2. public summary $PUB" "$TMP/out")"
 
+# Issue #3850: the generator reads the earlier records staged into the work dir.
+expect_eq "generate gets the staged prior records" "1 1" \
+  "$(grep -c -- "--prior-records-dir /workspaces/trading-1/dev/data/weekly-picks-$FRI/prior " "$TMP/out") \
+$(grep -c "^  writes\[local\]: $FIX/dev/data/weekly-picks-$FRI/prior\$" "$TMP/out")"
+
+# Which earlier records are staged (#3850): records dated before the Friday, of this profile
+# only, copied oldest first so the newest of a date wins; a record's age is its trading-results
+# commit time, or its mtime when untracked. sysB's 11-13 has the newest mtime but the older
+# commit, so an mtime order would copy it last; sysA's untracked 11-06 is newer than sysC's commit.
+TR2="$TMP/tr-prior"
+P2="$TR2/dev/weekly-picks"
+mkdir -p "$P2/sysA/live-size" "$P2/sysB" "$P2/sysC"
+for f in sysA/2026-11-13 sysB/2026-11-13 sysC/2026-11-06 sysA/2026-11-06 sysA/2026-11-20 sysA/live-size/2026-11-13; do
+  : > "$P2/$f.sexp"
+done
+git init -q "$TR2"
+commit_at() { # <date> <file>
+  git -C "$TR2" add "$2"
+  GIT_AUTHOR_DATE="$1" GIT_COMMITTER_DATE="$1" git -C "$TR2" -c user.name=t -c user.email=t@t commit -q -m "$2"
+}
+commit_at 2026-11-14T12:00:00Z dev/weekly-picks/sysB/2026-11-13.sexp
+commit_at 2026-11-15T12:00:00Z dev/weekly-picks/sysA/2026-11-13.sexp
+commit_at 2026-11-16T12:00:00Z dev/weekly-picks/sysC/2026-11-06.sexp
+touch -t 202611171200 "$P2/sysA/2026-11-06.sexp" "$P2/sysA/2026-11-20.sexp" "$P2/sysA/live-size/2026-11-13.sexp"
+touch -t 202611191200 "$P2/sysB/2026-11-13.sexp"
+staged() { grep "^  + cp $P2/" "$TMP/prior.out" | sed "s|^  + cp $P2/\([^ ]*\) .*|\1|" | tr '\n' ' '; }
+rc=0; (TR="$TR2"; EODHD_API_KEY="$KEY" weekly --dry-run "$FRI") > "$TMP/prior.out" 2>&1 || rc=$?
+expect_eq "prior records: before the Friday, record profile only, oldest commit (else mtime) first" \
+  "0 sysB/2026-11-13.sexp sysA/2026-11-13.sexp sysC/2026-11-06.sexp sysA/2026-11-06.sexp " "$rc $(staged)"
+expect_eq "prior records: each copied to the work dir under its date" 4 \
+  "$(grep -c -E "^  \+ cp $P2/[^ ]* $FIX/dev/data/weekly-picks-$FRI/prior/2026-11-(13|06)\.sexp\$" "$TMP/prior.out")"
+rc=0; (TR="$TR2"; export WEEKLY_PROFILE=live-size; EODHD_API_KEY="$KEY" weekly --dry-run "$FRI") > "$TMP/prior.out" 2>&1 || rc=$?
+expect_eq "prior records: the live-size profile stages only its own records" "0 sysA/live-size/2026-11-13.sexp " "$rc $(staged)"
+
 # Profiles and universe floors (issue #3693). floors: the -min-price / -min-adv pair of each
 # eligible-universe call (fetch-set and eligible), one line each.
 floors() { grep -o -e '-min-price [^ ]* -min-adv [^ ]*' "$TMP/out" | tr '\n' '|'; }
@@ -113,6 +149,10 @@ expect_eq "record profile: generates on the record config" 1 \
 rc=0; (export WEEKLY_MIN_PRICE=2.5 WEEKLY_MIN_ADV=250000; EODHD_API_KEY="$KEY" weekly --dry-run "$FRI") > "$TMP/out" 2> "$TMP/err" || rc=$?
 expect_eq "WEEKLY_MIN_PRICE / WEEKLY_MIN_ADV set both floors" \
   "0 -min-price 2.5 -min-adv 250000|-min-price 2.5 -min-adv 250000|" "$rc $(floors)"
+# The summary's shorts note is read from -overrides (#3869): without it the CLI falls back to the
+# default config and the record profile would publish "Shorts are on".
+expect_eq "record profile: the public summary reads the record overrides (-overrides)" 1 \
+  "$(grep -c -- "public_picks_summary.exe .* -overrides ../dev/weekly-picks/record-config-overrides.sexp -config-path " "$TMP/out")"
 rc=0; (export WEEKLY_PROFILE=live-size; EODHD_API_KEY="$KEY" weekly --dry-run "$FRI") > "$TMP/out" 2> "$TMP/err" || rc=$?
 LWORK="$FIX/dev/data/weekly-picks-$FRI-live-size"
 expect_eq "live-size profile: exits 0 with the \$100k ADV floor" \
@@ -126,12 +166,29 @@ $(grep -c "^  writes\[private\]: $TR/dev/weekly-picks/$SYSVER/live-size/" "$TMP/
 $(grep -c "^  writes\[public\]: $FIX/dev/weekly-picks/$SYSVER/live-size/$FRI-picks.md\$" "$TMP/out")"
 expect_eq "live-size profile: the public summary names both layered files, as one token" 1 \
   "$(grep -c -- "-config-path dev/weekly-picks/record-config-overrides.sexp+live-size-overrides.sexp > " "$TMP/out")"
+expect_eq "live-size profile: the public summary reads the layered overrides (-overrides)" 1 \
+  "$(grep -c -- "public_picks_summary.exe .* -overrides /workspaces/trading-1/dev/data/weekly-picks-$FRI-live-size/config-overrides.sexp -config-path " "$TMP/out")"
 expect_eq "live-size profile: every other write is under its own work dir" 0 \
   "$(grep '^  writes\[local\]' "$TMP/out" | grep -v -e "$LWORK" -e "universe-superset-$FRI-live-size" -e ": $FIX/data\$" -e ": $FIX/data/" -c || true)"
 # The three live-size overlay lines, as test_participation_gate.ml "live-size layering" loads them.
 expect_eq "live-size-overrides.sexp sets exactly the three fields the layering test pins" \
   "((liquidity_config ((max_entry_adv_participation (0.10)))))|((liquidity_config ((min_entry_dollar_adv 100000.0))))|((liquidity_config ((min_hold_dollar_adv 50000.0))))|" \
   "$(grep -v '^;' "$ROOT/dev/weekly-picks/live-size-overrides.sexp" | grep -v '^$' | tr '\n' '|')"
+rc=0; (export WEEKLY_PROFILE=shorts; EODHD_API_KEY="$KEY" weekly --dry-run "$FRI") > "$TMP/out" 2> "$TMP/err" || rc=$?
+SWORK="$FIX/dev/data/weekly-picks-$FRI-shorts"
+expect_eq "shorts profile (#3849): exits 0 with the record's floors" \
+  "0 -min-price 5.0 -min-adv 1000000.0|-min-price 5.0 -min-adv 1000000.0|" "$rc $(floors)"
+expect_eq "shorts profile: layers shorts-overrides.sexp on the record's and generates on the result" "1 1" \
+  "$(grep -c "layer_config $FIX/dev/weekly-picks/record-config-overrides.sexp $FIX/dev/weekly-picks/shorts-overrides.sexp $SWORK/config-overrides.sexp\$" "$TMP/out") \
+$(grep -c -- "--config-overrides /workspaces/trading-1/dev/data/weekly-picks-$FRI-shorts/config-overrides.sexp " "$TMP/out")"
+expect_eq "shorts profile: the public summary reads the layered overrides (-overrides)" 1 \
+  "$(grep -c -- "public_picks_summary.exe .* -overrides /workspaces/trading-1/dev/data/weekly-picks-$FRI-shorts/config-overrides.sexp -config-path " "$TMP/out")"
+expect_eq "shorts profile: its own superset, private dir and public file" "1 5 1" \
+  "$(grep -c "^  writes\[local\]: $FIX/dev/data/snapshots/universe-superset-$FRI-shorts.sexp\$" "$TMP/out") \
+$(grep -c "^  writes\[private\]: $TR/dev/weekly-picks/$SYSVER/shorts/" "$TMP/out") \
+$(grep -c "^  writes\[public\]: $FIX/dev/weekly-picks/$SYSVER/shorts/$FRI-picks.md\$" "$TMP/out")"
+expect_eq "shorts-overrides.sexp turns on the short side and widens the short list, nothing else" "((enable_short_side true))|((screening_config ((max_short_candidates 100))))|" \
+  "$(grep -v '^;' "$ROOT/dev/weekly-picks/shorts-overrides.sexp" | grep -v '^$' | tr '\n' '|')"
 rc=0; (export WEEKLY_PROFILE=bogus; weekly --dry-run "$FRI") > /dev/null 2>&1 || rc=$?
 expect_eq "an unknown WEEKLY_PROFILE is a usage error" 2 "$rc"
 rc=0; (export WEEKLY_MIN_ADV=1e6; weekly --dry-run "$FRI") > /dev/null 2>&1 || rc=$?

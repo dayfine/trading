@@ -51,7 +51,7 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
       # Run as root so GHA post-step cleanup can write to /__w/_temp/.
-      # HOME points to /home/opam so opam env finds the installed 5.3 switch.
+      # HOME points to /home/opam so opam env finds the installed flambda switch.
       options: --user 0
     env:
       HOME: /home/opam

@@ -7,8 +7,8 @@ if [ ! -f "$repo/.codex/dune-workspace.cloud" ]; then
   exit 1
 fi
 setup_dir=${TRADING_CLOUD_SETUP_DIR:-/workspace/.trading-cloud}
-image=trading-cloud-ci:2026-10-18
-source_image=ghcr.io/dayfine/trading-ci@sha256:9bd613007268f458ad935126c53b1d76368374f3032807b174908bdb3bba28e5
+image=trading-cloud-ci:ocaml-5.4.1
+source_image=ghcr.io/dayfine/trading-ci@sha256:1b471c307c789e8a79184508f67304e704505633401bc2eb835e79e37df1f328
 # Always use the managed local daemon; preserve registry credentials and proxies.
 unset DOCKER_HOST DOCKER_CONTEXT DOCKER_TLS DOCKER_TLS_VERIFY DOCKER_CERT_PATH
 docker() { command docker --host=unix:///var/run/docker.sock "$@"; }
@@ -36,7 +36,7 @@ if ! docker image inspect "$image" >/dev/null 2>&1; then
 fi
 if ! docker container inspect trading-1-dev >/dev/null 2>&1; then
   docker run -d --name trading-1-dev --user "$(id -u):$(id -g)" \
-    -e OPAMROOT=/home/opam/.opam -e OPAMSWITCH=5.3.0+flambda \
+    -e OPAMROOT=/home/opam/.opam -e OPAMSWITCH=5.4.1+flambda \
     -e TRADING_DATA_DIR=/workspaces/trading-1/trading/test_data \
     -v "$repo:/workspaces/trading-1" \
     -w /workspaces/trading-1/trading "$image" /usr/bin/tail -f /dev/null
@@ -46,9 +46,15 @@ else
     echo "Existing trading-1-dev mounts $mounted_repo; run startup from that repository root." >&2
     exit 1
   fi
+  # A container from the pre-5.4.1 image lacks the 5.4.1+flambda switch.
+  running_image=$(docker inspect --format "{{.Config.Image}}" trading-1-dev)
+  if [ "$running_image" != "$image" ]; then
+    echo "Existing trading-1-dev runs $running_image, want $image: if it is yours, docker rm -f trading-1-dev and re-run." >&2
+    exit 1
+  fi
   docker start trading-1-dev >/dev/null
 fi
 # Drop unused base-image caches, retaining the active flambda switch.
-docker exec trading-1-dev bash -c 'set -eu; if opam switch list --short | grep -Fxq 5.3; then opam switch remove 5.3 --yes; fi; rm -rf /home/opam/opam-repository'
+docker exec trading-1-dev bash -c 'set -eu; if opam switch list --short | grep -Fxq 5.4; then opam switch remove 5.4 --yes; fi; rm -rf /home/opam/opam-repository'
 docker cp "$repo/.codex/dune-workspace.cloud" trading-1-dev:/tmp/trading-cloud-workspace
 docker exec trading-1-dev bash -c 'set -eu; eval "$(opam env)"; ocamlc -version; ocamlformat --version; dune --version'

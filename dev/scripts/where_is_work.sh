@@ -30,7 +30,7 @@ for lane in env/cloud agent/codex agent/cursor agent/copilot; do
 done
 
 echo; echo "== long local jobs"
-host_jobs=$(ps -axo pid=,etime=,command= | grep -E 'forward\.sh|reader\.sh|staged\.sh|chain[^ ]*\.sh|codex exec|claude -p' \
+host_jobs=$(ps -axo pid=,etime=,command= | grep -E 'forward\.sh|reader\.sh|staged\.sh|chain[^ ]*\.sh|codex exec|claude -p|scenario_runner|panel_runner|bayesian_runner|build_snapshots|dune (build|runtest)' \
   | grep -v grep | cut -c1-150 || true)
 echo "${host_jobs:-(none on the host)}"
 if docker ps --format '{{.Names}}' 2>/dev/null | grep -q '^trading-1-dev$'; then
@@ -38,6 +38,8 @@ if docker ps --format '{{.Names}}' 2>/dev/null | grep -q '^trading-1-dev$'; then
   container_jobs=$(docker exec trading-1-dev ps -axo pid=,etime=,args= 2>/dev/null \
     | grep -E 'scenario_runner|panel_runner|bayesian_runner|dune (build|runtest)' | grep -v grep | cut -c1-150 || true)
   echo "${container_jobs:-(container idle)}"
+elif ! command -v docker >/dev/null 2>&1; then
+  echo "(no docker: the toolchain runs natively, dev/lib/env_mode.sh; its jobs are listed above)"
 else
   # on-demand container (dev/lib/ensure_container.sh): this script only observes, so it never starts it
   echo "(container stopped)"

@@ -1030,8 +1030,8 @@ expect_eq "#3262 SPY truncation: SPY starting after the run aborts (exit 2) and 
 . "$ROOT/dev/lib/review_pack/croot.sh"
 expect_eq "#3262 croot_for: the mount root, a worktree under it, and a path outside it" "/w|/w/.claude/worktrees/x|fail" \
   "$(croot_for /h/repo /h/repo /w)|$(croot_for /h/repo /h/repo/.claude/worktrees/x /w)|$(croot_for /h/repo /h/repo2 /w || echo fail)"
-expect_eq "#3262 CROOT wiring: docker_steps sets CROOT from the mount source; the stage replay gets the data dir; an empty audit warns" "1 1 1" \
-  "$(grep -c '^  CROOT=$(croot_for "$src" "$REPO" "$MOUNT")' "$SCRIPT") $(grep -c 'stages.sh" "$CROOT" .* "$cdata"$' "$SCRIPT") $(grep -c 'WARNING: $l: trade_audit_report.md is missing or empty' "$SCRIPT")"
+expect_eq "#3262 CROOT wiring: docker_steps sets CROOT from the mount source (docker mode); the stage replay gets the data dir (docker and native); an empty audit warns" "1 2 1" \
+  "$(grep -c '^ *CROOT=$(croot_for "$src" "$REPO" "$MOUNT")' "$SCRIPT") $(grep -c 'stages.sh" "$CROOT" .* "$cdata"$' "$SCRIPT") $(grep -c 'WARNING: $l: trade_audit_report.md is missing or empty' "$SCRIPT")"
 expect_eq "#3262 CROOT: no fixed container root is left in the script" 0 "$(grep -c '^CROOT=/workspaces' "$SCRIPT")"
 # #3262 (from #3214) short-side reading: the pick-vs-SPY excess is side-signed (a short beats SPY by f40 + s40)
 if command -v node >/dev/null 2>&1; then

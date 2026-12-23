@@ -167,6 +167,32 @@ let test_momentum_index_bearish _ =
   assert_that mom.signal
     (equal_to (`Bearish : [ `Bullish | `Bearish | `Neutral ]))
 
+let test_momentum_index_default_window_is_40_weeks _ =
+  (* 160 weeks of strongly positive nets, then 40 weeks of negative nets. The
+     default window (40 weekly bars ~ the book's 200-day MA, #3831) sees only
+     the negative tail and reads Bearish; the old 200-bar default averaged all
+     four years and read Bullish. *)
+  let base = Date.of_string "2020-01-06" in
+  let ad =
+    List.init 200 ~f:(fun i ->
+        let advancing, declining =
+          if i < 160 then (2000, 1000) else (800, 1300)
+        in
+        { date = Date.add_days base (i * 7); advancing; declining })
+  in
+  let index = rising_bars ~n:40 100.0 150.0 in
+  let result =
+    analyze ~config:cfg ~index_bars:index ~ad_bars:ad ~global_index_bars:[]
+      ~prior_stage:None ~prior:None
+  in
+  let mom =
+    List.find_exn result.indicators ~f:(fun r ->
+        String.(r.name = "Momentum Index"))
+  in
+  assert_that
+    (cfg.indicator_thresholds.momentum_period, mom.signal)
+    (equal_to ((40, `Bearish) : int * [ `Bullish | `Bearish | `Neutral ]))
+
 (* ------------------------------------------------------------------ *)
 (* NH-NL proxy boundaries                                              *)
 (* ------------------------------------------------------------------ *)
@@ -469,6 +495,8 @@ let suite =
          "test_ad_bearish_divergence" >:: test_ad_bearish_divergence;
          "test_momentum_index_bullish" >:: test_momentum_index_bullish;
          "test_momentum_index_bearish" >:: test_momentum_index_bearish;
+         "test_momentum_index_default_window_is_40_weeks"
+         >:: test_momentum_index_default_window_is_40_weeks;
          "test_nh_nl_bullish" >:: test_nh_nl_bullish;
          "test_nh_nl_bearish" >:: test_nh_nl_bearish;
          "test_global_consensus_bullish" >:: test_global_consensus_bullish;

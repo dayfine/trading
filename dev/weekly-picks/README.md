@@ -176,11 +176,20 @@ set; fetch new listings with `ops-data` first.
 | profile | config | universe | records |
 |---|---|---|---|
 | `record` (default) | `record-config-overrides.sexp` | price ≥ 5, 30-day ADV ≥ $1M | `<sysver>/` |
+| `shorts` | the record file, then `shorts-overrides.sexp` (`enable_short_side true`, `max_short_candidates 100`), layered the same way | price ≥ 5, 30-day ADV ≥ $1M | `<sysver>/shorts/` |
 | `live-size` | the record file, then `live-size-overrides.sexp`, layered into `<work>/config-overrides.sexp` | price ≥ 5, 30-day ADV ≥ $100k | `<sysver>/live-size/` |
 
-`WEEKLY_MIN_PRICE` and `WEEKLY_MIN_ADV` override either profile's floors. The live-size
-work dir and warehouse superset carry a `-live-size` suffix, so both profiles can run for
-the same Friday.
+`WEEKLY_MIN_PRICE` and `WEEKLY_MIN_ADV` override any profile's floors. The live-size and shorts
+work dirs and warehouse supersets carry a `-live-size` / `-shorts` suffix, so all profiles can
+run for the same Friday.
+
+`shorts` (#3849) is a watch run, not a trading profile. The record run already lists short
+candidates, but only the top 10, and the record-would-skip gate (no structural stop) removes
+nearly all of them (2026-12-18: 0 listed, 72 more eligible beyond the cap). This profile widens
+the short list to 100 so the names with a structural stop surface, and turns on the short side
+so the standing-ticket table carries their resting sell-stop tickets until they fill or are
+cancelled (#3852). The 10-03..10-13 shorts screens were all NO-BUILD; treat the list as a
+chart-reading aid.
 
 `live-size` is the record config for a live account with positions near $10k (user
 2026-11-18: "initially if we can buy $10k it's good enough -- this should be

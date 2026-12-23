@@ -31,7 +31,7 @@ jobs:
       # the host runner user — the non-root container user can't write to
       # it, which crashes actions/checkout's post-step save_state (EACCES).
       # Run the container as root and point HOME at /home/opam so opam env
-      # still finds the installed 5.3 switch at /home/opam/.opam.
+      # still finds the installed flambda switch at /home/opam/.opam.
       options: --user 0
     env:
       HOME: /home/opam

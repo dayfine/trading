@@ -31,12 +31,15 @@ val generate :
       snapshot, nothing replayed.
     - Unbounded clock ([entry_order_max_rest_weeks <= 0]): the plain snapshot
       plus a warning line saying the standing tickets were not computed.
-    - Otherwise each of the [entry_order_max_rest_weeks] earlier Fridays that
+    - Otherwise each of the [entry_order_max_rest_weeks] earlier Fridays (the
+      [short_entry_order_max_rest_weeks] when shorts rest and it is longer) that
       was a review day (the primary index traded that day), oldest first: the
       day's fills, the ticket review (the strategy's macro suspension and F2
       re-screen over that week's reads), the screen with every ticket symbol
-      held, then placement of its actionable longs. [as_of] runs the same review
-      and screen, and the tickets still resting fill [standing_tickets].
+      held, then placement of its actionable longs and, under
+      [enable_short_side], its short candidates (issue #3849). [as_of] runs the
+      same review and screen, and the tickets still resting fill
+      [standing_tickets].
 
     Where the replay differs from the simulator (known, accepted):
     - Cold start: the ledger starts empty [entry_order_max_rest_weeks] weeks
@@ -48,4 +51,7 @@ val generate :
       account had that week; sized shares and held-out symbols follow today.
     - Holiday Fridays: a Friday the primary index did not trade is skipped (the
       strategy's default); [screen_holiday_friday_weeks], which moves that
-      review to the prior trading day, is not consulted. *)
+      review to the prior trading day, is not consulted.
+    - Unbounded short clock ([short_entry_order_max_rest_weeks = Some k] with
+      [k <= 0]): the window stays at the long clock, so a short placed before it
+      is not replayed, although the simulator would still hold it. *)

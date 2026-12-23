@@ -1,0 +1,12 @@
+(executable
+ (name trade_audit_report_bin)
+ (modules trade_audit_report_bin)
+ (libraries
+  core
+  status
+  trade_audit_basis
+  trade_audit_report
+  trade_audit_html
+  weinstein_trading.strategy
+  weinstein.snapshot_runtime
+  weinstein.snapshot_pipeline))

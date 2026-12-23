@@ -20,7 +20,7 @@
 # deterministic strategy, so their actual.sexp + trades.csv MUST be
 # byte-identical; this script fails loudly if they are not.
 #
-# LOCAL-ONLY: the warehouse lives in the trading-1-dev container at
+# LOCAL-ONLY: the warehouse lives on this machine (in the trading-1-dev container in docker mode) at
 # /tmp/snap_top3000_pit_v11pit (tens of GB) and is never built on GHA.
 # Intended to be run by hand as part of the weekly perf review
 # (dev/rules/perf-review-weekly.md), logging its table into
@@ -33,7 +33,7 @@
 # (TRADING_PATH_SEED_SALT, SNAPSHOT_CACHE_MB, SNAPSHOT_MAX_MMAP_HANDLES env
 # vars + /usr/bin/time -f '%M' + --no-emit-all-eligible --parallel 1). Peak
 # RSS parsing reuses dev/lib/gnu_time_rss.sh's _parse_gnu_time_rss (the
-# #2553/#2559 fused-digit bug guard) by docker-cp'ing each run's .rss file
+# #2553/#2559 fused-digit bug guard) by copying each run's .rss file
 # to the host before parsing it.
 #
 # Usage:
@@ -43,7 +43,7 @@
 #   PERF_PIT_SMOKE_TIMEOUT=3600 dev/scripts/perf_pit_smoke.sh
 #   PERF_PIT_SMOKE_WAREHOUSE=/tmp/snap_other dev/scripts/perf_pit_smoke.sh
 #
-# Output artefacts (container path, bind-mounted to <repo>/.sweep-output/ on
+# Output artefacts (native: <main checkout>/.sweep-output/perf-pit-smoke/; docker: container path, bind-mounted to <repo>/.sweep-output/ on
 # the host -- see "Bind-mount discovery" below):
 #   /tmp/sweeps/perf-pit-smoke/<timestamp>/cap<N>.log            scenario_runner stdout/stderr
 #   /tmp/sweeps/perf-pit-smoke/<timestamp>/cap<N>.rss             GNU /usr/bin/time -f '%M' output
@@ -92,51 +92,69 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 # the fused-digit bug this guards against (#2553, #2559).
 . "${REPO_ROOT}/dev/lib/gnu_time_rss.sh"
 
-# On-demand container (user decision 2026-11-16): start Docker Desktop / the container when they are down.
-DOCKER_CONTAINER="$C" sh "${REPO_ROOT}/dev/lib/ensure_container.sh" || exit 2
-if ! docker exec "$C" true >/dev/null 2>&1; then
-  echo "FAIL: container '$C' not responsive (docker daemon down or container stopped)" >&2
-  exit 2
+# Where the toolchain runs (dev/lib/env_mode.sh): natively (the trading-native switch) or in the
+# trading-1-dev container. cx runs a command there; paths below are that side's paths.
+. "${REPO_ROOT}/dev/lib/env_mode.sh" || exit 2
+TRADING_CONTAINER_NAME="$C"
+MAIN_ROOT="${REPO_ROOT%%/.claude/worktrees/*}"
+CROOT="$(trading_croot "$MAIN_ROOT")"
+if [ "$TRADING_ENV_MODE" = docker ]; then
+  cx() { docker exec "$C" "$@"; }
+  cx_in() { docker exec -i "$C" "$@"; }
+  cx_cp_out() { docker cp "${C}:$1" "$2"; }
+  # On-demand container (user decision 2026-11-16): start Docker Desktop / the container when they are down.
+  DOCKER_CONTAINER="$C" sh "${REPO_ROOT}/dev/lib/ensure_container.sh" || exit 2
+  if ! docker exec "$C" true >/dev/null 2>&1; then
+    echo "FAIL: container '$C' not responsive (docker daemon down or container stopped)" >&2
+    exit 2
+  fi
+else
+  cx() { "$@"; }
+  cx_in() { "$@"; }
+  cx_cp_out() { cp "$1" "$2"; }
 fi
 
-# Container trading root -- default is the container's parent-tree mount;
-# --worktree points this at a pinned worktree instead, same convention as
-# every chain script (dev/experiments/*/chain-*.sh WT=...).
+# Trading root -- default is the main checkout; --worktree points this at a pinned worktree
+# instead, same convention as every chain script (dev/experiments/*/chain-*.sh WT=...).
 if [ -n "$WORKTREE_REL" ]; then
-  WT="/workspaces/trading-1/${WORKTREE_REL}/trading"
+  WT="${CROOT}/${WORKTREE_REL}/trading"
 else
-  WT="/workspaces/trading-1/trading"
+  WT="${CROOT}/trading"
 fi
-if ! docker exec "$C" test -f "${WT}/dune-workspace"; then
+if ! cx test -f "${WT}/dune-workspace"; then
   echo "FAIL: no dune-workspace at ${WT} (bad --worktree, or worktree not bind-mounted)" >&2
   exit 2
 fi
 FIX="${WT}/test_data/backtest_scenarios"
-if ! docker exec "$C" test -f "${FIX}/${SPEC_REL}"; then
-  echo "FAIL: spec not found in container at ${FIX}/${SPEC_REL}" >&2
+if ! cx test -f "${FIX}/${SPEC_REL}"; then
+  echo "FAIL: spec not found at ${FIX}/${SPEC_REL}" >&2
   exit 2
 fi
 
-if ! docker exec "$C" test -f "${WAREHOUSE}/manifest.sexp"; then
+if ! cx test -f "${WAREHOUSE}/manifest.sexp"; then
   echo "FAIL: no warehouse manifest at ${WAREHOUSE}/manifest.sexp -- this cell needs the" >&2
-  echo "  _v11pit snapshot warehouse built locally in the container; it is never present" >&2
+  echo "  _v11pit snapshot warehouse built locally; it is never present" >&2
   echo "  on GHA. See dev/experiments/top-of-funnel-2026-09-21/chain-funnel.sh for how it" >&2
   echo "  was built, or set PERF_PIT_SMOKE_WAREHOUSE to point at a different warehouse." >&2
   exit 2
 fi
 
-# Bind-mount discovery: /tmp/sweeps inside the container maps to
-# <repo>/.sweep-output on the host (via docker inspect, not hardcoded --
-# see dev/lib/run-in-env.sh's analogous worktree-path discovery for why: a
-# hardcoded host path breaks the moment this runs from a machine with a
-# different checkout location).
-HOST_SWEEP_SRC="$(docker inspect "$C" \
-  --format '{{range .Mounts}}{{if eq .Destination "/tmp/sweeps"}}{{.Source}}{{end}}{{end}}' \
-  2>/dev/null || true)"
-
 TS="$(date -u +%Y-%m-%dT%H%M%SZ)"
-OUT_DIR="/tmp/sweeps/perf-pit-smoke/${TS}"
-docker exec "$C" mkdir -p "$OUT_DIR"
+if [ "$TRADING_ENV_MODE" = docker ]; then
+  # Bind-mount discovery: /tmp/sweeps inside the container maps to
+  # <repo>/.sweep-output on the host (via docker inspect, not hardcoded --
+  # see dev/lib/run-in-env.sh's analogous worktree-path discovery for why: a
+  # hardcoded host path breaks the moment this runs from a machine with a
+  # different checkout location).
+  HOST_SWEEP_SRC="$(docker inspect "$C" \
+    --format '{{range .Mounts}}{{if eq .Destination "/tmp/sweeps"}}{{.Source}}{{end}}{{end}}' \
+    2>/dev/null || true)"
+  OUT_DIR="/tmp/sweeps/perf-pit-smoke/${TS}"
+else
+  HOST_SWEEP_SRC="${MAIN_ROOT}/.sweep-output"
+  OUT_DIR="${HOST_SWEEP_SRC}/perf-pit-smoke/${TS}"
+fi
+cx mkdir -p "$OUT_DIR"
 
 # Local staging area for files we pull out of the container to parse on the
 # host (the .rss files -- _parse_gnu_time_rss reads a local path).
@@ -159,10 +177,10 @@ else
 fi
 
 printf '[build] scenario_runner.exe\n'
-docker exec "$C" bash -c \
+cx bash -c \
   "cd $WT && eval \$(opam env) && dune build trading/backtest/scenarios/scenario_runner.exe" \
   2>&1 | tail -20
-if ! docker exec "$C" test -x "${WT}/_build/default/trading/backtest/scenarios/scenario_runner.exe"; then
+if ! cx test -x "${WT}/_build/default/trading/backtest/scenarios/scenario_runner.exe"; then
   echo "FAIL: build did not produce scenario_runner.exe" >&2
   exit 1
 fi
@@ -177,17 +195,20 @@ _run_one() {
   log_path="${OUT_DIR}/cap${cap}.log"
   rss_path="${OUT_DIR}/cap${cap}.rss"
 
-  docker exec "$C" sh -c "mkdir -p '$stage_dir' && cp '${FIX}/${SPEC_REL}' '$stage_dir/'"
+  cx sh -c "mkdir -p '$stage_dir' && cp '${FIX}/${SPEC_REL}' '$stage_dir/'"
 
   printf '[run]  cap=%s\n' "$cap"
+  # GNU time writes peak RSS (%M) to the .rss file; with no GNU time on the host the RSS column reads ?.
+  time_prefix=""
+  [ -z "$TRADING_GNU_TIME" ] || time_prefix="$TRADING_GNU_TIME -f %M -o '$rss_path'"
   start_epoch=$(date +%s)
-  docker exec "$C" bash -c \
+  cx bash -c \
     "cd $WT && eval \$(opam env) && \
      TRADING_DATA_DIR=$WT/test_data \
      TRADING_PATH_SEED_SALT=$SALT \
      SNAPSHOT_CACHE_MB=$CACHE_MB \
      SNAPSHOT_MAX_MMAP_HANDLES=$cap \
-     /usr/bin/time -f '%M' -o '$rss_path' \
+     $time_prefix \
        timeout $TIMEOUT ./_build/default/trading/backtest/scenarios/scenario_runner.exe \
          --dir '$stage_dir' --fixtures-root '$FIX' --snapshot-dir '$WAREHOUSE' \
          --no-emit-all-eligible --parallel 1 --progress-every 26 \
@@ -197,25 +218,25 @@ _run_one() {
   wall_sec=$((end_epoch - start_epoch))
 
   rss_value="?"
-  if docker exec "$C" test -f "$rss_path"; then
-    docker cp "${C}:${rss_path}" "${HOST_STAGE}/cap${cap}.rss" >/dev/null 2>&1 || true
+  if cx test -f "$rss_path"; then
+    cx_cp_out "${rss_path}" "${HOST_STAGE}/cap${cap}.rss" >/dev/null 2>&1 || true
     if [ -f "${HOST_STAGE}/cap${cap}.rss" ]; then
       rss_value="$(_parse_gnu_time_rss "${HOST_STAGE}/cap${cap}.rss")"
     fi
   fi
 
-  out_root="$(docker exec "$C" sh -c "grep 'Output root' '$log_path' | tail -1 | sed 's/.*: //'" || true)"
+  out_root="$(cx sh -c "grep 'Output root' '$log_path' | tail -1 | sed 's/.*: //'" || true)"
   scenario_name="$(basename "$SPEC_REL" .sexp)"
   if [ -n "$out_root" ]; then
-    docker exec "$C" sh -c \
+    cx sh -c \
       "cp '${out_root}/${scenario_name}/actual.sexp' '${OUT_DIR}/cap${cap}-actual.sexp' 2>/dev/null; \
        cp '${out_root}/${scenario_name}/trades.csv' '${OUT_DIR}/cap${cap}-trades.csv' 2>/dev/null" || true
   fi
 
-  cache_line="$(docker exec "$C" sh -c "grep -h 'snapshot cache' '$log_path' | tail -1" || true)"
-  exit_line="$(docker exec "$C" sh -c "grep -h '^exit=' '$log_path' | tail -1" || true)"
+  cache_line="$(cx sh -c "grep -h 'snapshot cache' '$log_path' | tail -1" || true)"
+  exit_line="$(cx sh -c "grep -h '^exit=' '$log_path' | tail -1" || true)"
 
-  docker exec "$C" rm -rf "$stage_dir"
+  cx rm -rf "$stage_dir"
 
   if [ "$exit_line" != "exit=0" ]; then
     FAIL_COUNT=$((FAIL_COUNT + 1))
@@ -232,7 +253,7 @@ _run_one() {
 # remote -- only the printable digest crosses to the host).
 _md5_of() {
   cap="$1"; field="$2"
-  docker exec "$C" sh -c "md5sum '${OUT_DIR}/cap${cap}-${field}' 2>/dev/null | cut -d' ' -f1"
+  cx sh -c "md5sum '${OUT_DIR}/cap${cap}-${field}' 2>/dev/null | cut -d' ' -f1"
 }
 
 _run_one 256
@@ -263,7 +284,7 @@ byte-identity tripwire: ${TRIPWIRE}
 EOF
 )"
 
-printf '%s\n' "$SUMMARY_TEXT" | docker exec -i "$C" sh -c "cat > '${OUT_DIR}/summary.txt'"
+printf '%s\n' "$SUMMARY_TEXT" | cx_in sh -c "cat > '${OUT_DIR}/summary.txt'"
 printf '\n%s\n' "$SUMMARY_TEXT"
 
 if [ "$FAIL_COUNT" -gt 0 ] || [ "$TRIPWIRE" != "MATCH" ]; then

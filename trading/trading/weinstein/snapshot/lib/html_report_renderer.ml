@@ -48,6 +48,17 @@ let _standing_sections ~section tickets =
   | _ ->
       [ section ~title:Standing_ticket_table.title (_standing_table tickets) ]
 
+(* Issue #3850: names from earlier lists followed to this week; a section only
+   when there is one, like the standing tickets. *)
+let _watchlist_table rows =
+  _plain_table ~cls:"skips" ~columns:Watchlist.columns
+    (List.map rows ~f:Watchlist.cells)
+
+let _watchlist_sections ~section rows =
+  match rows with
+  | [] -> []
+  | _ -> [ section ~title:Watchlist.title (_watchlist_table rows) ]
+
 (* ---- Charts ---- *)
 
 (* Card-width chart: wide enough for [Svg_chart.max_bars] weekly marks plus the
@@ -248,6 +259,7 @@ let _body (t : Weekly_snapshot.t) ~title ~long_limit ~short_limit ~bars_for =
        _section ~title:"Held positions" (_held_list ~bars_for t.held_positions);
      ]
   @ _standing_sections ~section:_section t.standing_tickets
+  @ _watchlist_sections ~section:_section t.watchlist
   @ [
       _section ~title:"Warnings" (_bullet_list t.warnings);
       Report_masthead.closing_notes;

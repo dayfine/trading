@@ -80,6 +80,24 @@ if [ $# -eq 0 ]; then
   exit 2
 fi
 
+# Native or in-container toolchain (dev/lib/env_mode.sh): no container to reach, so run dune here, from
+# this checkout. Output still goes to the log first and is printed after, so a dead stdout pipe cannot
+# leave dune blocked holding the _build lock. --timeout and --poll apply only to the docker mode.
+. "$(dirname "$0")/../lib/env_mode.sh"
+if [ "$TRADING_ENV_MODE" != docker ]; then
+  # --dir is relative to the main checkout, as in the container (which mounts it); a jj workspace under
+  # .claude/worktrees/ resolves to its parent.
+  HOST_REPO=$(cd "$(dirname "$0")/../.." && pwd)
+  HOST_REPO=${HOST_REPO%%/.claude/worktrees/*}
+  trading_native_defaults "$HOST_REPO"
+  [ -n "$LOG" ] || LOG="${TMPDIR:-/tmp}/docker_dune-$(date +%Y%m%d-%H%M%S)-$$.log"
+  echo "docker_dune: running 'dune $*' in ${DUNE_SUBDIR} (${TRADING_ENV_MODE}; log: ${LOG})"
+  (cd "$HOST_REPO/$DUNE_SUBDIR" && eval "$(opam env)" && dune "$@") > "$LOG" 2>&1 && CODE=0 || CODE=$?
+  [ "$QUIET" -eq 1 ] || cat "$LOG"
+  echo "docker_dune: exit=${CODE} (log: ${LOG})"
+  exit "$CODE"
+fi
+
 # On-demand container (user decision 2026-11-16): it is stopped when idle, so start Docker Desktop and the
 # container first. ensure_container.sh prints its own reason; 125 keeps its "not running" meaning.
 if ! DOCKER_CONTAINER="$CONTAINER" sh "$(dirname "$0")/../lib/ensure_container.sh"; then

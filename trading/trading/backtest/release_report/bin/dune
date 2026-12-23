@@ -1,0 +1,4 @@
+(executable
+ (name release_perf_report)
+ (modules release_perf_report)
+ (libraries core release_report))

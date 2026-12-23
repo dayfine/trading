@@ -14,7 +14,9 @@
   test_snapshot_validator
   test_report_cross_artifact
   test_committed_records
-  test_public_summary)
+  test_public_summary
+  test_public_summary_args
+  test_watchlist)
  (libraries
   weinstein_trading.snapshot
   status

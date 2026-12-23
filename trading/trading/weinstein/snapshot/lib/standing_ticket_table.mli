@@ -12,6 +12,11 @@ val title : string
 val columns : string list
 (** Symbol, Placed, Weeks standing, Entry, Stop, Shares. *)
 
+val symbol_label : Weekly_snapshot.standing_ticket -> string
+(** The symbol, suffixed [" (short)"] for a short ticket (issue #3849); a long
+    ticket is the bare symbol, as before the side existed. *)
+
 val cells : Weekly_snapshot.standing_ticket -> string list
-(** The row's cells, unescaped, in {!columns} order: prices as ["$12.34"], the
-    placement date as [YYYY-MM-DD]. *)
+(** The row's cells, unescaped, in {!columns} order: {!symbol_label}, prices as
+    ["$12.34"], the placement date as [YYYY-MM-DD], and ["unsized"] for a ticket
+    with no sized shares (the snapshot does not size shorts). *)

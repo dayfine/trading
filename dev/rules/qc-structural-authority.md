@@ -63,20 +63,20 @@ QC agents dispatched on this repo MUST be invoked with both of:
    to pre-fix content on disk. Same rule as `feat-*` per
    `dev/rules/worktree-isolation.md`.
 
-2. **Run `dune` inside docker, against the agent's OWN checkout — never the
+2. **Run `dune` through `run-in-env.sh`, against the agent's OWN checkout — never the
    parent tree.** The dispatch prompt must explicitly instruct the agent to
    run every `dune build` / `dune build @fmt` / `dune runtest` with the
-   container `cwd` set to the worktree the agent itself checked out the PR
-   into (its dispatched `isolation: "worktree"` path, or a checkout it makes
-   under `.claude/worktrees/` — repo-local so the container's bind-mount can
-   see it; a `/tmp` path is invisible to `docker exec`):
+   `cwd` set to the worktree the agent itself checked out the PR into (its
+   dispatched `isolation: "worktree"` path, or a checkout it makes under
+   `.claude/worktrees/` — repo-local, so docker mode's bind-mount can see it
+   too), through that checkout's own `dev/lib/run-in-env.sh` (native
+   toolchain since #3843; docker only with `TRADING_ENV=docker`):
 
    ```bash
-   docker exec trading-1-dev bash -c \
-     'cd /workspaces/trading-1/<your-worktree-relative-path>/trading && eval $(opam env) && dune build'
+   sh <your-worktree>/dev/lib/run-in-env.sh dune build <dirs>
    ```
 
-   **`cd /workspaces/trading-1/trading` (the parent tree) is WRONG for a QC
+   **Building the parent tree (`<main checkout>/trading`) is WRONG for a QC
    agent** — it builds whatever the dispatcher happens to have checked out,
    not the PR under review, and it contends for the parent's dune lock.
    `dev/rules/worktree-isolation.md` §"jj workspace isolation" is the
@@ -84,11 +84,11 @@ QC agents dispatched on this repo MUST be invoked with both of:
    not your edits" hazard that section documents for feat-agents applies
    identically to QC agents. See issue #2386.
 
-   Running natively against the host's opam state produces separate ENVFAIL
+   Running dune against the host's *default* opam switch (not
+   `trading-native`, which `run-in-env.sh` selects) produces separate ENVFAIL
    reports (ocamlformat 0.27.0 vs 0.29.0 skew, missing `core` / `owl`
-   libraries) that aren't about the PR. The container is named
-   `trading-1-dev`. Observed 2026-05-14 PR #1090: qc-structural reported
-   ENVFAIL despite the PR being clean and its CI green.
+   libraries) that aren't about the PR. Observed 2026-05-14 PR #1090:
+   qc-structural reported ENVFAIL despite the PR being clean and its CI green.
 
    Two consequences of building the agent's own checkout, accepted
    deliberately: (a) each QC agent pays its own full build (~minutes) into

@@ -63,6 +63,7 @@ let _snapshot ~date ~candidates : Weekly_snapshot.t =
     short_eligible_beyond_cap = 0;
     record_would_skip = [];
     standing_tickets = [];
+    watchlist = [];
     held_positions = [];
     warnings = [];
   }
