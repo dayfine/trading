@@ -28,25 +28,28 @@ looking up the answer, and whether the answer survives the session that found it
 ```
 /Users/difan/Downloads/Books/weinstein/        # the working copy: read this
   book.md      # full text from the PDF's own text layer (~476 KB)
-  charts.md    # one row per chart (241): image, the sentence citing it, "shows"
-  pages/       # the 191 PDF pages that carry charts, 110 dpi grayscale PNG
+  charts.md    # one row per chart (259): page, image, label source, "shows"
+  figures/     # one cropped PNG per chart, caption included: c03-02.png = Chart 3-2
 /Users/difan/Downloads/Books/486827303-Stan-Weinstein-s-Secrets-For-Profiting-in-Bull-and-Bear-Mark-pdf.pdf
 ```
 
 The source is a 358-page scan with an OCR text layer (ABBYY FineReader 9). The
-working copy was built from it on 2026-12-24 with macOS PDFKit (`README.md` in
-the folder says how). **Do not commit any of it — it is purchased copyrighted
+working copy was built from it on 2026-12-24 with `~/Projects/scanfigs`
+(dayfine/scanfigs, private, macOS only; `README.md` in the folder has the command).
+Labels come from the OCR captions or, where OCR missed one, from neighbouring
+charts (`charts.md` says which); OCR occasionally misreads a caption number, so
+trust the caption printed in the image over the file name. **Do not commit any of it — it is purchased copyrighted
 material, and this stays true regardless of environment.** Do not extract,
 upload, or route it through any secret/artifact store for CI either — the
 constraint is "never leaves the local machine," not "never leaves git."
 
 **Text first, charts when the question is visual.**
-- Search `book.md`. `<!-- pdf p.N -->` marks each page, and every chart sits
-  inline as `[CHART 3-2 -> pages/p070.png]` where its caption was.
+- Search `book.md`. `<!-- page N -->` marks each PDF page, and every chart sits
+  inline as `[CHART 3-2 -> figures/c03-02.png]` where its caption was.
 - Weinstein teaches the judgement calls by example: how flat a "flattening" MA is,
   base width, the size of a breakout's volume surge, where resistance and the stop
-  sit, what a failed breakout or a Stage 3 top looks like. For those, open the page
-  image with the Read tool (about 1.5k tokens a page).
+  sit, what a failed breakout or a Stage 3 top looks like. For those, open the chart
+  image with the Read tool (well under a page: about 0.4 of one).
 - When you read a chart, fill its `shows` cell in `charts.md` with one line on what
   the chart adds beyond the prose, so the next session reads the line, not the image.
 
