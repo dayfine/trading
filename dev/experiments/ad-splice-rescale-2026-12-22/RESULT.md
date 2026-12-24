@@ -32,7 +32,7 @@ The rescale multiplies the synthetic 740-name A-D tail by one factor (3.87 at th
 joins the NYSE counts at one scale. The Momentum Index's vote is its **sign** (`momentum_vote` reads > 0 / < 0). A
 positive factor never changes the sign of a mean of the scaled series past the window in which both sources mix, and
 on this history the mixed window (the 40 weekly bars after 2020-02-10) did not straddle zero in a way that flipped the
-vote: the post-join Momentum Index changes sign on 0 decision dates on every seed (closest approach to zero 2023-11-03, 1.3 RS vs 4.8 REF, from `asr-*-kK-s0-mival.tsv`). #3835's own macro dump predicted exactly this (0 trend changes); the run confirms it on the full strategy at K=5.
+vote: on 0 post-join decision dates do RS and REF have opposite signs (of 133, 147, 138, 139, 139 dates). Both arms cross zero 4–6 times in 2022–24, on the same dates, because a positive factor scales both sides of zero alike once the 40-bar window holds only synthetic bars. Inside the mixed window, the only place a flip could happen, the closest approach to zero is 2020-11-13 at REF 81.7 vs RS 279.3 (k1–k4); the overall closest post-join value is 2023-11-03 at REF 1.3 vs RS 4.8. Source: `asr-*-kK-s0-mival.tsv`. #3835's own macro dump predicted exactly this (0 trend changes); the run confirms it on the full strategy at K=5.
 
 ## Tripwire against the momentum-index run
 
@@ -54,3 +54,6 @@ GATE-INERT licenses a flip proposal as a **user decision item**, and nothing mor
 Not produced: the per-cell trade-audit review reports. The kit's `chain.sh` still points at the pre-#3842 path of
 `trade_audit_report_bin.exe`, so that step failed in all five sessions; with identical trades it cannot change the
 verdict. The path is fixed on the #3835 branch before the kit is reused.
+
+Not reported: the A-D line signal half of PREREG check M1b (only the Momentum Index half was computed), and the
+`pack REF` / `pack RS` review packs, which were not run because the trades are identical on every seed.
