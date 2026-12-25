@@ -25,6 +25,12 @@ Every stock (and every index, and every sector group) is in exactly one stage at
 
 **Stage 4 detail (Ch. 2):** Stock breaks below bottom of support zone. Unlike upside breakouts, downside breaks do NOT need huge volume increase to be valid — stocks can fall of their own weight. But volume increase on breakdown is even more bearish. Each decline drops to new low, each rally falls short of prior peak — textbook downtrend. All below declining MA. **Absolute rule: NEVER buy or hold in Stage 4. NEVER average down.**
 
+**Flat vs declining MA on the charts (chart audit 2026-12-24):** in his examples an MA that dips slightly while
+price probes below it is still a *flat* MA — a base or a top, or "no signal" for an index dip under a still-rising
+MA (8-1, 1986). He calls a short only once the MA is visibly declining (7-9: two dips below a flat or rising MA are
+rejected shorts). The code's default calls a 4-week slope below −0.5 % declining, which labels several of those
+dips Stage 4 (NEM 1986-07, Alcoa 1973-03, the Dow in 1986-10); see the audit note, divergence D1.
+
 ## 2. Macro Market Analysis — The "Forest" (Ch. 3, 8)
 
 **This is the first and most important filter. Without bullish macro conditions, even great individual charts have low probability of success.**
@@ -95,6 +101,14 @@ between days and weekly bars. The user chose the book over the measured result (
 faithfully", 2026-12-22). Measured cost of the fix on the 26-year top-3000 5-seed A/B (PR #3872,
 `dev/experiments/momentum-index-period-2026-12-15/`): median −0.113 log end NAV, 4/5 seeds negative, all of it from
 the 2001–02 bear, where the 40-week mean was positive and opened the gate the 4-year mean kept shut.
+
+**Chart-audit check (2026-12-24, `dev/notes/weinstein-chart-audit-2026-12-24.md`):** the committed NYSE breadth
+files reproduce the book's printed level (1987-11-11: book −63, ours −61.4 on the daily 200-day average) and its
+mid-1986 peak. Our 40-weekly-bar zero crossings match seven of the ten dated signals within a month (1967, 1969,
+1971, 1981, 1984, 1985, Oct 1987); early 1975 and Aug 1982 come 2–3 months late (Aug 1982 also late on the daily
+average, so a data difference), early 1972 ~3 months early. Rules 2–3 (duration and depth before the crossing) are
+not implemented: the code acts on the sign alone, and the weekly series whipsaws across zero six times in
+1986-12..1987-06.
 
 ### 2.4 New Highs minus New Lows (Ch. 8)
 
@@ -190,6 +204,10 @@ Only after macro and sector pass do we evaluate individual stocks.
 - Breakout-week volume ≥ 2× average volume of prior 4 weeks, OR
 - Volume build-up over 3-4 weeks that is ≥ 2× average of prior several weeks, with at least some increase on breakout week
 - On pullback: volume should contract by 75%+ from peak levels → bullish confirmation for second entry
+
+**Chart audit (2026-12-24):** the chart examples agree — about 2× the base-period average is the least he shows on
+a breakout he buys (3-1, 2-2, 3-24), and the "heavy" winners run 4–10×. The code's default accepts 1.5× (Adequate)
+and measures the largest week of the last eight rather than the breakout week; see the audit note, divergence D3.
 
 **Real examples:** Puerto Rican Cement — 10× volume on breakout → +300%. Texas Industries (same group) — volume contracted on breakout → crashed to 22. Allied Signal — volume didn't reach 2× → stalled at resistance. Goodyear — nearly triple volume → pulled back on low volume → another buy signal → doubled.
 
