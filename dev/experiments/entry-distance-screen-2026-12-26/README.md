@@ -2,12 +2,13 @@
 
 **No build under the plan's rule.** Names listed 20 % or more above the average doubled over four times as often as names within
 15 %, and their mean return was not dependably lower. A limit would drop many of the listed doublers. **One result points the book's
-way and stays open:** in trades we took, near names beat far ones in 4 of 5 seeds, and far names' extra doublers mostly did not
-reach us.
+way and stays open:** in trades we took, near names beat far ones in 4 of 5 seeds. Its weak side is that, counting each trade once,
+the two average 3.9 and 3.5 %. The stocks behind our far trades double about as often as the listed ones; we sell most of them early.
 
-The plan (`PREREG.md`, e2a7b2e8e) was committed before this split was run, but earlier looks at distance had been seen and are listed
-there. This is a read-only screen: it does not measure portfolio return and cannot reject the book's rule. `trades_robust.tsv`,
-`trades_gap.tsv` and `tail.tsv` were added after the outcomes were seen and are exploratory. Rebuild with
+The plan (`PREREG.md`, e2a7b2e8e) was committed before this split was run, and lists three earlier looks at distance.
+**It misses the closest one**, found in review: H1 of `../entry-timing-screen-2026-11-12/` (see below). This is a read-only
+screen: it does not measure portfolio return and cannot reject the book's rule. `trades_robust.tsv`,
+`trades_gap.tsv`, `tail.tsv` and `trade_doublers.tsv` were added after the outcomes were seen and are exploratory. Rebuild with
 `sh screen.sh <inputs> <bars> <work>` (about a minute).
 
 **Data.** Every listed long of the record's seed 0, 2000-01 to 2026-06, top-3000 point-in-time: 1,137 buyable first listings and
@@ -28,7 +29,8 @@ five seeds, 2,970, measured at the Friday the order was placed. The seeds share 
 | 5. Trades: near beats far | at least 4 of 5 seeds | 4 of 5 (−0.6, +4.0, +6.1, +0.2, +5.8 pp) | | **yes** |
 | 6. Rows per group per half | at least 100 | near 284, far 115 | near 385, far 165 | yes |
 
-(`gap.tsv`, `doublers.tsv`, `trades_by_seed.tsv`, `groups.tsv`. The plan counted 283 near rows in 2000-12; it is 284.)
+(`gap.tsv`, `doublers.tsv`, `trades_by_seed.tsv`, `groups.tsv`.) Clause 5 counts seeds that share most of their trades. Counted once
+each, near trades average 3.9 % and far ones 3.5 % (`trades_unique.tsv`). (The plan counted 283 near rows in 2000-12; it is 284.)
 
 ## Distributions
 
@@ -45,7 +47,7 @@ five seeds, 2,970, measured at the Friday the order was placed. The seeds share 
 | mean / median | 2.2 / −1.5 | 7.7 / −2.1 | 4.2 / −4.6 | 4.6 / −5.8 | −4.2 / −8.0 | 15.0 / −11.4 |
 
 (`groups.tsv`, `doublers.tsv`, `trades_unique.tsv`. Nine unique trades count in two bands, because seeds placed them on different
-Fridays.) The response is not a slope. The typical name does worse the further it is from the average, the tail gets fatter, and
+Fridays.) The response is not a slope. From 20 % up the typical name does worse the further it is from the average, the tail gets fatter, and
 the means jump about because a few names decide them: the 50-and-more band's 26-week mean is −13.8 without its five best rows.
 
 With returns capped at ±60 %, near names do better: ride +5.1 pp (SE 2.0), 26 weeks +5.5 (SE 2.4). With volatility also held fixed
@@ -63,21 +65,35 @@ held fixed.
 **Listings: distance trades the typical result for the tail.** Far names are wilder (median weekly volatility 7.5 % against 4.0 %).
 Volatility explains about half of the doubler gap: −11.9 pp (SE 3.1) falls to −5.7 (SE 2.8) with it held fixed.
 
-**Trades: we pay for the tail and mostly do not collect it.** (`tail.tsv`, `trades_gap.tsv`, `trades_robust.tsv`.)
+**Trades: the far names double for us too, and we sell most of them early.** (`trade_doublers.tsv`, unique trades with a year of outcome.)
 
 | | near | far |
 |---|---|---|
-| Listed, doubled within 52 weeks | 3.7 % | 17.1 % |
-| Listed, up 100 % or more at the ride's exit | 1.0 % | 3.9 % |
-| Our trades, up 100 % or more at our exit | 1.1 % | 1.7 % |
-| Our trades, median return | −1.5 % | −7.1 % |
+| Trades | 597 | 164 |
+| Stock doubled within 52 weeks of the placing Friday | 21 (3.5 %) | 25 (15.2 %) |
+| of those, we closed at a loss | 4 | 12 |
+| Up 100 % or more at the simple exit (the ride) | 6 | 6 |
+| Up 100 % or more at our exit | 7 | 3 |
+| Mean return, simple exit / our exit | 5.1 / 4.1 % | 7.8 / 4.5 % |
 
-- Three of the 178 unique far trades doubled. Seeds 0 and 3 fall to about zero on clause 5 because both held the largest of them; without each
-  seed's best far trade all five gaps are positive (+3.6 to +7.3), and also without the best of each group (+2.9 to +6.6).
-- On unique trades, within the quarter, the gap is +4.0 pp (SE 3.3), or +4.7 (SE 1.4) capped at ±60 %, and +4.3 (SE 1.9) capped
-  with volatility held fixed. The cap removes exactly the winners our return comes from, so it cannot settle the question.
-- Our first stop sits at most 15 % under the entry, inside the usual swing of a far name, which would explain why the doublers slip away.
-  That is a guess: exits by reason were not split by distance here.
+- An earlier version of this file said listed far names double and ours do not. That compared a stock touching twice its price with a
+  trade closing at twice its price. On one measure, 15.2 % of our far trades and 17.1 % of the far listings doubled.
+- The simple exit keeps few doublers as well: 3.9 % of far listings were up 100 % or more when it sold (`tail.tsv`). Giving up most
+  doublers comes with selling on weakness, not with our stop alone.
+- In review, 17 of the 25 ended on a stop, and far trades' first stops sat 8.0 % under the entry on average against 11.6 % for near
+  ones. A tight first stop on a wild stock is a fair suspect, not a finding.
+
+**How firm the trade gap is** (`trades_gap.tsv`, `trades_robust.tsv`). On unique trades, within the quarter, near beats far by 4.0 pp
+(SE 3.3), or 4.7 (SE 1.4) capped at ±60 %, and 4.3 (SE 1.9) capped with volatility held fixed. The cap removes the winners our return
+comes from, so it cannot settle the question. Seeds 0 and 3 fall to about zero on clause 5 because both held the largest far winner.
+Without each seed's best far trade all five gaps are positive (+3.6 to +7.3), and also without the best of each group (+2.9 to +6.6).
+
+## The earlier test of the same rule
+
+H1 of the November screen skipped trades more than 20 % above the average, on an older record. The skipped trades had added 48 to 60 %
+of the account, summed over trades, so the rule was worse in all five seeds. The review's same sum on this record is weaker: far trades
+added +62.6, +17.4, −6.3, +35.4 and −8.8 % of the account in seeds 0 to 4. Dropping them for cash loses in three seeds and gains a
+little in two. Both support the decision, and both sit against the 4 of 5 above, which needs a near name to take each far one's place.
 
 ## The rigor checks
 
@@ -85,7 +101,7 @@ Volatility explains about half of the doubler gap: −11.9 pp (SE 3.1) falls to 
 |---|---|
 | Estimand | Simple exits on listed names, not portfolio return. The trades carry our real exits but not what would replace a dropped one |
 | Distribution | Bands, percentiles and means without the top five above. That trim takes more from the far group, which is smaller |
-| Magnitude | About 4.7 far entries a year per seed at 8.7 % of the account each: 2 pp a position is about 0.8 % a year, or 0.22 log over 26 years, if a near name replaced each one. Far trades made money on average in 3 of 5 seeds, so dropping them for cash gains little or loses |
+| Magnitude | About 4.7 far entries a year per seed, at 11.4 % of the account each by the review's count: 2 pp a position is about 1.1 % a year, or 0.28 log over 26 years, if a near name replaced each one. For cash instead, see the earlier test above |
 | Selection | The information known at the listing Friday, or the placing Friday for trades. Our trades are the listed names that filled |
 | Surface | Six bands, two outcomes, capped and not |
 | Paired | Within the quarter, not the week |
@@ -95,8 +111,9 @@ Volatility explains about half of the doubler gap: −11.9 pp (SE 3.1) falls to 
 ## What it means
 
 1. No limit on distance and no score for it. A limit at 20 % would drop 48 of the 80 listed doublers among buyable names.
-2. The open question is on the exit side: why listed far names double and ours do not. A read of far trades by exit reason, against
-   what the stock did next, is the cheap next step. Widening stops has its own history here and is not suggested by this screen.
+2. The open question is on the exit side: 12 of 25 far trades whose stock doubled were closed at a loss. A read of far trades by exit
+   reason and first-stop width, against what the stock did next, is the cheap next step. Widening stops has its own history here and
+   is not suggested by this screen.
 3. N5 (#3883) is untouched.
 
 No ledger entry: no arm was run.
