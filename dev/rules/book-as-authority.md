@@ -27,18 +27,25 @@ looking up the answer, and whether the answer survives the session that found it
 
 ```
 /Users/difan/Downloads/Books/weinstein/        # the working copy: read this
-  book.md      # full text from the PDF's own text layer (~476 KB)
-  charts.md    # one row per chart (259): page, image, label source, "shows"
-  figures/     # one cropped PNG per chart, caption included: c03-02.png = Chart 3-2
+  README.md    # how far to trust it, above all the price fractions
+  book.md      # full text, read from the page images and corrected (~478 KB)
+  charts.md    # one row per figure (305): page, image, label source, "shows"
+  figures/     # one cropped PNG per figure, caption included: c03-02.png = Chart 3-2
 /Users/difan/Downloads/Books/486827303-Stan-Weinstein-s-Secrets-For-Profiting-in-Bull-and-Bear-Mark-pdf.pdf
 ```
 
 The source is a 358-page scan with an OCR text layer (ABBYY FineReader 9). The
-working copy was built from it on 2026-12-24 with `~/Projects/scanfigs`
-(dayfine/scanfigs, private, macOS only; `README.md` in the folder has the command).
-Labels come from the OCR captions or, where OCR missed one, from neighbouring
-charts (`charts.md` says which); OCR occasionally misreads a caption number, so
-trust the caption printed in the image over the file name. **Do not commit any of it — it is purchased copyrighted
+working copy was built from it on 2026-12-25 with `~/Projects/bookparse`
+(dayfine/bookparse, private, macOS only, called scanfigs until that day; `README.md`
+in the folder has the command). It replaced the parse of 2026-12-24, which is kept
+beside it as `weinstein-v1/`. All 250 captioned charts are there under their printed
+numbers; pictures without a caption, mostly quiz charts, are `pNNN-k.png` by PDF page.
+
+**Price fractions were reconstructed.** The PDF shows most of them as debris (`37³/s`
+for 37⅜). Its glyphs settle 266 of the 385 and 116 were inferred; `corrections.tsv` in
+the folder says from what. Look there before a rule rests on a single price.
+
+**Do not commit any of it — it is purchased copyrighted
 material, and this stays true regardless of environment.** Do not extract,
 upload, or route it through any secret/artifact store for CI either — the
 constraint is "never leaves the local machine," not "never leaves git."
@@ -50,8 +57,8 @@ constraint is "never leaves the local machine," not "never leaves git."
   base width, the size of a breakout's volume surge, where resistance and the stop
   sit, what a failed breakout or a Stage 3 top looks like. For those, open the chart
   image with the Read tool (well under a page: about 0.4 of one).
-- When you read a chart, fill its `shows` cell in `charts.md` with one line on what
-  the chart adds beyond the prose, so the next session reads the line, not the image.
+- Every figure has a line in the `shows` column of `charts.md` on what it adds beyond
+  the prose: read that before the image, and improve it when the image shows more.
 
 These are **macOS local paths** (`/Users/...`). They exist only on the machine
 where the book was purchased — never on a GHA runner or any other
