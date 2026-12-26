@@ -32,14 +32,18 @@ val generate :
     - Unbounded clock ([entry_order_max_rest_weeks <= 0]): the plain snapshot
       plus a warning line saying the standing tickets were not computed.
     - Otherwise each of the [entry_order_max_rest_weeks] earlier Fridays (the
-      [short_entry_order_max_rest_weeks] when shorts rest and it is longer) that
-      was a review day (the primary index traded that day), oldest first: the
-      day's fills, the ticket review (the strategy's macro suspension and F2
-      re-screen over that week's reads), the screen with every ticket symbol
-      held, then placement of its actionable longs and, under
-      [enable_short_side], its short candidates (issue #3849). [as_of] runs the
-      same review and screen, and the tickets still resting fill
-      [standing_tickets].
+      [short_entry_order_max_rest_weeks] when shorts rest and it is longer),
+      oldest first, on its week's review day (below): the day's fills, the
+      ticket review (the strategy's macro suspension and F2 re-screen over that
+      week's reads), the screen with every ticket symbol held, then placement of
+      its actionable longs and, under [enable_short_side], its short candidates
+      (issue #3849). [as_of] runs the same review and screen, and the tickets
+      still resting fill [standing_tickets].
+
+    A week's review day is its Friday, or the last session before it when the
+    exchange was closed that Friday ({!Weinstein_strategy.Exchange_calendar}):
+    the date that week's list was published under, so the orders it placed are
+    carried. A week whose last session has no primary-index bar is skipped.
 
     The earlier Fridays are counted back from the Friday of [as_of]'s week, so
     an [as_of] before Friday (a list dated Thursday because Friday is an
@@ -55,9 +59,9 @@ val generate :
     - Fixed book: every earlier Friday is screened and sized against today's
       live holdings and cash (whatever [week_at] closes over), not the book the
       account had that week; sized shares and held-out symbols follow today.
-    - Holiday Fridays: a Friday the primary index did not trade is skipped (the
-      strategy's default); [screen_holiday_friday_weeks], which moves that
-      review to the prior trading day, is not consulted.
+    - Holiday Fridays: the replay reviews such a week on its last session, as
+      the weekly list does, whatever [screen_holiday_friday_weeks] says; the
+      strategy does so only with that flag on (default off: no review).
     - Unbounded short clock ([short_entry_order_max_rest_weeks = Some k] with
       [k <= 0]): the window stays at the long clock, so a short placed before it
       is not replayed, although the simulator would still hold it. *)
