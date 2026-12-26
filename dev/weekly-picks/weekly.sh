@@ -46,7 +46,7 @@
 # suffix, so both profiles can run for one Friday. WEEKLY_MIN_PRICE / WEEKLY_MIN_ADV override
 # the profile's universe floors (defaults: 5.0, and 1000000.0 record / 100000.0 live-size).
 # WEEKLY_PROFILE=shorts (#3849) layers shorts-overrides.sexp on the record config at the record's
-# floors, with a -shorts suffix: a watch run that widens the short list to 100 (the record lists the
+# floors, with a -shorts suffix: a watch run that widens the short list to 1000 (the record lists the
 # top 10, which the record-would-skip gate mostly empties) and turns on the short side, so the
 # standing-ticket table carries each short's resting sell-stop ticket (#3852).
 set -eu
