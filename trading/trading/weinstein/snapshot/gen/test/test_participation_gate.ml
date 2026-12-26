@@ -182,7 +182,7 @@ let test_live_size_layering _ =
    list, and leaves the record's other fields alone. *)
 let _shorts_lines =
   "((enable_short_side true))\n\
-   ((screening_config ((max_short_candidates 100))))\n"
+   ((screening_config ((max_short_candidates 1000))))\n"
 
 let test_shorts_layering _ =
   let path = Filename_unix.temp_file "layered_overrides" ".sexp" in
@@ -202,7 +202,7 @@ let test_shorts_layering _ =
          field
            (fun (c : Weinstein_strategy.config) ->
              c.screening_config.max_short_candidates)
-           (equal_to 100);
+           (equal_to 1000);
          field
            (fun (c : Weinstein_strategy.config) ->
              c.screening_config.tiebreak_seed)
@@ -240,7 +240,7 @@ let test_shorts_layering_keeps_non_default_seed _ =
          field
            (fun (c : Weinstein_strategy.config) ->
              c.screening_config.max_short_candidates)
-           (equal_to 100);
+           (equal_to 1000);
        ])
 
 let suite =
