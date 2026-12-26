@@ -266,8 +266,8 @@ type watch_status =
           before the trigger was reached (low at or below it for a long, high at
           or above it for a short). A bar that touches both counts as a breach:
           the order within the bar is unknown, and the cautious read is that the
-          setup failed. Never set for a skipped name whose stop comes from no
-          chart level (see {!Skip_reason.stop_marks_failure}). *)
+          setup failed. Never set for a skipped name whose stop does not mark a
+          failed setup (see {!Skip_reason.stop_marks_failure}). *)
   | Dropped of string
       (** Neither level hit, and this week's screen no longer carries the name;
           the payload says why (e.g. ["left Stage 2 (now Stage 3)"]). *)

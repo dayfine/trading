@@ -18,7 +18,7 @@
       latest earlier listing; bars are read from the day after that listing.
     - {b Status.} The first bar to reach the trigger makes it [Triggered], the
       first to breach the stop first makes it [Invalidated] (a bar touching both
-      is a breach). A skipped name whose stop comes from no chart level
+      is a breach). A skipped name whose stop does not mark a failed setup
       ({!Skip_reason.stop_marks_failure}) cannot be [Invalidated]: it is
       followed on its trigger and stage alone. Otherwise it is [Waiting] when
       this week's snapshot lists or skips it on the same side, else [Dropped]

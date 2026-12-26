@@ -47,8 +47,10 @@ let _beyond_title ~label ~shown ~beyond ~note =
   sprintf "%s candidates (%d, %d more eligible beyond the cap%s)" label shown
     beyond note
 
-let _short_note shown =
-  if shown > Report_renderer.default_short_display_limit then
+(* The shorts-on run renders its report with every short (weekly.sh). *)
+let _short_note ~shorts_enabled shown =
+  if (not shorts_enabled) && shown > Report_renderer.default_short_display_limit
+  then
     sprintf "; the rendered report shows the top %d"
       Report_renderer.default_short_display_limit
   else ""
@@ -73,7 +75,8 @@ let _shorts ~shorts_enabled (snap : Weekly_snapshot.t) =
     _candidates snap.short_candidates
       ~title:
         (_beyond_title ~label:"Short" ~shown
-           ~beyond:snap.short_eligible_beyond_cap ~note:(_short_note shown))
+           ~beyond:snap.short_eligible_beyond_cap
+           ~note:(_short_note ~shorts_enabled shown))
   in
   if shown = 0 then table else table ^ _shorts_note ~shorts_enabled
 
