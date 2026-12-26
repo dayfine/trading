@@ -23,13 +23,16 @@ not measure portfolio return. Numbers marked † come from `extra.sh`, the rest 
 - **Not pre-registered.** Bands, thresholds and horizons were chosen while exploring, so a good-looking split is a
   hypothesis.
 - **Long side.** Five seeds of the record config, top-3000 point-in-time, 2000-01 to 2026-06: arm REF of
-  `../ad-splice-rescale-2026-12-22/` (private; md5s in its `results/k<K>/`). Of 2,970 closed trades, 2,797 are
+  `../ad-splice-rescale-2026-12-22/` (private; md5s of every input are in
+  `private-manifest.md5`). Of 2,970 closed trades, 2,797 are
   simulated, 161 are left out for a price-basis mismatch and 12 have no bars (`tighten_sim_coverage.txt`). The seeds
   share many trades, so unique counts are shown.
 - **Short side.** Five shorts-on seeds, arm sho-1 of `../candidate-lifecycle-26y-2026-12-21/` (build d7697dec5,
   private). Listed-short tables use seed 0, and most of those names were never traded. Returns are side-adjusted
   (positive = the short gained), at fixed horizons, with no stop or cost.
 - **Slope check.** The recomputed slope is within 0.05 pp of the audit on 3,516 of 3,536 entries (`validation.tsv`).
+- **Not looked at.** The charts #3883 names (NEM 1986, Alcoa 1973, Dow 1986) predate this 2000–2026 window. The screen
+  tests the band's effect on our trades, not those charts.
 
 ## D1: what the lower edge changes
 
@@ -60,14 +63,18 @@ Nothing separates from zero; the design would see about 1.8 to 2.4 pp† (`short
 One comparison leans the book's way. Against steeper shorts listed in the same week, the shallowest ones (−1.0 to
 −0.5 %) gain 1.43 pp less over 12 weeks (SE 0.55) and 1.00 pp less over 8 (SE 0.41)† (`short_same_week.tsv`). Those are
 the only two of nine overlapping comparisons past two standard errors, and the 12-week one falls to 1.7 when each week
-counts equally. It is also small: 37 such shorts were placed across five seeds, 11 of them different trades†
+counts equally; the 8-week one falls to 1.1. The shorts actually placed in that band do not show the gap: they gained
+7.3, 5.0 and 11.2 % at 4, 8 and 12 weeks (clipped means, 11 unique trades). It is also small: 37 were placed across five seeds, 11 of them
+different trades†
 (`placed_short_unique.tsv`), worth about 0.01 log per seed over 26 years.
 
 ## D2: what an earlier Stage 3 call does to held longs
 
 Only the trigger changes: the stop tightens on the first day the four-week slope is at or below T. Differences are pp of
 position against a simulated T = 0.5 % control. Of the control's 241 tightenings, 227 are in the real audit, 205 on the
-same day; 17 exits differ by more than 1 pp† (`control_vs_audit.tsv`).
+same day. Its exits differ from the real ones by more than 1 pp on 17 trades (6 unique), −118 pp in total†
+(`control_vs_audit.tsv`). That simulation error is larger than the +49 pp effect at T = 1.0, so the sign of that row is
+not established.
 
 | T | Changed trades (unique) | p10 / median / p90, pp | Better | Sum, pp (leave-one-year-out) | Losing seeds | Δ log, freed cash idle† | Earns average only when the book is full† | Always earns average† |
 |---|---|---|---|---|---|---|---|---|
@@ -148,8 +155,9 @@ Traces (private inputs, no names):
 Options; the choice is the user's.
 
 1. **Stop here on D1 and D2** and keep `slope_threshold` at 0.5 %. The numbers support this.
-2. If D2 is ever built: exit-only, near 1.0 %, and not on trades in their first weeks. Without trades armed within 20
-   days of entry the gain is 0.002 to 0.014 log† (`tighten_maturity.tsv`).
+2. If D2 is ever built: exit-only, near 1.0 %, and not on trades in their first weeks. The gain depends on where that cut
+   is put: 0.002 to 0.014 log for trades armed at least 20 days after entry, 0.021 to 0.023 at 40 days, 0.011 to 0.012 at
+   60† (`tighten_maturity.tsv`).
 3. A lever on give-back would have to act on price, because the MA is late at every threshold. It faces the fat-tail
    prior.
 4. Settle defect 2 below before any new work on shorts.
@@ -162,8 +170,9 @@ to 0.053) and survives leaving out any one year (0.020 or more) or any one trade
 between 55 and 70 % keeps it at 0.031 to 0.036† (`freed_cash.tsv`).
 
 The advice stands for four reasons. It is about 0.13 % a year. It is the best of four values picked after the fact, with
-neighbours at +0.005 and −0.034. Most of it comes from trades armed within 20 days of entry, not from tops. And
-confirming it would take roughly 80 to 150 seeds.
+neighbours at +0.005 and −0.034. Its size swings with the entry-age cut (0.002 to 0.023 log, idle
+or redeployed, at 20 to 60 days), and even the best of those is about 0.1 % a year. Confirming it would take roughly
+80 to 150 seeds.
 
 Second, the same-week gap on shallow shorts may be real as a ranking rule, though not as a waiting rule.
 
