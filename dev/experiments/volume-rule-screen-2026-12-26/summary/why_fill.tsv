@@ -1,0 +1,31 @@
+group	outcome	n	mean	median	p10	p90	pct_up	pct_50plus	n_50plus	n_100plus
+fails book test	trade	783	4.37	-3.30	-12.78	23.40	40	3.8	30	11
+fails book test	rest	731	6.07	-2.63	-13.92	20.59	39	4.2	31	13
+fails book test	12 weeks	779	4.20	2.97	-16.64	23.09	60	2.3	18	6
+passes book test	trade	103	0.09	-3.12	-13.42	13.71	42	1.9	2	1
+passes book test	rest	93	-0.24	-2.31	-14.17	13.81	41	2.2	2	1
+passes book test	12 weeks	103	-0.90	-0.86	-21.92	20.15	46	1.9	2	0
+below 1	trade	489	3.33	-4.38	-12.62	20.36	36	3.5	17	8
+below 1	rest	452	6.94	-3.38	-13.11	19.28	37	4.4	20	10
+below 1	12 weeks	486	3.14	2.49	-19.05	20.46	58	2.1	10	4
+1 to 1.5	trade	243	6.52	-1.49	-12.85	28.58	46	4.5	11	4
+1 to 1.5	rest	226	5.95	-1.09	-14.06	27.17	44	4.9	11	4
+1 to 1.5	12 weeks	243	6.21	3.48	-12.37	29.67	64	2.9	7	2
+1.5 to 2	trade	78	3.40	-1.95	-13.57	28.93	41	3.8	3	0
+1.5 to 2	rest	74	0.62	-2.59	-17.46	28.87	38	1.4	1	0
+1.5 to 2	12 weeks	77	3.47	2.61	-19.08	22.62	61	2.6	2	0
+2 or more	trade	76	-0.59	-3.12	-14.14	13.91	43	1.3	1	0
+2 or more	rest	72	-1.51	-1.49	-16.31	11.01	42	1.4	1	0
+2 or more	12 weeks	76	-1.59	-2.73	-21.92	16.66	38	1.3	1	0
+fails book test, screen ratio below 2	trade	143	2.70	-1.49	-12.76	15.80	45	4.2	6	1
+fails book test, screen ratio below 2	rest	139	3.55	-0.97	-14.04	16.01	45	3.6	5	2
+fails book test, screen ratio below 2	12 weeks	143	4.69	2.77	-12.21	19.49	63	2.1	3	1
+fails book test, screen ratio 2 or more	trade	640	4.74	-3.68	-12.78	23.80	38	3.8	24	10
+fails book test, screen ratio 2 or more	rest	592	6.67	-3.02	-13.64	22.65	38	4.4	26	11
+fails book test, screen ratio 2 or more	12 weeks	636	4.10	3.15	-17.02	24.31	59	2.4	15	5
+screen ratio below 2	trade	156	2.71	-1.47	-12.76	15.80	46	3.8	6	1
+screen ratio below 2	rest	152	3.26	-0.97	-13.92	15.09	45	3.3	5	2
+screen ratio below 2	12 weeks	156	4.68	2.82	-14.86	20.46	62	1.9	3	1
+screen ratio 2 or more	trade	730	4.12	-3.61	-13.06	22.44	39	3.6	26	11
+screen ratio 2 or more	rest	672	5.83	-2.97	-14.06	20.59	38	4.2	28	12
+screen ratio 2 or more	12 weeks	726	3.38	2.22	-18.82	23.44	57	2.3	17	5

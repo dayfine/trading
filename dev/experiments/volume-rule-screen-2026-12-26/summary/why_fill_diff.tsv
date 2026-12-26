@@ -1,0 +1,17 @@
+comparison	outcome	n_a	n_b	diff_pp	se_quarter
+book test, pass minus fail	trade	103	783	-4.27	2.24
+book test, pass minus fail	rest	93	731	-6.32	2.99
+book test, pass minus fail	12 weeks	103	779	-5.11	2.20
+1.5x or more minus less	trade	154	732	-2.96	1.89
+1.5x or more minus less	rest	146	678	-7.04	2.73
+1.5x or more minus less	12 weeks	153	729	-3.21	1.62
+book test fails, screen ratio 2 or more minus less	trade	640	143	2.04	2.31
+book test fails, screen ratio 2 or more minus less	rest	592	139	3.12	3.43
+book test fails, screen ratio 2 or more minus less	12 weeks	636	143	-0.59	1.86
+screen ratio 2 or more, book test pass minus fail	trade	90	640	-5.03	2.41
+screen ratio 2 or more, book test pass minus fail	rest	80	592	-6.99	3.43
+screen ratio 2 or more, book test pass minus fail	12 weeks	90	636	-5.79	2.39
+heavy week at the level when ordered, minus not	trade, clip 0	339	295	1.05	2.69
+heavy week at the level when ordered, minus not	trade, clip 60	339	295	-0.75	1.19
+screen ratio, 2 or more minus less	trade, unique	730	156	1.41	2.17
+screen ratio, 2 or more minus less	trade, all rows	2477	493	-0.13	2.65

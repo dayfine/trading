@@ -1,0 +1,6 @@
+ratio_from	ratio_to	listings	changed_over_1pp	mean_change_pp	false_loss_80plus	false_gain_100plus
+0	2	2149	6	-0.47	3	2
+2	3	3563	14	0.10	8	1
+3	4	936	9	0.36	4	0
+4	9999	995	13	0.86	6	0
+2	9999	5494	36	0.28	18	1

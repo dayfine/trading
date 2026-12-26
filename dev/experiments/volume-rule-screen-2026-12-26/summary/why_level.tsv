@@ -1,0 +1,69 @@
+sample	test	weeks	clip	rows	listing_weeks	diff_pp	se_quarter	loyo_min	loyo_max	second_coef	second_se
+screen	ratio>=2: heaviest week at the level minus not	4	0	5497	451	0.78	0.45	0.50	1.01	NA	NA
+screen	ratio>=2: heaviest week at the level minus not	4	60	5497	451	0.84	0.33	0.73	0.96	NA	NA
+screen	ratio>=2: heaviest week at the level minus not	8	0	5462	447	1.27	0.62	1.08	1.51	NA	NA
+screen	ratio>=2: heaviest week at the level minus not	8	60	5462	447	1.53	0.48	1.35	1.70	NA	NA
+screen	ratio>=2: heaviest week at the level minus not	12	0	5445	446	1.01	0.74	0.78	1.27	NA	NA
+screen	ratio>=2: heaviest week at the level minus not	12	60	5445	446	1.19	0.61	0.92	1.40	NA	NA
+screen	ratio>=2: heaviest week at the level minus not	26	0	5369	438	2.59	2.16	1.35	3.07	NA	NA
+screen	ratio>=2: heaviest week at the level minus not	26	60	5369	438	1.52	0.90	1.03	1.90	NA	NA
+screen	ratio>=2: heaviest week at the level minus not	exit	0	5217	426	2.08	1.23	1.05	2.44	NA	NA
+screen	ratio>=2: heaviest week at the level minus not	exit	60	5217	426	1.67	0.67	1.21	1.93	NA	NA
+pool, unlisted	ratio>=2: heaviest week at the level minus not	4	0	99052	344	0.49	0.10	0.45	0.53	NA	NA
+pool, unlisted	ratio>=2: heaviest week at the level minus not	4	60	99052	344	0.48	0.10	0.45	0.53	NA	NA
+pool, unlisted	ratio>=2: heaviest week at the level minus not	8	0	98856	343	0.87	0.16	0.81	0.98	NA	NA
+pool, unlisted	ratio>=2: heaviest week at the level minus not	8	60	98856	343	0.83	0.16	0.78	0.92	NA	NA
+pool, unlisted	ratio>=2: heaviest week at the level minus not	12	0	98665	342	1.14	0.25	1.00	1.28	NA	NA
+pool, unlisted	ratio>=2: heaviest week at the level minus not	12	60	98665	342	0.94	0.23	0.85	1.07	NA	NA
+pool, unlisted	ratio>=2: heaviest week at the level minus not	26	0	97762	339	1.24	0.34	1.08	1.45	NA	NA
+pool, unlisted	ratio>=2: heaviest week at the level minus not	26	60	97762	339	1.09	0.34	0.94	1.26	NA	NA
+pool, unlisted	ratio>=2: heaviest week at the level minus not	exit	0	95509	332	0.49	0.26	0.39	0.62	NA	NA
+pool, unlisted	ratio>=2: heaviest week at the level minus not	exit	60	95509	332	0.34	0.23	0.25	0.47	NA	NA
+every Friday	ratio >=2: heaviest week at the level minus not	12	0	10182	878	1.13	0.52	0.93	1.31	NA	NA
+every Friday	ratio >=2: heaviest week at the level minus not	12	60	10182	878	1.47	0.47	1.30	1.58	NA	NA
+every Friday	ratio >=2: lightest week at the level minus not	12	0	10182	285	-0.17	0.99	-0.61	0.47	NA	NA
+every Friday	ratio >=2: lightest week at the level minus not	12	60	10182	285	0.55	0.84	0.14	1.04	NA	NA
+every Friday	ratio >=2: heaviest week at the level, other weeks held fixed	12	0	10182	878	1.40	0.56	1.00	1.62	-1.40	1.24
+every Friday	ratio >=2: heaviest week at the level, other weeks held fixed	12	60	10182	878	1.47	0.49	1.24	1.62	-0.02	1.00
+every Friday	ratio >=2: heaviest week at the level, other weeks and above the level now held fixed	12	0	10182	878	0.62	0.66	0.06	0.97	-2.89	1.32
+every Friday	ratio >=2: heaviest week at the level, other weeks and above the level now held fixed	12	60	10182	878	0.51	0.57	0.22	0.66	-1.85	1.04
+pool, unlisted	ratio >=2: heaviest week at the level minus not	12	0	98665	342	1.14	0.25	1.00	1.28	NA	NA
+pool, unlisted	ratio >=2: heaviest week at the level minus not	12	60	98665	342	0.94	0.23	0.85	1.07	NA	NA
+pool, unlisted	ratio >=2: lightest week at the level minus not	12	0	98665	341	0.91	0.22	0.79	0.99	NA	NA
+pool, unlisted	ratio >=2: lightest week at the level minus not	12	60	98665	341	0.82	0.22	0.71	0.90	NA	NA
+pool, unlisted	ratio >=2: heaviest week at the level, other weeks held fixed	12	0	98665	342	0.62	0.23	0.54	0.72	1.07	0.31
+pool, unlisted	ratio >=2: heaviest week at the level, other weeks held fixed	12	60	98665	342	0.51	0.21	0.45	0.60	0.89	0.29
+pool, unlisted	ratio >=2: heaviest week at the level, other weeks and above the level now held fixed	12	0	98665	342	0.59	0.23	0.49	0.67	1.00	0.33
+pool, unlisted	ratio >=2: heaviest week at the level, other weeks and above the level now held fixed	12	60	98665	342	0.45	0.20	0.38	0.53	0.78	0.29
+every Friday	ratio below 2: heaviest week at the level minus not	12	0	4375	331	1.53	0.82	1.11	1.81	NA	NA
+every Friday	ratio below 2: heaviest week at the level minus not	12	60	4375	331	1.63	0.80	1.23	1.90	NA	NA
+every Friday	ratio below 2: lightest week at the level minus not	12	0	4375	84	-1.02	1.80	-3.32	-0.52	NA	NA
+every Friday	ratio below 2: lightest week at the level minus not	12	60	4375	84	-0.89	1.77	-3.16	-0.39	NA	NA
+every Friday	ratio below 2: heaviest week at the level, other weeks held fixed	12	0	4375	331	1.63	0.90	1.15	1.90	-0.94	2.80
+every Friday	ratio below 2: heaviest week at the level, other weeks held fixed	12	60	4375	331	1.74	0.87	1.31	2.00	-1.01	2.68
+every Friday	ratio below 2: heaviest week at the level, other weeks and above the level now held fixed	12	0	4375	331	0.65	0.83	0.27	0.91	-4.38	3.41
+every Friday	ratio below 2: heaviest week at the level, other weeks and above the level now held fixed	12	60	4375	331	0.75	0.82	0.38	1.01	-4.48	3.23
+pool, unlisted	ratio below 2: heaviest week at the level minus not	12	0	112107	342	0.44	0.23	0.37	0.58	NA	NA
+pool, unlisted	ratio below 2: heaviest week at the level minus not	12	60	112107	342	0.39	0.23	0.31	0.53	NA	NA
+pool, unlisted	ratio below 2: lightest week at the level minus not	12	0	112107	342	0.47	0.24	0.36	0.61	NA	NA
+pool, unlisted	ratio below 2: lightest week at the level minus not	12	60	112107	342	0.44	0.24	0.33	0.59	NA	NA
+pool, unlisted	ratio below 2: heaviest week at the level, other weeks held fixed	12	0	112107	342	-0.00	0.18	-0.09	0.04	0.87	0.34
+pool, unlisted	ratio below 2: heaviest week at the level, other weeks held fixed	12	60	112107	342	-0.06	0.18	-0.15	-0.01	0.87	0.34
+pool, unlisted	ratio below 2: heaviest week at the level, other weeks and above the level now held fixed	12	0	112107	342	0.01	0.19	-0.07	0.07	0.91	0.34
+pool, unlisted	ratio below 2: heaviest week at the level, other weeks and above the level now held fixed	12	60	112107	342	-0.04	0.18	-0.13	0.01	0.92	0.33
+every Friday	against below 2: ratio>=2 with the heaviest week below the level (second = at the level)	12	0	14670	1110	-0.67	0.40	-0.87	-0.59	0.26	0.43
+every Friday	against below 2: ratio>=2 with the heaviest week below the level (second = at the level)	12	60	14670	1110	-1.37	0.33	-1.45	-1.27	-0.10	0.40
+pool, unlisted	heaviest week at the level: ratio>=2 minus below 2	12	0	93913	342	0.18	0.23	-0.02	0.31	NA	NA
+pool, unlisted	heaviest week at the level: ratio>=2 minus below 2	12	60	93913	342	-0.08	0.16	-0.16	0.02	NA	NA
+pool, unlisted	heaviest week below the level: ratio>=2 minus below 2	12	0	116859	342	-0.29	0.17	-0.41	-0.21	NA	NA
+pool, unlisted	heaviest week below the level: ratio>=2 minus below 2	12	60	116859	342	-0.47	0.16	-0.57	-0.40	NA	NA
+every Friday	peak in last two weeks (ratio>=2)	4	0	10335	1034	0.71	0.34	0.53	0.83	NA	NA
+every Friday	peak in last two weeks (ratio>=2)	4	60	10335	1034	0.51	0.27	0.38	0.62	NA	NA
+every Friday	peak in last two weeks (ratio>=2)	8	0	10302	1030	0.48	0.64	0.07	0.70	NA	NA
+every Friday	peak in last two weeks (ratio>=2)	8	60	10302	1030	0.06	0.40	-0.07	0.23	NA	NA
+every Friday	peak in last two weeks (ratio>=2)	12	0	10263	1026	0.20	0.62	-0.14	0.42	NA	NA
+every Friday	peak in last two weeks (ratio>=2)	12	60	10263	1026	-0.13	0.45	-0.31	0.07	NA	NA
+every Friday	peak in last two weeks (ratio>=2)	26	0	10159	1014	1.06	1.18	0.80	1.42	NA	NA
+every Friday	peak in last two weeks (ratio>=2)	26	60	10159	1014	0.06	0.61	-0.17	0.31	NA	NA
+every Friday	peak in last two weeks (ratio>=2)	exit	0	9936	990	1.36	1.01	0.42	1.69	NA	NA
+every Friday	peak in last two weeks (ratio>=2)	exit	60	9936	990	-0.03	0.50	-0.36	0.14	NA	NA
