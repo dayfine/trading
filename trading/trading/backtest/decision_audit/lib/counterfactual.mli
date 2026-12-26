@@ -90,6 +90,6 @@ val signed_forward_return :
     result is {!Decision_grading.Post_exit.post_exit_metrics}'s
     [continuation_pct] at [horizon_weeks] with that base as the exit price and
     [from_date] as the exit date, side-adjusted (a short's sign is mirrored, so
-    positive = the move continued in the candidate's direction). [None] when the
-    symbol has no bar at/after [from_date] or the horizon window holds no bar.
-*)
+    positive = the move continued in the candidate's direction) and free of
+    splits and dividends after the base bar. [None] when the symbol has no bar
+    at/after [from_date] or the horizon window holds no bar. *)

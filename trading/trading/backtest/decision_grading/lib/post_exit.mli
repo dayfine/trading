@@ -64,6 +64,12 @@ val post_exit_metrics :
     three are sign-adjusted for [side] exactly as
     [Exit_audit_capture._excursions] does for the hold-window case.
 
+    {b Price basis.} Prices are restated by [adjusted_close / close_price]
+    relative to the first used bar, so a later split or dividend does not count
+    as a move, and returns include dividends. That bar itself is unchanged:
+    [exit_price] is the raw price on its basis. A bar whose adjusted close is
+    missing or non-positive is read raw; when that is the first bar, all are.
+
     Edge cases (all documented per field above):
     - [exit_price <= 0.0] -> every field of every result is [0.0] (no meaningful
       percentage against a non-positive base).

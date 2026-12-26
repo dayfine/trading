@@ -240,6 +240,62 @@ let test_unsorted_input _ =
          field (fun r -> r.PE.post_exit_max_adverse_pct) (float_equal (-0.01));
        ])
 
+(* A 2-for-1 split between week 1 and week 2, and a dividend worth 1 % after
+   week 0: raw closes 100, 110, 60 are 99, 110, 120 on the adjusted basis (week
+   0's factor 0.99, week 1's 1.0, week 2's 2.0). On the exit bar's basis week 2
+   closes at 60 * 2.0 / 0.99 = 121.21, its high 61 is 123.23, and the exit bar's
+   own low 99 stays the window's lowest. *)
+let split_and_dividend_bars =
+  let adjusted ~factor (b : Types.Daily_price.t) =
+    { b with adjusted_close = b.close_price *. factor }
+  in
+  [
+    bar ~week_offset:0 ~high:101.0 ~low:99.0 ~close:100.0
+    |> adjusted ~factor:0.99;
+    bar ~week_offset:1 ~high:111.0 ~low:100.0 ~close:110.0
+    |> adjusted ~factor:1.0;
+    bar ~week_offset:2 ~high:61.0 ~low:55.0 ~close:60.0 |> adjusted ~factor:2.0;
+  ]
+
+let test_split_and_dividend_are_not_moves _ =
+  let metrics side =
+    single
+      (PE.post_exit_metrics ~side ~exit_price:100.0 ~exit_date
+         ~bars:split_and_dividend_bars ~horizons_weeks:[ 4 ])
+  in
+  assert_that (metrics Long)
+    (all_of
+       [
+         field
+           (fun r -> r.PE.continuation_pct)
+           (float_equal ((1.2 /. 0.99) -. 1.0));
+         field
+           (fun r -> r.PE.post_exit_max_favorable_pct)
+           (float_equal ((1.22 /. 0.99) -. 1.0));
+         field (fun r -> r.PE.post_exit_max_adverse_pct) (float_equal (-0.01));
+       ]);
+  assert_that (metrics Short)
+    (field
+       (fun r -> r.PE.continuation_pct)
+       (float_equal (1.0 -. (1.2 /. 0.99))))
+
+(* No usable adjusted close on the exit bar: every bar is read raw. On a later
+   bar only: that bar alone is read raw. *)
+let test_missing_adjusted_close_reads_raw _ =
+  let without_adjusted i =
+    List.mapi split_and_dividend_bars ~f:(fun j b ->
+        if i = j then { b with Types.Daily_price.adjusted_close = Float.nan }
+        else b)
+  in
+  let continuation bars =
+    (single
+       (PE.post_exit_metrics ~side:Long ~exit_price:100.0 ~exit_date ~bars
+          ~horizons_weeks:[ 4 ]))
+      .PE.continuation_pct
+  in
+  assert_that (continuation (without_adjusted 0)) (float_equal (-0.4));
+  assert_that (continuation (without_adjusted 2)) (float_equal (-0.4))
+
 let suite =
   "post_exit"
   >::: [
@@ -254,6 +310,10 @@ let suite =
          "exit_price_zero_guard" >:: test_exit_price_zero_guard;
          "exit_date_bar_included" >:: test_exit_date_bar_included;
          "unsorted_input" >:: test_unsorted_input;
+         "split_and_dividend_are_not_moves"
+         >:: test_split_and_dividend_are_not_moves;
+         "missing_adjusted_close_reads_raw"
+         >:: test_missing_adjusted_close_reads_raw;
        ]
 
 let () = run_test_tt_main suite

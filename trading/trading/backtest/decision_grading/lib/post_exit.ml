@@ -33,6 +33,36 @@ let _bars_after ~exit_date bars =
        ~compare:(fun (a : Types.Daily_price.t) (b : Types.Daily_price.t) ->
          Date.compare a.date b.date)
 
+(** [adjusted_close / close_price], or [None] when either is missing (NaN) or
+    non-positive. *)
+let _adjustment (b : Types.Daily_price.t) =
+  if Float.( > ) b.close_price 0.0 && Float.( > ) b.adjusted_close 0.0 then
+    Some (b.adjusted_close /. b.close_price)
+  else None
+
+let _scale_prices (b : Types.Daily_price.t) ratio =
+  {
+    b with
+    high_price = b.high_price *. ratio;
+    low_price = b.low_price *. ratio;
+    close_price = b.close_price *. ratio;
+  }
+
+(** [b] restated on the basis whose adjustment is [base]; raw when [b] has none.
+*)
+let _restate ~base b =
+  match _adjustment b with None -> b | Some a -> _scale_prices b (a /. base)
+
+(** Restate [forward] (ascending) on the price basis of its first bar, so a
+    split or dividend after the exit is not read as a price move. The first bar
+    is unchanged, which keeps the raw [exit_price] comparable. A bar without a
+    usable adjusted close is left raw, as is everything when the first bar has
+    none. *)
+let _on_exit_basis (forward : Types.Daily_price.t list) =
+  match Option.bind (List.hd forward) ~f:_adjustment with
+  | None -> forward
+  | Some base -> List.map forward ~f:(_restate ~base)
+
 (** Bars from [forward] (ascending, all [>= exit_date]) whose date is within
     [horizon_weeks * 7] days of [exit_date], inclusive. *)
 let _window_for ~exit_date ~horizon_weeks forward =
@@ -89,6 +119,6 @@ let post_exit_metrics ~(side : Trading_base.Types.position_side) ~exit_price
     ~exit_date ~bars ~horizons_weeks =
   if Float.( <= ) exit_price 0.0 then List.map horizons_weeks ~f:_zero_result
   else
-    let forward = _bars_after ~exit_date bars in
+    let forward = _bars_after ~exit_date bars |> _on_exit_basis in
     List.map horizons_weeks ~f:(fun horizon_weeks ->
         _result_for ~side ~exit_price ~exit_date ~horizon_weeks forward)

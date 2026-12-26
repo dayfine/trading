@@ -75,6 +75,10 @@ let build_global_index_bars ~lookback_bars ~global_index_symbols ~bar_reader
       in
       if List.is_empty bars then None else Some (label, bars))
 
+(* The sector ETF's stage uses the strategy's own stage settings (MA period,
+   slope band), not the sector module's defaults. *)
+let _sector_config stage_config = { Sector.default_config with stage_config }
+
 (** Analyze one sector ETF via panel-shaped callbacks and return its
     {!Screener.sector_context}. Returns [None] when not enough bars are
     accumulated yet for stage classification or when the benchmark index view is
@@ -94,15 +98,16 @@ let _sector_context_from_views ?ma_cache ~(stage_config : Stage.config)
   if sector_view.n < stage_config.ma_period then None
   else if index_view.n = 0 then None
   else
+    let config = _sector_config stage_config in
     let prior_stage = Hashtbl.find sector_prior_stages etf_symbol in
     let callbacks =
       Panel_callbacks.sector_callbacks_of_weekly_views ?ma_cache
-        ~sector_symbol:etf_symbol ~config:Sector.default_config
-        ~sector:sector_view ~benchmark:index_view ()
+        ~sector_symbol:etf_symbol ~config ~sector:sector_view
+        ~benchmark:index_view ()
     in
     let result =
-      Sector.analyze_with_callbacks ~config:Sector.default_config ~sector_name
-        ~callbacks ~constituent_analyses:[] ~prior_stage
+      Sector.analyze_with_callbacks ~config ~sector_name ~callbacks
+        ~constituent_analyses:[] ~prior_stage
     in
     Hashtbl.set sector_prior_stages ~key:etf_symbol ~data:result.stage.stage;
     Some (etf_symbol, Sector.sector_context_of result)
@@ -175,15 +180,16 @@ let _sector_context_of_snapshot_views ?ma_cache ~(stage_config : Stage.config)
   if sector_view.n < stage_config.ma_period then None
   else if index_view.n = 0 then None
   else
+    let config = _sector_config stage_config in
     let prior_stage = Hashtbl.find sector_prior_stages etf_symbol in
     let callbacks =
       Panel_callbacks.sector_callbacks_of_weekly_views ?ma_cache
-        ~sector_symbol:etf_symbol ~config:Sector.default_config
-        ~sector:sector_view ~benchmark:index_view ()
+        ~sector_symbol:etf_symbol ~config ~sector:sector_view
+        ~benchmark:index_view ()
     in
     let result =
-      Sector.analyze_with_callbacks ~config:Sector.default_config ~sector_name
-        ~callbacks ~constituent_analyses:[] ~prior_stage
+      Sector.analyze_with_callbacks ~config ~sector_name ~callbacks
+        ~constituent_analyses:[] ~prior_stage
     in
     Hashtbl.set sector_prior_stages ~key:etf_symbol ~data:result.stage.stage;
     Some (etf_symbol, Sector.sector_context_of result)
