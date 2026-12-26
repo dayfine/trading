@@ -1,0 +1,7 @@
+sample	group	n	up_50	up_50_pct	up_100	up_100_pct	median_vol
+buyable_ride	1	669	27	4.0	7	1.0	4.0
+buyable_ride	2	114	8	7.0	1	0.9	5.7
+buyable_ride	3	280	25	8.9	11	3.9	7.5
+trades_unique	1	612	20	3.3	7	1.1	4.1
+trades_unique	2	97	6	6.2	2	2.1	5.9
+trades_unique	3	178	6	3.4	3	1.7	7.4
