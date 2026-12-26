@@ -10,12 +10,12 @@ worth an A/B?
 - **A 2x floor: no.** Dropping the record's entries below 2x changes log account value by −0.07 over 26 years and loses
   in all five seeds; the plan asked for +0.10. Listed names at 2x or more returned 1.1 percentage points (pp) less over
   12 weeks than names below 2x listed the same week; the plan asked for clearly more. Faulty price files make more than
-  half of that gap. Repaired, it is −0.4 pp (SE 0.5)†, and −3.5 pp (SE 1.9)† among names our stop rule would have let
-  us buy.
+  half of that gap. Repaired, it is −0.4 pp (SE 0.5)†. Names our stop rule would have let us buy also lean against heavier
+  volume, but too few to settle it (see "Could buy" below).
 - **The measurement week: no A/B now, but the question stays open.** It misses the plan's bar, which dates the heavy
   week from the listing. Measured in the breakout week itself†, volume of 1.5x or more goes with better returns
-  (+1.8 pp, SE 0.7), but that comes from names our stop rule refuses. Names we could buy (−1.4, SE 2.5) and the
-  record's own trades (−3.2, SE 1.6) lean the other way.
+  (+1.8 pp, SE 0.7), but that comes from names our stop rule refuses. Names we could buy show no
+  gain, and the record's own trades (−3.2, SE 1.6) lean the other way.
 - **Why.** Our ratio mostly does not measure the breakout. A high reading marks a wilder stock, and the heavy week
   usually came weeks before the breakout.
 
@@ -65,7 +65,7 @@ a build. The screen cannot reject the rule."
 | 12-week return, mean / median, % | 3.2 / 2.9 | 2.7 / 1.8 | 0.8 / 0.6 | 1.8 / 0.4 |
 | 12-week return, 10th / 90th percentile, % | −17 / 23 | −20 / 23 | −22 / 23 | −30 / 27 |
 | Return to the exit, mean / share doubled, % | 4.4 / 1.0 | 4.4 / 1.9 | 3.7 / 2.3 | 4.2 / 2.4 |
-| Weekly volatility / four-week run-up, % | 4.2 / 10 | 4.8 / 11 | 5.3 / 14 | 6.2 / 20 |
+| Weekly volatility / four-week run-up, medians, % | 4.2 / 10 | 4.8 / 11 | 5.3 / 14 | 6.2 / 20 |
 | Heavy week had reached the breakout price, % | 13 | 24 | 27 | 37 |
 
 (`why_bands.tsv`. "Exit" is the first weekly close below the 30-week average, after 52 weeks at the latest. The
@@ -81,9 +81,22 @@ breakout price is where our order rests, 0.5 % above the old high.)
 | Not the breakout: heavy week below the breakout price, every Friday | −0.67 (0.40) | −1.37 (0.33) |
 | Not the breakout: heavy week at or above it, every Friday | +0.26 (0.43) | −0.10 (0.40) |
 | Stop rule: names it refuses | −0.20 (0.52) | −0.95 (0.44) |
-| Stop rule: names we could buy | −3.51 (1.93) | −3.80 (1.68) |
+| Stop rule: names we could buy (model estimate, see below) | −3.51 (1.93) | −3.80 (1.68) |
 
 (`clean_same_week.tsv`, `why_gap.tsv`, `why_level.tsv`, `why_stop_gate.tsv`; every row after the first is repaired.)
+
+**"Could buy" figures are model estimates.** Every one from `why_stop_gate.tsv` sets each week's baseline from all
+listed names, about 90 % of them refused, plus one constant offset for names we could buy. Comparing names we could buy
+only with each other in the same week is much weaker. The direct pairs were computed in the review of #3888 and have no
+table here:
+
+| 12 weeks, repaired, pp (SE) | Model estimate | Direct pairs |
+|---|---|---|
+| 2x or more minus below 2x, Fridays the screen read | −3.51 (1.93) | −1.23 (3.33) |
+| 2x or more minus below 2x, every Friday | −4.45 (1.77) | −2.44 (2.61) |
+| Breakout week, 1.5x or more minus less | −1.42 (2.49) | −0.40 (5.09) |
+
+The signs hold; none of the direct pairs is near two standard errors.
 
 1. **Faulty price files make most of the unclipped gap.** A takeover brings heavy volume and then ends the listing, and
    some files run on with zeros or another security's prices. Only 42 of 7,643 returns are affected, but 18 of the 21
@@ -93,16 +106,16 @@ breakout price is where our order rests, 0.5 % above the old high.)
    rest is all from 2018 on (−1.80, SE 0.76; +0.43 and +0.18 in the two periods before), which is unexplained and may
    be chance.
 3. **The ratio is mostly not breakout volume.** When an order fills, the heavy week is a median five weeks old, and
-   within a week of the fill in only 7 % of cases (`why_trades.tsv`). When listed names break out later, 19 % pass the
+   within a week of the fill in only 7 % of cases (635 of 886 fills could be matched to their order; `why_trades.tsv`). When listed names break out later, 19 % pass the
    book's test, while our ratio reads 2x or more on 49 %, for 34 % because of an earlier week (`why_break_shares.tsv`).
    The gap sits in names whose heavy week never reached the breakout price.
 4. **Scoring does not create it.** A name below 2x needs 85 other points on average to be listed, against 77. But those
    points do not predict returns (−0.02 pp each), and names listed only thanks to the ten extra points did no worse
    than other 2x names (−0.17 pp, SE 0.83). The gap is 0.59 pp (SE 0.33) wider on the list than off it, which is not
    settled.
-5. **Among names we could buy the gap is wider.** It is −4.5 pp (SE 1.8) on every Friday and negative in all three
-   periods. But it rests on 135 names below 2x, is gone at a 3x cutoff (+0.2, SE 1.9) and shrinks to −1.5 (SE 2.6) at
-   the exit. It is a reason to keep names at 1.5 to 2x, no more.
+5. **Whether the gap is wider among names we could buy is not settled.** The model says −4.5 pp (SE 1.8) on every
+   Friday, negative in all three periods; direct pairs say −2.4 (SE 2.6). It rests on 135 names below 2x, is gone at a 3x cutoff (+0.2, SE 1.9) and shrinks to −1.5 (SE 2.6) at
+   the exit. Nothing in it favours a 2x floor.
 6. **In the trades, the slice below 2x is an average one:** 16.6 % of entries and 14.8 % of log growth. Six winners
    make 0.277 of the 0.309 log lost with idle cash (`why_trades.tsv`).
 
@@ -158,12 +171,13 @@ Traces (private inputs, no names):
 | 4. Selection | The list is a top 20 by score and mostly unbuyable; both are split out. The stop-rule split came last of many cuts, so a lone result at two SE means little |
 | 5. Surface | Repaired gap at 1.75, 2, 2.25, 2.5, 3 and 4x: +0.08, −0.42, −1.08, −1.08, −1.14, −0.09 (SE 0.5 to 1.1)† |
 | 6. Paired | Within the listing or breakout week; per seed for the trades |
-| 7. Power | A five-seed A/B detects about 0.14 to 0.19 log (`project_path_stability_seeded_noise`), or 1.6 to 2.2 pp per replaced position. Among names we could buy, two SE is about 4 pp at the listing and 5 to 6 pp at the breakout |
+| 7. Power | A five-seed A/B detects about 0.14 to 0.19 log (`project_path_stability_seeded_noise`), or 1.6 to 2.2 pp per replaced position. Among names we could buy, two SE is about 4 pp at the listing and 5 to 6 pp at the breakout in the model, 5 to 7 and 10 in direct pairs |
 | 8. Validator parity | Not applicable, no backtest arms. Any A/B must pass `validator_diff -check V6` |
 
 ## How it fits what we know
 
-- Confirms `project_edge_is_the_fat_tail`. No ledger entry had tested the volume floor or the lookback.
+- Confirms `project_edge_is_the_fat_tail`. No ledger entry had tested the volume floor or the lookback on
+  first entries (`_ledger/2026-07-05-continuation-add-v2-surface` tested a 1.5x confirmation on continuation adds).
 - Agrees with the July feature screen (`../feature-screen-2026-07-08/report-grade-F.md` l.25: volume ratio −0.45,
   SE 0.36) and `_ledger/2026-10-26-floor-refresh-sm` (names with a volume spike realised worse than what they
   displaced).
@@ -206,7 +220,9 @@ replacements: 28 % of first listings are below 2x, so a floor would reach furthe
 Data (no issue found for either):
 
 1. Some price files hold zero prices after a listing ends, another security under a re-used ticker, and splices.
-   `forward.awk:15-17` and `lib.awk:3` do not guard against them. Read 1 uses realised trades and is not affected.
+   `forward.awk:15-17` and `lib.awk:3` do not guard against them. Read 1 uses realised trades and is not affected. The repair in `why.sh` is itself imperfect:
+   it freezes two returns on one-day price spikes, one falsely up to +232 %. Fixing both moves the gap from −0.42 to
+   −0.45 (review of #3888).
 2. An exchange test symbol sits in every top-3000 list from 2018 to 2025 (`top-3000-2021.sexp:5397`). It was never
    traded.
 
