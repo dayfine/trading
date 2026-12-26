@@ -6,7 +6,22 @@ IN=$1; BARS=$2; W=$3; INV=$4; H=$(cd "$(dirname "$0")" && pwd); OUT=${OUT:-$H/su
 mkdir -p "$OUT" "$W"
 set --; for k in 0 1 2 3 4; do set -- "$@" "$IN/k$k-eq.csv"; done; for k in 0 1 2 3 4; do set -- "$@" "$IN/k$k-trades.csv"; done
 awk -f "$H/trades.awk" "$INV" "$@" >"$W/trades.tsv"
-perl "$H/listed.pl" <"$IN/k0-trade_audit.sexp" | sort -t"$T" -k1,1 -k2,2 >"$W/listed.tsv"
+# trade_audit.sexp -> long candidates on each Friday an order was placed: symbol, Friday, volume ratio, funded(1)/skipped(0)
+cat >"$W/listed.pl" <<'PL'
+undef $/; $_ = <STDIN>; s/\s+/ /g;
+for my $p (split /(?=\(\(entry \(\(symbol )/) {
+  next unless $p =~ /^\(\(entry \(\(symbol ([^)]+)\)/; my $s = $1; $s =~ s/[ ()"]//g;
+  my ($d) = $p =~ /\(placement_date ([\d-]+)\)/ or next;
+  my ($head, $alt) = split /\(alternatives_considered /, $p, 2;
+  if ($head =~ /\(side Long\)/i && $head =~ /\(volume_ratio \(([\d.e+-]+)\)\)/) { $o{"$s\t$d"} = "$1\t1" }
+  while (defined $alt && $alt =~ /\(\(symbol ([^)]+)\) \(side Long\)(.*?)(?=\(\(symbol |$)/g) {
+    my ($q, $r) = ($1, $2); $q =~ s/[ ()"]//g;
+    $o{"$q\t$d"} //= "$1\t0" if $r =~ /\(volume_ratio \(([\d.e+-]+)\)\)/;
+  }
+}
+print "$_\t$o{$_}\n" for sort keys %o;
+PL
+perl "$W/listed.pl" <"$IN/k0-trade_audit.sexp" | sort -t"$T" -k1,1 -k2,2 >"$W/listed.tsv"
 awk -v ROOT="$BARS" -v END_=2026-06-26 -f "$H/lib.awk" -f "$H/forward.awk" "$W/listed.tsv" >"$W/listings.tsv"
 dist() { sort -n | awk '{v[NR]=$1;s+=$1;g+=$1>=50;p+=$1>0}END{q="\t";printf "%d\t%.2f\t%.2f\t%.2f\t%.2f\t%.0f\t%.1f\n",NR,s/NR,v[int(NR*.5)+1],v[int(NR*.1)+1],v[int(NR*.9)+1],100*p/NR,100*g/NR}'; }
 bands="0:2 2:3 3:4 4:9999 2:9999"
