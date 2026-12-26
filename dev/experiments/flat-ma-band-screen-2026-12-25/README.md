@@ -23,8 +23,8 @@ not measure portfolio return. Numbers marked † come from `extra.sh`, the rest 
 - **Not pre-registered.** Bands, thresholds and horizons were chosen while exploring, so a good-looking split is a
   hypothesis.
 - **Long side.** Five seeds of the record config, top-3000 point-in-time, 2000-01 to 2026-06: arm REF of
-  `../ad-splice-rescale-2026-12-22/` (private; md5s of every input are in
-  `private-manifest.md5`). Of 2,970 closed trades, 2,797 are
+  `../ad-splice-rescale-2026-12-22/` (private; md5s of every
+  input except the daily price store are in `private-manifest.md5`). Of 2,970 closed trades, 2,797 are
   simulated, 161 are left out for a price-basis mismatch and 12 have no bars (`tighten_sim_coverage.txt`). The seeds
   share many trades, so unique counts are shown.
 - **Short side.** Five shorts-on seeds, arm sho-1 of `../candidate-lifecycle-26y-2026-12-21/` (build d7697dec5,
@@ -64,17 +64,18 @@ One comparison leans the book's way. Against steeper shorts listed in the same w
 −0.5 %) gain 1.43 pp less over 12 weeks (SE 0.55) and 1.00 pp less over 8 (SE 0.41)† (`short_same_week.tsv`). Those are
 the only two of nine overlapping comparisons past two standard errors, and the 12-week one falls to 1.7 when each week
 counts equally; the 8-week one falls to 1.1. The shorts actually placed in that band do not show the gap: they gained
-7.3, 5.0 and 11.2 % at 4, 8 and 12 weeks (clipped means, 11 unique trades). It is also small: 37 were placed across five seeds, 11 of them
-different trades†
-(`placed_short_unique.tsv`), worth about 0.01 log per seed over 26 years.
+7.3, 5.0 and 11.2 % at 4, 8 and 12 weeks (clipped means over the 11 different trades among 37 placed across five
+seeds)† (`placed_short_unique.tsv`). The same-week gap is also small in money terms, about 0.01 log per seed over
+26 years.
 
 ## D2: what an earlier Stage 3 call does to held longs
 
 Only the trigger changes: the stop tightens on the first day the four-week slope is at or below T. Differences are pp of
 position against a simulated T = 0.5 % control. Of the control's 241 tightenings, 227 are in the real audit, 205 on the
 same day. Its exits differ from the real ones by more than 1 pp on 17 trades (6 unique), −118 pp in total†
-(`control_vs_audit.tsv`). That simulation error is larger than the +49 pp effect at T = 1.0, so the sign of that row is
-not established.
+(`control_vs_audit.tsv`). Only 11 of the 211 trades changed at T = 1.0 are affected; without them that row's sum is still
++25 pp and its middle estimate +0.030 log, positive in all five seeds. The sign of the pp sum is uncertain for another
+reason: leaving out one year moves it from −30 to 165, and two seeds lose.
 
 | T | Changed trades (unique) | p10 / median / p90, pp | Better | Sum, pp (leave-one-year-out) | Losing seeds | Δ log, freed cash idle† | Earns average only when the book is full† | Always earns average† |
 |---|---|---|---|---|---|---|---|---|
@@ -156,7 +157,7 @@ Options; the choice is the user's.
 
 1. **Stop here on D1 and D2** and keep `slope_threshold` at 0.5 %. The numbers support this.
 2. If D2 is ever built: exit-only, near 1.0 %, and not on trades in their first weeks. The gain depends on where that cut
-   is put: 0.002 to 0.014 log for trades armed at least 20 days after entry, 0.021 to 0.023 at 40 days, 0.011 to 0.012 at
+   is put: 0.002 to 0.014 log for trades armed more than 20 trading days after entry, 0.021 to 0.023 at 40 days, 0.011 to 0.012 at
    60† (`tighten_maturity.tsv`).
 3. A lever on give-back would have to act on price, because the MA is late at every threshold. It faces the fat-tail
    prior.

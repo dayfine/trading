@@ -5,8 +5,10 @@ Supersedes `next-session-priorities-2026-12-20.md` (its backlog still stands).
 ## Done since 12-20
 
 - **#3863 candidate lifecycle, 26y** (closes #3851). Record cells reproduced the vsb-1 band exactly. Placed longs beat
-  skipped longs at 4/8/12 weeks; skipped short candidates kept falling; placed shorts fade after ~4 weeks (+2.8 % at
-  4 w, about 0 at 8 w, negative by 12 w; 33-41 placed per seed). Shorts-on cost ~0.08 log per seed.
+  skipped longs at 4/8/12 weeks. Shorts it skipped would have lost at the median (-1.0 / -2.1 / -1.3 % at 4 / 8 / 12 w,
+  positive = the short gained). Placed shorts were +2.8 % at 4 w and about 0 at 8 w from listing; from their trigger
+  they were -0.4 % at 8 w and -3.4 % at 12 w (63-75 placed per seed, 33-41 triggered). Shorts-on cost ~0.08 log per seed.
+  *Corrected 2026-12-26: this line first said the skipped short candidates "kept falling", a sign misread.*
 - **#3868 filed**: a time exit for placed shorts, screen-first on the private lifecycle CSVs. Nothing built.
 - **#3869** (closes #3858): the public summary's shorts line follows the profile's `enable_short_side`.
 
