@@ -38,22 +38,19 @@ let _distance (c : Weekly_snapshot.candidate) =
 
 let _side_label = function `Long -> "long" | `Short -> "short"
 
-let _width_reason drop_threshold =
-  Printf.sprintf "stop > %g%% from entry" (drop_threshold *. 100.0)
-
 (* The walk-verdict reasons, after the wrong-side check: no bar, then the
    walk's two gates. *)
 let _verdict_reason ~drop_threshold (c : Weekly_snapshot.candidate) = function
-  | None -> Some ("no daily bar", _distance c)
+  | None -> Some (Skip_reason.no_daily_bar, _distance c)
   | Some { decision = Lacks_structural_stop; distance_pct } ->
-      Some ("fallback stop", distance_pct)
+      Some (Skip_reason.fallback_stop, distance_pct)
   | Some { decision = Width Drop; distance_pct } ->
-      Some (_width_reason drop_threshold, distance_pct)
+      Some (Skip_reason.too_wide ~drop_threshold, distance_pct)
   | Some { decision = Width (Admit | Admit_sized_down); _ } -> None
 
 (* [(reason, distance)] for a skip, in the .mli's precedence order. *)
 let _reason ~drop_threshold ~side verdict (c : Weekly_snapshot.candidate) =
-  if _wrong_side ~side c then Some ("stop on wrong side of entry", _distance c)
+  if _wrong_side ~side c then Some (Skip_reason.wrong_side, _distance c)
   else _verdict_reason ~drop_threshold c verdict
 
 let _to_skip ~side (c : Weekly_snapshot.candidate) (reason, stop_distance_pct) :

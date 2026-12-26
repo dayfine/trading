@@ -13,21 +13,40 @@ let _days_per_week = 7
 let _long = "long"
 let _short = "short"
 
-(* One name on one Friday's list, on one side, with that Friday's levels. *)
+(* One name on one Friday's list, on one side, with that Friday's levels.
+   [breach] is the stop when its breach marks a failed setup, else [None]. *)
 type _listing = {
   symbol : string;
   side : string;
   date : Date.t;
   entry : float;
   stop : float;
+  breach : float option;
 }
 
 let _of_candidates ~date ~side cs =
   List.map cs ~f:(fun (c : Weekly_snapshot.candidate) ->
-      { symbol = c.symbol; side; date; entry = c.entry; stop = c.stop })
+      {
+        symbol = c.symbol;
+        side;
+        date;
+        entry = c.entry;
+        stop = c.stop;
+        breach = Some c.stop;
+      })
 
 let _of_skip ~date (s : Weekly_snapshot.screened_skip) =
-  { symbol = s.symbol; side = s.side; date; entry = s.entry; stop = s.stop }
+  let breach =
+    Option.some_if (Skip_reason.stop_marks_failure s.reason) s.stop
+  in
+  {
+    symbol = s.symbol;
+    side = s.side;
+    date;
+    entry = s.entry;
+    stop = s.stop;
+    breach;
+  }
 
 (* Every name a record listed long or short, or screened and skipped. *)
 let _listings (t : Weekly_snapshot.t) =
@@ -64,10 +83,15 @@ let _groups records =
 (* What one daily bar does to a waiting setup. A bar touching both levels is a
    breach: the order within the bar is unknown. *)
 let _bar_event (l : _listing) (b : Types.Daily_price.t) =
-  let reached, breached =
-    if String.equal l.side _short then
-      (Float.(b.low_price <= l.entry), Float.(b.high_price >= l.stop))
-    else (Float.(b.high_price >= l.entry), Float.(b.low_price <= l.stop))
+  let short = String.equal l.side _short in
+  let reached =
+    if short then Float.(b.low_price <= l.entry)
+    else Float.(b.high_price >= l.entry)
+  in
+  let breached =
+    Option.exists l.breach ~f:(fun stop ->
+        if short then Float.(b.high_price >= stop)
+        else Float.(b.low_price <= stop))
   in
   if breached then Some (Weekly_snapshot.Invalidated b.date)
   else if reached then Some (Weekly_snapshot.Triggered b.date)
