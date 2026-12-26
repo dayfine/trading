@@ -13,26 +13,38 @@ let _days_per_week = 7
 let _long = "long"
 let _short = "short"
 
-(* One name on one Friday's list, on one side, with that Friday's levels. *)
+(* One name on one Friday's list, on one side, with that Friday's levels.
+   [breach] is the stop when its breach marks a failed setup, else [None]. *)
 type _listing = {
   symbol : string;
   side : string;
   date : Date.t;
   entry : float;
   stop : float;
+  breach : float option;
 }
 
-let _of_candidates ~date ~side cs =
-  List.map cs ~f:(fun (c : Weekly_snapshot.candidate) ->
-      { symbol = c.symbol; side; date; entry = c.entry; stop = c.stop })
+let _of_candidate ~date ~side (c : Weekly_snapshot.candidate) =
+  let breach = Some c.stop in
+  { symbol = c.symbol; side; date; entry = c.entry; stop = c.stop; breach }
 
 let _of_skip ~date (s : Weekly_snapshot.screened_skip) =
-  { symbol = s.symbol; side = s.side; date; entry = s.entry; stop = s.stop }
+  let breach =
+    Option.some_if (Skip_reason.stop_marks_failure s.reason) s.stop
+  in
+  {
+    symbol = s.symbol;
+    side = s.side;
+    date;
+    entry = s.entry;
+    stop = s.stop;
+    breach;
+  }
 
 (* Every name a record listed long or short, or screened and skipped. *)
 let _listings (t : Weekly_snapshot.t) =
-  _of_candidates ~date:t.date ~side:_long t.long_candidates
-  @ _of_candidates ~date:t.date ~side:_short t.short_candidates
+  List.map t.long_candidates ~f:(_of_candidate ~date:t.date ~side:_long)
+  @ List.map t.short_candidates ~f:(_of_candidate ~date:t.date ~side:_short)
   @ List.map t.record_would_skip ~f:(_of_skip ~date:t.date)
 
 let _same_key (a : _listing) (b : _listing) =
@@ -61,14 +73,21 @@ let _groups records =
       match _compare_key a b with 0 -> Date.compare a.date b.date | c -> c)
   |> List.group ~break:(fun a b -> not (_same_key a b))
 
+let _touches_from_below level (b : Types.Daily_price.t) =
+  Float.(b.high_price >= level)
+
+let _touches_from_above level (b : Types.Daily_price.t) =
+  Float.(b.low_price <= level)
+
 (* What one daily bar does to a waiting setup. A bar touching both levels is a
    breach: the order within the bar is unknown. *)
 let _bar_event (l : _listing) (b : Types.Daily_price.t) =
-  let reached, breached =
-    if String.equal l.side _short then
-      (Float.(b.low_price <= l.entry), Float.(b.high_price >= l.stop))
-    else (Float.(b.high_price >= l.entry), Float.(b.low_price <= l.stop))
+  let reaches, breaches =
+    if String.equal l.side _short then (_touches_from_above, _touches_from_below)
+    else (_touches_from_below, _touches_from_above)
   in
+  let reached = reaches l.entry b in
+  let breached = Option.exists l.breach ~f:(fun stop -> breaches stop b) in
   if breached then Some (Weekly_snapshot.Invalidated b.date)
   else if reached then Some (Weekly_snapshot.Triggered b.date)
   else None

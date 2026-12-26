@@ -255,6 +255,53 @@ let test_short_invalidated_on_stop_breach _ =
     (elements_are
        [ _status_is (Weekly_snapshot.Invalidated (_date "2026-12-16")) ])
 
+(* The 2026-12-18 bank shape: a short skipped with trigger 40 and stop 41.6
+   while the price is already 42. *)
+let _short_skip reason : Weekly_snapshot.screened_skip =
+  {
+    symbol = "ZION";
+    side = "short";
+    entry = 40.0;
+    stop = 41.6;
+    stop_distance_pct = 0.04;
+    reason;
+  }
+
+let _skip_status ?(bars = [ _short_quiet ]) reason =
+  let skip = _short_skip reason in
+  _build ~stage:(Some 4)
+    ~current:(_record ~skips:[ skip ] "2026-12-18")
+    bars
+    [ _record ~skips:[ skip ] "2026-12-11" ]
+
+(* A stop from no chart level never invalidates; each such reason waits. *)
+let test_skip_without_chart_stop_is_not_invalidated _ =
+  assert_that
+    (List.concat_map
+       [ "fallback stop"; "stop on wrong side of entry"; "no daily bar" ]
+       ~f:(fun reason -> _skip_status reason))
+    (elements_are
+       [
+         _status_is Weekly_snapshot.Waiting;
+         _status_is Weekly_snapshot.Waiting;
+         _status_is Weekly_snapshot.Waiting;
+       ])
+
+(* A bar through both levels triggers it: there is no breach to prefer. *)
+let test_skip_without_chart_stop_still_triggers _ =
+  let bars = [ _bar ~date:"2026-12-16" ~high:42.0 ~low:39.5 ~close:39.8 ] in
+  assert_that
+    (_skip_status ~bars "fallback stop")
+    (elements_are
+       [ _status_is (Weekly_snapshot.Triggered (_date "2026-12-16")) ])
+
+(* A too-wide stop is structural, so its breach still invalidates. *)
+let test_skip_with_wide_structural_stop_invalidated _ =
+  assert_that
+    (_skip_status "stop > 15% from entry")
+    (elements_are
+       [ _status_is (Weekly_snapshot.Invalidated (_date "2026-12-15")) ])
+
 let test_short_dropped_left_stage_4 _ =
   assert_that
     (_build ~stage:(Some 3) ~current:(_record "2026-12-18") [ _short_quiet ]
@@ -485,6 +532,12 @@ let suite =
          "window_is_configurable" >:: test_window_is_configurable;
          "short_invalidated_on_stop_breach"
          >:: test_short_invalidated_on_stop_breach;
+         "skip_without_chart_stop_is_not_invalidated"
+         >:: test_skip_without_chart_stop_is_not_invalidated;
+         "skip_without_chart_stop_still_triggers"
+         >:: test_skip_without_chart_stop_still_triggers;
+         "skip_with_wide_structural_stop_invalidated"
+         >:: test_skip_with_wide_structural_stop_invalidated;
          "short_dropped_left_stage_4" >:: test_short_dropped_left_stage_4;
          "opposite_side_listing_is_not_waiting"
          >:: test_opposite_side_listing_is_not_waiting;
