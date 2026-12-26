@@ -45,3 +45,10 @@ direct effect is close to nothing: between −0.007 and +0.037, and positive on 
 **What this makes the run's main question:** whether IP buys that stock later, once the gate re-opens (both arms are Bearish
 from 2023-10-20 and both admit longs again on 2023-11-03). M2's "delayed or lost" split answers it. If it is lost, a HARM row
 can rest on a single trade in a single autumn, and the read must say so. These outcomes were known before launch.
+
+## The 105 in #3894's first description
+
+PREREG "Known" item 1 notes that #3894's description said 105 Bullish to Neutral. That description is corrected to 103. The
+105 (with 8 Neutral to Bearish) came from `data/breadth/`, a local copy that still holds the holiday rows #3263 removed from
+`trading/test_data/breadth/`; only 2007-09-14 and 2007-09-28 move between columns. `expected_macrodiff.tsv` uses the clean
+copy. Its REF side equals the real REF-k0 `macro_trend.sexp` on all 1,335 Fridays.
