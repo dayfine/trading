@@ -1,0 +1,8 @@
+variant	votes	fridays_replayed	fridays_matching_run	trend_changes	bearish_to_open	open_to_bearish	bullish_to_neutral	neutral_to_bullish
+lower -1.0	index only	1335	1323	38	7	0	0	31
+lower -1.0	index + global	1335	1323	62	11	0	0	51
+lower -1.5	index only	1335	1323	47	8	0	0	39
+lower -1.5	index + global	1335	1323	91	17	0	0	74
+both 1.0	index only	1335	1323	45	7	4	3	31
+both 1.0	index + global	1335	1323	75	10	6	8	51
+prior stage threaded, band as today	index only	1335	1323	121	1	8	103	9

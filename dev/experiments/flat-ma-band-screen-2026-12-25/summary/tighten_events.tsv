@@ -1,0 +1,7 @@
+slope_4w_pct	trigger	events_5_seeds
+a <=-1.5	Ma_falling_in_stage2	4
+a <=-1.5	Stage3_or_4	8
+c -1.0..-0.5	Ma_falling_in_stage2	6
+c -1.0..-0.5	Stage3_or_4	9
+d -0.5..+0.5	Stage3_or_4	240
+e >+0.5	Stage3_or_4	27

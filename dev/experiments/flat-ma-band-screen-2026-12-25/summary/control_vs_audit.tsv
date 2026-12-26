@@ -1,0 +1,10 @@
+check	n
+simulated tightenings	241
+of these audited	227
+audited, same day	205
+not audited	14
+audited but not simulated, on or before the entry day	50
+audited but not simulated, other (excluded trades)	17
+simulated exits more than 1 pp off the real exit	17
+  unique trades among them	6
+  sum of the differences, pp	-118
