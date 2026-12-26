@@ -260,6 +260,7 @@ step_eligible() {
   crun $B/analysis/data/universe/bin/build_eligible_universe_runner.exe -inventory-path "$CDATA/inventory.sexp" \
     -csv-data-dir "$CDATA" -date "$FRIDAY" -min-price "$MIN_PRICE" -min-adv "$MIN_ADV" -output-path "$CWORK/eligible.sexp"
   writes local "$WORK/eligible.sexp"
+  [ "$DRY" = 1 ] || check_eligible_count "$(syms "$WORK/eligible.sexp" | grep -c .)" "$(grep -c . "$WORK/fetch-set.txt")" "$FRIDAY"
 }
 
 step_universe() {

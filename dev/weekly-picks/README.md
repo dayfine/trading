@@ -144,7 +144,10 @@ eligible universe (minus the csv-only names in
 generates, validates and renders on `record-config-overrides.sexp` (the default `record`
 profile; see "Profiles"). Each step leaves a
 marker in `dev/data/weekly-picks-<friday>/done/`, so a re-run resumes at the first
-unfinished one. `SYSVER` defaults to the checkout's git HEAD; a jj workspace has none, so
+unfinished one. The fetch retries names EODHD refuses for its per-minute limit (429), a minute
+apart, and the `eligible` step stops when fewer than half of the fetched names are eligible. When
+Friday is a market holiday no name has a bar that day: pass the last trading day instead, e.g.
+`WEEKLY_ANY_DAY=1 sh dev/weekly-picks/weekly.sh 2026-12-24`. `SYSVER` defaults to the checkout's git HEAD; a jj workspace has none, so
 pass it. The bar store and the warehouse are read from the main checkout (`dev/data/`).
 
 **Publish** (the script commits, pushes and opens nothing; it prints these):
