@@ -18,3 +18,30 @@ every later difference in path. It is the size of the direct effect and not an e
   path noise floor is 0.20, so any verdict it gave would rest on re-drawn trades. The question then goes to the user as a
   faithfulness decision, with this read, and the kit stays available.
 - **Otherwise:** the run is launched as pre-registered. The read then says these outcomes were known.
+
+## Read (2026-12-26, after the section above was committed as 37635a5ea)
+
+| seed | placed | filled | winners | doublers | direct_k | direct_k without the largest trade |
+|---|---:|---:|---:|---:|---:|---:|
+| k0 | 6 | 6 | 2 | 1 | −0.235 | −0.007 |
+| k1 | 8 | 7 | 2 | 1 | −0.226 | +0.005 |
+| k2 | 12 | 12 | 3 | 1 | −0.188 | +0.037 |
+| k3 | 7 | 7 | 2 | 1 | −0.226 | +0.005 |
+| k4 | 9 | 9 | 2 | 1 | −0.217 | +0.011 |
+
+| episode | placed | filled | winners | sum over seeds of −w |
+|---|---:|---:|---:|---:|
+| 2000-03-17 | 11 | 10 | 0 | +0.094 |
+| 2007 | 0 | 0 | 0 | 0 |
+| 2015-08 | 6 | 6 | 0 | +0.037 |
+| 2023-10/11 | 25 | 25 | 11 | −1.223 |
+
+The 42 tickets are 14 distinct symbol-dates, 13 of them filled: 3 winners, median return −4.6 %.
+
+**The rule fires: max |direct_k| is 0.235, so the run is launched as pre-registered.** But it fires on one trade. All five
+seeds hold the same stock, listed on 2023-10-06, which returned +155 % and was worth 0.23 of NAV. Without it the
+direct effect is close to nothing: between −0.007 and +0.037, and positive on four of five seeds.
+
+**What this makes the run's main question:** whether IP buys that stock later, once the gate re-opens (both arms are Bearish
+from 2023-10-20 and both admit longs again on 2023-11-03). M2's "delayed or lost" split answers it. If it is lost, a HARM row
+can rest on a single trade in a single autumn, and the read must say so. These outcomes were known before launch.
