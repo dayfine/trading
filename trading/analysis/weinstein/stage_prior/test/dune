@@ -1,0 +1,10 @@
+(test
+ (name test_stage_prior)
+ (libraries
+  weinstein.stage_prior
+  weinstein.stage
+  weinstein.types
+  types
+  core
+  ounit2
+  matchers))

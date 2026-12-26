@@ -1328,6 +1328,11 @@ type config = {
           the join. Default off = bit-identical (R1). Data hygiene, not a
           strategy dial. See {!Ad_bars.rescale} and
           [Weinstein_strategy_config.ad_splice_rescale]. *)
+  index_prior_stage_from_bars : bool; [@sexp.default false]
+      (** #3883: give the macro check the primary index's previous stage, worked
+          out from its weekly bars. Default [false] = no previous stage,
+          bit-identical (R1). See
+          [Weinstein_strategy_config.index_prior_stage_from_bars]. *)
 }
 [@@deriving sexp]
 (** Complete Weinstein strategy configuration. All parameters configurable for

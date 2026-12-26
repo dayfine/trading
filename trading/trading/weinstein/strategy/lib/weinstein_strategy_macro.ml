@@ -1,6 +1,15 @@
 open Core
 open Weinstein_strategy_config
 
+(* The primary index's previous stage. Flag off: the [prior_stages] lookup, which
+   finds nothing unless the index is itself screened or held. *)
+let _index_prior_stage ~config ~bar_reader ~prior_stages ~current_date =
+  let index_symbol = config.indices.primary in
+  if config.index_prior_stage_from_bars then
+    Index_prior_stage.from_bars ~bar_reader
+      ~stage_config:config.macro_config.stage_config ~index_symbol ~current_date
+  else Hashtbl.find prior_stages index_symbol
+
 (** Compute the macro result for [current_date] and update the strategy's macro
     refs. Cheap relative to [run_screen_after_macro] — touches only the index,
     globals, AD bars, and the macro analyser. Runs unconditionally on every
@@ -9,7 +18,9 @@ open Weinstein_strategy_config
 *)
 let run_macro_only ?breadth_series ~config ~ad_series ~prior_macro
     ~prior_macro_result ~bar_reader ~prior_stages ~current_date ~index_view () =
-  let index_prior_stage = Hashtbl.find prior_stages config.indices.primary in
+  let index_prior_stage =
+    _index_prior_stage ~config ~bar_reader ~prior_stages ~current_date
+  in
   (* Phase F.3.d-2 caller migration: the global-index view assembly reads
      through {!Snapshot_runtime.Snapshot_callbacks} directly via the
      [*_of_snapshot_views] API rather than re-routing through the

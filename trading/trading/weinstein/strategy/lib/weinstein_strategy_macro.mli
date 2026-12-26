@@ -22,6 +22,11 @@ val run_macro_only :
     that halt-reset logic can consult the freshest macro trend even when the
     universe screen is gated off.
 
+    The index's previous stage is looked up in [prior_stages], where it is
+    absent unless the index is itself screened or held. With
+    [config.index_prior_stage_from_bars] it comes from the index's bars instead
+    ({!Index_prior_stage.from_bars}) and [prior_stages] is not read.
+
     [?breadth_series] is forwarded to
     {!Panel_callbacks.macro_callbacks_of_weekly_views_cached} and read at
     [current_date]. Omitted, the macro result's [breadth_state] is the
