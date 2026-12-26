@@ -80,19 +80,21 @@ let _groups records =
       match _compare_key a b with 0 -> Date.compare a.date b.date | c -> c)
   |> List.group ~break:(fun a b -> not (_same_key a b))
 
+let _touches_from_below level (b : Types.Daily_price.t) =
+  Float.(b.high_price >= level)
+
+let _touches_from_above level (b : Types.Daily_price.t) =
+  Float.(b.low_price <= level)
+
 (* What one daily bar does to a waiting setup. A bar touching both levels is a
    breach: the order within the bar is unknown. *)
 let _bar_event (l : _listing) (b : Types.Daily_price.t) =
-  let short = String.equal l.side _short in
-  let reached =
-    if short then Float.(b.low_price <= l.entry)
-    else Float.(b.high_price >= l.entry)
+  let reaches, breaches =
+    if String.equal l.side _short then (_touches_from_above, _touches_from_below)
+    else (_touches_from_below, _touches_from_above)
   in
-  let breached =
-    Option.exists l.breach ~f:(fun stop ->
-        if short then Float.(b.high_price >= stop)
-        else Float.(b.low_price <= stop))
-  in
+  let reached = reaches l.entry b in
+  let breached = Option.exists l.breach ~f:(fun stop -> breaches stop b) in
   if breached then Some (Weekly_snapshot.Invalidated b.date)
   else if reached then Some (Weekly_snapshot.Triggered b.date)
   else None
