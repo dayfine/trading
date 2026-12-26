@@ -56,7 +56,8 @@ The gap in means is the right tail: with rides capped at ±60 % the pooled gap g
 without the five largest winners of each group the gap in the trades falls from 5.5 to 1.9 pp.
 
 **Names the stop rule refuses** (never pooled with the above) agree on doublers: 9.5 and 14.8 % for short bases, 2.3 and 1.5 % for
-long ones. Their mean ride gap is −0.6 pp (SE 1.6).
+long ones. Their mean ride gap is −0.6 pp (SE 1.6). With rides capped at ±60 % long bases
+do better, by +3.6 pp (SE 0.7), and that falls to +0.1 (SE 0.8) with volatility and distance held fixed.
 
 **The other two measures** show the shape only, by the plan.
 
@@ -114,7 +115,7 @@ doublers, which is what the book's saying is about.
 |---|---|
 | 1. Estimand | What listed names returned under a simple exit. Not what a new order would displace |
 | 2. Distribution | Percentiles above and in `groups.tsv`; capped and uncapped gaps both given |
-| 3. Magnitude | About 3.6 long-base entries a year per seed at 8.7 % of the account each: 2 pp a position is about 0.6 % a year, or 0.16 log over 26 years. Worth having if it were there |
+| 3. Magnitude | About 2.9 long-base entries a year per seed at 8.7 % of the account each: 2 pp a position is about 0.5 % a year, or 0.13 log over 26 years. Worth having if it were there |
 | 4. Selection | Listed names only, scored by our screener, buyable and refused kept apart |
 | 5. Surface | Three measures, three groups, four measuring points (seven with the review's); the band (10 %) and the cut-offs (20, 52) were not swept |
 | 6. Paired | Within the calendar quarter, not the week: only 291 Fridays have two or more buyable first listings |
