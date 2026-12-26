@@ -80,8 +80,8 @@ let _shorts ~shorts_enabled (snap : Weekly_snapshot.t) =
   in
   if shown = 0 then table else table ^ _shorts_note ~shorts_enabled
 
-(* Issue #3825: resting orders from earlier lists, price-free (symbol, placed
-   Friday, weeks standing). Omitted when there is none, so a week without them
+(* Issue #3825: resting orders from earlier lists, price-free (symbol, placement
+   date, weeks standing). Omitted when there is none, so a week without them
    renders byte-identically to before. *)
 let _standing_row (s : Weekly_snapshot.standing_ticket) =
   sprintf "| %s | %s | %d |\n"

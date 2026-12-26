@@ -59,7 +59,8 @@ type macro_context = {
 type standing_ticket = {
   symbol : string;  (** Ticker of the resting ticket. *)
   placed : Date.t;
-      (** The earlier Friday whose list placed the ticket (its review date). *)
+      (** The date of the earlier list that placed the ticket: a Friday, or the
+          last session of a week whose Friday is an exchange holiday. *)
   weeks_standing : int;
       (** Whole weeks the ticket has rested as of the snapshot date:
           [Date.diff date placed / 7], the age the strategy's TTL clock reads.

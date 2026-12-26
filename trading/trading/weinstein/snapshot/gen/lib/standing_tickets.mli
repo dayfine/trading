@@ -90,7 +90,9 @@ type t = ticket list
 (** The ledger, in placement order. *)
 
 type review = {
-  date : Date.t;  (** The weekly review (Friday) date. *)
+  date : Date.t;
+      (** The weekly review date: Friday, or the last session of a week whose
+          Friday is an exchange holiday. *)
   macro : Macro.result;
       (** This week's macro read, for the short macro cancel
           ([short_cancel_on_non_bearish]). *)
