@@ -1,0 +1,5 @@
+1915c96ee36806335c2d5541d9a1cc91  dev/experiments/scoring-axes-2026-12-07/specs/sa-S3-k0.sexp
+868aaa80e3628bf95ca462afd1f5ddf9  dev/experiments/scoring-axes-2026-12-07/specs/sa-S3-k1.sexp
+693db5a165e68b03041d1f8812a52934  dev/experiments/scoring-axes-2026-12-07/specs/sa-S3-k2.sexp
+732933c3a38fbe32fb1195dff1de5cc3  dev/experiments/scoring-axes-2026-12-07/specs/sa-S3-k3.sexp
+e32fcd0fdd240a56a221ba5b4e3cd534  dev/experiments/scoring-axes-2026-12-07/specs/sa-S3-k4.sexp

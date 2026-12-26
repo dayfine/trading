@@ -13,7 +13,7 @@ let load_breadth ~(config : Weinstein_strategy.config) ~data_dir =
   if config.skip_ad_breadth then no_breadth
   else
     {
-      ad_bars = Weinstein_strategy.Ad_bars.load ~data_dir;
+      ad_bars = Weinstein_strategy.load_ad_bars ~config ~data_dir;
       breadth_bars = Weinstein_strategy.Breadth_bars.load ~data_dir;
     }
 
