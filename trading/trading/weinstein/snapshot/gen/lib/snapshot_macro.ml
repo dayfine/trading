@@ -39,7 +39,7 @@ let analyze ~config ~bar_reader ~as_of breadth =
     Bar_reader.weekly_view_for bar_reader ~symbol:config.indices.primary
       ~n:config.lookback_bars ~as_of
   in
-  (* Empty: see the .mli on why the strategy's index prior stage is [None]. *)
+  (* Empty: see the .mli on the index's previous stage. *)
   let prior_stages = Hashtbl.create (module String) in
   Weinstein_strategy.Weinstein_strategy_macro.run_macro_only
     ?breadth_series:(_breadth_series breadth.breadth_bars)
