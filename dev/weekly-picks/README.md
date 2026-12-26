@@ -188,7 +188,7 @@ run for the same Friday.
 
 `shorts` (#3849) is a watch run, not a trading profile. The record run already lists short
 candidates, but only the top 10, and the record-would-skip gate (no structural stop) removes
-nearly all of them (2026-12-18: 0 listed, 72 more eligible beyond the cap). This profile widens
+nearly all of them (2026-12-18: 0 of 287 listed). This profile widens
 the short list to 1000 (no cap in practice) so the names with a structural stop surface, and turns on the short side
 so the standing-ticket table carries their resting sell-stop tickets until they fill or are
 cancelled (#3852). The 10-03..10-13 shorts screens were all NO-BUILD; treat the list as a
