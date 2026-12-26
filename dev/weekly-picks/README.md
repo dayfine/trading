@@ -222,6 +222,10 @@ The account size is the `--portfolio` file, not a config field: at the $100k in
 | 2026-11-27, superseding `58fe00bc5/live-size/` | `694cbbc60/live-size/` | `live-size` |
 | 2026-12-04, 2026-12-11 | `9b1f1d7bd/`, `9b1f1d7bd/live-size/` | `record`, `live-size` |
 | 2026-01-02 .. 2026-12-11 (50 Fridays; 04-02, 06-18, 07-02 for the holidays), superseding every `record` row above | `6ce8cfbde/` | `record` |
+| 2026-12-18, 2026-12-24 (12-25 was a holiday), superseding `4f4917439/` | `354c52025/`, with `live-size/` and `shorts/` | `record`, `live-size`, `shorts` |
+
+The `4f4917439/` lists of 2026-12-18 were built with about two thirds of the prices missing (refused downloads,
+fixed in #3896). Their market reading and empty long list stand; their sectors and standing tickets do not.
 
 The `6ce8cfbde/` backfill (2026-12-14) regenerates the whole year on one build that includes #3820, so every
 week reads the market phase from the backtest's inputs (A-D breadth extended on the fixed name set). It ran
