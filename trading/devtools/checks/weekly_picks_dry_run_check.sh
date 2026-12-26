@@ -282,16 +282,20 @@ done
 case "$syms" in
   *DIES*) echo "Fetching $syms"; exit 0 ;;
   *EXIT3*) printf '\nDone: 1 fetched, 0 errors.\n'; exit 3 ;;
+  *LIMITED*) # refused until the marker exists, then fetched
+    if [ -e "$FAKE_LIMIT_MARK" ]; then printf 'Fetching LIMITED ...\n  OK: 1 bars cached\n\nDone: 1 fetched, 0 errors.\n'
+    else printf 'Fetching LIMITED ...\n  ERROR: 429 Too Many Requests\n\nDone: 0 fetched, 1 errors.\n'; [ -z "$FAKE_LIMIT_CLEARS" ] || : > "$FAKE_LIMIT_MARK"; fi ;;
   *) printf 'Fetching %s\n\nDone: 2 fetched, 1 errors.\n' "$syms" ;;
 esac
 FAKE
 chmod +x "$TMP/fake_fetch"
-fetch_case() { # <name> <symbols in batch_01>: runs fetch_buckets.sh, leaves rc in $FB_RC, output in $TMP/fb-<name>.out
+fetch_case() { # <name> <symbols in batch_01> [clears]: runs fetch_buckets.sh, leaves rc in $FB_RC, output in $TMP/fb-<name>.out
   mkdir -p "$TMP/fb-$1/b"
   printf 'AAA\nBBB\n' > "$TMP/fb-$1/b/batch_00.txt"
   printf '%s\n' "$2" > "$TMP/fb-$1/b/batch_01.txt"
   FB_RC=0
-  FAKE_EXPECT_KEY="$KEY" EODHD_API_KEY="$KEY" sh "$FIX/dev/weekly-picks/fetch_buckets.sh" "$TMP/fake_fetch" \
+  FAKE_LIMIT_MARK="$TMP/fb-$1/mark" FAKE_LIMIT_CLEARS="${3:-}" FETCH_RETRY_WAIT=0 FETCH_MAX_ROUNDS=3 \
+    FAKE_EXPECT_KEY="$KEY" EODHD_API_KEY="$KEY" sh "$FIX/dev/weekly-picks/fetch_buckets.sh" "$TMP/fake_fetch" \
     "$TMP/fb-$1/data" "$TMP/fb-$1/b" "$TMP/fb-$1/logs" > "$TMP/fb-$1.out" 2>&1 || FB_RC=$?
 }
 fetch_case ok CCC
@@ -304,6 +308,16 @@ expect_eq "fetch_buckets: a bucket that exits 0 without a Done line fails the ru
 fetch_case exit3 EXIT3
 expect_eq "fetch_buckets: a bucket that exits non-zero fails the run" \
   "1 fetch_buckets: 2 buckets, 0 without a Done line, 1 per-symbol errors" "$FB_RC $(cat "$TMP/fb-exit3.out")"
+fetch_case limited LIMITED clears
+expect_eq "fetch_buckets: a symbol refused with a 429 is fetched again, alone" \
+  "0 fetch_buckets: 2 buckets, 0 without a Done line, 1 per-symbol errors LIMITED" \
+  "$FB_RC $(tail -1 "$TMP/fb-limited.out") $(cat "$TMP/fb-limited/logs/retry_1"/batch_??.txt)"
+fetch_case refused LIMITED
+expect_eq "fetch_buckets: a symbol still refused after the last round fails the run" \
+  "1 yes" "$FB_RC $(grep -q '1 symbols still refused (429) after 3 rounds' "$TMP/fb-refused.out" && echo yes || echo no)"
+eligible_case() { (die() { echo "$1"; exit 1; }; . "$FIX/dev/weekly-picks/weekly_lib.sh"; check_eligible_count "$@") > "$TMP/elig.out" 2>&1 && echo ok || echo refused; }
+expect_eq "eligible count: half of the fetched names passes, fewer is refused" "ok refused" \
+  "$(eligible_case 50 100 2026-12-24) $(eligible_case 49 100 2026-12-25)"
 rc=0; EODHD_API_KEY="" sh "$FIX/dev/weekly-picks/fetch_buckets.sh" "$TMP/fake_fetch" "$TMP/fb-ok/data" "$TMP/fb-ok/b" "$TMP/fb-ok/logs" \
   > /dev/null 2>&1 || rc=$?
 expect_eq "fetch_buckets: without a key it fails before any fetch" 1 "$rc"
