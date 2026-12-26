@@ -2463,7 +2463,8 @@ type config = {
           so a flat average after an advance reads Stage 3 and one after a
           decline reads Stage 1. The table is then not consulted. The strategy
           and the weekly picks ([Snapshot_macro.analyze]) share the code and get
-          the same answer.
+          the same answer once both hold the anchor week and its averaging
+          window; with less history the macro runs as with the flag off.
 
           {b Faithfulness.} Spine item 1: the stage is set by price against the
           weekly average, its slope, and {i prior-stage context}

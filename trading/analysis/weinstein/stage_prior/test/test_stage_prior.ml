@@ -127,6 +127,8 @@ let test_none_when_the_bars_do_not_settle_it _ =
     [
       _previous [];
       _previous (_last 20 _advance);
+      (* 37 weeks give the average some values, but not the depth an anchor needs. *)
+      _previous (_last 37 _advance);
       _previous _plateau_high;
       _previous ~max_weeks:2 topping;
       (* 38 weeks reach past the average's depth but not back to the anchor. *)

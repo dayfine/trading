@@ -180,6 +180,21 @@ let test_history_length_does_not_matter _ =
     (is_some_and
        (_reads ~stage:(equal_to whole.index_stage.stage) ~trend:whole.trend))
 
+(* The previous stage uses the macro's stage settings, not the per-stock ones. A
+   band this wide calls every week flat, so nothing would settle the stage. *)
+let test_macro_stage_settings_are_used _ =
+  let base = _config ~from_bars:true in
+  let config =
+    {
+      base with
+      stage_config = { base.stage_config with slope_threshold = 10.0 };
+    }
+  in
+  assert_that
+    (Snapshot_macro.analyze ~config ~bar_reader:(_reader ()) ~as_of:_friday
+       Snapshot_macro.no_breadth)
+    (_reads ~stage:_is_stage3 ~trend:Weinstein_types.Bearish)
+
 let test_bars_after_the_date_are_not_read _ =
   let later_index_bars =
     List.map [ 3; 4; 5; 6; 7; 10; 17; 24 ] ~f:(fun days ->
@@ -229,6 +244,8 @@ let suite =
          >:: test_picks_equal_strategy;
          "history length does not matter"
          >:: test_history_length_does_not_matter;
+         "the macro's stage settings are used"
+         >:: test_macro_stage_settings_are_used;
          "bars after the date are not read"
          >:: test_bars_after_the_date_are_not_read;
          "the flag is a default-off config field"
