@@ -41,6 +41,12 @@ val generate :
       same review and screen, and the tickets still resting fill
       [standing_tickets].
 
+    The earlier Fridays are counted back from the Friday of [as_of]'s week, so
+    an [as_of] before Friday (a list dated Thursday because Friday is an
+    exchange holiday) replays the same Fridays a Friday [as_of] would. A
+    ticket's [weeks_standing] is still whole weeks to [as_of] itself, so on such
+    a list last Friday's ticket reads 0.
+
     Where the replay differs from the simulator (known, accepted):
     - Cold start: the ledger starts empty [entry_order_max_rest_weeks] weeks
       back, so a ticket placed before that window is not there to hold its
