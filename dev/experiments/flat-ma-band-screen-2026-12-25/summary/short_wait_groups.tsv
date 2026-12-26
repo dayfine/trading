@@ -1,0 +1,25 @@
+set	group	n	mean_clipped60	p10	p25	median	p75	p90	pct_positive
+b=1.0 4w	never from_listing	116	-11.59	-22.87	-16.18	-9.61	-5.33	-2.29	3
+b=1.0 4w	reached from_listing	881	1.84	-12.36	-5.60	1.42	8.17	17.61	55
+b=1.0 4w	reached from_wait	881	0.61	-15.82	-8.47	-0.52	7.62	21.56	48
+b=1.0 4w	reached paired_diff	881	-1.22	-14.02	-6.83	-1.38	4.46	11.12	43
+b=1.0 12w	never from_listing	114	-20.51	-48.04	-28.70	-16.33	-9.60	-3.76	3
+b=1.0 12w	reached from_listing	878	2.50	-22.90	-11.29	-0.25	14.05	35.87	49
+b=1.0 12w	reached from_wait	877	0.15	-27.12	-15.25	-2.88	13.99	33.36	44
+b=1.0 12w	reached paired_diff	877	-2.52	-15.76	-7.35	-1.95	3.19	9.34	40
+b=1.5 4w	never from_listing	344	-11.08	-22.62	-15.62	-9.10	-4.62	-0.88	7
+b=1.5 4w	reached from_listing	1948	2.08	-12.26	-5.43	1.15	8.22	19.08	54
+b=1.5 4w	reached from_wait	1948	0.43	-16.42	-8.57	-0.96	7.12	21.23	47
+b=1.5 4w	reached paired_diff	1948	-1.63	-15.52	-7.86	-1.94	4.27	12.53	42
+b=1.5 12w	never from_listing	340	-19.18	-42.37	-27.26	-15.83	-7.15	-1.64	5
+b=1.5 12w	reached from_listing	1945	3.11	-23.00	-10.90	0.79	15.84	35.75	52
+b=1.5 12w	reached from_wait	1942	-0.27	-27.39	-15.26	-2.44	12.83	33.20	45
+b=1.5 12w	reached paired_diff	1942	-3.46	-17.74	-9.11	-2.53	3.23	9.44	38
+b=2.0 4w	never from_listing	728	-9.73	-21.08	-14.01	-8.11	-3.82	-0.01	10
+b=2.0 4w	reached from_listing	2922	2.35	-12.74	-5.38	1.74	9.00	19.75	56
+b=2.0 4w	reached from_wait	2922	-0.24	-17.62	-9.48	-1.41	7.54	20.82	45
+b=2.0 4w	reached paired_diff	2922	-2.61	-18.18	-9.63	-2.64	4.19	12.45	40
+b=2.0 12w	never from_listing	722	-17.05	-36.69	-24.18	-14.50	-6.14	-0.71	8
+b=2.0 12w	reached from_listing	2920	3.92	-22.76	-10.46	2.37	16.88	35.93	54
+b=2.0 12w	reached from_wait	2916	-0.09	-29.08	-16.03	-1.89	14.19	33.80	47
+b=2.0 12w	reached paired_diff	2916	-4.14	-19.76	-10.68	-3.39	2.97	9.94	36

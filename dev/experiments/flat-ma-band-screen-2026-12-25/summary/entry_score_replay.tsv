@@ -1,0 +1,13 @@
+lower_band	group	audited_entries	filled	filled_unique	mean_pnl	median_pnl	n_ge50
+-0.5	replay reproduces the audited label no	50					
+-0.5	replay reproduces the audited label yes	2938					
+-0.5	stays 15 	2761	2305	739	4.85	-3.06	98
+-0.5	stays 30 	775	665	170	0.72	-5.50	23
+-1.0	15 -> 30 	40	36	11	-9.12	-10.76	0
+-1.0	30 -> 15 	175	143	43	-0.94	-4.37	0
+-1.0	stays 15 	2721	2269	728	5.07	-2.80	98
+-1.0	stays 30 	600	522	127	1.17	-6.15	23
+-1.5	15 -> 30 	48	42	12	-7.57	-10.52	0
+-1.5	30 -> 15 	330	265	73	-0.16	-3.99	2
+-1.5	stays 15 	2713	2263	727	5.08	-2.80	98
+-1.5	stays 30 	445	400	97	1.31	-7.65	21
