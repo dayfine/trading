@@ -110,6 +110,14 @@ average, so a data difference), early 1972 ~3 months early. Rules 2–3 (duratio
 not implemented: the code acts on the sign alone, and the weekly series whipsaws across zero six times in
 1986-12..1987-06.
 
+**Rules 2–3 are left out on purpose (2026-12-26, #3883 N5).** Too few crossings qualify to test them, and the clearest one
+argues against them. On our composed series (NYSE, then synthetic from February 2020) the 40-week average crossed zero 41 times
+from 2000 to 2026-06, but only 7 of those ended a stretch of 26 weeks or more: up on 2001-01-12 and 2009-07-02, down on
+2002-09-27, 2007-11-23, 2015-09-04, 2018-12-14 and 2022-05-20. By rules 2–3 the January 2001 crossing was among the strongest
+of the period (77 weeks below zero, the second-deepest reading), and it opened the gate into the 2001–02 bear, the whole cost
+of the 40-week setting in the A/B above. A filter on length or depth would have kept that signal. It would mostly mute short
+crossings: 20 of the 41 fell in 2022-05 to 2023-11, 19 of them after fewer than 26 weeks. No returns were screened.
+
 ### 2.4 New Highs minus New Lows (Ch. 8)
 
 Weekly (preferred): new 52-week highs minus new 52-week lows on NYSE.
@@ -465,7 +473,15 @@ pass?
 - **Base size is the book's one statement about upside.** Ch. 4: "the bigger
   the base, the bigger the move"; Ch. 3: "the bigger the base, the greater the
   upside potential". No number is given. Not computed by the screener as of
-  2026-12-06.
+  2026-12-06. Screened 2026-12-26 (#3890,
+  `dev/experiments/base-length-screen-2026-12-26/`): no build on a flat-average
+  measure of base length, which misfiles breakouts from long bases. A fair test
+  needs a base label that ends at the breakout.
+- **Distance above the 30-week MA is not limited or scored.** The chart examples
+  break out within about 15 % of it. Screened 2026-12-26 (#3892,
+  `dev/experiments/entry-distance-screen-2026-12-26/`): no build. Names listed
+  20 % or more above doubled 17.1 % of the time against 3.7 % within 15 %, while
+  the typical far trade did worse (median −7.1 against −1.5 %).
 - **Sizing is equal dollars, heavier for the big-winner pattern.** Ch. 4
   (diversification): "use approximately equal dollar amounts", 10 to 20 stocks
   for a six-digit portfolio and five or six for a small one. Ch. 5 adds "invest
