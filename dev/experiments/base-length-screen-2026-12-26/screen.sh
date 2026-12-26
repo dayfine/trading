@@ -1,0 +1,28 @@
+#!/bin/sh
+# usage: screen.sh <inputs dir> <bars dir> <work dir>   (inputs: k0..k4 -trades.csv, k0-trade_audit.sexp). Set OUT to write tables elsewhere.
+# Read-only. The audit parser, bar loader and within-group regression are taken from ../volume-rule-screen-2026-12-26/why.sh.
+set -eu
+IN=$1; BARS=$2; W=$3; H=$(cd "$(dirname "$0")" && pwd); OUT=${OUT:-$H/summary}; Y=$H/../volume-rule-screen-2026-12-26/why.sh; END_=2026-06-26
+T=$(printf '\t'); export LC_ALL=C; mkdir -p "$OUT" "$W"
+part() { sed -n "/^cat >\"\$W\/$1\"/,/^EOF\$/p" "$Y" | sed '1d;$d'; }
+part parse.pl >"$W/parse.pl"; part fe.pl >"$W/fe.pl"
+{ part scan.pl | sed '/^if(\$mode eq "list")/,$d'; cat "$H/base.pl"; } >"$W/base_scan.pl"
+JD='function jd(s, y,m,d,a){y=substr(s,1,4)+0;m=substr(s,6,2)+0;d=substr(s,9,2)+0;a=int((14-m)/12);y=y+4800-a;m=m+12*a-3;return d+int((153*m+2)/5)+365*y+int(y/4)-int(y/100)+int(y/400)-32045}'
+perl "$W/parse.pl" <"$IN/k0-trade_audit.sexp" | sort -t"$T" -k2,2 -k1,1 >"$W/rows.tsv"
+# first row of each episode, buyable (1) and refused (0) names apart
+for b in 1 0; do awk -F"$T" -v OFS="$T" -v b=$b "$JD"'{g=$12!~/No_structural_stop/}g==b{j=jd($1);if($2!=p||j-y>56)print $1,$2,b;p=$2;y=j}' "$W/rows.tsv"; done | sort -t"$T" -k2,2 -k1,1 | perl "$W/base_scan.pl" base "$BARS" $END_ >"$W/list.tsv"
+for k in 0 1 2 3 4; do awk -F, -v OFS="$T" -v k=$k 'FNR>1&&tolower($2)=="long"{print $3,$1,"T" k,$10}' "$IN/k$k-trades.csv"; done | sort -t"$T" -k2,2 -k1,1 | perl "$W/base_scan.pl" base "$BARS" $END_ >"$W/trades.tsv"
+# columns: 1 friday 2 symbol 3 sample 4 pnl(trades) 5 flat 6 ceiling 7 last_high 8 sd52 9 above_ma 10 ride 11 doubler 12 full_history
+dist() { sort -n | awk '{v[NR]=$1;s+=$1;p+=$1>0;g+=$1>=50}END{if(NR)printf "%d\t%.2f\t%.2f\t%.2f\t%.2f\t%.2f\t%.2f\t%.0f\t%.1f\n",NR,s/NR,v[int(NR*.5)+1],v[int(NR*.1)+1],v[int(NR*.25)+1],v[int(NR*.75)+1],v[int(NR*.9)+1],100*p/NR,100*g/NR;else print "0" }'; }
+G='function g(x){return x<20?1:x<52?2:3} function h(){return substr($1,1,4)<2013?1:2} function q(){return substr($1,1,4)"-"sprintf("%02d",3*int((substr($1,6,2)-1)/3)+1)"-01"}'
+{ printf 'sample\tmeasure\thalf\tgroup\tn\tmean\tmedian\tp10\tp25\tp75\tp90\tpct_up\tpct_50plus\tdoublers\tdoubler_pct\n'
+  for s in 1 0; do for m in 5:flat 6:ceiling 7:last_high; do for h in 1 2; do for x in 1 2 3; do F="$G"'$3==s&&$c!="NA"&&$10!="NA"&&h()==hf&&g($c)==x'
+    printf '%s\t%s\t%s\t%s\t' "$s" "${m#*:}" $h $x; awk -F"$T" -v s=$s -v c=${m%:*} -v hf=$h -v x=$x "$F"'{print $10}' "$W/list.tsv" | dist | tr '\n' '\t'
+    awk -F"$T" -v s=$s -v c=${m%:*} -v hf=$h -v x=$x "$F"'{n++;d+=$11}END{printf "%d\t%.2f\n",d,n?100*d/n:0}' "$W/list.tsv"; done; done; done; done; } >"$OUT/groups.tsv"
+# gap long minus short: controls 0 none, 1 volatility and distance; rows: all or full history; clip 0 or 60
+{ printf 'sample\tmeasure\thalf\tcontrols\tfull_history_only\tclip\trows\tquarters\tdiff_pp\tse_quarter\tloyo_min\tloyo_max\tvol_coef\tvol_se\n'
+  for s in 1 0; do for m in 5:flat 6:ceiling 7:last_high; do for h in 0 1 2; do for k in 0 1; do for f in 0 1; do for c in 0 60; do printf '%s\t%s\t%s\t%s\t%s\t%s\t' $s "${m#*:}" $h $k $f $c
+    awk -F"$T" -v OFS="$T" -v s=$s -v c=${m%:*} -v hf=$h -v k=$k -v f=$f "$G"'$3==s&&$c!="NA"&&$10!="NA"&&$8!="NA"&&$8>.2&&$9!="NA"&&(!hf||h()==hf)&&(!f||$12)&&g($c)!=2{x=g($c)==3;if(k)print q(),$10,x,log($8),$9;else print q(),$10,x}' "$W/list.tsv" | perl "$W/fe.pl" $c; done; done; done; done; done; done; } >"$OUT/gap.tsv"
+{ printf 'measure\tseed\tn_short\tmean_short\tn_mid\tmean_mid\tn_long\tmean_long\tdiff_long_short\n'; for m in 5:flat 6:ceiling 7:last_high; do awk -F"$T" -v c=${m%:*} -v m=${m#*:} "$G"'$3~/^T/&&$c!="NA"{x=g($c);n[$3,x]++;s[$3,x]+=$4}END{for(k=0;k<5;k++){t="T" k;printf "%s\t%d",m,k;for(x=1;x<=3;x++)printf "\t%d\t%.2f",n[t,x],n[t,x]?s[t,x]/n[t,x]:0;printf "\t%.2f\n",s[t,3]/n[t,3]-s[t,1]/n[t,1]}}' "$W/trades.tsv"; done; } >"$OUT/trades_by_seed.tsv"
+{ printf 'measure\tgroup\tn\tmean\tmedian\tp10\tp25\tp75\tp90\tpct_up\tpct_50plus\n'; for m in 5:flat 6:ceiling 7:last_high; do for x in 1 2 3; do printf '%s\t%s\t' "${m#*:}" $x; awk -F"$T" -v c=${m%:*} -v x=$x "$G"'$3~/^T/&&$c!="NA"&&g($c)==x&&!s[$1,$2]++{print $4}' "$W/trades.tsv" | dist; done; done; } >"$OUT/trades_unique.tsv"
+awk -F"$T" '{k=$3~/^T/?"trades":$3?"buyable":"refused";n[k]++;if($5=="NA")b[k]++;else if(!$12)c[k]++;if($5!="NA"&&$10=="NA")r[k]++}END{print "sample\trows\tno_base\tshort_history\tno_ride_yet";for(k in n)printf "%s\t%d\t%d\t%d\t%d\n",k,n[k],b[k],c[k],r[k]}' "$W/list.tsv" "$W/trades.tsv" >"$OUT/coverage.tsv"
