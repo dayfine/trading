@@ -53,13 +53,19 @@ let _review_step ~config ~bar_reader ~week_at ~date ledger =
   in
   (reviewed, week.snapshot ~extra_held)
 
-(* The strategy reviews only on a day the primary index trades; an earlier
-   Friday that was an exchange holiday had no review. *)
-let _is_review_day ~(config : Weinstein_strategy.config) ~bar_reader date =
+(* The day the list of [friday]'s week was dated: the primary index's last bar
+   through [friday], when that bar ends its week. That is [friday] itself, or
+   the last session before it when the exchange was closed that Friday. [None]
+   when the index just lacks the bar: that week had no review. *)
+let _review_day_of_week ~(config : Weinstein_strategy.config) ~bar_reader friday
+    =
   Bar_reader.daily_bars_for bar_reader ~symbol:config.indices.primary
-    ~as_of:date
+    ~as_of:friday
   |> List.last
-  |> Option.exists ~f:(fun (b : Types.Daily_price.t) -> Date.equal b.date date)
+  |> Option.map ~f:(fun (b : Types.Daily_price.t) -> b.date)
+  |> Option.filter ~f:(fun date ->
+      Date.diff friday date < _days_per_week
+      && Weinstein_strategy.Exchange_calendar.is_last_trading_day_of_week date)
 
 (* The weeks back a ticket can still be standing: the long clock, or the short
    clock ([short_entry_order_max_rest_weeks]) when shorts rest and it is longer. *)
@@ -75,15 +81,16 @@ let _friday_of_week date =
   let weekday d = Day_of_week.iso_8601_weekday_number d in
   Date.add_days date (weekday Day_of_week.Fri - weekday (Date.day_of_week date))
 
-(* The earlier Fridays a ticket still standing on [as_of] can have been placed
-   on: {!_window_weeks} back, oldest first. Counted from the Friday of [as_of]'s
-   week, so a list dated Thursday in a holiday week still replays Fridays. *)
+(* The earlier review days a ticket still standing on [as_of] can have been
+   placed on: {!_window_weeks} back, oldest first. Counted from the Friday of
+   [as_of]'s week, so a list dated Thursday in a holiday week still replays the
+   earlier weeks' own review days. *)
 let _earlier_review_dates ~(config : Weinstein_strategy.config) ~bar_reader
     ~as_of =
   let this_friday = _friday_of_week as_of in
   List.range ~stride:(-1) (_window_weeks config) 0
   |> List.map ~f:(fun k -> Date.add_days this_friday (-(k * _days_per_week)))
-  |> List.filter ~f:(_is_review_day ~config ~bar_reader)
+  |> List.filter_map ~f:(_review_day_of_week ~config ~bar_reader)
 
 (* The ledger entering [as_of]: every earlier review date replayed, each
    placing its actionable longs. *)
