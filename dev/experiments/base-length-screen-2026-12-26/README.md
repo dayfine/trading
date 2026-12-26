@@ -40,7 +40,8 @@ have pointed the book's way, and it did not: no point estimate in the table favo
 
 (`groups.tsv`, `trades_unique.tsv`.) Long bases lose a little less in the typical case and win much less in the rare one. The gap in
 means is the right tail: with rides capped at ±60 % the pooled gap goes from −4.8 (SE 3.2) to +0.8 (SE 2.3). The largest
-buyable ride, +594 %, comes from a short base. The four largest were traced to the price files and are real moves.
+buyable ride, +594 %, comes from a short base. The eight largest rides of both samples were read in the price files; none
+shows a break or a reused ticker.
 
 **Names the stop rule refuses** (never pooled with the above) say the same about doublers: 9.5 and 14.8 % for short bases, 2.3 and
 1.5 % for long ones. Their mean gap is −0.6 pp (SE 1.6). Capped it is +3.6 (SE 0.7), and +0.1 (SE 0.8) once volatility and
@@ -94,6 +95,5 @@ The measure is ours, not the book's. Weinstein judges a base by eye, sideways af
 
 - Do not add base length to the score, the order or the size. Reopen it only with a base label that is not a stand-in for
   volatility, for example from the quiz-chart test set.
-- Any future trait should show its doubler rate inside volatility thirds first. That check is cheap and has now explained three
-  screens.
+- Any future trait should show its doubler rate inside volatility thirds first. That check is cheap.
 - N2 and N5 of #3883 are open.
