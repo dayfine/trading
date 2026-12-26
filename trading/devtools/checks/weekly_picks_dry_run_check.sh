@@ -20,10 +20,13 @@
 #     exactly one bucket and loses no symbol (#3645); check_public_price_free refuses a table
 #     row with a two-decimal number; fetch_buckets.sh, run against a fake fetch_symbols.exe,
 #     exits 0 only when every process exited 0 and every log ends in a Done: line, and hands
-#     the exe the key without printing it;
-#   - the call sites of those two helpers in weekly.sh, which a dry run never executes
-#     (`run` only echoes, and the price check is skipped): `run bucket_shards` and
-#     `[ "$DRY" = 1 ] || check_public_price_free` must each appear on a non-comment line,
+#     the exe the key without printing it. A symbol refused with a 429 is fetched again, and one
+#     still refused after the last round fails the run; check_eligible_count refuses a Friday on
+#     which fewer than half of the fetched names are eligible;
+#   - the call sites of those helpers in weekly.sh, which a dry run never executes
+#     (`run` only echoes, and the other two are skipped): `run bucket_shards`,
+#     `[ "$DRY" = 1 ] || check_public_price_free` and `[ "$DRY" = 1 ] || check_eligible_count`
+#     must each appear on a non-comment line,
 #     so deleting or commenting out a call turns this red.
 # Run:  sh trading/devtools/checks/weekly_picks_dry_run_check.sh
 set -eu
@@ -361,6 +364,7 @@ expect_eq "breadth_splice: recomputed rows off the committed ones stop the splic
 calls() { sed "s/#.*//" "$FIX/dev/weekly-picks/weekly.sh" | grep -q -w -e "$1" && echo yes || echo no; }
 expect_eq "weekly.sh calls bucket_shards on a non-comment line" yes "$(calls bucket_shards)"
 expect_eq "weekly.sh calls check_public_price_free on a non-comment line" yes "$(calls check_public_price_free)"
+expect_eq "weekly.sh calls check_eligible_count on a non-comment line" yes "$(calls check_eligible_count)"
 expect_eq "weekly.sh calls breadth_splice on a non-comment line" yes "$(calls breadth_splice)"
 expect_eq "weekly.sh: crun, crun_log and crun_out each call check_container_args" 3 \
   "$(sed "s/#.*//" "$FIX/dev/weekly-picks/weekly.sh" | grep -E '^crun(_log|_out)?\(\)' | grep -c -w check_container_args)"
