@@ -157,14 +157,14 @@ type config = {
   entry_ticket_macro_suspend : Entry_ticket_suspend_mode.t;
       [@sexp.default Entry_ticket_suspend_mode.Off]
       (** See [.mli]. *)
-  max_one_share_class_per_issuer : bool; [@sexp.default false]
-      (** See [.mli]. *)
+  max_one_share_class_per_issuer : bool; [@sexp.default false]  (** .mli *)
   share_class_gate_covers_shorts : bool; [@sexp.default false]
       (** See [.mli]. *)
   share_class_groups : Share_class_map.t; [@sexp.default Share_class_map.empty]
       (** See [.mli]. *)
   trailing_stop_ma_period : int option; [@sexp.default None]  (** See [.mli]. *)
   ad_splice_rescale : Ad_bars.rescale; [@sexp.default Ad_bars.no_rescale]
+  index_prior_stage_from_bars : bool; [@sexp.default false]  (** .mli *)
 }
 [@@deriving sexp]
 
@@ -291,6 +291,7 @@ let default_config ~universe ~index_symbol =
     share_class_groups = Share_class_map.empty;
     trailing_stop_ma_period = None;
     ad_splice_rescale = Ad_bars.no_rescale;
+    index_prior_stage_from_bars = false;
   }
 
 (* F5 arming predicate: one source for placement waiver and at-fill eject. *)

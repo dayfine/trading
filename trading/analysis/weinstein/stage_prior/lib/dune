@@ -1,0 +1,4 @@
+(library
+ (name stage_prior)
+ (public_name weinstein.stage_prior)
+ (libraries core weinstein.types weinstein.stage))

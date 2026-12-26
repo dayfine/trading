@@ -17,8 +17,8 @@
     [Weinstein_strategy.make_with_state] builds: the index weekly view, the
     global-index views via [Macro_inputs], the A-D series ([Ad_bars.load] ->
     [Ad_bars_aggregation.daily_to_weekly] -> [Ad_series_cache]) and the
-    participation breadth. The index prior stage is [None], as in the backtest
-    (see [Snapshot_macro]).
+    participation breadth. The index's previous stage follows the config, as in
+    the backtest (see [Snapshot_macro]).
 
     Output: TSV, one row per screening day, columns per
     {!Macro_dump.Macro_dump_row.header}. Index-level data only. *)

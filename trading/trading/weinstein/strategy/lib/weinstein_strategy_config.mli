@@ -2453,6 +2453,29 @@ type config = {
           existing golden. {b R2:} a [Variant_matrix] axis as
           [((flag ad_splice_rescale) (values (((enabled true)) ((enabled
            false)))))]. {b R3:} no default flip without a ledger ACCEPT. *)
+  index_prior_stage_from_bars : bool; [@sexp.default false]
+      (** #3883 — give the macro check the primary index's previous stage.
+          [false] (default): the macro looks the index up in the per-symbol
+          [prior_stages] table, which only screened and held symbols write, so
+          the previous stage is absent and a flat index average always reads
+          Stage 1. [true]: the previous stage is worked out from the index's
+          weekly bars before the current week ({!Index_prior_stage.from_bars}),
+          so a flat average after an advance reads Stage 3 and one after a
+          decline reads Stage 1. The table is then not consulted. The strategy
+          and the weekly picks ([Snapshot_macro.analyze]) share the code and get
+          the same answer once both hold the anchor week and its averaging
+          window; with less history the macro runs as with the flag off.
+
+          {b Faithfulness.} Spine item 1: the stage is set by price against the
+          weekly average, its slope, and {i prior-stage context}
+          ([docs/design/weinstein-book-reference.md], stage definitions). The
+          flag supplies the third input for the index, as the screener already
+          does for stocks. It changes live macro calls, so it needs an A/B.
+
+          {b R1:} default [false] is bit-identical to every existing golden.
+          {b R2:} a [Variant_matrix] axis as
+          [((flag index_prior_stage_from_bars) (values (true false)))]. {b R3:}
+          no default flip without a ledger ACCEPT. *)
 }
 [@@deriving sexp]
 (** Complete Weinstein strategy configuration. All parameters configurable for

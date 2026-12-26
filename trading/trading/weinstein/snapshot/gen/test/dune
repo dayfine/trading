@@ -20,6 +20,7 @@
   test_entry_stop_overlay
   test_record_skip_gate
   test_snapshot_macro
+  test_snapshot_macro_prior_stage
   test_generator_config
   test_standing_tickets
   test_standing_ticket_replay)
