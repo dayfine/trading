@@ -692,7 +692,7 @@ The Weinstein work in eng-design-4 adds Weinstein-specific components **on top**
 ### Slice 3 (2026-04-10) — merged (#246)
 
 - **Prior stage accumulation** — per-symbol `prior_stages` Hashtbl in the `make` closure. `Stage.classify` and `Stock_analysis.analyze` now receive accumulated prior stage instead of `None`. Enables accurate Stage1→Stage2 transition detection in `is_breakout_candidate`.
-- **Index prior stage** — `Macro.analyze` receives accumulated index prior stage instead of `None`.
+- **Index prior stage** — intended: `Macro.analyze` receives the accumulated index prior stage. In fact it always received `None`: only screened and held symbols are written to `prior_stages`, never the index (#3883). The default-off flag `index_prior_stage_from_bars` supplies it from the index's bars; the default is unchanged until an A/B.
 - **Breakout smoke test** — new test using `Breakout` synthetic pattern (40 weeks basing, 8x breakout volume, 1-year sim from data start). Asserts: orders submitted, trades executed, positive portfolio value. Full screener→order→trade pipeline verified end-to-end.
 
 All slices merged: Slice 1 (#196), Slice 2 (#237, #240, #241, #242), Slice 3 (#246).
