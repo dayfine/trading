@@ -6,12 +6,12 @@
 - the measures and the mechanism read;
 - the decision rule, and what each outcome licenses.
 
-This file covers how the run is launched and where its outputs go. Nothing has run yet. `chain.sh` is derived from
+This file covers how the run is launched and where its outputs go. The run finished 2026-12-23; the read is `RESULT.md` (#3879: GATE-INERT, trades identical on 5/5 seeds). `chain.sh` is derived from
 `../momentum-index-period-2026-12-15/chain.sh`. Issue #3834, code under test PR #3835.
 
-**The kit lives on the PR #3835 branch, `feat/backtest-ad-splice-rescale`, not on main.** That branch carries the
-`do-not-merge` label; the label stays until the read is written and the user decides. The sessions check out the
-branch commit named in the launch brief.
+The kit was built and run on the PR #3835 branch (`feat/backtest-ad-splice-rescale`), which carried a `do-not-merge`
+label until the read was written. On the user's decision of 2026-12-25 the PR merged with the flag default-off
+(80cb50863), so the kit is now on main. A rerun checks out a main commit at or after that one.
 
 ## Files
 
