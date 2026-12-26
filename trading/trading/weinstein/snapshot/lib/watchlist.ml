@@ -24,16 +24,9 @@ type _listing = {
   breach : float option;
 }
 
-let _of_candidates ~date ~side cs =
-  List.map cs ~f:(fun (c : Weekly_snapshot.candidate) ->
-      {
-        symbol = c.symbol;
-        side;
-        date;
-        entry = c.entry;
-        stop = c.stop;
-        breach = Some c.stop;
-      })
+let _of_candidate ~date ~side (c : Weekly_snapshot.candidate) =
+  let breach = Some c.stop in
+  { symbol = c.symbol; side; date; entry = c.entry; stop = c.stop; breach }
 
 let _of_skip ~date (s : Weekly_snapshot.screened_skip) =
   let breach =
@@ -50,8 +43,8 @@ let _of_skip ~date (s : Weekly_snapshot.screened_skip) =
 
 (* Every name a record listed long or short, or screened and skipped. *)
 let _listings (t : Weekly_snapshot.t) =
-  _of_candidates ~date:t.date ~side:_long t.long_candidates
-  @ _of_candidates ~date:t.date ~side:_short t.short_candidates
+  List.map t.long_candidates ~f:(_of_candidate ~date:t.date ~side:_long)
+  @ List.map t.short_candidates ~f:(_of_candidate ~date:t.date ~side:_short)
   @ List.map t.record_would_skip ~f:(_of_skip ~date:t.date)
 
 let _same_key (a : _listing) (b : _listing) =
