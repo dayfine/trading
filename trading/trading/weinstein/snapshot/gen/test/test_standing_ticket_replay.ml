@@ -151,10 +151,10 @@ let _stub ?(short = false) calls date : Replay.week =
     snapshot;
   }
 
-let _generate ?short config =
+let _generate ?short ?(as_of = _as_of) config =
   let calls = ref [] in
   let snapshot =
-    Replay.generate ~config ~bar_reader:_reader ~as_of:_as_of
+    Replay.generate ~config ~bar_reader:_reader ~as_of
       ~week_at:(_stub ?short calls)
   in
   (snapshot, !calls)
@@ -285,10 +285,35 @@ let test_short_clock_ignored_when_shorts_off _ =
   assert_that calls (equal_to [ _call "2024-01-19" []; _call "2024-01-26" [] ]);
   assert_that snapshot.standing_tickets is_empty
 
+(* A list dated Thursday (the Friday of its week is a holiday) replays the earlier
+   Fridays, not the earlier Thursdays; the ticket keeps its Friday placement, two
+   whole weeks and six days old. *)
+let test_thursday_as_of_replays_fridays _ =
+  let snapshot, calls =
+    _generate ~as_of:(Date.of_string "2024-01-25") _config
+  in
+  assert_that calls
+    (equal_to
+       [
+         _call "2024-01-05" [];
+         _call "2024-01-19" [ _symbol ];
+         _call "2024-01-25" [ _symbol ];
+       ]);
+  assert_that snapshot.standing_tickets
+    (elements_are
+       [
+         field
+           (fun (s : Weekly_snapshot.standing_ticket) ->
+             (s.symbol, s.placed, s.weeks_standing))
+           (equal_to (_symbol, _placed, 2));
+       ])
+
 let suite =
   "standing_ticket_replay"
   >::: [
          "replay_order_held_and_listed" >:: test_replay_order_held_and_listed;
+         "thursday_as_of_replays_fridays"
+         >:: test_thursday_as_of_replays_fridays;
          "not_armed_replays_nothing" >:: test_not_armed_replays_nothing;
          "unbounded_clock_warns" >:: test_unbounded_clock_warns;
          "short_ticket_replayed_and_listed"

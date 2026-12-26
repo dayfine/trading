@@ -70,12 +70,19 @@ let _window_weeks (config : Weinstein_strategy.config) =
       Int.max long_weeks short_weeks
   | Some _ | None -> long_weeks
 
+(* The Friday of [date]'s Monday-to-Sunday week. *)
+let _friday_of_week date =
+  let weekday d = Day_of_week.iso_8601_weekday_number d in
+  Date.add_days date (weekday Day_of_week.Fri - weekday (Date.day_of_week date))
+
 (* The earlier Fridays a ticket still standing on [as_of] can have been placed
-   on: {!_window_weeks} back, oldest first. *)
+   on: {!_window_weeks} back, oldest first. Counted from the Friday of [as_of]'s
+   week, so a list dated Thursday in a holiday week still replays Fridays. *)
 let _earlier_review_dates ~(config : Weinstein_strategy.config) ~bar_reader
     ~as_of =
+  let this_friday = _friday_of_week as_of in
   List.range ~stride:(-1) (_window_weeks config) 0
-  |> List.map ~f:(fun k -> Date.add_days as_of (-(k * _days_per_week)))
+  |> List.map ~f:(fun k -> Date.add_days this_friday (-(k * _days_per_week)))
   |> List.filter ~f:(_is_review_day ~config ~bar_reader)
 
 (* The ledger entering [as_of]: every earlier review date replayed, each
