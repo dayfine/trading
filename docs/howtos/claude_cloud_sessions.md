@@ -30,8 +30,13 @@ Every brief that runs Docker must tell the session to start it, in these words:
 `setsid nohup dockerd > /tmp/dockerd.log 2>&1 < /dev/null &`, wait ~10 s, then `docker info`. On 2026-11-24 three of five
 universe-depth sessions stopped at setup because the brief only said "run `docker info`, stop if it fails", and one
 session's own attempt to start the daemon was refused by the permission classifier. Sessions given the exact command started it.
-Sessions do not get `dayfine/trading-results`: add it with the session's `add_repo` tool (push access), then
-`git clone --depth 1`. By convention for future kits, a chain's `publish` step writes the long tables (1000 lines or more) there at the same repo-relative path, and the results PR carries only `private-manifest.md5` for them (`dev/experiments/TRADES-PRIVATE.md` §Long data tables; `dev/scripts/experiment_privatize.sh` does the move for a finished directory).
+**Attach `dayfine/trading-results` at launch**: list it as a second entry in `sources` (see "Launching a session from a
+local session"). Never tell a session to add it with `add_repo`: auto mode refuses that call in some sessions, and the run
+then sits finished but unpublished until the user approves it by hand (2026-12-27: two of five live-rule-universe seeds, and
+one index previous-stage seed, stopped this way). The brief makes the session find both clones, then run a publish check
+before any compute: `git -C ../trading-results push --dry-run origin HEAD:main`, stopping there if it fails. Proven 2026-12-27: both rerun sessions had
+the two clones under `/home/user/` and passed the dry-run push with no approval.
+By convention for future kits, a chain's `publish` step writes the long tables (1000 lines or more) there at the same repo-relative path, and the results PR carries only `private-manifest.md5` for them (`dev/experiments/TRADES-PRIVATE.md` §Long data tables; `dev/scripts/experiment_privatize.sh` does the move for a finished directory).
 
 What it does not get: `data/` (2.1 GB of bars), the snapshot warehouse
 (`/tmp/snap_top3000_pit_v*`), `.sweep-output/` artifacts, and the Weinstein book,
@@ -72,7 +77,8 @@ Use the `RemoteTrigger` tool (`action: create`), a run time a minute or two ahea
    "session_context": {
      "allowed_tools": ["preset:default","Task","Bash","Glob","Grep","Read","Edit","Write",
                        "TodoWrite","BashOutput","KillBash","Skill","Monitor"],
-     "sources": [{"git_repository": {"url": "https://github.com/dayfine/trading"}}]},
+     "sources": [{"git_repository": {"url": "https://github.com/dayfine/trading"}},
+                 {"git_repository": {"url": "https://github.com/dayfine/trading-results"}}]},
    "events": [{"data": {"isSynthetic": true, "type": "user",
      "message": {"role": "user", "content": "<the brief>"}}}]}}}
 ```
