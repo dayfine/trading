@@ -14,30 +14,35 @@ Supersedes `next-session-priorities-2026-12-25.md` (its backlog still stands whe
   Fridays, for its standing tickets (#3898).
 - **Checks asked for on 12-20 pass** (#3849, #3850): the 12-24 shorts run carries UNM as an open short and its watchlist
   follows UNM, JPM, ZION, USB and AMP. None of the five triggered. UNM is marked invalidated because it
-  touched its planned stop on 12-24 before the entry filled; its order stays open. The banks' "invalidated" is an
-  artefact, see Next item 3.
+  touched its planned stop on 12-24 before the entry filled; its order stays open. The banks' "invalidated" was an
+  artefact, fixed in #3900.
+- **Weekly-picks follow-ups, all merged:** skipped names are no longer judged on a stop that comes from no chart level
+  (#3900); orders placed from a holiday-week list carry over (#3901); the shorts report lists every short (#3902) and its
+  heading says so correctly (#3904). No weekly list has been regenerated with these yet.
+- **#3883 code defects 2 and 3** (#3903): forward returns are split-free, and the sector stage uses the configured
+  slope band. #3883 stays open for the index previous-stage A/B only.
+- **Experiment proposals** (#3905): another agent fills in `.github/ISSUE_TEMPLATE/experiment-proposal.md`; intake and
+  scheduling follow `dev/rules/experiment-proposals.md`. The first one, #3906 (half-size tickets), is accepted.
 
 ## Next
 
-1. **Launch the five 26-year A/B sessions** (kit `dev/experiments/index-prior-stage-*`, one per seed, 4.5-5.5 h each).
-   Blocked on 12-26: cloud tasks cannot be created while the session is on Remote Control. Briefs are local:
-   `~/.config/trading-briefs/brief-ips-k{0..4}.md`, pinned to `a26f78fb6`. Check for `results/index-prior-stage-*`
-   branches first. When reading: one shared 2023-10 trade is worth about 0.20 log per seed, right at the HARM line, so
-   report each seed beside it, and give the analyst `ADDENDUM-1.md`.
-2. **Holiday-week tickets:** the replay skips a Friday the market was closed, so a ticket first placed on the 12-24 list
-   never shows as open later. 2027-01-01 is also a Friday. Decide whether live lists should replay such a week on its
-   last trading day (`screen_holiday_friday_weeks` is the strategy's own, default-off, version).
-3. **Watchlist status of skipped names:** a name skipped for a fallback stop gets a stop 4 % from its trigger, which can
-   already be on the wrong side of the price. JPM, AMP, USB and ZION were marked invalidated on the first trading day
-   for that reason, so the status says nothing about the setup. Judge such rows without a stop, or against a
-   structural level.
-4. **Private shorts report:** the rendered report shows only five shorts, and its skipped-names table has no limit (about
-   280 rows now). Both are in `render_weekly_report`.
-5. **#3883 defects 2 and 3:** lifecycle returns on raw closes; the sector band hard-wired in `macro_inputs.ml`. Also,
-   `macro_dump` silently reads the uncleaned local breadth copy when `--breadth-data-dir` is omitted.
-6. **Quiz-chart test set**, parallelism stage 0 (`dev/plans/domains-parallelism-2026-12-20.md`), OCaml 5.5 (#3847, from
+1. **Launch the cloud runs.** Blocked on 12-26: cloud tasks cannot be created while the session is on Remote Control.
+   - **Index previous stage** (kit `dev/experiments/index-prior-stage-*`): five sessions side by side, one per seed,
+     4.5-5.5 h each. Briefs are local: `~/.config/trading-briefs/brief-ips-k{0..4}.md`, pinned to `a26f78fb6`. Check for
+     `results/index-prior-stage-*` branches first. When reading: one shared 2023-10 trade is worth about 0.20 log per
+     seed, right at the HARM line, so report each seed beside it, and give the analyst `ADDENDUM-1.md`.
+   - **`half-ticket`** (#3906): an observatory lane session of about 12 h, at a SHA that has the queue row (#3907). No
+     brief is written yet. Read names held, drawdown and seed spread beside the flag; no flag is not evidence that half
+     size is as good. The decision and two prior-art corrections are on the issue.
+2. **Read new `experiment/proposed` issues** at session start.
+3. **First Saturday picks with the fixes above:** check that a ticket first placed on the 12-24 list shows as open, and
+   that JPM, AMP, USB and ZION are no longer marked invalidated.
+4. **Small leftovers:** the shorts report's skipped-names table has no limit (about 280 rows); `macro_dump` silently
+   reads the uncleaned local breadth copy when `--breadth-data-dir` is omitted; the report renderer crashes on
+   `-long-limit 0`; no test covers how strict the proposal checker is without its executable.
+5. **Quiz-chart test set**, parallelism stage 0 (`dev/plans/domains-parallelism-2026-12-20.md`), OCaml 5.5 (#3847, from
    12-27), #3868 short time-exit screen.
-7. Housekeeping: 35 open issues against a cap of 20, status-file reconcile, reorg 1.5+.
+6. Housekeeping: more than 30 open issues against a cap of 20, status-file reconcile, reorg 1.5+.
 
 ## Correction to the 12-21 note
 

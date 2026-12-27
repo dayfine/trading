@@ -54,7 +54,7 @@ kit's `PREREG.md` may tighten a rule before the run, never after.
 ## Decide (local Claude session)
 
 At session start, read the open `experiment/proposed` issues. Run the checker on the issue number with the override check
-built (its output must not say "NOT checked": a wrong field path is otherwise found only on the cloud), then judge what it
+rebuilt from current main (an old build is not detected; its output must not say "NOT checked": a wrong field path is otherwise found only on the cloud), then judge what it
 cannot: is the mechanism plausible, does the evidence show the setting binds, does the prior art already answer it?
 Reply on the issue with one of:
 
