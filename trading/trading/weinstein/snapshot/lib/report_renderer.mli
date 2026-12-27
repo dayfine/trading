@@ -11,8 +11,10 @@
     - System version line: [System version: `<sha>`]
     - [## Macro] section: regime in bold + score
     - [## Strong sectors] section: bulleted list (or "(none)" if empty)
-    - [## Long candidates (top N)]: ranked Markdown table ([N = long_limit])
-    - [## Short candidates (top N)]: ranked Markdown table ([N = short_limit])
+    - [## Long candidates (top N)]: ranked Markdown table (heading:
+      {!candidate_title})
+    - [## Short candidates (top N)]: ranked Markdown table (heading:
+      {!candidate_title})
     - [## Screened, record would skip]: Markdown table of
       [Weekly_snapshot.t.record_would_skip], no shares and no order (issue
       #3726), or ["(none)"]
@@ -120,6 +122,12 @@ val default_long_display_limit : int
 
 val default_short_display_limit : int
 (** Default number of short candidates shown in the report table (5). *)
+
+val candidate_title :
+  label:string -> limit:int -> Weekly_snapshot.candidate list -> string
+(** The heading of a candidate section: ["<label> (all n)"] when the [n]
+    candidates all fit within [limit], ["<label> (top <limit>)"] when some are
+    hidden or there are none. Shared by the Markdown and HTML reports. *)
 
 val render : ?long_limit:int -> ?short_limit:int -> Weekly_snapshot.t -> string
 (** [render ?long_limit ?short_limit snapshot] returns the snapshot rendered as

@@ -233,6 +233,16 @@ let _warnings_list warnings =
   | [] -> _empty_marker
   | _ -> String.concat ~sep:"\n" (List.map warnings ~f:(fun w -> "- " ^ w))
 
+let candidate_title ~label ~limit candidates =
+  let n = List.length candidates in
+  if n > 0 && n <= limit then Printf.sprintf "%s (all %d)" label n
+  else Printf.sprintf "%s (top %d)" label limit
+
+let _candidate_section ~label ~limit ~beyond_cap candidates =
+  _section
+    ~title:(candidate_title ~label ~limit candidates)
+    (_candidate_table ~beyond_cap candidates ~limit)
+
 let render ?(long_limit = default_long_display_limit)
     ?(short_limit = default_short_display_limit) (t : Weekly_snapshot.t) :
     string =
@@ -251,16 +261,12 @@ let render ?(long_limit = default_long_display_limit)
      A past-cap row's order simply will not fill at the current price and says
      so; it is no longer split into a separate do-not-chase watch section. *)
   Buffer.add_string buf
-    (_section
-       ~title:(Printf.sprintf "Long candidates (top %d)" long_limit)
-       (_candidate_table ~beyond_cap:t.long_eligible_beyond_cap
-          t.long_candidates ~limit:long_limit));
+    (_candidate_section ~label:"Long candidates" ~limit:long_limit
+       ~beyond_cap:t.long_eligible_beyond_cap t.long_candidates);
   Buffer.add_string buf "\n\n";
   Buffer.add_string buf
-    (_section
-       ~title:(Printf.sprintf "Short candidates (top %d)" short_limit)
-       (_candidate_table ~beyond_cap:t.short_eligible_beyond_cap
-          t.short_candidates ~limit:short_limit));
+    (_candidate_section ~label:"Short candidates" ~limit:short_limit
+       ~beyond_cap:t.short_eligible_beyond_cap t.short_candidates);
   Buffer.add_string buf "\n\n";
   Buffer.add_string buf
     (_section ~title:Record_skip_table.title

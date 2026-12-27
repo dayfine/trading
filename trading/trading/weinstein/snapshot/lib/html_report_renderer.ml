@@ -153,12 +153,11 @@ let _candidate_list ?(beyond_cap = 0) ~arm ~bars_for candidates ~limit =
         (_candidate_cards ~arm ~bars_for shown)
       |> _append_notes ~shown ~hidden ~beyond_cap
 
-(* One display-capped candidate section. The header echoes the effective limit
-   so header and content stay in sync. *)
+(* One display-capped candidate section. The heading is the Markdown report's. *)
 let _candidate_section ?(beyond_cap = 0) ~arm ~label ~bars_for candidates ~limit
     =
   _section
-    ~title:(Printf.sprintf "%s (top %d)" label limit)
+    ~title:(Report_renderer.candidate_title ~label ~limit candidates)
     (_candidate_list ~beyond_cap ~arm ~bars_for candidates ~limit)
 
 (* ---- Held positions ---- *)

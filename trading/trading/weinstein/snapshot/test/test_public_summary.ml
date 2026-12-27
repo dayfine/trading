@@ -185,7 +185,7 @@ let test_short_note_appears_only_beyond_the_display_cap _ =
     (is_some_and
        (equal_to "## Short candidates (6, 119 more eligible beyond the cap)"))
 
-(* Issue #3825: standing tickets print symbol, placement Friday and age only,
+(* Issue #3825: standing tickets print symbol, placement date and age only,
    after the candidate lists; an empty list adds nothing (the test above). *)
 let test_standing_tickets_section _ =
   let out = Public_summary.render (_snapshot ~standing:[ _standing ] ()) in

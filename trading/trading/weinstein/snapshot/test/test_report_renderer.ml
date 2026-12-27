@@ -125,7 +125,7 @@ let test_full_snapshot_contains_all_sections _ =
          _has_substring "- XLK";
          _has_substring "- XLY";
          _has_substring "- XLC";
-         _has_substring "## Long candidates (top 20)";
+         _has_substring "## Long candidates (all 2)";
          (* Pinned candidate row — fully formatted. Risk = (502.13-466.20)/502.13*100 = 7.155... → "7.2%".
             Resistance column shows the candidate's [resistance_grade] ("A"). *)
          _has_substring
@@ -445,6 +445,28 @@ let test_no_note_when_not_truncated _ =
   let md = Report_renderer.render ~long_limit:7 snap in
   assert_that md
     (not_ ~msg:"no note when nothing hidden" (_has_substring "not shown"))
+
+(* The heading says how much of the list is shown: "all n" when it fits the limit
+   exactly or with room, "top N" when some are hidden or the list is empty. *)
+let test_candidate_title _ =
+  let title ~n ~limit =
+    let snap = _long_snap ~n ~score_of:(fun _ -> 1.0) in
+    Report_renderer.candidate_title ~label:"X" ~limit snap.long_candidates
+  in
+  assert_that
+    [
+      title ~n:8 ~limit:1000;
+      title ~n:5 ~limit:5;
+      title ~n:6 ~limit:5;
+      title ~n:0 ~limit:5;
+    ]
+    (elements_are
+       [
+         equal_to "X (all 8)";
+         equal_to "X (all 5)";
+         equal_to "X (top 5)";
+         equal_to "X (top 5)";
+       ])
 
 let test_long_limit_override _ =
   (* Explicit [long_limit:3] tightens the cap and the header echoes it. *)
@@ -937,6 +959,7 @@ let suite =
          "truncation_note_flags_tied_cutoff"
          >:: test_truncation_note_flags_tied_cutoff;
          "no_note_when_not_truncated" >:: test_no_note_when_not_truncated;
+         "candidate_title" >:: test_candidate_title;
          "long_limit_override" >:: test_long_limit_override;
        ]
 

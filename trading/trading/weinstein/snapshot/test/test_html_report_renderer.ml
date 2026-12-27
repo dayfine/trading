@@ -356,8 +356,8 @@ let test_section_order _ =
          "<header>";
          "<div class=\"strip\">";
          "<h2>Strong sectors</h2>";
-         "<h2>Long candidates (top 20)</h2>";
-         "<h2>Short candidates (top 5)</h2>";
+         "<h2>Long candidates (all 1)</h2>";
+         "<h2>Short candidates (all 1)</h2>";
          "<h2>Screened, record would skip</h2>";
          "<h2>Held positions</h2>";
          "<h2>Warnings</h2>";
@@ -460,7 +460,7 @@ let test_short_candidate_card_is_its_own_arm _ =
     (Html_report_renderer.render _full_snapshot)
     (_in_order
        [
-         "<h2>Short candidates (top 5)</h2>";
+         "<h2>Short candidates (all 1)</h2>";
          "?symbol=SHRTB";
          (* The chips in order: an unrecognised clause ("Stage 4 breakdown")
             degrades to a plain chip, the absent resistance grade emits nothing,

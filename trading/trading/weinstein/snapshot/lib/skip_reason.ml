@@ -7,7 +7,7 @@ let fallback_stop = "fallback stop"
 let too_wide ~drop_threshold =
   sprintf "stop > %g%% from entry" (drop_threshold *. 100.0)
 
-let _without_chart_level = [ wrong_side; no_daily_bar; fallback_stop ]
+let _without_failure_level = [ wrong_side; no_daily_bar; fallback_stop ]
 
 let stop_marks_failure reason =
-  not (List.mem _without_chart_level reason ~equal:String.equal)
+  not (List.mem _without_failure_level reason ~equal:String.equal)

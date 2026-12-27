@@ -22,8 +22,8 @@
     - the counts strip ({!Report_masthead.counts_strip}).
     - [Strong sectors] — chips (or ["(none)"]).
     - [Long candidates (top N)] — the chart legend, then one {!Candidate_card}
-      per shown candidate ([N = long_limit]).
-    - [Short candidates (top N)] — the same, [N = short_limit].
+      per shown candidate (heading: {!Report_renderer.candidate_title}).
+    - [Short candidates (top N)] — the same.
     - [Screened, record would skip] — a plain table, one row per
       [Weekly_snapshot.t.record_would_skip] entry, no shares and no order (issue
       #3726; cells from {!Record_skip_table.cells}).
