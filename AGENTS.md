@@ -94,6 +94,13 @@ triage role (`.claude/skills/triage-labels.md`).
 6. **Done** = the PR is open with CI green. Merging is the dispatcher's or a
    human's; the merge's `Closes #<issue>` closes the issue. Remove your worktree.
 
+## Proposing an experiment
+
+Any agent may propose a backtest as an issue: fill in `.github/ISSUE_TEMPLATE/experiment-proposal.md`, run
+`sh dev/scripts/experiment_proposal_check.sh <file>` until it prints OK, and post it with the labels named in
+`dev/rules/experiment-proposals.md`. The local Claude session decides, schedules the run and publishes the result. Do not
+edit the queue or launch a run yourself.
+
 ## Cloud agents (Codex cloud, Jules): rules that differ from the local ones above
 
 Cloud agents run in their own VM with no `trading-1-dev` container. Rules 1–3 above (worktree under the repo, `docker
