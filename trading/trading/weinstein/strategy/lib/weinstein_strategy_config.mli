@@ -2195,8 +2195,9 @@ type config = {
             clearly topped out and started trending lower" — the permission
             clause this state satisfies verbatim.
           - {b Sector} — [Sector] buckets it at [0.0], forward-looking only:
-            every call site passes [Sector.default_config], so this flag does
-            not reach that module today.
+            every call site passes [Sector.default_config] with only its
+            [stage_config] replaced, so this flag does not reach that module
+            today.
 
           {b Scope note (#2380).} The RS-value ranking null recorded there says
           [rs_value] carries no {i ranking} signal. That is not evidence about
