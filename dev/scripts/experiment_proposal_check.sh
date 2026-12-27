@@ -6,12 +6,16 @@
 # Prints one FAIL line per problem and NOTE lines for a human. Exit 0 = well formed, 1 = problems, 2 = usage.
 #
 # Reads the checkout it runs from, plus origin/observatory/lane-results' queue when that ref is present.
-# Env: REPO (dayfine/trading); PROPOSAL_ROOT, the checkout to read (tests).
+# Overrides go through override_check.exe, the backtest runner's own validation, when it is built:
+#   sh dev/lib/run-in-env.sh dune build trading/backtest/override_check
+# Without it only a name declared nowhere in the code is caught, and a NOTE says so.
+# Env: REPO (dayfine/trading); PROPOSAL_ROOT, the checkout to read, and OVERRIDE_CHECK, the executable (tests).
 set -eu
 REPO=${REPO:-dayfine/trading}
 [ $# -eq 1 ] || { echo "usage: experiment_proposal_check.sh <body file | issue number>" >&2; exit 2; }
 ROOT=${PROPOSAL_ROOT:-$(cd "$(dirname "$0")/../.." && pwd)}
 QUEUE_REL=dev/experiments/observatory/queue.tsv
+OVERRIDE_CHECK=${OVERRIDE_CHECK:-$ROOT/trading/_build/default/trading/backtest/override_check/bin/override_check.exe}
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT INT TERM
 
 if [ -f "$1" ]; then tr -d '\r' < "$1" > "$T/body"
@@ -25,6 +29,7 @@ BAD=0
 fail() { echo "FAIL: $*"; BAD=$((BAD + 1)); }
 note() { echo "NOTE: $*"; }
 
+[ "$(sed -n 1p "$T/body")" != --- ] || fail "front matter: remove it; an issue body does not have one"
 awk '/^```proposal[ \t]*$/ { p = 1; next } /^```/ { p = 0 } p' "$T/body" > "$T/block"
 [ -s "$T/block" ] || { echo "FAIL: no \`\`\`proposal block"; exit 1; }
 # Every value of a key, one per line, trimmed.
@@ -41,6 +46,7 @@ one() { sed -n 1p "$T/$1"; }
 label=$(one label); route=$(one route); rule=$(one rule)
 if [ -n "$label" ]; then
   printf '%s\n' "$label" | grep -Eq '^[a-z0-9]+(-[a-z0-9]+)*$' || fail "label: '$label' is not a lower-case slug"
+  [ "$label" != drift ] || fail "label: 'drift' is reserved by the lane"
   cat "$ROOT/$QUEUE_REL" > "$T/queue" 2> /dev/null || : > "$T/queue"
   git -C "$ROOT" show "origin/observatory/lane-results:$QUEUE_REL" >> "$T/queue" 2> /dev/null || :
   if awk -F'\t' -v l="$label" '$1 == l { f = 1 } END { exit !f }' "$T/queue"; then fail "label: '$label' is already in the queue"; fi
@@ -63,7 +69,14 @@ if [ "$route" = config-arm ]; then
   [ -z "$seeds" ] || [ "$seeds" = 5 ] || fail "seeds: a config-arm runs 5; use kit for more"
 fi
 
-# Each override: one balanced form that sets one field. A name absent from the OCaml sources is new.
+# One override that the code refuses: new on a needs-build, wrong on the other routes.
+refused() { # $1 what is wrong
+  if [ "$route" = needs-build ]; then note "override: $1: read as new, to be built default-off"
+  else fail "override: $1; fix it, or use route needs-build for a new field"; fi
+}
+[ -x "$OVERRIDE_CHECK" ] || note "override: field paths and values NOT checked; build trading/backtest/override_check and run this again"
+
+# Each override: one balanced form that sets one field, which the runner accepts.
 while IFS= read -r o; do
   [ -n "$o" ] || continue
   r=$(printf '%s\n' "$o" | awk '{
@@ -81,12 +94,18 @@ while IFS= read -r o; do
     shape) fail "override: not one balanced ((field value)) form: $o" ;;
     multi) fail "override: sets more than one field; write one line per field: $o" ;;
     ok*)
-      for f in ${r#ok}; do
-        if [ "$f" = tiebreak_seed ]; then fail "override: tiebreak_seed is set per seed by the runner"; continue; fi
-        if grep -rqw --exclude-dir=_build --include='*.ml' --include='*.mli' -- "$f" "$ROOT/trading" 2> /dev/null; then continue; fi
-        if [ "$route" = needs-build ]; then note "override: '$f' is a new field, to be built default-off"
-        else fail "override: no field '$f' in the code; use route needs-build"; fi
-      done ;;
+      case " ${r#ok} " in *" tiebreak_seed "*) fail "override: tiebreak_seed is set per seed by the runner"; continue ;; esac
+      if [ -x "$OVERRIDE_CHECK" ]; then
+        "$OVERRIDE_CHECK" "$o" > "$T/refusal" 2>&1 && continue
+        bad=$(sed -n 's/^  - //p' "$T/refusal")
+        if [ -n "$bad" ]; then refused "no config field '$bad'"
+        else fail "override: the runner refuses it: $(sed -n 1p "$T/refusal")"; fi
+      else
+        for f in ${r#ok}; do
+          grep -rqE --exclude-dir=_build --include='*.ml' --include='*.mli' -- "(^|[^a-z0-9_'])$f[ ]*:" "$ROOT/trading" 2> /dev/null \
+            || refused "no config field '$f'"
+        done
+      fi ;;
   esac
 done < "$T/override"
 

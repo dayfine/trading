@@ -9,7 +9,10 @@ result.
 1. Search first: `dev/experiments/_ledger/`, `dev/experiments/`, `dev/experiments/observatory/queue.tsv`, and the open
    and closed `kind/research` issues.
 2. Fill in `.github/ISSUE_TEMPLATE/experiment-proposal.md`, saved to a file **without** its front matter.
-3. Run `sh dev/scripts/experiment_proposal_check.sh <file>` from a checkout of current main, and fix every FAIL.
+3. From a checkout of current main, build the override check (again after each pull)
+   (`sh dev/lib/run-in-env.sh dune build trading/backtest/override_check`), then run
+   `sh dev/scripts/experiment_proposal_check.sh <file>` and fix every FAIL. Without an OCaml toolchain the script still
+   runs, but says that field paths were not checked; post anyway, the local session checks them.
 4. Post it. GitHub does not apply a template to issues created through the API, so pass the labels:
    `gh issue create --title "experiment: <label> -- <question>" --label kind/research,experiment/proposed,needs-triage --body-file <file>`
 
@@ -35,9 +38,10 @@ five paired seeds.
 |---|---|---|
 | `lane-flag` | every `config-arm` | the observatory's flag rule (`observatory/README.md`): UP or HARM at 0.20 with its seed and step clauses. A flag opens a pre-registration on a disjoint window; it is not a promotion |
 | `gain` | a `kit` testing a dial | D at least +0.20 and at least 4 of 5 seeds positive, drawdown no more than 3 points worse |
-| `no-harm` | a `kit` testing an input fix or a book correction | D at least -0.10 and at most 3 of 5 seeds negative, drawdown no more than 3 points worse. HARM is D at most -0.20 with at least 4 of 5 negative |
+| `no-harm` | a `kit` testing an input fix or a book correction | D at least -0.10 and at most 3 of 5 seeds negative, drawdown no more than 3 points worse |
 
-Anything in between is INCONCLUSIVE. The kit's `PREREG.md` may tighten a rule before the run, never after.
+For both kit rules, HARM is D at most -0.20 with at least 4 of 5 seeds negative. Anything in between is INCONCLUSIVE. The
+kit's `PREREG.md` may tighten a rule before the run, never after.
 
 ### Refused without discussion
 
@@ -49,7 +53,8 @@ Anything in between is INCONCLUSIVE. The kit's `PREREG.md` may tighten a rule be
 
 ## Decide (local Claude session)
 
-At session start, read the open `experiment/proposed` issues. Run the checker on the issue number, then judge what it
+At session start, read the open `experiment/proposed` issues. Run the checker on the issue number with the override check
+built (its output must not say "NOT checked": a wrong field path is otherwise found only on the cloud), then judge what it
 cannot: is the mechanism plausible, does the evidence show the setting binds, does the prior art already answer it?
 Reply on the issue with one of:
 
@@ -74,8 +79,9 @@ commands in it are read before they are run, and it cannot widen a run, change a
    share the baseline; the five seeds of a kit may run side by side.
 5. **Label** the issue `experiment/running` in place of `experiment/accepted`, and comment the SHA, the session and the
    expected finish.
-6. **Finish.** `results-analyst` reads it (`.claude/rules/model-routing.md`), the results PR carries
-   `Verifies #N: ...`, `qc-results` reviews it, and the issue closes with the verdict and the reason for it.
+6. **Finish.** A `config-arm` is read by `obs_read.sh`, and by `results-analyst` only when its row carries a flag
+   (`observatory/README.md`). A kit is read by `results-analyst` (`.claude/rules/model-routing.md`). The results PR
+   carries `Verifies #N: ...`, `qc-results` reviews it, and the issue closes with the verdict and the reason for it.
 
 A default changes only on the user's decision, whatever the result.
 
