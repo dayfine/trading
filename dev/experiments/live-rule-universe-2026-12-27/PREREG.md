@@ -19,14 +19,26 @@ better number. No name is ever added by hand.
 So no return, drawdown or doubler count can pass or fail this run. The data checks are:
 
 1. **Before launch:** the lists equal `lists.md5.txt`; every listed name has bars in the warehouse; the cleaning rules
-   below have been applied to every list; no confirmed twin pair shares a list.
+   below have been applied to every list; and on no list do both names of a `twin-pairs.txt` row appear while the list's
+   date is inside that row's span. The chain checks the first two and the last again in every session.
 2. **Per seed, by the chain:** V6 on LR vs REF, LISTWIRED on both arms and MACROSAME (see "Validity").
-3. **After the run, the bar walk.** For each LR seed, take the 10 closed or open trades with the largest gain and the 10
-   with the largest loss, measured as P&L / NAV at entry (w). Look at each name's bars around the trade. A trade is
-   defective if its prices belong to another listing or company, are placeholders, or jump on an unadjusted split.
+3. **After the run, the bar walk.** For each valid LR seed, take the 10 trades with the largest gain and the 10 with the
+   largest loss, measured as w = P&L / NAV at entry. NAV at entry is the equity curve's value on the last trading day
+   before the entry date. A trade still open at the end is marked at the run's final price. Look at each name's bars
+   around the trade. A trade is defective if its prices belong to another listing or company, are placeholders, or jump
+   on an unadjusted split.
+   - **Who judges:** `results-analyst` calls each trade from the bars, and `qc-results` re-checks every defect and a
+     sample of the clean calls. Each row records the symbol, the dates, w, the call and the bar dates and prices it rests
+     on (prices in the private half only).
    - Gains and losses are walked the same way, and the table is reported in full for both arms.
-   - **The check fails** if the defective trades hold 5 % or more of the summed |w| of all LR trades in any seed.
+   - **The check fails** if, in any valid seed, defective trades hold 5 % or more of the summed |w| of all that seed's LR
+     trades. The numerator is the walked trades found defective plus any other LR trade found defective by any other
+     route before the read is merged.
    - Below that, LR passes and each defect is filed as an issue.
+   - An INVALID seed is walked and reported, but cannot fail the check. It is rerun first (see "Validity").
+   - **What this can catch.** On the ad-splice kit's REF cells the largest winner alone holds 3.4-4.8 % of summed |w|, the
+     second 2.9-3.9 %, the ten largest losses together 2.5-2.7 %, and all 20 walked trades 21-28 %. So this is in
+     practice a test of the winners: two defective top winners fail it, and the ten losses alone cannot.
 
 If a check fails, the fix is a **rule** applied to every list, never a name taken out by hand, followed by a new
 pre-registration and a rerun. The 5 % line is this file's reading of "the data checks pass"; the user did not set it.
@@ -35,11 +47,11 @@ pre-registration and a rerun. The 5 % line is this file's reading of "the data c
 
 None of this enters the decision rule.
 
-**1. List sizes.** The yearly average runs from about 2,170 names (2002) to about 3,820 (2021), and is about 3,530 in
-2026. The union over 318 lists is 12,288 names, against 9,582 in the record.
+**1. List sizes.** The yearly average runs from 2,161 names (2002) to 3,798 (2021), and is 3,511 over the five 2026
+lists. The union over 318 lists is 12,193 names, against 9,582 in the record.
 
-**2. Overlap with the record** at three June starts (names on both / on the record's list): 2,601 of 2,847 in 2000,
-2,320 of 2,685 in 2010, 2,520 of 2,919 in 2025.
+**2. Overlap with the record** at three June starts (names on both / on the record's list): 2,593 of 2,847 in 2000,
+2,314 of 2,684 in 2010, 2,516 of 2,919 in 2025.
 
 **3. Record tickets LR would not have offered.** On the ad-splice kit's REF cells (the same config), 65, 48, 51, 59 and
 53 placed longs (k0-k4), of 690-722 per seed, are in names that are not on the live-rule list governing that date. How
@@ -52,8 +64,10 @@ them; LR does not have them.
 **5. A one-year, one-seed wiring check** (June 2025 to June 2026) returned -3.1 % on the yearly lists and -8.3 % on
 month-end lists built before the cleaning rules. One year on one path does not rank the lists.
 
-**6. A related run.** Reading deeper lists was INCONCLUSIVE: median +0.125, 3 of 5 seeds positive
-(`../universe-depth-rerun-2026-11-26/`).
+**6. Related runs.** Reading deeper lists was INCONCLUSIVE: median +0.125, 3 of 5 seeds positive
+(`../universe-depth-rerun-2026-11-26/`). Its first attempt, `../universe-depth-2026-11-23/`, was INVALID: V6 failed on
+all 15 pairs because the lists still held one company under two symbols. That is why the twin rule below is checked on
+every list before launch.
 
 **Expected result.** The arms separate in the first weeks and stay apart, so Δ_k will mix the lists' effect with a full
 re-draw of the path. No direction is predicted.
@@ -67,7 +81,7 @@ series' returns only to see whether they are the same series. Counts are over 31
 
 | rule | names | list entries dropped |
 |---|---:|---:|
-| twin: two symbols carrying the same company's bars, judged per list on trailing returns; one is kept | | 94,564 |
+| twin: two symbols carrying the same company's bars, judged per list on trailing returns; one is kept (rule below) | | 97,059 |
 | foreign: the series skips the same non-US holidays as an unrelated ticker (4 or more gaps a year, half of them shared, in 2 or more years); dropped from the first to the last flagged year only | 207 | 19,177 |
 | scale flicker: the price level jumps back and forth within the year | 115 | 872 |
 | placeholder price: 999,999 or more at the list date | 19 | 364 |
@@ -75,16 +89,35 @@ series' returns only to see whether they are the same series. Counts are over 31
 | exchange test tickers (`ZVZZT` and similar) | 5 | 119 |
 | known bad in the record's data: `BASFY` (#3775, off its lists) and `SYNI` (quarantined, no bars) | 2 | 394 |
 
-`GC`, `BASFY` and `SYNI` are drops by name, each for a documented data fault. Nothing was added by name.
+`GC`, `BASFY` and `SYNI` are drops by name, each for a documented data fault. Nothing was added by name. REF is the
+record as it stands, so it still holds `GC`.
+
+**The twin rule.** Two daily returns match when they differ by no more than 0.001.
+- **A pair is confirmed** if it is in the committed v12, v13 or monthly twin tables, or a whole-history scan confirmed it,
+  or on some list at least 95 % of its latest 20 shared returns match (at least 5 shared, and either one day that moved
+  or 10 days of equal volume). Pairs in `../v12-twin-scan-2026-10-22/exclude-pairs.txt` (share classes and the like) are
+  never twins.
+- **One name of a confirmed pair is dropped** from every list where at least half of its latest 20 shared returns match
+  (at least 3 shared). The name whose bars run later is kept; on a tie, the alphabetically first.
+- **Two pairs are the same company throughout,** so one name is dropped from every list they share, whatever the match:
+  `AZN` (`AZN_old` is kept, since it holds the NYSE bars and `AZN` turns into a thin off-exchange quote) and `WRE`
+  (`ELMES` is kept).
+- `twin-pairs.txt` records what was dropped: dropped name, kept name, first and last list date. The rule's second pass,
+  2,495 of the 97,059 drops, was added after review and before any run.
 
 **Known limits**
+- **Confirmed pairs still sharing a list:** 2,895 pair-lists on 115 pairs, where fewer than half of the latest 20 returns
+  match. Most are two different companies at that date (before a merger), an OTC line beside an ordinary line, or a
+  warrant beside its stock. In 174 of them (49 pairs) 5-9 of the 20 match, mostly just after a merger. V6 is the check
+  on what the strategy then holds.
+- **Warrants.** Some warrant tickers (`WFC-WS`, `CMA-WS` and similar) stay on the lists. Some carry the common stock's
+  volume, so they pass the $1M floor wrongly.
 - A stock's old closes are restated for later reverse splits, so a name that traded under $5 can pass the $5 rule. Live
   sees the true close.
 - The foreign rule may miss some series (Vietnam is the known weak spot), and it drops a few years of genuine US-traded
   foreign shares, such as `NSRGY` in 2001-02.
-- About 492 names had an adjusted one-day jump of 5x or more in the three months before a list they are on. These were
-  kept.
-- 75 of 943,137 list entries have a last bar more than 8 days old, and 2,426 have fewer than 50 bars in the prior three
+- 400 names had an adjusted one-day jump of 5x or more in the three months before a list they are on. These were kept.
+- 73 of 940,248 list entries have a last bar more than 8 days old, and 2,390 have fewer than 50 bars in the prior three
   months.
 
 ## Data, universe and config
@@ -118,7 +151,9 @@ All five sessions run one SC_SHA on `origin/main`, and both arms of a seed run o
 
 ## Validity (per seed)
 
-- **V6** (`validator_diff.exe -check V6`) on LR vs REF. A failing pair drops that seed.
+- **V6** (`validator_diff.exe -check V6`) on LR vs REF. A failing pair drops that seed. The chain also logs LR's own V6
+  count (`V6COUNT`), because the pair check passes when both arms hold the same number of twins. It is expected to be 0;
+  any other count is traced before the read.
 - **LISTWIRED.** Every placed long, in both arms, is on the list governing its decision date. A miss in the preflight
   aborts the session. A miss in a full cell makes the seed INVALID unless the cause is traced.
 - **MACROSAME.** The two arms' `macro_trend.sexp` are byte-identical, because the macro reads the index and breadth
@@ -129,12 +164,14 @@ All five sessions run one SC_SHA on `origin/main`, and both arms of a seed run o
 ## What is measured (description only)
 
 Paired Δ_k = ln(NAV_LR / NAV_REF) at 2026-06-26, same seed k, with ΔDD_k in percentage points. Then, per arm, measures
-1-8 of `../score-floor-2-2026-12-01/PREREG.md`, whole run and 2000-08 / 2009-16 / 2017-26. In addition:
+1-8 of `../score-floor-2-2026-12-01/PREREG.md`, whole run and 2000-08 / 2009-16 / 2017-26. Trades are matched between the
+arms by symbol and decision date, never by `position_id`, which is numbered per run. In addition:
 
 - **L1, where LR's trades come from.** LR's placed longs split into names also on REF's governing list and names only LR
   offers: count, win rate, doublers, summed w. The same split for REF's.
 - **L2, liquidity.** Dollar volume at entry of the LR-only names, and the position's share of it.
-- **L3, sector labels.** Placed longs with a blank sector, per arm.
+- **L3, sector labels.** Placed longs with a blank sector, per arm, using the label the run itself uses: a name's label on
+  the first list that holds it. On that basis 187 of the 8,726 names in both unions differ, 174 of them blank in REF.
 - **L4, big-winner capture:** card section G, LR against REF (`chain.sh card`).
 - **L5, the bar walk** of the decision rule, both arms.
 
@@ -155,11 +192,11 @@ the difference is within path noise. Neither wording changes the decision.
 
 - **LR bundles several changes:** monthly instead of yearly refresh, the $5 and $1M floors, REITs and preferreds out, no
   size cap, the cleaning rules and newer sector labels. The run measures the bundle.
-- **Sector labels differ** on some shared names: 24 of 2,600 in 2000, 69 of 2,319 in 2010, 79 of 2,331 in 2020 and 29 of
-  2,520 in 2025. Most are blank in the record and labelled in LR. A blank name is rated Neutral, while a labelled one
+- **Sector labels differ** on some shared names: 24 of 2,593 in 2000, 69 of 2,314 in 2010, 79 of 2,328 in 2020 and 29 of
+  2,516 in 2025. Most are blank in the record and labelled in LR. A blank name is rated Neutral, while a labelled one
   can be blocked by a Weak sector or helped by a Strong one. No cap on sector positions or exposure acts in this config.
-- **Many names have no label in either arm.** Blanks on the May lists, LR / record: 1,954 / 2,070 (2000),
-  1,377 / 1,403 (2010), 944 / 825 (2020), 511 / 301 (2025).
+- **Many names have no label in either arm.** Blanks on the May lists, LR / record: 1,943 / 2,070 (2000),
+  1,371 / 1,402 (2010), 941 / 824 (2020), 506 / 301 (2025).
 - **The section-G reference list** was built from the record's universe, so it cannot credit LR for a big winner that
   only LR's lists hold.
 - **Month-end is not weekly.** Live rebuilds each week, so LR is up to a month staler than live.

@@ -4,7 +4,7 @@
 #
 #   lru-REF-kK  the record's yearly top-3000 lists (pit-v13 minus BASFY), as the scoring-axes wave's S3 control
 #   lru-LR-kK   the same config on 318 month-end lists built by the weekly picks' own rule (close >= $5, true average
-#               dollar volume >= $1M, no REITs or preferreds, no top-N), cleaned as PREREG.md "Lists" says
+#               dollar volume >= $1M, no REITs or preferreds, no top-N), cleaned as PREREG.md "The lists" says
 #
 # Pre-registration: PREREG.md beside this file; run notes: README.md. NOT run by its author.
 #
@@ -17,7 +17,7 @@
 #   - MACROSAME: both arms' macro_trend.sexp must be byte-identical (the macro reads no stock list);
 #   - the index flag's IPWIRED, GATEWIRED, macrodiff and gatecohort are gone.
 #
-# One data stage: warehouse live-rule-13158, corpact-2026-12-27, bars data-20261227, lists live-rule-lists-2026-12-27.
+# One data stage: warehouse live-rule-13158, corpact-2026-12-27, bars data-20261227, lists live-rule-lists-2026-12-27b.
 #
 # Runs on the session host (POSIX sh) from the session's checkout at SC_SHA (the main commit at launch, which contains
 # this kit). Every OCaml step runs in $IMG (default ghcr.io/dayfine/trading-ci:latest) with the checkout mounted at /w.
@@ -44,7 +44,7 @@
 # and to the image of the first successful build.
 #
 # Cell guard: CELL_TIMEOUT 28,000 s and CELL_GB 8. The ad-splice cells (9,597 names) took 7,508-9,074 s at about 6.1 GB
-# peak RSS; universe-depth's U4 cell took 9,413 s at 7.3 GB.
+# peak RSS; universe-depth's U4 cells (12,345 names) took up to 9,891 s at 7.4 GB.
 # R2 credentials (R2_*) come from the environment and are never printed (dev/scripts/r2_bars.sh header).
 set -u
 
@@ -63,12 +63,12 @@ QL=$REPO/.sweep-output/scoring-axes/qlists  # fixed: the wave's specs (so REF's)
 QREL=../../../.sweep-output/scoring-axes/qlists/composition
 QN_WITH=20                                  # schedule lists that hold BASFY (2001-13, 2015-20, 2022)
 # Per arm: the schedule's union, the names loaded (union + warehouse-extras.txt) and the loadable names without bars.
-expect_union() { case $1 in REF) echo 9582 ;; LR) echo 12288 ;; esac; }
-expect_loaded() { case $1 in REF) echo 9597 ;; LR) echo 12303 ;; esac; }
+expect_union() { case $1 in REF) echo 9582 ;; LR) echo 12193 ;; esac; }
+expect_loaded() { case $1 in REF) echo 9597 ;; LR) echo 12208 ;; esac; }
 expect_absent() { case $1 in REF) echo "DNGFF HLAN MDFI SYNI" ;; LR) echo "" ;; esac; }
 LISTS=$REPO/.sweep-output/live-rule-ab/lists   # fixed: the LR specs name it. Private lists, pulled from R2
 LREL=../../../.sweep-output/live-rule-ab/lists
-LISTS_NAME=live-rule-lists-2026-12-27; LISTS_N=318
+LISTS_NAME=live-rule-lists-2026-12-27b; LISTS_N=318
 HOLD_LINE='((liquidity_config ((min_hold_dollar_adv 50000.0))))'   # the last override, in both arms
 # The section-G reference list: monster_scan breakouts on v13pit-12710 (trading-results 7eeca6e, README beside it).
 MONSTERS_GZ=dev/experiments/scoring-axes-2026-12-07/profile-card/capture/breakouts-v13pit-12710.csv.gz
@@ -155,11 +155,13 @@ pin_image() {
 }
 
 # ------------------------------------------------------------------------------------------------------------ guards
-# The build guard (PREREG "Build"): how a universe schedule acts, and that the macro read takes no stock list, must not
-# have moved since the kit was written.
+# The build guard: the code lines this kit's reading rests on (PREREG "How a schedule acts", "Validity" MACROSAME and
+# "Known confounds") are still there. It greps those lines; it does not test the behaviour.
 flag_guards() {
   g() { git grep -q -F "$1" HEAD -- "$2" || die "HEAD lacks '$1' in $2 ($3)"; }
   sl=trading/trading/weinstein/strategy/lib; an=trading/analysis/weinstein
+  g 'if Date.( <= ) e.date d then Some e else acc' trading/trading/backtest/scenarios/universe_schedule.ml 'an entry governs from its date to the next'
+  g 'match membership_at with None -> true | Some m -> m ticker as_of' $an/screener/lib/screener.ml 'the schedule gates screening candidates'
   g 'index_prior_stage_from_bars = false;' $sl/weinstein_strategy_config.ml 'both arms run its off default'
   g 'momentum_period = 40;' $an/macro/lib/macro_types.ml 'the default both arms run (#3874)'
   g 'max_sector_exposure_pct = None;' trading/trading/weinstein/portfolio_risk/lib/portfolio_risk.ml 'no sector cap acts (PREREG "Known confounds")'
@@ -176,9 +178,9 @@ tool_checks() {
     [ -f "$REPO/trading/${x%.exe}.ml" ] || die "TOOLS: $x has no source trading/${x%.exe}.ml"; nt=$((nt + 1)); done
   [ "$nt" -ge 8 ] || die "TOOLS: only $nt exe references found in chain.sh (the pattern no longer matches)"
   for f in dev/scripts/r2_bars.sh dev/scripts/review_pack.sh dev/scripts/review_pack_render.sh "$TWIN_CHECK" \
-           "$PIT/warehouse-extras.txt" "$PIT/composition.md5" "$SF2Q/qlists.md5.txt" trading/test_data/share_classes.sexp "$EXP/lists.md5.txt"; do
+           "$PIT/warehouse-extras.txt" "$PIT/composition.md5" "$SF2Q/qlists.md5.txt" trading/test_data/share_classes.sexp "$EXP/lists.md5.txt" "$EXP/twin-pairs.txt"; do
     [ -s "$REPO/$f" ] || die "TOOLS: missing $f"; done
-  log "TOOLS OK: $nt exe references resolve to sources; 9 scripts and data files present"
+  log "TOOLS OK: $nt exe references resolve to sources; 10 scripts and data files present"
 }
 guards() {
   cd "$REPO" || exit 1
@@ -198,7 +200,7 @@ guards() {
   [ -n "$iid" ] || die "docker image inspect $IMG gave no Id"
   [ -z "$pid" ] || [ "$pid" = "$iid" ] || die "image $IMG is $iid, but this chain.log's IMAGE_PIN is $pid"
   log "HEAD=$(git rev-parse --short=9 HEAD) image=$IMG $iid mem=${m:-?}G par=$(par_n); build guard OK "
-  [ "${m:-0}" -ge $((CELL_GB + MEM_RESERVE_GB)) ] || die "MemTotal ${m:-?} GB < $((CELL_GB + MEM_RESERVE_GB)) (a 12,345-name cell peaked at 7.6 GB)"
+  [ "${m:-0}" -ge $((CELL_GB + MEM_RESERVE_GB)) ] || die "MemTotal ${m:-?} GB < $((CELL_GB + MEM_RESERVE_GB)) (a 12,345-name cell peaked at 7.4 GB)"
 }
 
 # ---------------------------------------------------------------------------------------------------------- R2 pulls
@@ -233,6 +235,7 @@ stage() { # $1 v13: the data stage, parametrised by use_stage (unchanged from th
     log "PULL warehouse $WH_NAME"; r2_retry "warehouse $WH_NAME" "$WH" pull-dir --dest "$WH" --name "$WH_NAME" || die "pull-dir $WH_NAME ($R2_TRIES attempts)"
     touch "$WH.done"; fi
   n=$(grep -c '(symbol ' "$WH/manifest.sexp"); [ "$n" = "$EXPECT_WH" ] || die "$WH_NAME manifest has $n entries, expected $EXPECT_WH"
+  log "WAREHOUSE $WH_NAME manifest.sexp md5 $(md5_of "$WH/manifest.sexp") (the same in all five sessions)"
   if [ ! -f "$CA/.done" ]; then rm -rf "$CA"
     log "PULL corpact $CA_NAME"; r2_retry "corpact $CA_NAME" "$CA" pull-dir --dest "$CA" --name "$CA_NAME" || die "pull-dir $CA_NAME ($R2_TRIES attempts)"
     touch "$CA/.done"; fi
@@ -310,6 +313,22 @@ live_lists() {
   nf=$(find "$LISTS" -name 'live-*.sexp' 2>/dev/null | wc -l | tr -d ' '); [ "$nf" = "$LISTS_N" ] || die "$LISTS holds $nf lists, expected $LISTS_N"
   while read -r h f; do [ "$(md5_of "$LISTS/$f")" = "$h" ] || die "$f does not match lists.md5.txt"; done < "$lm"
   log "LIVE LISTS OK: $LISTS_N month-end lists match lists.md5.txt"
+  twin_guard
+}
+# PREREG data check 1: on no list do both names of a twin-pairs.txt row appear while the list's date is in the row's span.
+twin_guard() {
+  tp=$REPO/$EXP/twin-pairs.txt; np=$(grep -vc '^#' "$tp"); [ "$np" -ge 3900 ] || die "twin-pairs.txt has $np rows, expected at least 3900"
+  sed -n 's/.*(symbol \([^)]*\)).*/\1/p' "$LISTS"/live-*.sexp | grep -c . > "$LISTS.n"; nl=$(cat "$LISTS.n"); rm -f "$LISTS.n"
+  tw=$(awk 'FNR == 1 { fi++; if (fi > 1) { d = FILENAME; sub(/.*\/live-/, "", d); sub(/\.sexp$/, "", d); D[++nd] = d } }
+    fi == 1 { if ($0 !~ /^#/ && NF == 4) { n++; a[n] = $1; b[n] = $2; from[n] = $3; to[n] = $4; w[$1] = w[$2] = 1 } next }
+    match($0, /\(symbol [^)]*\)/) { s++; y = substr($0, RSTART + 8, RLENGTH - 9); if (y in w) on[d, y] = 1 }
+    END { for (i = 1; i <= n; i++) for (j = 1; j <= nd; j++) if (D[j] >= from[i] && D[j] <= to[i]) { c++
+            if (((D[j], a[i]) in on) && ((D[j], b[i]) in on)) { v++; if (v <= 5) ex = ex " " a[i] "/" b[i] "@" D[j] } }
+          print v + 0, c + 0, s + 0, ex }' "$tp" "$LISTS"/live-*.sexp) || die "twin guard failed to run"
+  nv=${tw%% *}; [ "$nv" = 0 ] || die "TWINS: $nv pair-lists where both names of a twin-pairs.txt row share a list:${tw#* * *}"
+  # shellcheck disable=SC2086
+  set -- $tw; [ "$2" -gt 0 ] && [ "$3" = "$nl" ] || die "twin guard checked $2 pair-lists over $3 of $nl list entries"
+  log "TWINS OK: $np twin-pairs.txt rows, $2 pair-lists checked, none shares a list"
 }
 
 # ------------------------------------------------------------------------------------------------------- spec checks
@@ -513,7 +532,7 @@ cascade_extract() { # $1 trade_audit.sexp -> stdout TSV
     LC_ALL=C sort -u
 }
 # Placed long entries in which arms $1 and $2 differ: placed by one and not the other, joined on symbol and decision
-# date (PREREG liveness). Prints "<only in $1> <only in $2>".
+# date (description only). Prints "<only in $1> <only in $2>".
 diff_longs() { awk -F'\t' 'FNR == 1 { f++ } $4 == "placed" && $5 == "Long" { k = $2 FS $3; if (f == 1) a[k] = 1; else { b[k] = 1; if (!(k in a)) nb++ } }
     END { for (k in a) if (!(k in b)) na++; print na + 0, nb + 0 }' "$1" "$2"; }
 entries_line() { # $1 entries.tsv
@@ -524,23 +543,33 @@ cascade_line() { # $1 cascade.tsv
   awk -F'\t' 'NR > 1 { n++; if ($4 + 0 < 20) c++; if ($4 + 0 == 0) z++ } END { printf "%d Fridays, long_grade_admitted < 20 on %d, = 0 on %d", n, c, z }' "$1"
 }
 
+# Runs "$@" into file $1 if it is not there yet: through a temporary name, so a step that failed leaves no file and a
+# relaunch runs it again.
+once() { of=$1; shift; [ -s "$of" ] && return 0; "$@" > "$of.part" && mv "$of.part" "$of" || { rm -f "$of.part"; return 1; }; }
+v6_count() { tr -s '\n\t ' '   ' < "$1" | sed -n 's/.*(id V6) (severity [A-Za-z]*) (passed [a-z]*) (n_violations \([0-9]*\)).*/\1/p'; }   # $1 validator .sexp
+
 reads() { # $1 seed: extracts, LISTWIRED, V6 (LR vs REF), LIVE, MACROSAME; files are written once
   for c in $(cells_of "$1"); do t=lru-$c-k$1-s0
-    [ -s "$ART/$t-entries.tsv" ] || { entries_extract "$ART/$t-trade_audit.sexp" > "$ART/$t-entries.tsv" || die "ENTRIES $t: extract FAILED"; }
-    [ -s "$ART/$t-nss.tsv" ] || { nss_extract "$ART/$t-trade_audit.sexp" > "$ART/$t-nss.tsv" || die "NSS $t: extract FAILED"; }
-    [ -s "$ART/$t-cascade.tsv" ] || { cascade_extract "$ART/$t-trade_audit.sexp" > "$ART/$t-cascade.tsv" || die "CASCADE $t: extract FAILED"; }
-    [ -s "$ART/$t-listwired.tsv" ] || listwired "$(spec_of "$c" "$1")" "$ART/$t-entries.tsv" > "$ART/$t-listwired.tsv" || die "LISTWIRED $t: check FAILED to run"
+    once "$ART/$t-entries.tsv" entries_extract "$ART/$t-trade_audit.sexp" || die "ENTRIES $t: extract FAILED"
+    once "$ART/$t-nss.tsv" nss_extract "$ART/$t-trade_audit.sexp" || die "NSS $t: extract FAILED"
+    once "$ART/$t-cascade.tsv" cascade_extract "$ART/$t-trade_audit.sexp" || die "CASCADE $t: extract FAILED"
+    once "$ART/$t-listwired.tsv" listwired "$(spec_of "$c" "$1")" "$ART/$t-entries.tsv" || die "LISTWIRED $t: check FAILED to run"
     log "EXTRACT $t: $(entries_line "$ART/$t-entries.tsv") | No_structural_stop skips $(awk -F'\t' 'NR > 1 { s += $2 } END { print s + 0 }' "$ART/$t-nss.tsv") | cascade $(cascade_line "$ART/$t-cascade.tsv")"
     nb=$(($(wc -l < "$ART/$t-listwired.tsv") - 1)); lw=OK; [ "$nb" = 0 ] || lw=FAIL
     log "LISTWIRED $t: $lw, $nb placed names not on their governing list (art/$t-listwired.tsv)"
     log "VALIDATOR $t: $(tail -2 "$ART/$t.validator.log" | tr '\n' ' ')"
   done
   ct=lru-REF-k$1-s0; at=lru-LR-k$1-s0; v=$ART/$at.v6diff-REF.log
-  [ -s "$v" ] || dk "./_build/default/trading/backtest/validation/bin/validator_diff.exe -check V6 -report pair=$(cpath "$ART")/$ct-validator.sexp.sexp -report arm=$(cpath "$ART")/$at-validator.sexp.sexp > $(cpath "$v") 2>&1; echo exit=\$? >> $(cpath "$v")"
+  if [ ! -s "$v" ]; then
+    dk "./_build/default/trading/backtest/validation/bin/validator_diff.exe -check V6 -report pair=$(cpath "$ART")/$ct-validator.sexp.sexp -report arm=$(cpath "$ART")/$at-validator.sexp.sexp > $(cpath "$v").part 2>&1; echo exit=\$? >> $(cpath "$v").part"
+    case $(tail -1 "$v.part" 2>/dev/null) in exit=0|exit=1) mv "$v.part" "$v" ;; *) die "V6 k$1: validator_diff did not run ($v.part)" ;; esac
+  fi
   same=differ; cmp -s "$ART/$ct-trades.csv" "$ART/$at-trades.csv" && same=IDENTICAL
   log "PAIR k$1 LR vs REF: trades.csv $same; V6 $(tail -1 "$v")"
+  vn=$(v6_count "$ART/$at-validator.sexp.sexp"); vs=FAIL; [ "$vn" = 0 ] && vs=OK
+  log "V6COUNT k$1 LR: $vs, ${vn:-?} violations in LR alone (PREREG expects 0)"
   dl=$(diff_longs "$ART/$ct-entries.tsv" "$ART/$at-entries.tsv"); so=${dl% *}; fo=${dl#* }
-  log "LIVE k$1 LR: $(( so + fo )) placed long entries differ from REF ($so REF-only, $fo LR-only; description, PREREG \"Liveness\")"
+  log "LIVE k$1 LR: $(( so + fo )) placed long entries differ from REF ($so REF-only, $fo LR-only; description only)"
   ms=FAIL; cmp -s "$ART/$ct-macro_trend.sexp" "$ART/$at-macro_trend.sexp" && ms=OK
   log "MACROSAME k$1: $ms"
 }
@@ -586,7 +615,7 @@ pack() { # $1 arm
   log "PACK $1: $OUT/review-$1/site (render: sh dev/scripts/review_pack_render.sh --site $OUT/review-$1/site)"
 }
 
-# Card section G (PREREG "Mechanism read"), on the dispatcher's machine after the five publishes: strategy_profile_bin
+# Card section G (PREREG "What is measured" L4), on the dispatcher's machine after the five publishes: strategy_profile_bin
 # over REF and LR, k0..k4, reference REF, --monsters = the v13pit-12710 breakout list (MONSTERS_GZ in TR, md5
 # pinned). The cells' files are copied under $OUT (the container sees only the checkout). Writes $OUT/card/ (tickers:
 # private, to trading-results $EXP/card/) and $OUT/card-public/ (--no-tickers: to $EXP/card/ in the results PR).
