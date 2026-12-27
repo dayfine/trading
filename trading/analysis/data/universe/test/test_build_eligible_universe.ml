@@ -608,6 +608,49 @@ let test_true_dollar_basis_gates_on_dollars_traded _ =
            ];
        ])
 
+(* A 10:1 split inside the trailing window, nothing after the build date: 20
+   bars at close 100, then 30 from the split day at close 10, all on the
+   restated volume. Legacy averages (20 * 20M + 30 * 2M) / 50 = 9.2M; true
+   dollars divide the 20 earlier bars by 10, giving 2M. *)
+let _write_in_window_split ~bars_root sym =
+  let split_date = Date.create_exn ~y:2020 ~m:Month.Apr ~d:30 in
+  let rows =
+    List.init 50 ~f:(fun i ->
+        let date = Date.add_days split_date (i - 20) in
+        let close = if i < 20 then 100 else 10 in
+        Printf.sprintf "%s,%d,%d,%d,%d,%d,200000\n" (Date.to_string date) close
+          close close close close)
+  in
+  Out_channel.write_all
+    (_bars_path ~root:bars_root sym)
+    ~data:
+      ("date,open,high,low,close,adjusted_close,volume\n" ^ String.concat rows);
+  Corporate_actions.write_splits ~data_dir:(Fpath.v bars_root) sym
+    [ { date = split_date; factor = 10.0 } ]
+
+let _scores ~config ~dollar_volume =
+  List.map (_build_or_fail ~config:{ config with BEU.dollar_volume }).entries
+    ~f:(fun e -> e.avg_dollar_volume)
+
+let test_split_inside_window_changes_current_date_score _ =
+  let root, config = _setup ~specs:[ _spec "INWIN" ] in
+  assert_that (_write_in_window_split ~bars_root:config.bars_root "INWIN") is_ok;
+  let legacy =
+    _scores ~config ~dollar_volume:Dollar_volume_basis.legacy_config
+  in
+  let true_dollars =
+    _scores ~config ~dollar_volume:Dollar_volume_basis.true_dollars_config
+  in
+  _cleanup_dir root;
+  assert_that (legacy, true_dollars)
+    (all_of
+       [
+         field fst
+           (elements_are [ is_some_and (float_equal ~epsilon:1.0 9_200_000.0) ]);
+         field snd
+           (elements_are [ is_some_and (float_equal ~epsilon:1.0 2_000_000.0) ]);
+       ])
+
 let _run_symbols ~root ~(config : BEU.config) ~true_dollar_volume =
   let output_path = Filename.concat root "out.sexp" in
   (* The runner reads symbol_types.sexp and sectors.csv from [csv_data_dir]. *)
@@ -665,6 +708,8 @@ let suite =
          "test_default_basis_is_legacy" >:: test_default_basis_is_legacy;
          "test_true_dollar_basis_gates_on_dollars_traded"
          >:: test_true_dollar_basis_gates_on_dollars_traded;
+         "test_split_inside_window_changes_current_date_score"
+         >:: test_split_inside_window_changes_current_date_score;
          "test_runner_passes_basis_to_config"
          >:: test_runner_passes_basis_to_config;
        ]

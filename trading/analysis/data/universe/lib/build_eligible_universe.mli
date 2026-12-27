@@ -123,8 +123,10 @@ type config = {
           happened at [date]. A later forward split inflates the score, a later
           reverse split deflates it. {!Dollar_volume_basis.true_dollars_config}
           removes that and also rejects implausible bars; rejected bars do not
-          count towards [min_window_bars]. For a current date with no later
-          splits the two bases agree except for those rejected bars. *)
+          count towards [min_window_bars]. The two bases agree, except for those
+          rejected bars, only when no applied split is dated after the first bar
+          in the window; a split inside the window still changes the score at a
+          current date, because the bars before it are divided by its factor. *)
 }
 [@@deriving sexp]
 
