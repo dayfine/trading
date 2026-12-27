@@ -204,9 +204,9 @@ let test_bars_after_the_date_are_not_read _ =
     (_picks_macro ~from_bars:true (_reader ~later_index_bars ()))
     (equal_to (_picks_macro ~from_bars:true (_reader ())))
 
-(* R1/R2: off by default, addressable under its own key, and a config written
-   before the field existed reads as off. *)
-let test_flag_is_a_default_off_config_field _ =
+(* On by default since 2026-12-27 (#3883), addressable under its own key, and a
+   config that does not name the field reads as on. *)
+let test_flag_is_a_default_on_config_field _ =
   let key = "index_prior_stage_from_bars" in
   let fields ~from_bars =
     match Weinstein_strategy.sexp_of_config (_config ~from_bars) with
@@ -218,11 +218,11 @@ let test_flag_is_a_default_off_config_field _ =
     | _ -> false
   in
   let without_field =
-    Sexp.List (List.filter (fields ~from_bars:true) ~f:(Fn.non has_key))
+    Sexp.List (List.filter (fields ~from_bars:false) ~f:(Fn.non has_key))
   in
   assert_that
-    (List.find (fields ~from_bars:true) ~f:has_key)
-    (is_some_and (equal_to (Sexp.List [ Sexp.Atom key; Sexp.Atom "true" ])));
+    (List.find (fields ~from_bars:false) ~f:has_key)
+    (is_some_and (equal_to (Sexp.List [ Sexp.Atom key; Sexp.Atom "false" ])));
   assert_that
     [
       Weinstein_strategy.default_config ~universe:[] ~index_symbol:_index_symbol;
@@ -231,7 +231,7 @@ let test_flag_is_a_default_off_config_field _ =
     (each
        (field
           (fun (c : Weinstein_strategy.config) -> c.index_prior_stage_from_bars)
-          (equal_to false)))
+          (equal_to true)))
 
 let suite =
   "snapshot_macro_prior_stage"
@@ -248,8 +248,8 @@ let suite =
          >:: test_macro_stage_settings_are_used;
          "bars after the date are not read"
          >:: test_bars_after_the_date_are_not_read;
-         "the flag is a default-off config field"
-         >:: test_flag_is_a_default_off_config_field;
+         "the flag is a default-on config field"
+         >:: test_flag_is_a_default_on_config_field;
        ]
 
 let () = run_test_tt_main suite

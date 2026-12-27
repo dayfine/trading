@@ -239,9 +239,17 @@ let test_six_year_full_lifecycle _ =
      difference is two extra long entries filled 2023-10-21 (JNJ -$1,436, HD
      -$767), so the macro read differs around the 2023-10-20 Friday (not traced
      further). A faithfulness re-pin, not a result claim. *)
+  (* Index previous stage (2026-12-27, issue #3883): index_prior_stage_from_bars
+     on by default, by user decision. Observed, against the same binary with the
+     flag off (which reproduces the previous pins): buys 31 -> 34, sells 27 ->
+     30, round-trips 27 -> 30, losses 23 -> 26 (wins unchanged at 4), final
+     value 488,121.20 -> 482,524.38. The difference is three extra short trades,
+     all losing: HD and CVX sold 2023-03-18, KO sold 2023-10-07. No long entry
+     or exit date changes; later sizes shrink slightly with the lower equity. A
+     faithfulness re-pin, not a result claim. *)
   assert_that (List.length result.steps) (equal_to 2187);
-  assert_that n_buys (equal_to 31);
-  assert_that n_sells (equal_to 27);
+  assert_that n_buys (equal_to 34);
+  assert_that n_sells (equal_to 30);
   assert_that symbols
     (elements_are
        [
@@ -253,18 +261,19 @@ let test_six_year_full_lifecycle _ =
          equal_to "KO";
          equal_to "MSFT";
        ]);
-  assert_that (List.length round_trips) (equal_to 27);
+  assert_that (List.length round_trips) (equal_to 30);
   assert_that stats
     (is_some_and
        (all_of
           [
             field (fun s -> s.Metrics.win_count) (equal_to 4);
-            field (fun s -> s.Metrics.loss_count) (equal_to 23);
+            field (fun s -> s.Metrics.loss_count) (equal_to 26);
           ]));
-  (* Final value $488,121.20 under the #3831 Momentum Index window (was
-     $490,335.27 under the #3266 ISO-week fix); band re-centred at ±$3K. *)
+  (* Final value $482,524.38 with the index's previous stage (#3883; was
+     $488,121.20 under the #3831 Momentum Index window); band re-centred at
+     ±$3K. *)
   assert_that final_value
-    (is_between (module Float_ord) ~low:485_121.20 ~high:491_121.20);
+    (is_between (module Float_ord) ~low:479_524.38 ~high:485_524.38);
   (* Realized max drawdown ~3.9% under the fix; pin loose at < 0.60. *)
   assert_that max_drawdown_pct (lt (module Float_ord) 0.60)
 

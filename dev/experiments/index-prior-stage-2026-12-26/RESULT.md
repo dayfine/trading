@@ -352,6 +352,9 @@ return clauses hold. No other year moves the row (`ips-33-loyo.sh`; `mechanism-v
 
 ## 5. What it implies next
 
+**Decision, 2026-12-27:** the user chose (b), turn it on as a faithfulness fix. The result below is unchanged, and the
+Stage 3 vote described in (c) is still open. What follows is the text as written before the decision.
+
 The default stays off. As the PREREG says for this row, the faithfulness question goes to the user with the median Δ (−0.105),
 its sign count (5/5 negative) and M1–M5 above. In one line: the measured cost is one stock. The options:
 

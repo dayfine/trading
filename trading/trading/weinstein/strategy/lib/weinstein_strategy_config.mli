@@ -2454,15 +2454,15 @@ type config = {
           existing golden. {b R2:} a [Variant_matrix] axis as
           [((flag ad_splice_rescale) (values (((enabled true)) ((enabled
            false)))))]. {b R3:} no default flip without a ledger ACCEPT. *)
-  index_prior_stage_from_bars : bool; [@sexp.default false]
+  index_prior_stage_from_bars : bool; [@sexp.default true]
       (** #3883 — give the macro check the primary index's previous stage.
-          [false] (default): the macro looks the index up in the per-symbol
-          [prior_stages] table, which only screened and held symbols write, so
-          the previous stage is absent and a flat index average always reads
-          Stage 1. [true]: the previous stage is worked out from the index's
+          [true] (default): the previous stage is worked out from the index's
           weekly bars before the current week ({!Index_prior_stage.from_bars}),
           so a flat average after an advance reads Stage 3 and one after a
-          decline reads Stage 1. The table is then not consulted. The strategy
+          decline reads Stage 1. [false]: the macro looks the index up in the
+          per-symbol [prior_stages] table, which only screened and held symbols
+          write, so the previous stage is absent and a flat index average always
+          reads Stage 1. With [true] the table is not consulted. The strategy
           and the weekly picks ([Snapshot_macro.analyze]) share the code and get
           the same answer once both hold the anchor week and its averaging
           window; with less history the macro runs as with the flag off.
@@ -2471,12 +2471,17 @@ type config = {
           weekly average, its slope, and {i prior-stage context}
           ([docs/design/weinstein-book-reference.md], stage definitions). The
           flag supplies the third input for the index, as the screener already
-          does for stocks. It changes live macro calls, so it needs an A/B.
+          does for stocks.
 
-          {b R1:} default [false] is bit-identical to every existing golden.
+          {b Default.} On since 2026-12-27 by user decision, as a faithfulness
+          fix and not a return claim. The A/B was inconclusive (ledger
+          [2026-12-27-index-prior-stage]): median -0.105 log end NAV, 5 of 5
+          seeds negative, all of it one missed trade. The macro still counts a
+          Stage 3 index as a Bearish vote, where the book says caution.
+
           {b R2:} a [Variant_matrix] axis as
-          [((flag index_prior_stage_from_bars) (values (true false)))]. {b R3:}
-          no default flip without a ledger ACCEPT. *)
+          [((flag index_prior_stage_from_bars) (values (true false)))]. [false]
+          reproduces runs made before the change. *)
 }
 [@@deriving sexp]
 (** Complete Weinstein strategy configuration. All parameters configurable for
