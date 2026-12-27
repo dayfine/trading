@@ -1,0 +1,47 @@
+[12-27 07:57:05Z] index-prior-stage k0; SC_SHA=a26f78fb6981f3f53c962f716e5cd99b98846284 CELL_TIMEOUT=28000s
+[12-27 07:57:05Z] PULL image ghcr.io/dayfine/trading-ci:latest
+[12-27 07:57:12Z] HEAD=a26f78fb6 image=ghcr.io/dayfine/trading-ci:latest sha256:86a5159aa054 mem=15G par=1; build guard OK (index_prior_stage_from_bars declared, default off, read by the macro; only Bearish gates longs)
+[12-27 07:57:12Z] disk free 49G
+[12-27 07:57:12Z] TOOLS OK: 10 exe references resolve to sources; 9 scripts and data files present
+[12-27 07:57:14Z] LIST CHECKS OK: composition.md5 140ae53e42ab75d812ebbe4350fd5688 (58 lists match); OK: pit_twin_cooccur_check: every vintage's twin drops hold, own and inherited, and the lists nest
+[12-27 07:57:14Z] QLISTS OK: 27 lists under .sweep-output/scoring-axes/qlists/composition match dev/experiments/score-floor-2-basfy-rerun-2026-12-05/qlists.md5.txt (20 had BASFY, deleted; 7 copied)
+[12-27 07:57:16Z] SPEC CHECKS OK k0: REF = the wave's sa-S3-k0 (specs.md5.txt) below name and description; IP = REF + ((index_prior_stage_from_bars true)); union/loads 9582/9597
+[12-27 07:57:16Z] BUILD
+[12-27 07:57:52Z] BUILD_DONE
+[12-27 07:57:52Z] IMAGE_PIN ghcr.io/dayfine/trading-ci:latest ghcr.io/dayfine/trading-ci@sha256:86a5159aa05420a12282f4b443ea2a4f67676142299d1262d6b32edb5de4b244 sha256:86a5159aa054
+[12-27 07:57:52Z] disk free 48G
+[12-27 07:57:52Z] PULL warehouse v13pit-12710
+[12-27 08:08:58Z] PULL corpact corpact-2026-11-23
+[12-27 08:08:58Z] PULL bars data-20261123
+[12-27 08:09:24Z] TD v13: removed 0 dividends/splits files not in corpact-2026-11-23
+[12-27 08:09:25Z] STAGE OK v13: warehouse v13pit-12710 12710 entries, corpact corpact-2026-11-23, bars data-20261123, TD 16119 dividends.csv
+[12-27 08:09:27Z] LIST CHECKS OK: composition.md5 140ae53e42ab75d812ebbe4350fd5688 (58 lists match); OK: pit_twin_cooccur_check: every vintage's twin drops hold, own and inherited, and the lists nest
+[12-27 08:09:27Z] QLISTS OK: 27 lists under .sweep-output/scoring-axes/qlists/composition match dev/experiments/score-floor-2-basfy-rerun-2026-12-05/qlists.md5.txt (20 had BASFY, deleted; 7 copied)
+[12-27 08:09:27Z] PREFLIGHT ips-REF-k0 (to 2000-03-31)
+[12-27 08:13:23Z] ABSENT ips-REF-k0: 4 of 9597 loadable names not in the v13pit-12710 manifest (art/ips-REF-k0-absent.txt)
+[12-27 08:13:23Z] PREFLIGHT_OK ips-REF-k0 (236s, initial_cash=100000.00, universe_size=9582, n_symbols=9597 absent=4)
+[12-27 08:13:23Z] PREFLIGHT ips-IP-k0 (to 2000-03-31)
+[12-27 08:17:14Z] ARM ips-IP-k0: params.sexp carries ((index_prior_stage_from_bars true))
+[12-27 08:17:15Z] ABSENT ips-IP-k0: 4 of 9597 loadable names not in the v13pit-12710 manifest (art/ips-IP-k0-absent.txt)
+[12-27 08:17:15Z] PREFLIGHT_OK ips-IP-k0 (232s, initial_cash=100000.00, universe_size=9582, n_symbols=9597 absent=4)
+[12-27 08:17:15Z] IPWIRED k0 preflight: the macro differs on exactly the 1 expected Friday(s)
+[12-27 08:17:15Z] CELLS k0: REF IP in this order (PAR 1, unused)
+[12-27 08:17:15Z] RUN ips-REF-k0-s0 (stage v13)
+[12-27 10:15:59Z] RESULT ips-REF-k0-s0 => log_nav_ratio 2.5312 total_return_pct 1156.8344226744341 max_drawdown_pct 43.848885855464147 peak_rss_kb=6069692 (wall 7124s)
+[12-27 10:15:59Z] disk free 41G
+[12-27 10:15:59Z] REFNOTE k0: REF trades.csv md5 c18ddc8dd56286507bcf4e5becd74740 = the ad-splice kit's asr-REF-k0 (description only)
+[12-27 10:15:59Z] RUN ips-IP-k0-s0 (stage v13)
+[12-27 12:12:50Z] RESULT ips-IP-k0-s0 => log_nav_ratio 2.3933 total_return_pct 994.98242466385761 max_drawdown_pct 42.591580218582912 peak_rss_kb=6070688 (wall 7011s)
+[12-27 12:12:50Z] disk free 41G
+[12-27 12:12:51Z] EXTRACT ips-REF-k0-s0: placed 707 (long 707) placed_Buffer_fallback 0 (0.0%) skipped 9247 | No_structural_stop skips 21057 | cascade 1335 Fridays, long_grade_admitted < 20 on 210, = 0 on 210
+[12-27 12:12:51Z] GATECOHORT ips-REF-k0-s0: placed 6 (closed 6, open 0, unfilled 0); of the closed, winners 2, doublers 1
+[12-27 12:12:51Z] EXTRACT ips-IP-k0-s0: placed 704 (long 704) placed_Buffer_fallback 0 (0.0%) skipped 9153 | No_structural_stop skips 20907 | cascade 1335 Fridays, long_grade_admitted < 20 on 219, = 0 on 219
+[12-27 12:12:51Z] GATECOHORT ips-IP-k0-s0: placed 1 (closed 1, open 0, unfilled 0); of the closed, winners 1, doublers 0
+[12-27 12:12:52Z] PAIR k0 IP vs REF: trades.csv differ; V6 exit=0
+[12-27 12:12:52Z] LIVE k0 IP: 59 placed long entries differ from REF (31 REF-only, 28 IP-only; description, PREREG "Liveness")
+[12-27 12:12:52Z] MACRODIFF k0: 123 of 1335 Fridays differ in trend (Neutral>Bullish 9, Neutral>Bearish 10, Bullish>Neutral 103, Bearish>Neutral 1), 11 of them move the long gate, 0 more in breadth_state only; by year: 2001:4 2020:1 2019:3 2004:10 2023:6 2010:2 2026:3 2000:1 2014:2 2007:10 2022:4 2011:12 2012:12 2015:11 2006:4 2016:5 2018:11 2005:19 2002:3 (art/ips-IP-k0-s0-macrodiff.tsv)
+[12-27 12:12:52Z] IPWIRED k0: the macro differs on exactly the 123 expected Fridays
+[12-27 12:12:52Z] GATEWIRED k0: IP places no long on a closed Friday; the arms first differ on 2000-03-17
+[12-27 12:12:52Z] PACKPREP k0: build trade_audit_report_bin
+[12-27 12:12:56Z] PACKPREP ips-REF-k0-s0: report yes, audit.gz 1 MB
+[12-27 12:12:59Z] PACKPREP ips-IP-k0-s0: report yes, audit.gz 1 MB
