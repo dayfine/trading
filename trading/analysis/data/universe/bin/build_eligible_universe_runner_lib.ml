@@ -15,7 +15,11 @@ let _sectors_csv_path ~csv_data_dir = Filename.concat csv_data_dir "sectors.csv"
 
 (* The live-universe spec config with the caller-supplied gate values. *)
 let _config ~inventory_path ~csv_data_dir ~min_price ~min_avg_dollar_volume
-    ~max_staleness_trading_days =
+    ~max_staleness_trading_days ~true_dollar_volume =
+  let dollar_volume =
+    if true_dollar_volume then Universe.Dollar_volume_basis.true_dollars_config
+    else Universe.Dollar_volume_basis.legacy_config
+  in
   {
     (BEU.spec_config ~bars_root:csv_data_dir
        ~symbol_types_path:(_symbol_types_path ~csv_data_dir)
@@ -25,14 +29,15 @@ let _config ~inventory_path ~csv_data_dir ~min_price ~min_avg_dollar_volume
     min_price;
     min_avg_dollar_volume;
     max_staleness_trading_days;
+    dollar_volume;
   }
 
 let run ~inventory_path ~csv_data_dir ~date ~min_price ~min_avg_dollar_volume
-    ~max_staleness_trading_days ~output_path =
+    ~max_staleness_trading_days ~true_dollar_volume ~output_path =
   let open Result.Let_syntax in
   let config =
     _config ~inventory_path ~csv_data_dir ~min_price ~min_avg_dollar_volume
-      ~max_staleness_trading_days
+      ~max_staleness_trading_days ~true_dollar_volume
   in
   let%bind snapshot, staleness_report =
     BEU.build_with_staleness_report ~date ~config

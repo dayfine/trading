@@ -191,3 +191,12 @@ let read_applied_splits config ~bars_root symbol bars =
       match CA.read_splits ~data_dir:(Fpath.v bars_root) symbol with
       | Error _ -> None
       | Ok splits -> Some (applied_splits config bars splits))
+
+let symbol_average config ~bars_root ~symbol ~date ~trailing_window_days
+    ~min_window_bars bars =
+  let splits =
+    read_applied_splits config ~bars_root symbol bars
+    |> Option.value ~default:[]
+  in
+  (score_window config ~splits ~date ~trailing_window_days ~min_window_bars bars)
+    .avg

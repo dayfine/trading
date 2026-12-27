@@ -33,9 +33,9 @@
 
     3. {b Eligibility gates} (all configurable, see {!config}): drop symbols
     whose latest close is below [min_price], whose trailing-window average
-    [close * volume] is below [min_avg_dollar_volume], or that have fewer than
-    [min_window_bars] bars in the trailing window. A symbol with no on-disk bars
-    is dropped.
+    dollar volume (on the {!config.dollar_volume} basis) is below
+    [min_avg_dollar_volume], or that have fewer than [min_window_bars] bars in
+    the trailing window. A symbol with no on-disk bars is dropped.
 
     4. {b Composition policy} — run {!Composition_policy.apply} with
     [reit_policy = Exclude] and [exclude_preferred = true] (plus the always-on
@@ -68,9 +68,9 @@ type config = {
       (** Drop symbols whose latest close (on / before [date]) is strictly below
           this floor. No-op default [0.0]; the live-universe spec uses [5.0]. *)
   min_avg_dollar_volume : float;
-      (** Drop symbols whose trailing-window average [close * volume] is
-          strictly below this floor. No-op default [0.0]; the spec uses
-          [1_000_000.0]. *)
+      (** Drop symbols whose trailing-window average dollar volume (on the
+          [dollar_volume] basis) is strictly below this floor. No-op default
+          [0.0]; the spec uses [1_000_000.0]. *)
   max_staleness_trading_days : int;
       (** How many trading days (weekdays, Mon–Fri) the latest bar
           ([data_end_date]) may lag [date] and still count the symbol as active.
@@ -112,6 +112,21 @@ type config = {
   sectors_csv_path : string;
       (** Path to [sectors.csv] (header [symbol,sector]). *)
   inventory_path : string;  (** Path to [inventory.sexp]. *)
+  dollar_volume : Dollar_volume_basis.config;
+      (** Basis for the dollar-volume score (issue #3136), used by the gate, the
+          composition-policy ordering and the emitted [avg_dollar_volume].
+          Default {!Dollar_volume_basis.legacy_config} in both {!default_config}
+          and {!spec_config}: stored [close * volume].
+
+          It matters for past dates: stored volume is restated for later splits
+          while [close] is raw, so the legacy gate uses splits that had not
+          happened at [date]. A later forward split inflates the score, a later
+          reverse split deflates it. {!Dollar_volume_basis.true_dollars_config}
+          removes that and also rejects implausible bars; rejected bars do not
+          count towards [min_window_bars]. The two bases agree, except for those
+          rejected bars, only when no applied split is dated after the first bar
+          in the window; a split inside the window still changes the score at a
+          current date, because the bars before it are divided by its factor. *)
 }
 [@@deriving sexp]
 

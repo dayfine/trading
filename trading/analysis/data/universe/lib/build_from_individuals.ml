@@ -65,41 +65,12 @@ let _filter_by_equity_like ~equity_like_lookup symbols =
 (* Dollar-volume scoring                                               *)
 (* ------------------------------------------------------------------ *)
 
-let _in_window ~date ~trailing_window_days (b : BR.bar) =
-  let start_d = Date.add_days date (-trailing_window_days) in
-  Date.( >= ) b.date start_d && Date.( <= ) b.date date
-
-(* Pure trailing-window dollar-volume score over an already-read [bar list].
-   Windows to [[date - trailing_window_days, date]] and averages
-   [close * volume]; [None] when fewer than [min_window_bars] bars fall in the
-   window. Both the config-based ranker and the eligibility builder share this. *)
-let avg_dollar_volume_for_bars ~date ~trailing_window_days ~min_window_bars bars
-    =
-  let window =
-    List.filter bars ~f:(fun b -> _in_window ~date ~trailing_window_days b)
-  in
-  let n = List.length window in
-  if n < min_window_bars then None
-  else
-    let total =
-      List.fold window ~init:0.0 ~f:(fun acc (b : BR.bar) ->
-          acc +. (b.close *. b.volume))
-    in
-    Some (total /. Float.of_int n)
-
-(* Scores on [config.dollar_volume]'s basis. A missing [splits.csv] under the
-   true-dollar basis scores with no splits (F = 1). *)
+(* Scores on [config.dollar_volume]'s basis. *)
 let _dollar_volume_score ~date ~config ~symbol bars =
-  let dv = config.dollar_volume in
-  let splits =
-    Dollar_volume_basis.read_applied_splits dv ~bars_root:config.bars_root
-      symbol bars
-    |> Option.value ~default:[]
-  in
-  (Dollar_volume_basis.score_window dv ~splits ~date
-     ~trailing_window_days:config.trailing_window_days
-     ~min_window_bars:config.min_window_bars bars)
-    .avg
+  Dollar_volume_basis.symbol_average config.dollar_volume
+    ~bars_root:config.bars_root ~symbol ~date
+    ~trailing_window_days:config.trailing_window_days
+    ~min_window_bars:config.min_window_bars bars
 
 (* ------------------------------------------------------------------ *)
 (* Forward-return calculation                                          *)
