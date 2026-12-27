@@ -1,0 +1,52 @@
+[12-27 12:28:33Z] live-rule-universe k1; SC_SHA=8eb34522009c131cf4f09c68f7104d8978737e99 CELL_TIMEOUT=28000s
+[12-27 12:28:33Z] PULL image ghcr.io/dayfine/trading-ci:latest
+[12-27 12:28:43Z] HEAD=8eb345220 image=ghcr.io/dayfine/trading-ci:latest sha256:86a5159aa054 mem=15G par=1; build guard OK 
+[12-27 12:28:43Z] disk free 49G
+[12-27 12:28:43Z] TOOLS OK: 10 exe references resolve to sources; 10 scripts and data files present
+[12-27 12:28:45Z] LIST CHECKS OK: composition.md5 140ae53e42ab75d812ebbe4350fd5688 (58 lists match); OK: pit_twin_cooccur_check: every vintage's twin drops hold, own and inherited, and the lists nest
+[12-27 12:28:46Z] QLISTS OK: 27 lists under .sweep-output/scoring-axes/qlists/composition match dev/experiments/score-floor-2-basfy-rerun-2026-12-05/qlists.md5.txt (20 had BASFY, deleted; 7 copied)
+[12-27 12:28:46Z] BUILD
+[12-27 12:29:48Z] BUILD_DONE
+[12-27 12:29:48Z] IMAGE_PIN ghcr.io/dayfine/trading-ci:latest ghcr.io/dayfine/trading-ci@sha256:86a5159aa05420a12282f4b443ea2a4f67676142299d1262d6b32edb5de4b244 sha256:86a5159aa054
+[12-27 12:29:48Z] disk free 48G
+[12-27 12:29:48Z] PULL warehouse live-rule-13158
+[12-27 12:40:34Z] WAREHOUSE live-rule-13158 manifest.sexp md5 d855e1235722f6b3d89545fc302b1ab8 (the same in all five sessions)
+[12-27 12:40:34Z] PULL corpact corpact-2026-12-27
+[12-27 12:40:35Z] PULL bars data-20261227
+[12-27 12:41:05Z] TD v13: removed 0 dividends/splits files not in corpact-2026-12-27
+[12-27 12:41:05Z] STAGE OK v13: warehouse live-rule-13158 13158 entries, corpact corpact-2026-12-27, bars data-20261227, TD 16119 dividends.csv
+[12-27 12:41:05Z] PULL lists live-rule-lists-2026-12-27b
+[12-27 12:41:12Z] LIVE LISTS OK: 318 month-end lists match lists.md5.txt
+[12-27 12:41:20Z] TWINS OK: 3967 twin-pairs.txt rows, 86972 pair-lists checked, none shares a list
+[12-27 12:41:22Z] LIST CHECKS OK: composition.md5 140ae53e42ab75d812ebbe4350fd5688 (58 lists match); OK: pit_twin_cooccur_check: every vintage's twin drops hold, own and inherited, and the lists nest
+[12-27 12:41:23Z] QLISTS OK: 27 lists under .sweep-output/scoring-axes/qlists/composition match dev/experiments/score-floor-2-basfy-rerun-2026-12-05/qlists.md5.txt (20 had BASFY, deleted; 7 copied)
+[12-27 12:41:44Z] SPEC CHECKS OK k1: REF = the wave's sa-S3-k1 (specs.md5.txt) below name and description; LR = REF with the 318 live-rule lists; union/loads REF 9582/9597, LR 12193/12208
+[12-27 12:41:44Z] PREFLIGHT lru-REF-k1 (to 2000-03-31)
+[12-27 12:47:22Z] ABSENT lru-REF-k1: 4 of 9597 loadable names not in the live-rule-13158 manifest (art/lru-REF-k1-absent.txt)
+[12-27 12:47:22Z] LISTWIRED preflight lru-REF-k1: OK, all 7 placed names are on their governing list
+[12-27 12:47:22Z] PREFLIGHT_OK lru-REF-k1 (338s, initial_cash=100000.00, universe_size=9582, n_symbols=9597 absent=4)
+[12-27 12:47:22Z] PREFLIGHT lru-LR-k1 (to 2000-03-31)
+[12-27 12:53:42Z] ABSENT lru-LR-k1: 0 of 12208 loadable names not in the live-rule-13158 manifest (art/lru-LR-k1-absent.txt)
+[12-27 12:53:42Z] LISTWIRED preflight lru-LR-k1: OK, all 8 placed names are on their governing list
+[12-27 12:53:42Z] PREFLIGHT_OK lru-LR-k1 (380s, initial_cash=100000.00, universe_size=12193, n_symbols=12208 absent=0)
+[12-27 12:53:42Z] MACROSAME k1 preflight: identical
+[12-27 12:53:42Z] CELLS k1: REF LR in this order (PAR 1, unused)
+[12-27 12:53:42Z] RUN lru-REF-k1-s0 (stage v13)
+[12-27 15:28:26Z] RESULT lru-REF-k1-s0 => log_nav_ratio 2.3067 total_return_pct 904.149337469129 max_drawdown_pct 37.681386726430894 peak_rss_kb=6045164 (wall 9284s)
+[12-27 15:28:26Z] disk free 41G
+[12-27 15:28:26Z] RUN lru-LR-k1-s0 (stage v13)
+[12-27 17:55:07Z] RESULT lru-LR-k1-s0 => log_nav_ratio 2.0241 total_return_pct 656.903551466416 max_drawdown_pct 26.761870668306091 peak_rss_kb=7546516 (wall 8801s)
+[12-27 17:55:07Z] disk free 41G
+[12-27 17:55:08Z] EXTRACT lru-REF-k1-s0: placed 696 (long 696) placed_Buffer_fallback 0 (0.0%) skipped 9384 | No_structural_stop skips 21045 | cascade 1335 Fridays, long_grade_admitted < 20 on 210, = 0 on 210
+[12-27 17:55:08Z] LISTWIRED lru-REF-k1-s0: OK, 0 placed names not on their governing list (art/lru-REF-k1-s0-listwired.tsv)
+[12-27 17:55:08Z] VALIDATOR lru-REF-k1-s0: wrote /w/.sweep-output/live-rule-ab/art/lru-REF-k1-s0-validator.sexp.sexp + /w/.sweep-output/live-rule-ab/art/lru-REF-k1-s0-validator.sexp.md exit=0 
+[12-27 17:55:10Z] EXTRACT lru-LR-k1-s0: placed 743 (long 743) placed_Buffer_fallback 0 (0.0%) skipped 9794 | No_structural_stop skips 21023 | cascade 1335 Fridays, long_grade_admitted < 20 on 210, = 0 on 210
+[12-27 17:55:10Z] LISTWIRED lru-LR-k1-s0: OK, 0 placed names not on their governing list (art/lru-LR-k1-s0-listwired.tsv)
+[12-27 17:55:10Z] VALIDATOR lru-LR-k1-s0: wrote /w/.sweep-output/live-rule-ab/art/lru-LR-k1-s0-validator.sexp.sexp + /w/.sweep-output/live-rule-ab/art/lru-LR-k1-s0-validator.sexp.md exit=0 
+[12-27 17:55:10Z] PAIR k1 LR vs REF: trades.csv differ; V6 exit=0
+[12-27 17:55:10Z] V6COUNT k1 LR: OK, 0 violations in LR alone (PREREG expects 0)
+[12-27 17:55:10Z] LIVE k1 LR: 519 placed long entries differ from REF (236 REF-only, 283 LR-only; description only)
+[12-27 17:55:10Z] MACROSAME k1: OK
+[12-27 17:55:10Z] PACKPREP k1: build trade_audit_report_bin
+[12-27 17:55:14Z] PACKPREP lru-REF-k1-s0: report yes, audit.gz 1 MB
+[12-27 17:55:18Z] PACKPREP lru-LR-k1-s0: report yes, audit.gz 1 MB
