@@ -1057,6 +1057,23 @@ let test_eligible_beyond_cap_note_rendered _ =
        "<p class=\"note\">7 additional eligible candidates beyond the \
         displayed cap (lowest shown score 0.91).</p>")
 
+(* The same count keeps the heading at "top N", as in the Markdown report. *)
+let test_capped_list_heading_is_top_n _ =
+  let snap =
+    {
+      _full_snapshot with
+      long_eligible_beyond_cap = 7;
+      short_eligible_beyond_cap = 4;
+    }
+  in
+  assert_that
+    (Html_report_renderer.render snap)
+    (all_of
+       [
+         _has_substring "Long candidates (top 20)";
+         _has_substring "Short candidates (top 5)";
+       ])
+
 (* A [0] count (the pre-#2122 default) renders no such note. *)
 let test_no_eligible_beyond_cap_note_when_zero _ =
   assert_that
@@ -1132,6 +1149,7 @@ let suite =
          "record_skip_rows_rendered" >:: test_record_skip_rows_rendered;
          "eligible_beyond_cap_note_rendered"
          >:: test_eligible_beyond_cap_note_rendered;
+         "capped_list_heading_is_top_n" >:: test_capped_list_heading_is_top_n;
          "no_eligible_beyond_cap_note_when_zero"
          >:: test_no_eligible_beyond_cap_note_when_zero;
          "body_matches_golden" >:: test_body_matches_golden;

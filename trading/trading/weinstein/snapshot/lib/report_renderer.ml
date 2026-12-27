@@ -233,14 +233,15 @@ let _warnings_list warnings =
   | [] -> _empty_marker
   | _ -> String.concat ~sep:"\n" (List.map warnings ~f:(fun w -> "- " ^ w))
 
-let candidate_title ~label ~limit candidates =
+let candidate_title ~label ~limit ~beyond_cap candidates =
   let n = List.length candidates in
-  if n > 0 && n <= limit then Printf.sprintf "%s (all %d)" label n
+  if n > 0 && n <= limit && beyond_cap = 0 then
+    Printf.sprintf "%s (all %d)" label n
   else Printf.sprintf "%s (top %d)" label limit
 
 let _candidate_section ~label ~limit ~beyond_cap candidates =
   _section
-    ~title:(candidate_title ~label ~limit candidates)
+    ~title:(candidate_title ~label ~limit ~beyond_cap candidates)
     (_candidate_table ~beyond_cap candidates ~limit)
 
 let render ?(long_limit = default_long_display_limit)

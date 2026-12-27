@@ -157,7 +157,8 @@ let _candidate_list ?(beyond_cap = 0) ~arm ~bars_for candidates ~limit =
 let _candidate_section ?(beyond_cap = 0) ~arm ~label ~bars_for candidates ~limit
     =
   _section
-    ~title:(Report_renderer.candidate_title ~label ~limit candidates)
+    ~title:
+      (Report_renderer.candidate_title ~label ~limit ~beyond_cap candidates)
     (_candidate_list ~beyond_cap ~arm ~bars_for candidates ~limit)
 
 (* ---- Held positions ---- *)

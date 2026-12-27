@@ -11,10 +11,10 @@
     - System version line: [System version: `<sha>`]
     - [## Macro] section: regime in bold + score
     - [## Strong sectors] section: bulleted list (or "(none)" if empty)
-    - [## Long candidates (top N)]: ranked Markdown table (heading:
+    - [## Long candidates (all n)] or [(top N)]: ranked Markdown table (heading:
       {!candidate_title})
-    - [## Short candidates (top N)]: ranked Markdown table (heading:
-      {!candidate_title})
+    - [## Short candidates (all n)] or [(top N)]: ranked Markdown table
+      (heading: {!candidate_title})
     - [## Screened, record would skip]: Markdown table of
       [Weekly_snapshot.t.record_would_skip], no shares and no order (issue
       #3726), or ["(none)"]
@@ -31,8 +31,8 @@
 
     All section headers are always rendered, even when the underlying data list
     is empty — empty tables / lists render as ["(none)"] so a reader never sees
-    a missing section. The [top N] in each candidate header echoes the effective
-    limit.
+    a missing section. Each candidate header reads [all n] for a complete list
+    and otherwise [top N], echoing the effective limit ({!candidate_title}).
 
     Each candidate table carries a [Resistance] column rendering the candidate's
     [resistance_grade] (the v2 sketch-derived ["<quality> (<score>)"] string, or
@@ -124,10 +124,17 @@ val default_short_display_limit : int
 (** Default number of short candidates shown in the report table (5). *)
 
 val candidate_title :
-  label:string -> limit:int -> Weekly_snapshot.candidate list -> string
-(** The heading of a candidate section: ["<label> (all n)"] when the [n]
-    candidates all fit within [limit], ["<label> (top <limit>)"] when some are
-    hidden or there are none. Shared by the Markdown and HTML reports. *)
+  label:string ->
+  limit:int ->
+  beyond_cap:int ->
+  Weekly_snapshot.candidate list ->
+  string
+(** The heading of a candidate section. ["<label> (all n)"] when the list is
+    complete: its [n] candidates all fit within [limit] and [beyond_cap], the
+    count of eligible names the screener's own cap cut
+    ({!Weekly_snapshot.t.long_eligible_beyond_cap} or its short counterpart), is
+    0. ["<label> (top <limit>)"] otherwise, and for an empty list. Shared by the
+    Markdown and HTML reports. *)
 
 val render : ?long_limit:int -> ?short_limit:int -> Weekly_snapshot.t -> string
 (** [render ?long_limit ?short_limit snapshot] returns the snapshot rendered as

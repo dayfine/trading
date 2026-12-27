@@ -446,24 +446,28 @@ let test_no_note_when_not_truncated _ =
   assert_that md
     (not_ ~msg:"no note when nothing hidden" (_has_substring "not shown"))
 
-(* The heading says how much of the list is shown: "all n" when it fits the limit
-   exactly or with room, "top N" when some are hidden or the list is empty. *)
+(* The heading says "all n" only for a complete list: it fits the limit, exactly or
+   with room, and the screener's cap cut nothing. It says "top N" when some are
+   hidden by either limit or the list is empty. *)
 let test_candidate_title _ =
-  let title ~n ~limit =
+  let title ?(beyond_cap = 0) ~n ~limit () =
     let snap = _long_snap ~n ~score_of:(fun _ -> 1.0) in
-    Report_renderer.candidate_title ~label:"X" ~limit snap.long_candidates
+    Report_renderer.candidate_title ~label:"X" ~limit ~beyond_cap
+      snap.long_candidates
   in
   assert_that
     [
-      title ~n:8 ~limit:1000;
-      title ~n:5 ~limit:5;
-      title ~n:6 ~limit:5;
-      title ~n:0 ~limit:5;
+      title ~n:8 ~limit:1000 ();
+      title ~n:5 ~limit:5 ();
+      title ~n:6 ~limit:5 ();
+      title ~n:0 ~limit:5 ();
+      title ~beyond_cap:3 ~n:4 ~limit:5 ();
     ]
     (elements_are
        [
          equal_to "X (all 8)";
          equal_to "X (all 5)";
+         equal_to "X (top 5)";
          equal_to "X (top 5)";
          equal_to "X (top 5)";
        ])
@@ -784,6 +788,24 @@ let test_eligible_beyond_cap_line_rendered _ =
        "7 additional eligible candidates beyond the displayed cap (lowest \
         shown score 0.87).")
 
+(* The same count keeps the heading at "top N": a list the screener capped is not
+   complete, even though every candidate in the snapshot is shown. *)
+let test_capped_list_heading_is_top_n _ =
+  let snap =
+    {
+      _full_snapshot with
+      long_eligible_beyond_cap = 7;
+      short_eligible_beyond_cap = 4;
+    }
+  in
+  assert_that
+    (Report_renderer.render snap)
+    (all_of
+       [
+         _has_substring "## Long candidates (top 20)";
+         _has_substring "## Short candidates (top 5)";
+       ])
+
 (* A [0] count (the default of every pre-#2122 record) renders no such line. *)
 let test_no_eligible_beyond_cap_line_when_zero _ =
   assert_that
@@ -910,6 +932,7 @@ let suite =
          >:: test_empty_record_skip_section_renders_marker;
          "eligible_beyond_cap_line_rendered"
          >:: test_eligible_beyond_cap_line_rendered;
+         "capped_list_heading_is_top_n" >:: test_capped_list_heading_is_top_n;
          "no_eligible_beyond_cap_line_when_zero"
          >:: test_no_eligible_beyond_cap_line_when_zero;
          "through_entry_row_renders_market_order"
