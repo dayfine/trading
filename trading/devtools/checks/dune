@@ -1401,6 +1401,19 @@
  (action
   (run sh %{dep:issue_fix_audit_hygiene_test.sh})))
 
+; dev/scripts/experiment_proposal_check.sh, the gate an agent runs before posting an experiment proposal: the committed
+; issue template filled in must pass, and each single-line fault must fail with its own message. The executable is the
+; runner's own override validation. (universe): the script and template are read from the repo at run time.
+
+(rule
+ (alias runtest)
+ (deps _check_lib.sh (universe))
+ (action
+  (run
+   sh
+   %{dep:experiment_proposal_check_test.sh}
+   %{exe:../../trading/backtest/override_check/bin/override_check.exe})))
+
 ; #3182: dry harness for dev/scripts/build_pit_warehouse_v12.sh -- the manifest/.snap guard (expected twin-drop
 ; orphans pass, a clobbered manifest still aborts), the twinfix resume contract and the D6 expected-absent set.
 ; The script lives outside the dune workspace root and is read via repo_root() at RUN TIME, so (universe) is

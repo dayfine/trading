@@ -1,0 +1,5 @@
+(executable
+ (name override_check)
+ (libraries core sexplib backtest weinstein_trading.strategy)
+ (preprocess
+  (pps ppx_jane)))
