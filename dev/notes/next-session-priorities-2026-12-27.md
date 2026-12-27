@@ -5,18 +5,19 @@ Supersedes `next-session-priorities-2026-12-26-eod.md`. Main CI was green at `19
 
 ## Next
 
-1. **Launch the five live-rule-universe runs.** Everything is ready, but creating a cloud task is refused while the
-   session is on Remote Control (tried on 12-27 at 04:11 PT, nothing was created). Turn it off, or use a session
-   without it.
-   - Kit: `dev/experiments/live-rule-universe-2026-12-27`, pinned to `8eb34522009c131cf4f09c68f7104d8978737e99`.
-   - Briefs: `~/.config/trading-briefs/brief-lru-k{0..4}.md`, filled in. Recipe: `docs/howtos/claude_cloud_sessions.md`.
-     Expected 5-6.5 h per seed.
-   - First check that no `results/live-rule-universe-k*` branch exists. In `mcp_connections` keep only
-     `Claude_Code_Remote`, because the server otherwise attaches the user's Google connectors.
-   - Right after launch, check each log for a refused `add_repo`. The user then has to send that session "You may add
-     dayfine/trading-results with push access."
-2. **Read the index previous-stage A/B** once all five `results/index-prior-stage-k{0..4}` branches exist. k1 and k3 had
-   published by 04:11 PT; k0, k2 and k4 had not. Use `results-analyst` with `ADDENDUM-1.md`, report each seed beside the
+1. **Watch the five live-rule-universe runs** (launched 12-27, chains started about 04:28 PT; expected 5-6.5 h per seed).
+   - Kit: `dev/experiments/live-rule-universe-2026-12-27`, pinned to `8eb34522009c131cf4f09c68f7104d8978737e99`. Each seed
+     publishes to `results/live-rule-universe-k{0..4}`.
+   - Sessions: [k0](https://claude.ai/code/session_013VUubfoAFUfbja6EkA9Puz),
+     [k1](https://claude.ai/code/session_013VUubevYyKPuSD8eMXn9HR),
+     [k2](https://claude.ai/code/session_013VUubgfAKvrsrAbuAMRKR9),
+     [k3](https://claude.ai/code/session_013VUubekj8bkQYSuZnvMREG),
+     [k4](https://claude.ai/code/session_013VUubfPfPAp5QCtAQkgWEV).
+   - **k2 and k3 cannot publish yet:** auto mode refused their `add_repo`. The user has to send each one "You may add
+     dayfine/trading-results with push access." The backtests run without it, but the results stay in the sandbox until then.
+   - Creating cloud tasks is refused while the launching session is on Remote Control.
+2. **Read the index previous-stage A/B** once all five `results/index-prior-stage-k{0..4}` branches exist. k0, k1, k3
+   and k4 had published by 04:24 PT; k2 had not. Use `results-analyst` with `ADDENDUM-1.md`, report each seed beside the
    shared 2023-10 trade (about 0.20 log per seed), then open one results PR. Nothing has been interpreted yet.
 3. **Read the live-rule A/B** when its five seeds publish. The user's rule: if the data checks pass, the live-rule lists
    become the baseline whether returns rise or fall. The 5 % line on defective trades in the bar walk is the
