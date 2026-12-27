@@ -68,9 +68,9 @@ type standing_ticket = {
   entry : float;  (** The ticket's trigger [E], as placed. *)
   stop : float;  (** The initial stop the ticket was placed with. *)
   shares : int;
-      (** The placing Friday's sized share count, as the replay recomputes it:
+      (** The placing list's sized share count, as the replay recomputes it:
           sized against the generator's live portfolio (today's cash and
-          holdings), not the cash the account had on the placing Friday. *)
+          holdings), not the cash the account had on that list's date. *)
   ticket_side : string; [@sexp.default "long"] [@sexp_drop_default String.equal]
       (** ["long"] or ["short"] (issue #3849): a short ticket is a sell-stop
           below [entry]. Dropped from the sexp when ["long"], so a long-only

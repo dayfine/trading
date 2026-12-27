@@ -173,6 +173,7 @@ expect_eq "live-size profile: the public summary names both layered files, as on
   "$(grep -c -- "-config-path dev/weekly-picks/record-config-overrides.sexp+live-size-overrides.sexp > " "$TMP/out")"
 expect_eq "live-size profile: the public summary reads the layered overrides (-overrides)" 1 \
   "$(grep -c -- "public_picks_summary.exe .* -overrides /workspaces/trading-1/dev/data/weekly-picks-$FRI-live-size/config-overrides.sexp -config-path " "$TMP/out")"
+expect_eq "live-size profile: the report keeps the default short limit" 0 "$(grep -c -- '-short-limit' "$TMP/out" || true)"
 expect_eq "live-size profile: every other write is under its own work dir" 0 \
   "$(grep '^  writes\[local\]' "$TMP/out" | grep -v -e "$LWORK" -e "universe-superset-$FRI-live-size" -e ": $FIX/data\$" -e ": $FIX/data/" -c || true)"
 # The three live-size overlay lines, as test_participation_gate.ml "live-size layering" loads them.

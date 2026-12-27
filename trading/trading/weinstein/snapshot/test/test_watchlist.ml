@@ -274,7 +274,7 @@ let _skip_status ?(bars = [ _short_quiet ]) reason =
     bars
     [ _record ~skips:[ skip ] "2026-12-11" ]
 
-(* A stop from no chart level never invalidates; each such reason waits. *)
+(* A stop that does not mark failure never invalidates; each such reason waits. *)
 let test_skip_without_chart_stop_is_not_invalidated _ =
   assert_that
     (List.concat_map
