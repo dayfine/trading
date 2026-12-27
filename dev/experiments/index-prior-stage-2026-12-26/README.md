@@ -1,7 +1,7 @@
 # Index previous stage (REF = none, IP = from the index's own bars): run kit
 
 `PREREG.md` beside this file is the pre-registration: cells, build guard, validity, measures, decision rule, and what
-each outcome licenses. This file covers how the run is launched and where its outputs go. Not yet run. Issue #3883
+each outcome licenses. This file covers how the run is launched and where its outputs go. Run 2026-12-27: INCONCLUSIVE, see `RESULT.md`. Issue #3883
 defect 1, code under test PR #3894.
 
 ## Files
