@@ -10,7 +10,7 @@ on it. IP's gate was closed that Friday, and IP never got the stock back. Withou
 nothing.
 
 Files are under `results/kK/` unless a path is given. "Private" means the same path in `dayfine/trading-results`;
-`evidence-manifest.md5` lists every private file cited, with its md5.
+`evidence-manifest.md5` lists every private file cited, the reading scripts included, with its md5.
 
 ## 1. The rules, in order
 
@@ -109,7 +109,7 @@ No median paired difference is larger than about 1.5 pp. IP did not lose by bein
 0 / 10, Bearish 210 / 209. By period: 127 / 132, 44 / 45, 39 / 42. Fridays with a placed long: Bullish 423 / 424, Neutral
 87 / 82, Bearish 0 / 1. By period: 133 / 132, 164 / 162, 214 / 217. Longs placed: 575 / 582, 132 / 124, 0 / 1.
 
-**Measure 7.** D = placed by REF only, A = placed by IP only, matched on symbol and decision date.
+**Measure 7.** D = placed by REF only, A = placed by IP only, matched on symbol and decision date (not `position_id`, see §8).
 
 | seed | D: trades, Σw, doublers | A: trades, Σw, doublers | Net_k = Σ_A − Σ_D | Net_k without MMYT |
 |---|---|---|---:|---:|
@@ -442,7 +442,13 @@ The check belongs in the paired tools: Net_k with the largest trade left out.
 - *Noise floor.* "Attribute" has no numeric test. Used here: direct_k has Δ_k's sign and at least its size.
 - *direct_k and Δ_k are on different scales* (share of entry NAV, and log). "The re-drawn path" therefore also holds a scale
   gap, a weight effect and interest. Section 3 splits it.
+- *Cohort key.* Measure 7 is pre-registered "by `position_id`". It is matched here on (symbol, decision date), the key the
+  PREREG's own trace test uses for the same cohorts.
 - *Cohorts A and D* match placements, so 27 one-arm fills fall outside both.
+- *Cohort periods.* The table splits the cohorts into three periods, not by entry year. The per-year split
+  (`ips-17-cohort-years.sh`) puts the loss in 2023, the only year negative on all five seeds.
+- *Ulcer index.* Measure 2 (12.52 / 12.35) is computed from the daily equity rows. The card and `summary.sexp` compute it
+  differently and give 12.29 / 12.13. Compare the arms within one source, not across the two.
 - *M6, section F* is not on REF's labels.
 - *Peaks and troughs* are not defined for 2015 and 2023. S&P closing highs and lows were used.
 - **Not computed:** the exact Δ_k without MMYT (it needs a rerun); IP's list scores on Fridays with no placement (10 of the 17
