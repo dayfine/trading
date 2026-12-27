@@ -186,3 +186,17 @@ val read_applied_splits :
     unreadable file returns [None]; callers treat that as no splits ([F = 1])
     and may count it. Under {!Close_times_volume} it returns [Some []] without
     touching the disk. *)
+
+val symbol_average :
+  config ->
+  bars_root:string ->
+  symbol:string ->
+  date:Date.t ->
+  trailing_window_days:int ->
+  min_window_bars:int ->
+  Composition_bar_reader.bar list ->
+  float option
+(** [symbol_average config ~bars_root ~symbol ~date ~trailing_window_days
+     ~min_window_bars bars] is the builders' shared score: {!score_window}'s
+    [avg] with the splits from {!read_applied_splits}. A missing or unreadable
+    [splits.csv] scores with no splits ([F = 1]). *)

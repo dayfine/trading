@@ -49,10 +49,11 @@ let _exit_with_error msg =
   Stdlib.exit 1
 
 let _run ~inventory_path ~csv_data_dir ~date ~min_price ~min_avg_dollar_volume
-    ~max_staleness_trading_days ~output_path =
+    ~max_staleness_trading_days ~true_dollar_volume ~output_path =
   match
     Build_eligible_universe_runner_lib.run ~inventory_path ~csv_data_dir ~date
-      ~min_price ~min_avg_dollar_volume ~max_staleness_trading_days ~output_path
+      ~min_price ~min_avg_dollar_volume ~max_staleness_trading_days
+      ~true_dollar_volume ~output_path
   with
   | Ok result -> _print_result result
   | Error err -> _exit_with_error (Status.show err)
@@ -95,6 +96,11 @@ let command =
                (weekdays) before -date (default: %d = require a bar on/after \
                -date)"
               _default_max_staleness_trading_days)
+     and true_dollar_volume =
+       flag "-true-dollar-volume" no_arg
+         ~doc:
+           " gate on true dollars traded at -date (split-only basis, \
+            implausible bars dropped; issue #3136). Default off."
      and output_path =
        flag "-output-path" (required string)
          ~doc:"PATH where to write the snapshot .sexp"
@@ -102,6 +108,7 @@ let command =
      fun () ->
        let date = Date.of_string date in
        _run ~inventory_path ~csv_data_dir ~date ~min_price
-         ~min_avg_dollar_volume ~max_staleness_trading_days ~output_path)
+         ~min_avg_dollar_volume ~max_staleness_trading_days ~true_dollar_volume
+         ~output_path)
 
 let () = Command_unix.run command
