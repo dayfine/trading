@@ -81,7 +81,7 @@ series' returns only to see whether they are the same series. Counts are over 31
 
 | rule | names | list entries dropped |
 |---|---:|---:|
-| twin: two symbols carrying the same company's bars, judged per list on trailing returns; one is kept (rule below) | | 97,059 |
+| twin: two symbols carrying the same company's bars, judged per list on trailing returns; one is kept (rule below) | | 86,879 |
 | foreign: the series skips the same non-US holidays as an unrelated ticker (4 or more gaps a year, half of them shared, in 2 or more years); dropped from the first to the last flagged year only | 207 | 19,177 |
 | scale flicker: the price level jumps back and forth within the year | 115 | 872 |
 | placeholder price: 999,999 or more at the list date | 19 | 364 |
@@ -103,13 +103,24 @@ record as it stands, so it still holds `GC`.
   `AZN` (`AZN_old` is kept, since it holds the NYSE bars and `AZN` turns into a thin off-exchange quote) and `WRE`
   (`ELMES` is kept).
 - `twin-pairs.txt` records what was dropped: dropped name, kept name, first and last list date. The rule's second pass,
-  2,495 of the 97,059 drops, was added after review and before any run.
+  2,495 of the 86,879 drops, was added after review and before any run.
+- **The rule is applied to candidate pairs only:** pairs found by the scans of returns and volumes and in the tables above,
+  not every two names on a list. Applied to every two names it would confirm about 120 false pairs, because series held at
+  the 999,999 price cap are flat and so match each other.
 
 **Known limits**
 - **Confirmed pairs still sharing a list:** 2,895 pair-lists on 115 pairs, where fewer than half of the latest 20 returns
   match. Most are two different companies at that date (before a merger), an OTC line beside an ordinary line, or a
-  warrant beside its stock. In 174 of them (49 pairs) 5-9 of the 20 match, mostly just after a merger. V6 is the check
-  on what the strategy then holds.
+  warrant beside its stock. In 174 of them (49 pairs) 5-9 of the 20 match, mostly just after a merger. V6 is only a
+  partial check on what the strategy then holds: it flags a pair only when both trades have the same entry and exit dates
+  and near-equal prices and sizes, so a pair held on different dates passes.
+- **`ZEST` / `ZESTD`** look like one company and share three lists (June, July and September 2020). At most 18 of 20
+  returns match, so the 95 % line does not confirm them.
+- **Seven tickers that look like European bond futures** (`FGBLM26`, `FGBMM26`, `FGBSM26`, `FGBXM26`, `FBTPM26`,
+  `FBTSM26`, `FOATM26`) hold 18 entries on the lists of February to May 2026, the same kind of fault as `GC`.
+- **The placeholder rule tests the raw close only.** Another 1,168 list entries on 50 names have an adjusted close at the
+  999,999 cap, so their adjusted series is flat. No REF cell of the ad-splice run placed one of these names while it was
+  capped.
 - **Warrants.** Some warrant tickers (`WFC-WS`, `CMA-WS` and similar) stay on the lists. Some carry the common stock's
   volume, so they pass the $1M floor wrongly.
 - A stock's old closes are restated for later reverse splits, so a name that traded under $5 can pass the $5 rule. Live

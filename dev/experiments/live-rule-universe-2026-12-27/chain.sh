@@ -324,10 +324,11 @@ twin_guard() {
     match($0, /\(symbol [^)]*\)/) { s++; y = substr($0, RSTART + 8, RLENGTH - 9); if (y in w) on[d, y] = 1 }
     END { for (i = 1; i <= n; i++) for (j = 1; j <= nd; j++) if (D[j] >= from[i] && D[j] <= to[i]) { c++
             if (((D[j], a[i]) in on) && ((D[j], b[i]) in on)) { v++; if (v <= 5) ex = ex " " a[i] "/" b[i] "@" D[j] } }
-          print v + 0, c + 0, s + 0, ex }' "$tp" "$LISTS"/live-*.sexp) || die "twin guard failed to run"
-  nv=${tw%% *}; [ "$nv" = 0 ] || die "TWINS: $nv pair-lists where both names of a twin-pairs.txt row share a list:${tw#* * *}"
+          print v + 0, c + 0, s + 0, n + 0, ex }' "$tp" "$LISTS"/live-*.sexp) || die "twin guard failed to run"
+  nv=${tw%% *}; [ "$nv" = 0 ] || die "TWINS: $nv pair-lists where both names of a twin-pairs.txt row share a list:${tw#* * * *}"
   # shellcheck disable=SC2086
   set -- $tw; [ "$2" -gt 0 ] && [ "$3" = "$nl" ] || die "twin guard checked $2 pair-lists over $3 of $nl list entries"
+  [ "$4" = "$np" ] || die "twin guard read $4 of $np twin-pairs.txt rows (a row without four fields?)"
   log "TWINS OK: $np twin-pairs.txt rows, $2 pair-lists checked, none shares a list"
 }
 
