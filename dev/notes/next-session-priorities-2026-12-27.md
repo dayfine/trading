@@ -16,9 +16,9 @@ Supersedes `next-session-priorities-2026-12-26-eod.md`. Main CI was green at `19
    - **k2 and k3 cannot publish yet:** auto mode refused their `add_repo`. The user has to send each one "You may add
      dayfine/trading-results with push access." The backtests run without it, but the results stay in the sandbox until then.
    - Creating cloud tasks is refused while the launching session is on Remote Control.
-2. **Read the index previous-stage A/B** once all five `results/index-prior-stage-k{0..4}` branches exist. k0, k1, k3
-   and k4 had published by 04:24 PT; k2 had not. Use `results-analyst` with `ADDENDUM-1.md`, report each seed beside the
-   shared 2023-10 trade (about 0.20 log per seed), then open one results PR. Nothing has been interpreted yet.
+2. **Index previous-stage A/B: read and merged (#3914), INCONCLUSIVE.** Median log difference -0.105, 5/5 seeds negative,
+   median drawdown unchanged. The whole loss is one trade (MMYT, listed 2023-10-06) that the flag never buys. The flag
+   stays off. What remains is the decision below.
 3. **Read the live-rule A/B** when its five seeds publish. The user's rule: if the data checks pass, the live-rule lists
    become the baseline whether returns rise or fall. The 5 % line on defective trades in the bar walk is the
    dispatcher's own choice, not the user's.
@@ -27,6 +27,19 @@ Supersedes `next-session-priorities-2026-12-26-eod.md`. Main CI was green at `19
 5. **First Saturday picks with the 12-26 fixes:** a ticket first placed on the 12-24 list should show as open, and JPM,
    AMP, USB and ZION should no longer be marked invalidated.
 6. **OCaml 5.5** (#3847), then parallelism stage 0 (`dev/plans/domains-parallelism-2026-12-20.md`).
+
+## Decisions waiting (deferred to 11:00 PT)
+
+- **Index previous-stage flag (#3883 defect 1).** Options: (a) keep it off; (b) turn it on as it is and accept the measured
+  cost; (c) correct both halves together, the previous stage and the Stage 3 index vote, which the code counts as Bearish and
+  the book calls caution (needs a new default-off field and a pre-registration); (d) stop work on it.
+
+## Check in the live-rule read
+
+- **The control arm differs from the older A/B's control.** k2 has nearly the same return (572 %) but a worst drawdown of
+  25.65 % against 31.25 %; k4 returned 567 % against 635 %. The runs read different warehouses (`live-rule-13158` against
+  `v13pit-12710`), and #3903 changed `macro_inputs.ml` between the two builds. Find the cause from the k2 equity curve
+  before trusting the comparison.
 
 ## Done on 12-27
 
