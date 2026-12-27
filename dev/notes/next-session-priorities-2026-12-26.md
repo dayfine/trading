@@ -22,7 +22,8 @@ Supersedes `next-session-priorities-2026-12-25.md` (its backlog still stands whe
 - **#3883 code defects 2 and 3** (#3903): forward returns are split-free, and the sector stage uses the configured
   slope band. #3883 stays open for the index previous-stage A/B only.
 - **Experiment proposals** (#3905): another agent fills in `.github/ISSUE_TEMPLATE/experiment-proposal.md`; intake and
-  scheduling follow `dev/rules/experiment-proposals.md`. The first one, #3906 (half-size tickets), is accepted.
+  scheduling follow `dev/rules/experiment-proposals.md`. The first one, #3906 (half-size tickets), waits on its
+  author: a 7 % ceiling was already run (arm SC of `path-stability-2026-10-23`) and lost in 6 of 6 seeds.
 
 ## Next
 
@@ -31,9 +32,8 @@ Supersedes `next-session-priorities-2026-12-25.md` (its backlog still stands whe
      4.5-5.5 h each. Briefs are local: `~/.config/trading-briefs/brief-ips-k{0..4}.md`, pinned to `a26f78fb6`. Check for
      `results/index-prior-stage-*` branches first. When reading: one shared 2023-10 trade is worth about 0.20 log per
      seed, right at the HARM line, so report each seed beside it, and give the analyst `ADDENDUM-1.md`.
-   - **`half-ticket`** (#3906): an observatory lane session of about 12 h, at a SHA that has the queue row (#3907). No
-     brief is written yet. Read names held, drawdown and seed spread beside the flag; no flag is not evidence that half
-     size is as good. The decision and two prior-art corrections are on the issue.
+   - **`half-ticket`** (#3906) is not ready to launch: the acceptance was withdrawn, and its queue row (#3907) carries
+     `do-not-merge`. Decide again when the author answers; close both if the answer adds nothing to arm SC.
 2. **Read new `experiment/proposed` issues** at session start.
 3. **First Saturday picks with the fixes above:** check that a ticket first placed on the 12-24 list shows as open, and
    that JPM, AMP, USB and ZION are no longer marked invalidated.
