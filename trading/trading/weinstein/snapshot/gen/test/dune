@@ -22,6 +22,7 @@
   test_snapshot_macro
   test_snapshot_macro_prior_stage
   test_generator_config
+  test_sector_ratings
   test_standing_tickets
   test_standing_ticket_replay)
  (libraries

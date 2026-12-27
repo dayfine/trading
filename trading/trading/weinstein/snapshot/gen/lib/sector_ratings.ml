@@ -6,13 +6,17 @@ let _weekly_bars ~(config : Weinstein_strategy.config) ~bar_reader ~as_of symbol
   Bar_reader.weekly_bars_for bar_reader ~symbol ~n:config.lookback_bars ~as_of
 
 (* The ETF's sector analysis, or [None] when it has no bars. *)
-let _analyze ~config ~bar_reader ~as_of ~index_bars (etf, sector_name) =
+let _analyze ~(config : Weinstein_strategy.config) ~bar_reader ~as_of
+    ~index_bars (etf, sector_name) =
   let sector_bars = _weekly_bars ~config ~bar_reader ~as_of etf in
   if List.is_empty sector_bars then None
   else
     Some
-      (Sector.analyze ~config:Sector.default_config ~sector_name ~sector_bars
-         ~benchmark_bars:index_bars ~constituent_analyses:[] ~prior_stage:None)
+      (Sector.analyze
+         ~config:
+           { Sector.default_config with stage_config = config.stage_config }
+         ~sector_name ~sector_bars ~benchmark_bars:index_bars
+         ~constituent_analyses:[] ~prior_stage:None)
 
 (* Write one ETF's context onto every ticker in its sector. *)
 let _set_for_etf ~config ~bar_reader ~as_of ~index_bars ~by_sector ~sector_map

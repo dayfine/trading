@@ -8,7 +8,7 @@ module Bar_reader = Weinstein_strategy.Bar_reader
 
 (* Extra weekly bars fetched beyond the horizon so the horizon window's last bar
    is covered even when weekly aggregation lands a bar slightly past the day
-   boundary — mirrors [decision_grading_bin._horizon_buffer_weeks]. *)
+   boundary. *)
 let _horizon_buffer_weeks = 3
 
 (* Days spanned by one weekly bar's horizon week. *)

@@ -2,7 +2,7 @@
 
     Reads a scenario output directory (the shape {!Backtest.Result_writer.write}
     produces — [trades.csv] + [trade_audit.sexp] + [summary.sexp]) via
-    {!Trade_audit_report.load}, fetches the weekly bars that printed {b after}
+    {!Trade_audit_report.load}, fetches the daily bars that printed {b after}
     each exit from a snapshot warehouse, and for every round-trip computes:
 
     - {!Decision_grading.Post_exit} continuation at each requested horizon,
@@ -45,12 +45,8 @@ module Snapshot_manifest = Snapshot_pipeline.Snapshot_manifest
 let _default_horizons = [ 4; 13; 26 ]
 let _default_grade_horizon = 13
 
-(* Days spanned by one weekly bar's horizon week. *)
+(* Calendar days in one horizon week. *)
 let _days_per_week = 7
-
-(* Extra weekly bars fetched beyond the max horizon so the window's last bar is
-   covered even when weekly aggregation lands a bar slightly past the boundary. *)
-let _horizon_buffer_weeks = 3
 
 (* [trades.csv]'s [pnl_percent] is stored scaled by 100 (20.0 = +20%); divide to
    recover the fraction the grading libs use. *)
@@ -175,11 +171,9 @@ let _grade_row ~bar_reader ~mfe_index ~exit_reason_lookup ~horizons
     List.max_elt horizons ~compare:Int.compare |> Option.value ~default:0
   in
   let as_of = Date.add_days row.exit_date (max_horizon * _days_per_week) in
-  let bars =
-    Bar_reader.weekly_bars_for bar_reader ~symbol:row.symbol
-      ~n:(max_horizon + _horizon_buffer_weeks)
-      ~as_of
-  in
+  (* Daily, not weekly: a weekly bar's high and low mix two price bases when a
+     split falls inside the week (see [Post_exit.post_exit_metrics]). *)
+  let bars = Bar_reader.daily_bars_for bar_reader ~symbol:row.symbol ~as_of in
   let post_exit =
     DG.Post_exit.post_exit_metrics ~side:row.side ~exit_price:row.exit_price
       ~exit_date:row.exit_date ~bars ~horizons_weeks:horizons
