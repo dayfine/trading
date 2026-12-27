@@ -19,7 +19,9 @@ val too_wide : drop_threshold:float -> string
 
 val stop_marks_failure : string -> bool
 (** [stop_marks_failure reason] is whether a skip's recorded stop is a level
-    whose breach says the setup failed. [false] for {!wrong_side},
-    {!no_daily_bar} and {!fallback_stop}: those stops come from no chart level,
-    and price is often past them on the day the name is listed. [true]
-    otherwise, notably for {!too_wide}, whose stop is structural. *)
+    whose breach says the setup failed. [false] for {!no_daily_bar} and
+    {!fallback_stop}, whose stops come from no chart level, and for
+    {!wrong_side}, whose stop (structural or not) sits beyond the trigger, so
+    price is already past it before the trigger is reached. [true] otherwise,
+    notably for {!too_wide}, whose stop is structural when
+    [require_structural_stop] is on (as in the weekly configs). *)

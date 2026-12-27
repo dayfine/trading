@@ -163,8 +163,9 @@ let test_empty_lists_print_none _ =
 (* The short heading names the report's own display cap only when the list is
    longer than it; the beyond-cap count stays whatever the snapshot carries. *)
 let test_short_note_appears_only_beyond_the_display_cap _ =
-  let heading n =
-    Public_summary.render (_snapshot ~shorts:(_shorts n) ~short_beyond:119 ())
+  let heading ?shorts_enabled n =
+    Public_summary.render ?shorts_enabled
+      (_snapshot ~shorts:(_shorts n) ~short_beyond:119 ())
     |> String.split_lines
     |> List.find ~f:(String.is_prefix ~prefix:"## Short candidates")
   in
@@ -177,7 +178,12 @@ let test_short_note_appears_only_beyond_the_display_cap _ =
     (is_some_and
        (equal_to
           "## Short candidates (6, 119 more eligible beyond the cap; the \
-           rendered report shows the top 5)"))
+           rendered report shows the top 5)"));
+  assert_that
+    (heading ~shorts_enabled:true
+       (Report_renderer.default_short_display_limit + 1))
+    (is_some_and
+       (equal_to "## Short candidates (6, 119 more eligible beyond the cap)"))
 
 (* Issue #3825: standing tickets print symbol, placement Friday and age only,
    after the candidate lists; an empty list adds nothing (the test above). *)

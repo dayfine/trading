@@ -108,6 +108,8 @@ expect_eq "dry run created nothing" "" \
 expect_eq "publish block present" 2 \
   "$(grep -c -e "git -C $TR commit" -e "^  2. public summary $PUB" "$TMP/out")"
 
+expect_eq "record profile: the report keeps the default short limit" 0 "$(grep -c -- '-short-limit' "$TMP/out" || true)"
+
 # Issue #3850: the generator reads the earlier records staged into the work dir.
 expect_eq "generate gets the staged prior records" "1 1" \
   "$(grep -c -- "--prior-records-dir /workspaces/trading-1/dev/data/weekly-picks-$FRI/prior " "$TMP/out") \
@@ -186,6 +188,8 @@ expect_eq "shorts profile: layers shorts-overrides.sexp on the record's and gene
 $(grep -c -- "--config-overrides /workspaces/trading-1/dev/data/weekly-picks-$FRI-shorts/config-overrides.sexp " "$TMP/out")"
 expect_eq "shorts profile: the public summary reads the layered overrides (-overrides)" 1 \
   "$(grep -c -- "public_picks_summary.exe .* -overrides /workspaces/trading-1/dev/data/weekly-picks-$FRI-shorts/config-overrides.sexp -config-path " "$TMP/out")"
+expect_eq "shorts profile: the report lists every short (-short-limit)" 1 \
+  "$(grep -c -- "render_weekly_report.exe .* -short-limit 1000" "$TMP/out")"
 expect_eq "shorts profile: its own superset, private dir and public file" "1 5 1" \
   "$(grep -c "^  writes\[local\]: $FIX/dev/data/snapshots/universe-superset-$FRI-shorts.sexp\$" "$TMP/out") \
 $(grep -c "^  writes\[private\]: $TR/dev/weekly-picks/$SYSVER/shorts/" "$TMP/out") \

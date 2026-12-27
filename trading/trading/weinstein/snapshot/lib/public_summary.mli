@@ -32,10 +32,12 @@ val render :
     table in snapshot order, ranks from 1. Scores print as the sexp prints them
     ([100], [87.5]). The short heading gains
     ["; the rendered report shows the top K"] when the list is longer than
-    {!Report_renderer.default_short_display_limit}. A note follows the short
-    table when it is non-empty, following the config's [enable_short_side]
-    ([shorts_enabled], default [false]): "report-only" when false, "Shorts are
-    on" (tickets placed and carried in the standing-ticket table) when true.
+    {!Report_renderer.default_short_display_limit} and [shorts_enabled] is false
+    ([weekly.sh] renders the shorts-on report with every short). A note follows
+    the short table when it is non-empty, following the config's
+    [enable_short_side] ([shorts_enabled], default [false]): "report-only" when
+    false, "Shorts are on" (tickets placed and carried in the standing-ticket
+    table) when true.
 
     A [## Standing tickets from earlier weeks] table
     ([| Symbol | Placed | Weeks standing |], issue #3825) follows, only when the

@@ -18,7 +18,7 @@ module Replay = Weinstein_snapshot_gen.Standing_ticket_replay
 let _symbol = "XYZ"
 let _index = "IDX"
 let _placed = Date.of_string "2024-01-05"
-let _holiday = Date.of_string "2024-01-12"
+let _missing = Date.of_string "2024-01-12"
 let _as_of = Date.of_string "2024-01-26"
 
 let _bar date : Types.Daily_price.t =
@@ -46,7 +46,7 @@ let _reader =
     [
       (_symbol, List.map _weekdays ~f:_bar);
       ( _index,
-        List.filter _weekdays ~f:(fun d -> not (Date.equal d _holiday))
+        List.filter _weekdays ~f:(fun d -> not (Date.equal d _missing))
         |> List.map ~f:_bar );
     ]
 
@@ -348,6 +348,30 @@ let test_holiday_week_replays_its_last_session _ =
            (equal_to (_symbol, thursday, 1));
        ])
 
+(* The index lacks the whole week of 01-12: its last bar through that Friday is
+   01-05, which already had its own review and is not reviewed again. *)
+let test_week_without_index_bars_not_replayed_twice _ =
+  let in_gap d =
+    Date.between d ~low:(Date.of_string "2024-01-06") ~high:_missing
+  in
+  let bar_reader =
+    Bar_reader.of_in_memory_bars
+      [
+        (_symbol, List.map _weekdays ~f:_bar);
+        ( _index,
+          List.filter _weekdays ~f:(fun d -> not (in_gap d)) |> List.map ~f:_bar
+        );
+      ]
+  in
+  let _, calls = _generate ~bar_reader _config in
+  assert_that calls
+    (equal_to
+       [
+         _call "2024-01-05" [];
+         _call "2024-01-19" [ _symbol ];
+         _call "2024-01-26" [ _symbol ];
+       ])
+
 let suite =
   "standing_ticket_replay"
   >::: [
@@ -356,6 +380,8 @@ let suite =
          >:: test_thursday_as_of_replays_fridays;
          "holiday_week_replays_its_last_session"
          >:: test_holiday_week_replays_its_last_session;
+         "week_without_index_bars_not_replayed_twice"
+         >:: test_week_without_index_bars_not_replayed_twice;
          "not_armed_replays_nothing" >:: test_not_armed_replays_nothing;
          "unbounded_clock_warns" >:: test_unbounded_clock_warns;
          "short_ticket_replayed_and_listed"

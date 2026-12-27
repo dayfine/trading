@@ -48,7 +48,8 @@
 # WEEKLY_PROFILE=shorts (#3849) layers shorts-overrides.sexp on the record config at the record's
 # floors, with a -shorts suffix: a watch run that widens the short list to 1000 (the record lists the
 # top 10, which the record-would-skip gate mostly empties) and turns on the short side, so the
-# standing-ticket table carries each short's resting sell-stop ticket (#3852).
+# standing-ticket table carries each short's resting sell-stop ticket (#3852). Its report lists every
+# short; the other profiles' reports show the renderer's default number.
 set -eu
 
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -335,10 +336,12 @@ step_validate() {
 }
 
 step_render() {
+  short_limit=
+  [ "$PROFILE" != shorts ] || short_limit="-short-limit 1000"
   summary_overrides=../$CONFIG
   [ "$PROFILE" = record ] || summary_overrides=$(cpath "$LAYERED_CONFIG")
   crun_out "$OUTDIR/$FRIDAY.md" "$WORK/logs/render.err" $B/trading/weinstein/snapshot/bin/render_weekly_report.exe \
-    "$CPICKS" -bars-snapshot-dir "$CWAREHOUSE" -html-out "$COUT/$FRIDAY.html"
+    "$CPICKS" -bars-snapshot-dir "$CWAREHOUSE" -html-out "$COUT/$FRIDAY.html" $short_limit
   writes local "$OUTDIR/$FRIDAY.md"
   writes local "$OUTDIR/$FRIDAY.html"
   crun_out "$OUTDIR/$FRIDAY-picks.md" "$WORK/logs/summary.err" $B/trading/weinstein/snapshot/bin/public_picks_summary.exe "$CPICKS" -overrides "$summary_overrides" -config-path "$SUMMARY_CONFIG"
