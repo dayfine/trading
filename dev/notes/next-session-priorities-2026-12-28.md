@@ -7,11 +7,7 @@ Supersedes `next-session-priorities-2026-12-27.md`.
 1. **Move the baseline to the live-rule lists.** The run is read (#3919): the data checks pass, narrowly, so the new lists
    become the baseline under the user's rule. The cells ran with `index_prior_stage_from_bars` off and all hold MMYT
    2023-10-06, so they cannot pin main as it stands. See the decision below.
-2. **Read the half-size run (#3906)**, launched 12-27 19:36 PT at `e2778c7cf`, due about 07:30 PT on 12-28 on
-   `observatory/lane-results` (tip before the run: `fd1ae3bda`). Dispatch `results-analyst`, then a results PR with
-   `Verifies #3906`. The closing rule is in the issue's 12-27 comments: a median end value about 18 % or more below full
-   size closes it as a return lever; drawdown is judged separately.
-3. **No-trend fake-market test.** Recommended, not approved. The generator in `trading/analysis/data/synthetic/` has flat
+2. **No-trend fake-market test.** Recommended, not approved. The generator in `trading/analysis/data/synthetic/` has flat
    volume and no planted trends, and no backtest has used it.
 
 ## Decisions waiting (deferred to 11:00 PT)
@@ -25,6 +21,8 @@ Supersedes `next-session-priorities-2026-12-27.md`.
 
 ## Done since the last note
 
+- Half-size run read and closed (#3922, #3906): 32 % less end wealth at the median, drawdown 7.8 points shallower, about the same
+  as the baseline on 72 % of the account with the rest in T-bills. Keep-as-axis; no half-size setting. Lane results are on main.
 - Index previous-stage flag ON by the user's decision (#3917). Pin it `false` to reproduce older runs. The Stage 3 = Bearish
   index vote is unchanged; the book calls Stage 3 caution. No issue is filed for it.
 - Cloud runs attach `trading-results` at launch, so they no longer wait on the user (#3916).

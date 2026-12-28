@@ -8,6 +8,8 @@ metadata:
   modified: 2026-11-17T04:09:03.739Z
 ---
 
+**Superseded 2026-12-16 by [[project-native-toolchain]] (#3843): local builds now run natively; Docker is only the TRADING_ENV=docker fallback.**
+
 User decision 2026-11-16 ~20:15 PT ("sure" to option 1), reversing the same day's "Docker stays up": the local `trading-1-dev` container runs only when something builds.
 
 **Why:** 16 GB host was swapping 13 GB (swap files ate ~9 GB of disk, load avg ~50 on 10 cores) while the Docker VM held 5.2 GB with the container idle for 7 days (358 MB in use). Cloud runs backtests and CI runs tests, so local Docker is only needed for agent `dune build`/`fmt`, QC mutation probes and the Saturday weekly picks.
