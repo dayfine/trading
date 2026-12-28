@@ -3,6 +3,9 @@
 Issue #3883 defect 1, code PR #3894. Rules: `PREREG.md` and `ADDENDUM-1.md` at a26f78fb6, unchanged since. Five paired
 seeds, 2000-01-03 → 2026-06-25, top-3000 pit-v13 yearly schedule minus BASFY. No sp500 cell.
 
+**Decision after this result, 2026-12-27:** the user turned `index_prior_stage_from_bars` on by default as a faithfulness fix
+(#3917). The verdict and text below are unchanged; "stays off" is what the rule said on its own.
+
 **INCONCLUSIVE (row 5).** `index_prior_stage_from_bars` stays off and stays an axis. IP ends below REF on 5 of 5 seeds,
 by a median of 0.105 log: about 10 % less end NAV, or 0.4 % a year. NO-HARM fails on its sign clause, which allows three
 negative seeds. The whole loss is one stock, listed on one Friday. REF bought MMYT from its 2023-10-06 list and made +155 %
