@@ -243,10 +243,11 @@ let test_six_year_full_lifecycle _ =
      on by default, by user decision. Observed, against the same binary with the
      flag off (which reproduces the previous pins): buys 31 -> 34, sells 27 ->
      30, round-trips 27 -> 30, losses 23 -> 26 (wins unchanged at 4), final
-     value 488,121.20 -> 482,524.38. The difference is three extra short trades,
-     all losing: HD and CVX sold 2023-03-18, KO sold 2023-10-07. No long entry
-     or exit date changes; later sizes shrink slightly with the lower equity. A
-     faithfulness re-pin, not a result claim. *)
+     value 488,121.20 -> 482,524.38. Two differences in the fills: three extra
+     short trades, all losing (HD and CVX sold 2023-03-18, KO sold 2023-10-07),
+     and the MSFT long bought one week later, 2023-03-18 -> 2023-03-25 (not
+     traced further). Every other fill keeps its date and side. A faithfulness
+     re-pin, not a result claim. *)
   assert_that (List.length result.steps) (equal_to 2187);
   assert_that n_buys (equal_to 34);
   assert_that n_sells (equal_to 30);

@@ -77,7 +77,8 @@ read every flat index as Stage 1. `index_prior_stage_from_bars` works it out fro
 by default**, by user decision on 2026-12-27. It is a faithfulness fix, not a return claim: the 26-year top-3000 5-seed
 A/B (#3914, `dev/experiments/index-prior-stage-2026-12-26/`) read INCONCLUSIVE, median −0.105 log end NAV, 5 of 5 seeds
 negative, all of it one missed trade (MMYT, October 2023). **Known gap:** the macro counts a Stage 3 index as a Bearish
-vote, which is harsher than the "caution, not a veto" above. That vote closed the long gate on ten Fridays in the A/B.
+vote, which is harsher than the "caution, not a veto" above. That vote closed the long gate on ten Fridays in the A/B. With
+shorting on it can also open shorts while the index is only in Stage 3; the A/B ran with shorting off and did not measure that.
 
 ### 2.2 NYSE Advance-Decline Line (Ch. 8)
 
