@@ -204,16 +204,17 @@
   ;; RE-PINNED 2026-10-25 for the Seeded candidate_ranking default (#3425; ties broken by a seeded hash, not by symbol name). +-15% (total_return_pct: at least +-5pp) around the Seeded actual, failing metrics only; Alphabetical->Seeded: ret 142.5->60.11, maxDD 57.9->27.46, OPV in band->1,262,217, sortino in band->0.76, ulcer in band->12.91 (GHA 40232161522 vs main 40229425967; values from the run logs, 1-2 dp). This composition golden is the known GME lottery: the -82pp move is tie-order path noise (the #3419 path-stability finding), not a return claim.
   ;; RE-PINNED 2026-10-31 for the same-day fill insertion order (#3483, #3477). +-15% around the new actual (total_return_pct: at least +-5pp). Base 1323351cc -> PR c65897fdf: ret 60.1->51.76, trades 186->196, DD 27.5->31.73. A same-day order change is one draw of the path (dev/experiments/path-stability-2026-10-23/): no return claim attaches to the delta.
   ;; RE-PINNED 2026-12-22 for momentum_period 200 -> 40 (#3874, #3831; user decision 2026-12-22): the macro Momentum Index now averages 40 weekly A-D bars (~200 days, the book) instead of 200 weekly bars. +-15% around the new actual (total_return_pct: at least +-5pp), every pinned metric. Paired local run at 091d7d215, committed test bars, only the knob changed (200 -> 40): ret 51.76->42.72, trades 196->199, win 26.02->25.63, sharpe 0.549->0.483, DD 31.73->33.88, hold 60.29->59.37, OPV 1,297,710->1,131,403, sortino 0.690->0.584, calmar 0.275->0.218, ulcer 15.24->15.65. The 200 arm reproduces the prior pin exactly, so the move is the macro gate. This composition golden is the known GME lottery: no return claim attaches to the delta.
-  ((total_return_pct ((min 36.3135) (max 49.1300)))
-   (total_trades ((min 169.1500) (max 228.8500)))
-   (win_rate ((min 21.7839) (max 29.4724)))
-   (sharpe_ratio ((min 0.4102) (max 0.5550)))
-   (max_drawdown_pct ((min 28.7960) (max 38.9593)))
-   (avg_holding_days ((min 50.4661) (max 68.2776)))
-   (open_positions_value ((min 961692.2015) (max 1301112.9785)))
-   (sortino_ratio_annualized ((min 0.4961) (max 0.6712)))
-   (calmar_ratio ((min 0.1855) (max 0.2509)))
-   (ulcer_index ((min 13.3014) (max 17.9960)))
+  ;; RE-PINNED 2026-12-27 for index_prior_stage_from_bars default on (#3917, #3883; user decision 2026-12-27). The flag moved it out of its previous band. +-15% around the new actual (total_return_pct: at least +-5pp), every pinned metric. Paired local run, committed test bars, only the flag changed (off->on): total_return_pct 42.72->46.93, total_trades 199->194, win_rate 25.63->26.8, sharpe_ratio 0.4826->0.5118, max_drawdown_pct 33.88->31.52, avg_holding_days 59.37->61.24, open_positions_value 1.131e+06->1.161e+06, sortino_ratio_annualized 0.5836->0.6303, calmar_ratio 0.2182->0.2544, ulcer_index 15.65->15.11. No return claim attaches to the delta.
+  ((total_return_pct ((min 39.8917) (max 53.9711)))
+   (total_trades ((min 164.9000) (max 223.1000)))
+   (win_rate ((min 22.7835) (max 30.8247)))
+   (sharpe_ratio ((min 0.4350) (max 0.5886)))
+   (max_drawdown_pct ((min 26.7886) (max 36.2434)))
+   (avg_holding_days ((min 52.0559) (max 70.4286)))
+   (open_positions_value ((min 987260.6206) (max 1335705.5455)))
+   (sortino_ratio_annualized ((min 0.5357) (max 0.7248)))
+   (calmar_ratio ((min 0.2163) (max 0.2926)))
+   (ulcer_index ((min 12.8415) (max 17.3738)))
    ;; wall_seconds guards only the MAX (catastrophic slowdown). The old
    ;; min 100.0 was the 2026-08-25 "GHA flake" (#2547 root cause, read
    ;; from the first #2549-uploaded per-cell artifact): fast warm-cache

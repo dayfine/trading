@@ -82,10 +82,11 @@
   ;; RE-PINNED 2026-09-03 for the D1/D2 exit-basis default flip (PR #2648: sim_exit_fill_next_open + stop_skip_entry_bar on). ±15% around the NEW-arm actual at pinned build 398f57111 (total_return_pct: at least ±5pp); paired old arm (both knobs pinned false, run directly) + notes in dev/experiments/exit-basis-flip-2026-09-03/. NOTE: the prior pin was already stale — it predates the 2026-08-24 (#2530) and 2026-08-26 (#2569) default flips and the tier-2 nightly runs continue-on-error. Correctness re-pin: no return claim attaches to the delta.
   ;; RE-PINNED 2026-10-13 for the #3266 ISO week-year bucketing fix (a week crossing 1 January is one weekly bar). +-15% around the new actual (total_return_pct: at least +-5pp); paired main-vs-branch table in the PR. Correctness re-pin: no return claim attaches to the delta.
   ;; RE-PINNED 2026-10-25 for the #3404 tie-order default flip (candidate_ranking Alphabetical -> Seeded, tiebreak_seed 0). +-15% around the new actual (total_return_pct: at least +-5pp). Old arm (Alphabetical override, same build): -3.74% / 208 trades / DD 35.77; new: 10.48% / 214 / DD 35.54. One seed is one draw of the tie order (dev/experiments/path-stability-2026-10-23/): no return claim attaches to the delta.
-  ((total_return_pct ((min 5.4791) (max 15.4791)))
-   (total_trades ((min 181.9000) (max 246.1000)))
-   (win_rate ((min 20.6542) (max 27.9439)))
-   (sharpe_ratio ((min 0.1737) (max 0.2350)))
-   (max_drawdown_pct ((min 30.2095) (max 40.8717)))
-   (avg_holding_days ((min 45.9119) (max 62.1161)))
-   (open_positions_value ((min 780108.8945) (max 1055441.4455))))))
+  ;; RE-PINNED 2026-12-27 for index_prior_stage_from_bars default on (#3917, #3883; user decision 2026-12-27). The previous band was already stale: main has failed it since #3874 (momentum_period 40, 2026-12-22), which the non-blocking golden workflows did not surface, so this re-pin covers both changes. +-15% around the new actual (total_return_pct: at least +-5pp), every pinned metric. Paired local run, committed test bars, only the flag changed (off->on): total_return_pct -14.76->-14.35, total_trades 226->220, win_rate 26.11->25.91, sharpe_ratio -0.132->-0.1274, max_drawdown_pct 40.97->41.44, avg_holding_days 48.9->50.35, open_positions_value 6.085e+05->6.848e+05. No return claim attaches to the delta.
+  ((total_return_pct ((min -19.3518) (max -9.3518)))
+   (total_trades ((min 187.0000) (max 253.0000)))
+   (win_rate ((min 22.0227) (max 29.7955)))
+   (sharpe_ratio ((min -0.1465) (max -0.1083)))
+   (max_drawdown_pct ((min 35.2198) (max 47.6503)))
+   (avg_holding_days ((min 42.7975) (max 57.9025)))
+   (open_positions_value ((min 582064.1050) (max 787498.4950))))))
