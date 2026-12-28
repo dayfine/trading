@@ -1,4 +1,4 @@
-# SP500 5y golden-run postsubmit: runs the 3 sp500-2019-2023* scenarios
+# SP500 5y golden-run postsubmit: runs the 5 sp500-2019-2023* scenarios
 # (perf-tier 3) under goldens-sp500/ on every push to main.
 #
 # Split out of golden-runs-sp500.yml on 2026-05-08 so 5y signal isn't
@@ -11,20 +11,20 @@
 # strategy regressions in the canonical 5y benchmark within minutes
 # of a merge.
 #
-# Non-blocking by design: continue-on-error: true for the initial soak
-# period (~4 weeks). Flip to false after 4 consecutive clean runs at
-# ≤30 min wall time. See dev/notes/ci-golden-runs-design-2026-05-06.md §Phase 1.
+# A failing golden fails this workflow. Until 2026-12-27 the run step had
+# continue-on-error: true ("initial soak"), so stale goldens showed green on
+# main (found in #3917). It runs after merge, so it cannot block a PR: a red
+# run means re-pin or revert.
 #
 # Prerequisite: bar data for the SP500 universe must be committed under
 # trading/test_data/. See dev/scripts/prepare_ci_data.sh for the one-time
 # data preparation step.
 #
-# Expected runtimes (GHA ubuntu-latest):
-#   sp500-2019-2023:           ~5 min pre-Cell-E (~15 min post-Cell-E #1036)
-#   sp500-2019-2023-long-only: ~5 min pre-Cell-E (~12 min post-Cell-E)
-#   sp500-2019-2023-bah-spy:   ~1 min   (BAH, not affected by Cell E)
-# Cell E adds ~3.3x trade count (81 → 264 trades on 2019-2023) which roughly
-# triples wall time. Budget bumped from 30 → 60 min on 2026-05-11.
+# Measured runtimes (GHA ubuntu-latest, main at e2778c7cf, 2026-12-27):
+#   sp500-2019-2023:                  146 s
+#   sp500-2019-2023-long-only:        138 s
+#   sp500-2019-2023-armed-stoplimit:  161 s
+#   sp500-2019-2023-bah-spy, -bah-brk-b: ~1 s each (buy and hold)
 #
 # Scenarios discovered: any *.sexp with ";; perf-tier: 3" under
 # trading/test_data/backtest_scenarios/goldens-sp500/
@@ -55,6 +55,12 @@ jobs:
       TRADING_DATA_DIR: ${{ github.workspace }}/trading/test_data
       # Restrict to 5y goldens — historical (15y) runs separately.
       GOLDEN_SP500_SUBDIRS: goldens-sp500
+      # Per-cell cap, so a hung cell is reported as FAIL instead of cancelling
+      # the job. Five cells run in series: three strategy cells (138-161 s each
+      # on main at e2778c7cf) and two buy-and-hold cells (~1 s). All three
+      # strategy cells hanging is 45 min plus setup, inside the 60-min job; all
+      # five hanging would not fit.
+      GOLDEN_SP500_TIMEOUT: "900"
     steps:
       - uses: actions/checkout@v4
 
@@ -79,8 +85,6 @@ jobs:
 
       - name: Run SP500 5y golden postsubmit
         id: golden_sp500_5y
-        # Non-blocking during initial soak. Flip to false after 4 clean runs.
-        continue-on-error: true
         run: dev/scripts/golden_sp500_postsubmit.sh
 
       - name: Publish summary

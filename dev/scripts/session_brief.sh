@@ -68,6 +68,11 @@ _brief() {
       --json status,conclusion,headSha \
       --jq '.[] | "\(.status) \(.conclusion) \(.headSha[0:9])"' 2>/dev/null \
       || echo "(gh unavailable)"
+    echo "--- main S&P 5-year goldens (postsubmit; a failure means re-pin or revert) ---"
+    gh run list --branch main --workflow golden-runs-sp500-5y.yml --limit 1 \
+      --json status,conclusion,headSha \
+      --jq '.[] | "\(.status) \(.conclusion) \(.headSha[0:9])"' 2>/dev/null \
+      || echo "(gh unavailable)"
     if [ -f "$REPO_ROOT/dev/scripts/pr_gate_status.sh" ]; then
       echo
       echo "--- open PRs (pr_gate_status.sh) ---"

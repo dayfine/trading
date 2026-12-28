@@ -10,7 +10,7 @@
 #   goldens-sp500/, which is exercised only by the postsubmit workflow
 #   `.github/workflows/golden-runs-sp500-5y.yml`
 #   (`on: push: branches: [main]`) — never on the PR itself, and that
-#   workflow runs with `continue-on-error: true` during soak. A regression
+#   workflow ran with `continue-on-error: true` until 2026-12-27. A regression
 #   that size could merge on fully green PR checks. See issue #2393 and
 #   `dev/experiments/clock26-golden-ab-2026-08-19/`.
 #
