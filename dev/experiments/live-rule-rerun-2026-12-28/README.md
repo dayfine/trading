@@ -16,9 +16,11 @@ The lists' md5s, the twin table, the old cells and the bar-walk table are read f
 ## Running it
 
 Before launch: this kit is on main, SC_SHA is a main commit that holds it, and no `results/live-rule-rerun-*` branch exists.
-Each session has `dayfine/trading-results` attached as a second source (`docs/howtos/claude_cloud_sessions.md`). `run` needs it
+At launch, re-run `git diff 8eb345220..<SC_SHA> -- trading` and confirm that no strategy default besides
+`index_prior_stage_from_bars` changed. Each session has `dayfine/trading-results` attached as a second source (`docs/howtos/claude_cloud_sessions.md`). `run` needs it
 from the start, because the old cell is the comparison, and it aborts at the guards if the checkout is missing (`TR`, default
-`../trading-results`).
+`../trading-results`). Before `run`, each session does a dry-run push to trading-results `main` and stops if it is refused;
+that step is in the launch brief, not in the chain.
 
 ```sh
 mkdir -p .sweep-output/live-rule-ab
@@ -39,7 +41,9 @@ are skipped. After `DONE`, run `chain.sh publish K`. Never force-push; if the br
 - **The old LR cell stands in as the comparison.** `OLD CELL OK` checks its trades against the md5 in this repo. V6 and LIVE
   read it from trading-results.
 - **MACROSERIES replaces MACROSAME:** the macro series must equal the known flag-on series.
-- **Build guard:** `index_prior_stage_from_bars` must be on, and NEED adds e2778c7cf (#3917). A spec that sets the flag aborts.
+- **Build guard:** `index_prior_stage_from_bars` must be on. NEED adds e2778c7cf (#3917) and drops six older commits, all of them
+  its ancestors. A spec that sets the flag aborts.
+- **Warehouse:** the manifest's md5 must equal the old run's; before, it was only logged.
 - **Kept:** data stage, lists, twin guard, lock, image pin, R2 retry, preflight, `run_cell`, extracts, LISTWIRED, packprep,
   collect, publish.
 

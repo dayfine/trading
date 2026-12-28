@@ -76,6 +76,7 @@ NEED="20824663d 8ee1ed797 e8e047ff9 c649c6dbf 091d7d215 80cb50863 197493956 e277
 # macro_trend.sexp reads the index and breadth files, not the lists or the seed. With index_prior_stage_from_bars on it was
 # MACRO_ON in all five index-prior-stage IP cells and all five half-ticket cells; off, MACRO_OFF in every cell of
 # index-prior-stage REF and of the live-rule-universe kit.
+WH_MANIFEST_MD5=d855e1235722f6b3d89545fc302b1ab8  # live-rule-13158, as logged by the old run's sessions
 MACRO_ON=9ded2c4fce8fe10ad5488bc0c47e8953
 MACRO_OFF=a0bd3c37cf1d4cae93d5f0edfc95e2c9
 SEEDS="0 1 2 3 4"
@@ -231,7 +232,8 @@ stage() { # $1 v13: the data stage, parametrised by use_stage (unchanged from th
     log "PULL warehouse $WH_NAME"; r2_retry "warehouse $WH_NAME" "$WH" pull-dir --dest "$WH" --name "$WH_NAME" || die "pull-dir $WH_NAME ($R2_TRIES attempts)"
     touch "$WH.done"; fi
   n=$(grep -c '(symbol ' "$WH/manifest.sexp"); [ "$n" = "$EXPECT_WH" ] || die "$WH_NAME manifest has $n entries, expected $EXPECT_WH"
-  log "WAREHOUSE $WH_NAME manifest.sexp md5 $(md5_of "$WH/manifest.sexp") (the same in all five sessions)"
+  m=$(md5_of "$WH/manifest.sexp"); [ "$m" = "$WH_MANIFEST_MD5" ] || die "$WH_NAME manifest.sexp md5 $m, expected $WH_MANIFEST_MD5 (the old run's)"
+  log "WAREHOUSE $WH_NAME manifest.sexp md5 $m (the old run's)"
   if [ ! -f "$CA/.done" ]; then rm -rf "$CA"
     log "PULL corpact $CA_NAME"; r2_retry "corpact $CA_NAME" "$CA" pull-dir --dest "$CA" --name "$CA_NAME" || die "pull-dir $CA_NAME ($R2_TRIES attempts)"
     touch "$CA/.done"; fi

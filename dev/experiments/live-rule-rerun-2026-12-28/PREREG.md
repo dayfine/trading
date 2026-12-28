@@ -9,7 +9,11 @@ rules (LR). Its data checks passed, so by the user's rule LR becomes the baselin
 they ran with `index_prior_stage_from_bars` off, and main has had it on by default since #3917. On 2026-12-28 the user chose
 "rerun, then switch" over fixing the known list faults first.
 
-## Decision rule (the user's, 2026-12-26, unchanged)
+## Decision rule
+
+The rule in bold is the user's, of 2026-12-26. The checks under it, the 5 % line included, were set by the old kit's author.
+The bar walk's test and its 5 % line are the old ones. New here: how readers' differences are settled, the written position on
+constant scales, MACROSERIES in place of MACROSAME, and V6 judged on the cell's own count because there is no second arm.
 
 **If the data checks pass, LR on today's defaults becomes the baseline, whether returns go up or down.** No return, drawdown
 or doubler count can pass or fail this run. No name is ever added by hand. The data checks are:
@@ -17,18 +21,29 @@ or doubler count can pass or fail this run. No name is ever added by hand. The d
 1. **Before each cell, by the chain:** the lists equal the old kit's `lists.md5.txt`; every listed name has bars in the
    warehouse; and on no list do both names of a `twin-pairs.txt` row appear while the list's date is inside that row's span.
 2. **Per seed, by the chain:** V6, LISTWIRED and MACROSERIES (see "Validity").
-3. **After the run, the bar walk,** with the old kit's rule word for word (`../live-rule-universe-2026-12-27/PREREG.md`,
+3. **After the run, the bar walk,** with the old kit's test (`../live-rule-universe-2026-12-27/PREREG.md`,
    decision rule item 3). For each valid seed, take the 10 largest gains and the 10 largest losses by w = P&L / NAV at
    entry. A trade is defective if its prices belong to another listing or company, are placeholders, or jump on an
    unadjusted split. **The check fails if, in any valid seed, defective trades hold 5 % or more of the summed |w| of all that
    seed's trades.** The numerator is the walked trades found defective plus any other trade found defective by any other
    route before the read is merged.
-   - `results-analyst` makes the calls from the bars. A second reader, given no access to the first read, repeats them.
-     `qc-results` re-checks every defect and a sample of the clean calls.
-   - The two readers' differences are settled on the bars and listed. The rule counts defective trades only; the share with
-     every uncertain call added is reported beside it and does not decide.
-   - A trade with the same symbol, decision, fill and exit as a row of `../live-rule-universe-2026-12-27/barwalk-public.tsv`
-     has the same bars, so it keeps that row's call unless new evidence is given. A call may be changed in either direction.
+   - **A file on a wrong but constant price scale is not a defect.** Fill and exit share the scale, so the trade's return is
+     right. This is how the old read applied the rule. The pass depends on it: with these trades counted, all five old seeds
+     would have failed. The share including them is reported in the same table as the deciding share, and the result's
+     summary says which way the check would go if they counted. A scale that changes during the hold is a defect.
+   - **Two readers.** `results-analyst` calls every walked trade from the bars. A second reader does the same for every walked
+     trade, blind: it sees neither the first read nor the old table. `qc-results` re-checks every defect and a sample of the
+     clean calls.
+   - **Which call stands.** The calls, strictest first, are defective, uncertain, clean (wrong constant scale included). Where
+     the two readers differ, the stricter call stands, unless a new fact settles it. A trade is uncertain only if neither
+     reader calls it defective. The rule counts defective trades only. The share with every uncertain call added is reported
+     beside it and does not decide.
+   - **Carried calls.** A trade with the same symbol, decision, fill and exit as a row of
+     `../live-rule-universe-2026-12-27/barwalk-public.tsv` has the same bars. That row's call counts as one more reader's
+     call, so a trade already called defective stays defective unless a new fact clears it.
+   - **A new fact** is one about the bars or the security that no earlier read cites: a filing, an exchange or vendor record,
+     or a price from another source. Another reading of the same bars is not one. Each use is listed with its source and its
+     effect on the share, and `qc-results` checks it.
 
 If a check fails, the record stays the baseline. The fix is then a **rule** applied to every list, followed by a new
 pre-registration and a rerun. The 5 % line is not raised, and no name is taken out by hand to get under it.
@@ -56,6 +71,8 @@ None of this enters the decision rule.
 - **The flag's effect in its own A/B** (`../index-prior-stage-2026-12-26/`) was the loss of `MMYT` 2023-10-06, which all five
   old LR cells hold. With `MMYT` simply taken out, the old shares become 3.86 / 4.18 / 4.14 / 4.01 / 4.16 %, and with every
   uncertain call 4.61 / 4.94 / 4.58 / 4.66 / 5.09 %.
+- **Other ways of counting the old cells.** With wrong constant scales counted: 5.24 / 6.68 / 6.12 / 5.33 / 5.65 %. With every
+  trade that either old reader doubted: 4.49 / 4.80 / 4.45 / 4.79 / 5.25 %.
 - **The list faults** in the old `RESULT.md` §7 are still there: foreign series in edge years, files on a wrong price scale,
   funds and notes, REITs with no label. This run does not fix them.
 - **Old LR results** (k0-k4): return 595 / 657 / 638 / 475 / 549 %, maximum drawdown 30.3 / 26.8 / 28.5 / 30.7 / 29.6 %. SPY
@@ -71,7 +88,7 @@ lower than the old one.
   V6 against the old cell (`validator_diff.exe -check V6`) is logged beside it.
 - **LISTWIRED.** Every placed long is on the list governing its decision date. A miss in the preflight aborts the session. A
   miss in the full cell makes the seed INVALID unless the cause is traced.
-- **MACROSERIES.** `macro_trend.sexp` has the md5 it had in all ten cells run so far with the flag on (five of the A/B, five of
+- **MACROSERIES.** `macro_trend.sexp` has the md5 it had in the ten stored cells run with the flag on (five of the A/B, five of
   the half-size run). It depends on the index and breadth files, not on the lists or the seed. The flag-off md5 means the
   default did not reach the run: INVALID. Any third value is traced before the read.
 - **Fewer than 4 valid seeds:** INVALID. Diagnose, then rerun the affected seeds with the same specs and rules. An INVALID
