@@ -1,0 +1,50 @@
+symbol	fill	call	note
+LACO	2020-05-27	defective	bars of another company
+VTIQ	2020-03-16	uncertain	the trade itself is in doubt (RESULT section 1)
+ABEV	2004-05-26	uncertain	the trade itself is in doubt (RESULT section 1)
+GRA	2016-01-22	uncertain	the trade itself is in doubt (RESULT section 1)
+MTRJY	2010-10-14	uncertain	the trade itself is in doubt (RESULT section 1)
+MRUS	2025-07-18	clean	last bar has no volume; checked as a sensitivity
+HOFF	2000-05-17	wrong constant scale	not covered by the rule
+VION	2000-04-14	wrong constant scale	not covered by the rule
+DSGR	2001-01-17	wrong constant scale	not covered by the rule
+ITRA	2003-10-22	wrong constant scale	not covered by the rule
+OVRL	2004-01-22	wrong constant scale	not covered by the rule
+SGU	2004-02-17	wrong constant scale	not covered by the rule
+RTKH	2005-09-06	wrong constant scale	not covered by the rule
+MECA	2005-09-07	wrong constant scale	not covered by the rule
+SATCQ	2010-07-06	wrong constant scale	not covered by the rule
+EPRS	2011-01-19	wrong constant scale	not covered by the rule
+NVLN	2012-07-17	wrong constant scale	not covered by the rule
+CGRN	2014-01-13	wrong constant scale	not covered by the rule
+GECC	2014-03-10	wrong constant scale	not covered by the rule
+GECC	2014-03-17	wrong constant scale	not covered by the rule
+WAVX	2014-06-03	wrong constant scale	not covered by the rule
+CASC	2015-06-15	wrong constant scale	not covered by the rule
+EMWP	2015-06-19	wrong constant scale	not covered by the rule
+MTCH	2019-09-10	wrong constant scale	not covered by the rule
+ARDX	2021-04-20	wrong constant scale	not covered by the rule
+IMOS	2014-02-18	wrong constant scale	not covered by the rule
+IP	2014-11-04	wrong constant scale	not covered by the rule
+BFH	2004-03-10	wrong constant scale	not covered by the rule
+JEF_old	2000-08-14	wrong constant scale	not covered by the rule
+IART	2001-06-11	wrong constant scale	not covered by the rule
+CBI	2001-07-23	wrong constant scale	not covered by the rule
+PHLY	2001-10-22	wrong constant scale	not covered by the rule
+CEDCQ	2003-09-26	wrong constant scale	not covered by the rule
+RAH	2004-06-29	wrong constant scale	not covered by the rule
+PARL	2005-06-20	wrong constant scale	not covered by the rule
+CBSH	2005-07-13	wrong constant scale	not covered by the rule
+UUGRY	2006-08-14	wrong constant scale	not covered by the rule
+CPA	2011-06-01	wrong constant scale	not covered by the rule
+ZD	2011-09-13	wrong constant scale	not covered by the rule
+GASS	2013-10-29	wrong constant scale	not covered by the rule
+GASS	2013-11-20	wrong constant scale	not covered by the rule
+CRESY	2017-11-17	wrong constant scale	not covered by the rule
+VHI	2007-03-26	factor changes while held	spin-off folded into earlier prices; return fair; not covered by the rule
+VGR	2021-12-06	factor changes while held	spin-off folded into earlier prices; return fair; not covered by the rule
+WDR	2000-06-01	uncertain	own bars right, fault in the history before entry
+LSTA	2013-09-23	uncertain	own bars right, fault in the history before entry
+HPC	2008-04-18	uncertain	own bars right, fault in the history before entry
+CSGS	2019-08-07	clean	very low print; checked as a sensitivity
+STAA	2013-10-31	clean	very low print; checked as a sensitivity

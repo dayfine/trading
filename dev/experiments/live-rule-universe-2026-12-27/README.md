@@ -1,7 +1,8 @@
 # Live-rule universe (REF = yearly top-3000 lists, LR = month-end lists built with the live rules): run kit
 
 `PREREG.md` beside this file is the pre-registration: the decision rule, the lists and their cleaning, validity and
-measures. This file covers how the run is launched and where its outputs go. Not yet run.
+measures. This file covers how the run is launched and where its outputs go. Run 2026-12-27: data checks pass, returns within
+path noise; see `RESULT.md`.
 
 ## Files
 
