@@ -13,7 +13,8 @@ they ran with `index_prior_stage_from_bars` off, and main has had it on by defau
 
 The rule in bold is the user's, of 2026-12-26. The checks under it, the 5 % line included, were set by the old kit's author.
 The bar walk's test and its 5 % line are the old ones. New here: how readers' differences are settled, the written position on
-constant scales, MACROSERIES in place of MACROSAME, and V6 judged on the cell's own count because there is no second arm.
+constant scales, MACROSERIES in place of MACROSAME, V6 judged on the cell's own count because there
+is no second arm, and the handling of INVALID seeds (see "Validity").
 
 **If the data checks pass, LR on today's defaults becomes the baseline, whether returns go up or down.** No return, drawdown
 or doubler count can pass or fail this run. No name is ever added by hand. The data checks are:
@@ -30,11 +31,17 @@ or doubler count can pass or fail this run. No name is ever added by hand. The d
    - **A file on a wrong but constant price scale is not a defect.** Fill and exit share the scale, so the trade's return is
      right. This is how the old read applied the rule. The pass depends on it: with these trades counted, all five old seeds
      would have failed. The share including them is reported in the same table as the deciding share, and the result's
-     summary says which way the check would go if they counted. A scale that changes during the hold is a defect.
+     summary says which way the check would go if they counted. Two shares are reported: one from the first reader's list of
+     such trades and one from every trade that either reader puts on a wrong scale.
+   - **A factor that changes during the hold** is a defect only where it makes the trade's return wrong, which is the old
+     test's unadjusted jump. Both old reads left out `VHI` 2007-03-26 and `VGR` 2021-12-06, where a spin-off is folded into
+     the earlier prices and the return is fair. They stay out, and are included in the second share above.
    - **Two readers.** `results-analyst` calls every walked trade from the bars. A second reader does the same for every walked
-     trade, blind: it sees neither the first read nor the old table. `qc-results` re-checks every defect and a sample of the
+     trade, blind: it sees neither the first read nor the old table nor this file, only the test in item 3 and these rules with the
+     trade names taken out. `qc-results` re-checks every defect and a sample of the
      clean calls.
-   - **Which call stands.** The calls, strictest first, are defective, uncertain, clean (wrong constant scale included). Where
+   - **Which call stands.** The calls, strictest first, are defective, uncertain, clean (wrong constant scale and the old table's
+     OTHER_FAULT, whose hold prices are real, included). Where
      the two readers differ, the stricter call stands, unless a new fact settles it. A trade is uncertain only if neither
      reader calls it defective. The rule counts defective trades only. The share with every uncertain call added is reported
      beside it and does not decide.
@@ -88,8 +95,8 @@ lower than the old one.
   V6 against the old cell (`validator_diff.exe -check V6`) is logged beside it.
 - **LISTWIRED.** Every placed long is on the list governing its decision date. A miss in the preflight aborts the session. A
   miss in the full cell makes the seed INVALID unless the cause is traced.
-- **MACROSERIES.** `macro_trend.sexp` has the md5 it had in the ten stored cells run with the flag on (five of the A/B, five of
-  the half-size run). It depends on the index and breadth files, not on the lists or the seed. The flag-off md5 means the
+- **MACROSERIES.** `macro_trend.sexp` has the md5 it had in every stored cell run with the flag on (the index A/B and the
+  half-size run). It depends on the index and breadth files, not on the lists or the seed. The flag-off md5 means the
   default did not reach the run: INVALID. Any third value is traced before the read.
 - **Fewer than 4 valid seeds:** INVALID. Diagnose, then rerun the affected seeds with the same specs and rules. An INVALID
   seed is walked and reported, but cannot fail the check.
