@@ -1,6 +1,7 @@
 # RESULT: the live-rule universe (LR) vs the record's yearly lists (REF)
 
-Rules: `PREREG.md` and `README.md` of this directory at 8eb345220, unchanged since. Five paired seeds,
+Rules: `PREREG.md` and `README.md` of this directory at 8eb345220. Since then only the README's status line has
+changed. Five paired seeds,
 2000-01-03 to 2026-06-26. REF is the record config on 27 yearly top-3000 lists. LR is the same config on
 318 month-end lists built with the weekly picks' own rules. No sp500 cell.
 
@@ -35,6 +36,8 @@ ln(end NAV).
   9,582 against 12,193.
 - **V6 agrees in every seed**: 0 violations in REF, 0 in LR, exit 0 (`lru-LR-kK-s0.v6diff-REF.log`), and V6COUNT
   is 0. The paired read is licensed.
+- **Other validators** (`*.validator.log`): V7 fails 27 to 35 times a cell and V13 5 to 8 times, at similar levels in both
+  arms and as in earlier waves.
 - **LISTWIRED is 0** for both arms in every seed: no placed long was missing from its governing list. I
   recomputed it from the lists and got 0 in all ten cells.
 - **MACROSAME holds**: the macro trend is byte-equal between the arms in every seed.
@@ -154,7 +157,8 @@ are in `barwalk-second-read.tsv` (LR only; every trade not listed there was call
 - **Both reads pass the check in every seed.** Both call every large winner except `VTIQ` clean, including the six that
   could each fail all five seeds.
 - **They differ on `VTIQ`.** The second read calls it uncertain, leaning clean: the last real close was a price people could
-  trade at, and `NKLA` closed higher on every later session of the hold. This report keeps the first read's call, which is
+  trade at, and `NKLA` closed higher on every session of the hold from 2020-06-05 on (about 0.6 % lower on
+  2020-06-04). This report keeps the first read's call, which is
   the stricter one, because the rule names placeholders and the exit fills on one.
 - **They differ on `MRUS`.** The first read calls it uncertain, the second clean.
 - **The second read doubts three trades the first did not count as uncertain**: `WDR` 2000-06-01 (k4), `HPC` 2008-04-18 (k3 k4) and `LSTA`
@@ -163,8 +167,14 @@ are in `barwalk-second-read.tsv` (LR only; every trade not listed there was call
   4.23 %.
 - **Pooling every doubt puts k4 over the line.** The rule counts trades *found* defective, so this does not fail the check.
   It does mean that the pass in k4 rests on those doubts not all being defects.
+- **k4 is thin in other ways too.** On top of its own uncertain calls, the second read names three groups that would each take
+  k4 over the line: five ADRs that show one price a day (5.05 %), `VGR` with `VHI` (5.08 %) and names really under $5 (5.39 %).
+  It calls all of them clean or outside the rule. It also rejects a wider reading, in which every exit at a last or repeated
+  close is a placeholder. That would fail every seed (6.76 to 7.51 %), mainly through `ODSY`, whose last close is the cash
+  price it was bought for.
 - **On wrong constant scales the second read reaches the same reading of the rule**, and finds more of them: 38 trades, 22 to
-  27 a seed. With them and the defects of this report the shares would be 7.21 / 7.84 / 7.04 / 7.33 / 7.56 %, a fail in every
+  27 a seed. Two of the 38, `VHI` 2007-03-26 and `VGR` 2021-12-06, change factor while held, because a spin-off was folded
+  into the earlier prices; their returns are still fair. With them and the defects of this report the shares would be 7.21 / 7.84 / 7.04 / 7.33 / 7.56 %, a fail in every
   seed.
 
 ### Returns: within path noise
@@ -510,7 +520,7 @@ the bundled changes made a difference.
 1. **The previous-stage flag.** These cells ran with it off. Main has it on since #3917, and its only effect was to lose
    `MMYT` 2023-10-06, which every cell here holds. So these cells cannot pin main as it stands. Either rerun LR on main's
    defaults or pin the flag to false.
-2. **If LR is rerun, the bar-walk share has to be read again.** With `MMYT` simply taken out, the strict shares become 3.87 /
+2. **If LR is rerun, the bar-walk share has to be read again.** With `MMYT` simply taken out, the strict shares become 3.86 /
    4.18 / 4.14 / 4.01 / 4.16 %. With every uncertain call they become 4.61 / 4.94 / 4.58 / 4.66 / **5.09 %**, so k4 would be
    over on that count.
 3. **One frozen data stage.** On the same specs and seeds, REF moved by −.15 / +.04 / .00 / +.02 / −.10 log between the last
@@ -584,7 +594,7 @@ Each needs an issue. Numbers 1 to 8 are about LR's lists or trades.
 4. **A foreign series the rule never flagged.** `SUPR_old2` is on 36 LR lists between 2011-12 and 2016-12. Its zero-volume
    days match Indonesian holidays. REF traded it in three seeds; LR never did.
 5. **Files on a wrong constant price scale.** Too high: `CGRN` 2014-01-10 (200×), `DSGR` 2001-01-12 and `EPRS` 2011-01-14
-   (about 60×), `HOFF` 2000-03-31 (25×), `SGU` 2004-02-13, `MECA` 2005-03-11 and `EMWP` 2015-06-12 (20×), `OVRL` 2004-01-16
+   (about 64× and 60×), `HOFF` 2000-03-31 (25×), `SGU` 2004-02-13, `MECA` 2005-03-11 and `EMWP` 2015-06-12 (20×), `OVRL` 2004-01-16
    (15×), `VION` 2000-01-14, `ITRA` 2003-10-10, `RTKH` 2005-09-02 and `WAVX` 2014-05-30 (10×), `SATCQ` 2010-07-02 (8×), `CASC`
    2015-05-29 (6×), `NVLN` 2012-06-15 (5×), `GECC` 2014-03-07 (about 4.6×), `ARDX` 2021-04-16 (4×), `MTCH` 2019-08-23 (3.5×).
    Too low: `BFH` 2004-02-20 (a fifth), `CBI` 2001-04-06 (about a quarter), `PHLY` 2001-10-19 (a third), `CEDCQ` 2003-09-19
