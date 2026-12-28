@@ -4,17 +4,18 @@ Supersedes `next-session-priorities-2026-12-27.md`.
 
 ## Next
 
-1. **Move the baseline to the live-rule lists.** The run is read (#3919): the data checks pass, narrowly, so the new lists
-   become the baseline under the user's rule. The cells ran with `index_prior_stage_from_bars` off and all hold MMYT
-   2023-10-06, so they cannot pin main as it stands. See the decision below.
+1. **Read the rerun, then move the baseline.** The user chose "rerun, then switch" on 12-28. Kit #3924
+   (`dev/experiments/live-rule-rerun-2026-12-28/`), five cloud tasks scheduled for 13:25 PT, about 3 h each, publishing to
+   `results/live-rule-rerun-k0..k4`. Then: bad-price check (`results-analyst`, blind second reader), results PR,
+   `qc-results`, and, if every valid seed is under 5 %, the baseline switch in its own PR. If one fails, fix the cause
+   with a rule on every list. A share within about 0.3 points of 5 % must be called out.
+   Tasks: k0 `trig_01EURqC6rW2VZFBPYdrj756J`, k1 `trig_01Fzvz88Pn72DsuRoLiv9oz6`, k2 `trig_01EFsZuTw9vJWdm5KAF5Yjt5`,
+   k3 `trig_01MSnGChT7e2Ryhc7qd6naxh`, k4 `trig_01UtbUffcmia84ocwvT5gBRF`.
 2. **No-trend fake-market test.** Recommended, not approved. The generator in `trading/analysis/data/synthetic/` has flat
    volume and no planted trends, and no backtest has used it.
 
 ## Decisions waiting (deferred to 11:00 PT)
 
-- **Baseline route.** (a) Rerun the new lists on today's defaults, about 5 h of cloud time, and repeat the bad-price check:
-  recommended. (b) Fix the list rules first (symbol changes, foreign edge years, wrong price scales, funds), pre-register,
-  rerun: slower, but the narrow pass argues for it. (c) Pin the index flag to false and use the cells as they are.
 - **Weekly picks clean-up.** Each run leaves a price snapshot of about 300 MB, 0.9 GB a week. Delete it after publishing
   and let the shorts run reuse the main one? The user was asked on 12-27 and has not answered.
 - **No-trend test:** go or not.
