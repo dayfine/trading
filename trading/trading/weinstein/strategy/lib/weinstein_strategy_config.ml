@@ -164,7 +164,7 @@ type config = {
       (** See [.mli]. *)
   trailing_stop_ma_period : int option; [@sexp.default None]  (** See [.mli]. *)
   ad_splice_rescale : Ad_bars.rescale; [@sexp.default Ad_bars.no_rescale]
-  index_prior_stage_from_bars : bool; [@sexp.default false]  (** .mli *)
+  index_prior_stage_from_bars : bool; [@sexp.default true]  (** .mli *)
 }
 [@@deriving sexp]
 
@@ -291,7 +291,7 @@ let default_config ~universe ~index_symbol =
     share_class_groups = Share_class_map.empty;
     trailing_stop_ma_period = None;
     ad_splice_rescale = Ad_bars.no_rescale;
-    index_prior_stage_from_bars = false;
+    index_prior_stage_from_bars = true;
   }
 
 (* F5 arming predicate: one source for placement waiver and at-fill eject. *)

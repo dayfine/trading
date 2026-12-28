@@ -3,6 +3,9 @@
 Issue #3883 defect 1, code PR #3894. Rules: `PREREG.md` and `ADDENDUM-1.md` at a26f78fb6, unchanged since. Five paired
 seeds, 2000-01-03 → 2026-06-25, top-3000 pit-v13 yearly schedule minus BASFY. No sp500 cell.
 
+**Decision after this result, 2026-12-27:** the user turned `index_prior_stage_from_bars` on by default as a faithfulness fix
+(#3917). The verdict and text below are unchanged; "stays off" is what the rule said on its own.
+
 **INCONCLUSIVE (row 5).** `index_prior_stage_from_bars` stays off and stays an axis. IP ends below REF on 5 of 5 seeds,
 by a median of 0.105 log: about 10 % less end NAV, or 0.4 % a year. NO-HARM fails on its sign clause, which allows three
 negative seeds. The whole loss is one stock, listed on one Friday. REF bought MMYT from its 2023-10-06 list and made +155 %
@@ -351,6 +354,9 @@ return clauses hold. No other year moves the row (`ips-33-loyo.sh`; `mechanism-v
   scoring-axes. Those verdicts and this one are not independent evidence. They share one trade.
 
 ## 5. What it implies next
+
+**Decision, 2026-12-27:** the user chose (b), turn it on as a faithfulness fix. The result below is unchanged, and the
+Stage 3 vote described in (c) is still open. What follows is the text as written before the decision.
 
 The default stays off. As the PREREG says for this row, the faithfulness question goes to the user with the median Δ (−0.105),
 its sign count (5/5 negative) and M1–M5 above. In one line: the measured cost is one stock. The options:

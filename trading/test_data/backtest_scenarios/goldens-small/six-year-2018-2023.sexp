@@ -76,10 +76,11 @@
   ;; RE-PINNED 2026-10-13 for the #3266 ISO week-year bucketing fix (a week crossing 1 January is one weekly bar). +-15% around the new actual (total_return_pct: at least +-5pp); paired main-vs-branch table in the PR. Correctness re-pin: no return claim attaches to the delta.
   ;; RE-PINNED 2026-10-25 for the #3404 tie-order default flip (candidate_ranking Alphabetical -> Seeded, tiebreak_seed 0). +-15% around the new actual (total_return_pct: at least +-5pp). Old arm (Alphabetical override, same build): -17.27% / 245 trades / DD 35.77; new: 21.78% / 243 / DD 27.02. One seed is one draw of the tie order (dev/experiments/path-stability-2026-10-23/): no return claim attaches to the delta.
   ;; RE-PINNED 2026-10-31 for the same-day fill insertion order (#3483, #3477). +-15% around the new actual (total_return_pct: at least +-5pp). Base 1323351cc -> PR c65897fdf: ret 21.78->14.52, trades 243->249, DD 27.02->30.89. A same-day order change is one draw of the path (dev/experiments/path-stability-2026-10-23/): no return claim attaches to the delta.
-  ((total_return_pct ((min 9.5174) (max 19.5174)))
-   (total_trades ((min 211.6500) (max 286.3500)))
-   (win_rate ((min 20.1406) (max 27.2490)))
-   (sharpe_ratio ((min 0.1911) (max 0.2585)))
-   (max_drawdown_pct ((min 26.2531) (max 35.5189)))
-   (avg_holding_days ((min 45.4221) (max 61.4534)))
-   (open_positions_value ((min 772251.8090) (max 1044811.2710))))))
+  ;; RE-PINNED 2026-12-27 for index_prior_stage_from_bars default on (#3917, #3883; user decision 2026-12-27). The previous band was already stale: main has failed it since #3874 (momentum_period 40, 2026-12-22), which the non-blocking golden workflows did not surface, so this re-pin covers both changes. +-15% around the new actual (total_return_pct: at least +-5pp), every pinned metric. Paired local run, committed test bars, only the flag changed (off->on): total_return_pct 1.64->-0.6062, total_trades 252->251, win_rate 25.79->25.9, sharpe_ratio 0.09278->0.06731, max_drawdown_pct 29.03->29.03, avg_holding_days 54.58->54.73, open_positions_value 6.354e+05->6.099e+05. No return claim attaches to the delta.
+  ((total_return_pct ((min -5.6062) (max 4.3938)))
+   (total_trades ((min 213.3500) (max 288.6500)))
+   (win_rate ((min 22.0120) (max 29.7809)))
+   (sharpe_ratio ((min 0.0572) (max 0.0774)))
+   (max_drawdown_pct ((min 24.6714) (max 33.3790)))
+   (avg_holding_days ((min 46.5163) (max 62.9339)))
+   (open_positions_value ((min 518412.5605) (max 701381.6995))))))

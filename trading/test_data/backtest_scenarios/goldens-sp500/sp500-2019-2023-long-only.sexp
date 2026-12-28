@@ -150,14 +150,15 @@
   ;; RE-PINNED 2026-10-13 for the #3266 ISO week-year bucketing fix (a week crossing 1 January is one weekly bar). +-15% around the new actual (total_return_pct: at least +-5pp); paired main-vs-branch table in the PR. Correctness re-pin: no return claim attaches to the delta.
   ;; RE-PINNED 2026-10-25 for the Seeded candidate_ranking default (#3425; ties broken by a seeded hash, not by symbol name). +-15% (total_return_pct: at least +-5pp) around the Seeded actual, failing metrics only; Alphabetical->Seeded: ret 15.33->31.25, sharpe 0.249->0.358, OPV 1,151,446->925,413, sortino 0.219->0.378, calmar 0.099->0.186 (GHA 40232165563 vs main 40229425989). Tie-order path change: no return claim.
   ;; RE-PINNED 2026-10-31 for the same-day fill insertion order (#3483, #3477). +-15% around the new actual (total_return_pct: at least +-5pp). Base 1323351cc -> PR c65897fdf: ret 31.25->26.75, trades 153->155, DD 30.16->32.56. A same-day order change is one draw of the path (dev/experiments/path-stability-2026-10-23/): no return claim attaches to the delta.
-  ((total_return_pct ((min 21.7540) (max 31.7540)))
-   (total_trades ((min 131.7500) (max 178.2500)))
-   (win_rate ((min 26.3226) (max 35.6129)))
-   (sharpe_ratio ((min 0.2778) (max 0.3759)))
-   (max_drawdown_pct ((min 27.6759) (max 37.4438)))
-   (avg_holding_days ((min 49.3494) (max 66.7668)))
-   (open_positions_value ((min 759730.7055) (max 1027870.9545)))
-   (sortino_ratio_annualized ((min 0.2822) (max 0.3819)))
-   (calmar_ratio ((min 0.1271) (max 0.1719)))
-   (ulcer_index ((min 12.2696) (max 16.6001)))
+  ;; RE-PINNED 2026-12-27 for index_prior_stage_from_bars default on (#3917, #3883; user decision 2026-12-27). The flag moved it out of its previous band. +-15% around the new actual (total_return_pct: at least +-5pp), every pinned metric. Paired local run, committed test bars, only the flag changed (off->on): total_return_pct 21.9->23.84, total_trades 153->151, win_rate 32.03->31.79, sharpe_ratio 0.3162->0.3348, max_drawdown_pct 27.89->27.41, avg_holding_days 60.33->61.26, open_positions_value 9.196e+05->9.339e+05, sortino_ratio_annualized 0.3248->0.3528, calmar_ratio 0.1452->0.1598, ulcer_index 14.2->13.97. No return claim attaches to the delta.
+  ((total_return_pct ((min 18.8389) (max 28.8389)))
+   (total_trades ((min 128.3500) (max 173.6500)))
+   (win_rate ((min 27.0199) (max 36.5563)))
+   (sharpe_ratio ((min 0.2846) (max 0.3850)))
+   (max_drawdown_pct ((min 23.2986) (max 31.5216)))
+   (avg_holding_days ((min 52.0752) (max 70.4546)))
+   (open_positions_value ((min 793785.1990) (max 1073944.6810)))
+   (sortino_ratio_annualized ((min 0.2998) (max 0.4057)))
+   (calmar_ratio ((min 0.1358) (max 0.1837)))
+   (ulcer_index ((min 11.8724) (max 16.0627)))
    (wall_seconds       ((min 0.0)          (max 1500.0))))))
