@@ -158,6 +158,74 @@ let test_skip_ad_breadth_loads_nothing _ =
          field (fun (b : Snapshot_macro.breadth) -> b.breadth_bars) is_empty;
        ])
 
+let _ad_bar date advancing declining : Macro.ad_bar =
+  { Macro.date = Date.of_string date; advancing; declining }
+
+(* Write [bars] as [data_dir/breadth/<prefix>_advn.csv] / [_decln.csv]. *)
+let _write_ad_pair ~breadth ~prefix (bars : Macro.ad_bar list) =
+  let write suffix count =
+    Out_channel.write_all
+      (Filename.concat breadth (prefix ^ suffix))
+      ~data:
+        (String.concat
+           (List.map bars ~f:(fun b ->
+                sprintf "%s, %d\n"
+                  (Date.to_string_iso8601_basic b.date)
+                  (count b))))
+  in
+  write "_advn.csv" (fun b -> b.advancing);
+  write "_decln.csv" (fun b -> b.declining)
+
+(* NYSE (Unicorn) to 2019-01-15, Synthetic one day past it. Over the last two
+   overlap days the absolute nets are 100 + 50 (NYSE) vs 40 + 10 (Synthetic),
+   so k = 3 and the 2019-01-16 tail bar 10/20 scales to 30/60. *)
+let _with_spliced_breadth f =
+  let data_dir = Core_unix.mkdtemp "/tmp/test_snapshot_macro_ad" in
+  Fun.protect
+    ~finally:(fun () ->
+      ignore (Core_unix.system (sprintf "rm -rf %s" data_dir) : _))
+    (fun () ->
+      let breadth = Filename.concat data_dir "breadth" in
+      Core_unix.mkdir breadth;
+      _write_ad_pair ~breadth ~prefix:"nyse"
+        [ _ad_bar "2019-01-14" 100 200; _ad_bar "2019-01-15" 175 125 ];
+      _write_ad_pair ~breadth ~prefix:"synthetic"
+        [
+          _ad_bar "2019-01-14" 30 70;
+          _ad_bar "2019-01-15" 55 45;
+          _ad_bar "2019-01-16" 10 20;
+        ];
+      f data_dir)
+
+(* #3834: [load_breadth] honours [ad_splice_rescale]: armed, the Synthetic tail
+   is scaled; the default config leaves it as stored. *)
+let test_load_breadth_honours_ad_splice_rescale _ =
+  let armed =
+    {
+      _config with
+      ad_splice_rescale =
+        ({ enabled = true; calibration_days = 2 }
+          : Weinstein_strategy.Ad_bars.rescale);
+    }
+  in
+  let ad_bars config data_dir =
+    (Snapshot_macro.load_breadth ~config ~data_dir).ad_bars
+  in
+  _with_spliced_breadth (fun data_dir ->
+      assert_that
+        (ad_bars armed data_dir, ad_bars _config data_dir)
+        (equal_to
+           ( [
+               _ad_bar "2019-01-14" 100 200;
+               _ad_bar "2019-01-15" 175 125;
+               _ad_bar "2019-01-16" 30 60;
+             ],
+             [
+               _ad_bar "2019-01-14" 100 200;
+               _ad_bar "2019-01-15" 175 125;
+               _ad_bar "2019-01-16" 10 20;
+             ] )))
+
 let suite =
   "snapshot_macro"
   >::: [
@@ -169,6 +237,8 @@ let suite =
          >:: test_generator_regime_equals_strategy;
          "skip_ad_breadth loads no breadth rows"
          >:: test_skip_ad_breadth_loads_nothing;
+         "load_breadth: ad_splice_rescale armed scales, default does not"
+         >:: test_load_breadth_honours_ad_splice_rescale;
        ]
 
 let () = run_test_tt_main suite

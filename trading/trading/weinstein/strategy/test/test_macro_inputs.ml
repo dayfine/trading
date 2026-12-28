@@ -676,6 +676,47 @@ let test_snapshot_parity_sector_map_drops_etfs_with_insufficient_bars _ =
   in
   assert_that (Hashtbl.to_alist snapshot_map) is_empty
 
+(* A steadily rising ETF is Stage 2 under the default slope band. A band wider
+   than its slope makes the same average read as flat, so it is not Stage 2.
+   Both builders must take the band from [stage_config]. *)
+let test_sector_map_uses_stage_config_slope_band _ =
+  let rising start_price =
+    make_rising_bars
+      ~start_date:(Date.of_string "2024-01-01")
+      ~n:_sufficient_daily_bars ~start_price
+  in
+  let etf_bars = rising 100.0 in
+  let as_of = (List.last_exn etf_bars).date in
+  let symbols = [ ("XLK", etf_bars); ("INDEX", rising 4500.0) ] in
+  let bar_reader = Bar_reader.of_in_memory_bars symbols in
+  let cb = _build_snapshot_callbacks symbols in
+  let index_view =
+    Bar_reader.weekly_view_for bar_reader ~symbol:"INDEX" ~n:52 ~as_of
+  in
+  let sector_etfs = [ ("XLK", "Information Technology") ] in
+  let ticker_sectors = Hashtbl.of_alist_exn (module String) sector_etfs in
+  let is_stage2 slope_threshold =
+    let stage_config = { Stage.default_config with slope_threshold } in
+    let fresh () = Hashtbl.create (module String) in
+    let of_map map =
+      match (Hashtbl.find_exn map "XLK" : Screener.sector_context).stage with
+      | Weinstein_types.Stage2 _ -> true
+      | _ -> false
+    in
+    ( of_map
+        (Macro_inputs.build_sector_map ~stage_config ~lookback_bars:52
+           ~sector_etfs ~bar_reader ~as_of ~sector_prior_stages:(fresh ())
+           ~index_view ~ticker_sectors ()),
+      of_map
+        (Macro_inputs.build_sector_map_of_snapshot_views ~stage_config
+           ~lookback_bars:52 ~sector_etfs ~cb ~as_of
+           ~sector_prior_stages:(fresh ()) ~index_view ~ticker_sectors ()) )
+  in
+  assert_that
+    (is_stage2 Stage.default_config.slope_threshold)
+    (equal_to (true, true));
+  assert_that (is_stage2 10.0) (equal_to (false, false))
+
 (* ------------------------------------------------------------------ *)
 (* Suite                                                                *)
 (* ------------------------------------------------------------------ *)
@@ -710,6 +751,8 @@ let () =
            >:: test_build_sector_map_drops_etfs_when_index_bars_empty;
            "build_sector_map populates entry for valid ETF"
            >:: test_build_sector_map_populates_entry_for_valid_etf;
+           "build_sector_map takes the slope band from stage_config"
+           >:: test_sector_map_uses_stage_config_slope_band;
            "Snapshot parity: build_global_index_views"
            >:: test_snapshot_parity_global_index_views;
            "Snapshot parity: build_global_index_views drops missing"

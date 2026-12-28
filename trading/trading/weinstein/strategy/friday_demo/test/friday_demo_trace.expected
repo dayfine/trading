@@ -49,7 +49,7 @@ the strategy default, except where marked as a demo setting.
   In:   the index DEMO_INDEX; the A-D line and global indices too when supplied (none here).
   Out:  the market trend, and which side may open new positions.
 
-  index: Stage 2 (wk 1), MA 1225.59 Rising (+0.83%)
+  index: Stage 2 (wk 2), MA 1225.59 Rising (+0.83%)
   indicator Index Stage    Bullish  weight 3.0  Index in Stage 2 (advancing)
   indicator A-D Line       Neutral  weight 2.0  No A-D data
   indicator Momentum Index Neutral  weight 2.0  No A-D data

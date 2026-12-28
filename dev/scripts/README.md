@@ -49,6 +49,7 @@ bash dev/scripts/velocity_report.sh --since 2026-03-24 --out dev/notes/velocity-
 | `perf_tier1_smoke.sh` — `perf_tier4_release_gate.sh` | Performance tier gates (tier 1: fast CI, tier 4: local-only full run). |
 | `golden_sp500_postsubmit.sh` | Post-submit golden-run pipeline for S&P 500 scenarios. |
 | `prepare_ci_data.sh` | Prepare fixture data for CI runs. |
+| `milestones.sh` | Milestone counter for the agent-harness team report (`dev/harness-contract.conf`): PRs merged, issues closed and cloud backtests completed in a window, from GitHub's records. |
 
 ## review_pack.sh
 

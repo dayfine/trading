@@ -32,12 +32,13 @@ type config = {
   reit_policy : CPT.reit_policy;
   exclude_preferred : bool;
   asset_type_blocklist : ATB.t; [@sexp.default ATB.empty]
-      (* EODHD-mislabeled non-equities; [ATB.empty] = bit-identical no-op.
-         Documented in build_eligible_universe.mli. *)
+      (* EODHD-mislabeled non-equities; [ATB.empty] is a no-op. *)
   bars_root : string;
   symbol_types_path : string;
   sectors_csv_path : string;
   inventory_path : string;
+  dollar_volume : Dollar_volume_basis.config;
+      [@sexp.default Dollar_volume_basis.legacy_config]
 }
 [@@deriving sexp]
 
@@ -62,6 +63,7 @@ let default_config ~bars_root ~symbol_types_path ~sectors_csv_path
     symbol_types_path;
     sectors_csv_path;
     inventory_path;
+    dollar_volume = Dollar_volume_basis.legacy_config;
   }
 
 let spec_config ~bars_root ~symbol_types_path ~sectors_csv_path ~inventory_path
@@ -147,11 +149,12 @@ let _passes_price_gate ~config ~date bars =
   | Some close -> Float.( >= ) close config.min_price
 
 (* The dollar-volume score, gated by [min_avg_dollar_volume] and the
-   min-window-bars requirement (the latter enforced inside
-   [avg_dollar_volume_for_bars]). [None] when either gate fails. *)
-let _passing_dollar_volume ~config ~date bars =
+   min-window-bars requirement, on [config.dollar_volume]'s basis. [None] when
+   either gate fails. *)
+let _passing_dollar_volume ~config ~date ~symbol bars =
   match
-    BFI.avg_dollar_volume_for_bars ~date
+    Dollar_volume_basis.symbol_average config.dollar_volume
+      ~bars_root:config.bars_root ~symbol ~date
       ~trailing_window_days:config.trailing_window_days
       ~min_window_bars:config.min_window_bars bars
   with
@@ -162,8 +165,8 @@ let _passing_dollar_volume ~config ~date bars =
 let _score_eligible_bars ~config ~date ~symbol bars : _eligible option =
   if not (_passes_price_gate ~config ~date bars) then None
   else
-    Option.map (_passing_dollar_volume ~config ~date bars) ~f:(fun score ->
-        { symbol; avg_dollar_volume = score })
+    Option.map (_passing_dollar_volume ~config ~date ~symbol bars)
+      ~f:(fun score -> { symbol; avg_dollar_volume = score })
 
 let _score_if_eligible ~date ~config symbol : _eligible option =
   match BR.read_bars ~bars_root:config.bars_root symbol with

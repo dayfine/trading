@@ -125,6 +125,25 @@ let test_full_summary_pins_every_section _ =
          _Shorts are report-only: the record config sets enable_short_side \
          false._\n"))
 
+(* The note follows the config's [enable_short_side]: report-only when false,
+   shorts-on when true. *)
+let test_shorts_note_follows_enable_short_side _ =
+  let note shorts_enabled =
+    Public_summary.render ~shorts_enabled (_snapshot ~shorts:(_shorts 1) ())
+    |> String.split_lines
+    |> List.find ~f:(String.is_prefix ~prefix:"_Shorts are")
+  in
+  assert_that (note false)
+    (is_some_and
+       (equal_to
+          "_Shorts are report-only: the record config sets enable_short_side \
+           false._"));
+  assert_that (note true)
+    (is_some_and
+       (equal_to
+          "_Shorts are on: the config sets enable_short_side true, so short \
+           tickets are placed and carried in the standing-ticket table._"))
+
 let test_empty_lists_print_none _ =
   assert_that
     (Public_summary.render (_snapshot ()))
@@ -144,8 +163,9 @@ let test_empty_lists_print_none _ =
 (* The short heading names the report's own display cap only when the list is
    longer than it; the beyond-cap count stays whatever the snapshot carries. *)
 let test_short_note_appears_only_beyond_the_display_cap _ =
-  let heading n =
-    Public_summary.render (_snapshot ~shorts:(_shorts n) ~short_beyond:119 ())
+  let heading ?shorts_enabled n =
+    Public_summary.render ?shorts_enabled
+      (_snapshot ~shorts:(_shorts n) ~short_beyond:119 ())
     |> String.split_lines
     |> List.find ~f:(String.is_prefix ~prefix:"## Short candidates")
   in
@@ -158,9 +178,14 @@ let test_short_note_appears_only_beyond_the_display_cap _ =
     (is_some_and
        (equal_to
           "## Short candidates (6, 119 more eligible beyond the cap; the \
-           rendered report shows the top 5)"))
+           rendered report shows the top 5)"));
+  assert_that
+    (heading ~shorts_enabled:true
+       (Report_renderer.default_short_display_limit + 1))
+    (is_some_and
+       (equal_to "## Short candidates (6, 119 more eligible beyond the cap)"))
 
-(* Issue #3825: standing tickets print symbol, placement Friday and age only,
+(* Issue #3825: standing tickets print symbol, placement date and age only,
    after the candidate lists; an empty list adds nothing (the test above). *)
 let test_standing_tickets_section _ =
   let out = Public_summary.render (_snapshot ~standing:[ _standing ] ()) in
@@ -239,6 +264,8 @@ let suite =
          >:: test_short_note_appears_only_beyond_the_display_cap;
          "standing_tickets_section" >:: test_standing_tickets_section;
          "standing_short_row_labelled" >:: test_standing_short_row_labelled;
+         "shorts_note_follows_enable_short_side"
+         >:: test_shorts_note_follows_enable_short_side;
          "config_path_names_the_overrides_file"
          >:: test_config_path_names_the_overrides_file;
          "no_price_bearing_value_reaches_the_output"

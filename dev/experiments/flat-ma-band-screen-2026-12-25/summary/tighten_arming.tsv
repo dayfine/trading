@@ -1,0 +1,7 @@
+signal	armed	armed_unique	cut	pct_armed_within_10_bars	pct_entry_slope_le_T	uncut_but_real_exit_above_stop	armed_after_60_bars	peak_gain	open_gain_at_arming	same_trades	bars_earlier	open_gain_at_T	open_gain_at_0.5
+0.5	241	80	98	20	11	47	89	53.9	24.2	89	0.0	24.2	24.2
+0.75	335	112	171	26	20	17	87	60.7	28.0	89	20.2	23.9	24.2
+1.0	515	164	256	34	27	24	122	56.4	25.7	89	27.9	24.0	24.2
+1.5	873	284	523	52	48	23	175	51.3	25.2	89	40.4	26.4	24.2
+2.0	1264	399	840	60	53	54	212	49.7	23.9	89	53.2	26.4	24.2
+late	1795	551	1246	15	NA	95	387	47.0	30.2	89	84.4	14.3	24.2

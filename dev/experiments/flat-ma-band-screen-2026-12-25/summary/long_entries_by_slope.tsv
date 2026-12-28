@@ -1,0 +1,7 @@
+set	slope_band	n	mean_clipped60	p10	p25	median	p75	p90	pct_positive
+long_entries_pnl	a 0.5-1	381	2.45	-8.99	-5.07	-0.26	6.87	14.60	46
+long_entries_pnl	b 1-1.5	248	2.24	-11.33	-8.06	0.33	6.06	14.81	52
+long_entries_pnl	c 1.5-2	356	2.17	-13.16	-9.68	-2.08	9.00	29.53	41
+long_entries_pnl	d 2-3	606	2.22	-13.01	-9.05	-2.48	11.97	21.17	43
+long_entries_pnl	e 3-5	825	2.52	-13.93	-10.70	-4.81	7.91	34.09	37
+long_entries_pnl	f >5	554	-1.30	-14.35	-11.33	-7.72	-0.34	23.22	25

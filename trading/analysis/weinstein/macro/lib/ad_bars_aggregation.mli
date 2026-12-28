@@ -2,9 +2,11 @@
 
     {!Macro.analyze} expects {b weekly}-cadence {!Macro.ad_bar} lists so that
     the lookback parameters ([ad_line_lookback], [momentum_period], ...) have
-    consistent units between A-D breadth and index bars. Historical breadth
-    sources ({!Ad_bars.Unicorn}, for example) load {b daily} bars, so callers
-    must aggregate to weekly before passing the data into [Macro.analyze].
+    consistent units between A-D breadth and index bars: [momentum_period]
+    counts weekly bars, so its default of 40 ~ the book's 200-day Momentum
+    Index. Historical breadth sources ({!Ad_bars.Unicorn}, for example) load
+    {b daily} bars, so callers must aggregate to weekly before passing the data
+    into [Macro.analyze].
 
     This module is the canonical boundary where that normalization happens.
 

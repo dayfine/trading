@@ -97,8 +97,9 @@ val build_sector_map :
     {!Sector_map.load}. Tickers whose sector name does not match any ETF in
     [sector_etfs] are omitted (the screener defaults them to Neutral).
 
-    ETFs with fewer than [stage_config.ma_period] weekly bars are skipped. An
-    empty [index_view] also skips analysis.
+    Each ETF's stage is classified with [stage_config], the same settings the
+    strategy applies to stocks. ETFs with fewer than [stage_config.ma_period]
+    weekly bars are skipped. An empty [index_view] also skips analysis.
 
     [sector_prior_stages] is read and updated in place so that Stage1->Stage2
     transitions are detected across screening days — the caller owns this

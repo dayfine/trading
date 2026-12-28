@@ -1,8 +1,8 @@
 (** Tests for {!Weinstein_snapshot_gen.Standing_ticket_replay} (issue #3825):
-    the earlier-Friday replay visits the review dates oldest first, skips a
-    Friday the primary index did not trade, holds every ticket symbol out of the
-    later screens (the as-of list included), and lists the ticket still resting
-    on the as-of date.
+    the earlier-Friday replay visits the review dates oldest first, skips a week
+    whose last session the primary index lacks, reviews an exchange-holiday week
+    on its last session, holds every ticket symbol out of the later screens (the
+    as-of list included), and lists the ticket still resting on the as-of date.
 
     [week_at] is a stub: it records each date and [extra_held] it is asked for,
     and lists [XYZ] (E = 110, flat bars at 100, so it never fills) only on
@@ -18,7 +18,7 @@ module Replay = Weinstein_snapshot_gen.Standing_ticket_replay
 let _symbol = "XYZ"
 let _index = "IDX"
 let _placed = Date.of_string "2024-01-05"
-let _holiday = Date.of_string "2024-01-12"
+let _missing = Date.of_string "2024-01-12"
 let _as_of = Date.of_string "2024-01-26"
 
 let _bar date : Types.Daily_price.t =
@@ -39,13 +39,14 @@ let _weekdays =
     ~f:(Date.add_days (Date.of_string "2024-01-02"))
   |> List.filter ~f:Date.is_weekday
 
-(* The index has no bar on [_holiday]: that Friday is not a review day. *)
+(* The index has no bar on [_missing], an ordinary Friday: a data gap, so that
+   week has no review day. *)
 let _reader =
   Bar_reader.of_in_memory_bars
     [
       (_symbol, List.map _weekdays ~f:_bar);
       ( _index,
-        List.filter _weekdays ~f:(fun d -> not (Date.equal d _holiday))
+        List.filter _weekdays ~f:(fun d -> not (Date.equal d _missing))
         |> List.map ~f:_bar );
     ]
 
@@ -132,11 +133,11 @@ let _snapshot ?(short_candidates = []) ~date ~long_candidates () :
 
 (* A [week_at] stub that appends every (date, extra_held) it is asked for to
    [calls]. *)
-let _stub ?(short = false) calls date : Replay.week =
+let _stub ?(short = false) ?(placed = _placed) calls date : Replay.week =
   let snapshot ~extra_held =
     calls := !calls @ [ (date, extra_held) ];
     let lists_xyz =
-      Date.equal date _placed
+      Date.equal date placed
       && not (List.mem extra_held _symbol ~equal:String.equal)
     in
     let listed = if lists_xyz then [ _candidate ] else [] in
@@ -151,18 +152,18 @@ let _stub ?(short = false) calls date : Replay.week =
     snapshot;
   }
 
-let _generate ?short config =
+let _generate ?short ?placed ?(bar_reader = _reader) ?(as_of = _as_of) config =
   let calls = ref [] in
   let snapshot =
-    Replay.generate ~config ~bar_reader:_reader ~as_of:_as_of
-      ~week_at:(_stub ?short calls)
+    Replay.generate ~config ~bar_reader ~as_of
+      ~week_at:(_stub ?short ?placed calls)
   in
   (snapshot, !calls)
 
 let _call date held = (Date.of_string date, held)
 
-(* Oldest first, the holiday Friday skipped, [XYZ] held out of every screen
-   after its placement (the as-of one too), and listed as standing. *)
+(* Oldest first, the Friday with no index bar skipped, [XYZ] held out of every
+   screen after its placement (the as-of one too), and listed as standing. *)
 let test_replay_order_held_and_listed _ =
   let snapshot, calls = _generate _config in
   assert_that calls
@@ -285,10 +286,102 @@ let test_short_clock_ignored_when_shorts_off _ =
   assert_that calls (equal_to [ _call "2024-01-19" []; _call "2024-01-26" [] ]);
   assert_that snapshot.standing_tickets is_empty
 
+(* A list dated Thursday (the Friday of its week is a holiday) replays the earlier
+   Fridays, not the earlier Thursdays; the ticket keeps its Friday placement, two
+   whole weeks and six days old. *)
+let test_thursday_as_of_replays_fridays _ =
+  let snapshot, calls =
+    _generate ~as_of:(Date.of_string "2024-01-25") _config
+  in
+  assert_that calls
+    (equal_to
+       [
+         _call "2024-01-05" [];
+         _call "2024-01-19" [ _symbol ];
+         _call "2024-01-25" [ _symbol ];
+       ]);
+  assert_that snapshot.standing_tickets
+    (elements_are
+       [
+         field
+           (fun (s : Weekly_snapshot.standing_ticket) ->
+             (s.symbol, s.placed, s.weeks_standing))
+           (equal_to (_symbol, _placed, 2));
+       ])
+
+(* Good Friday 2024-03-29 is an exchange holiday: that week's list is dated
+   Thursday 03-28, so the replay reviews it there and the order it placed is
+   standing a week later. *)
+let _good_friday = Date.of_string "2024-03-29"
+let _good_friday_as_of = Date.of_string "2024-04-05"
+
+let _good_friday_reader =
+  let start = Date.of_string "2024-03-01" in
+  let bars =
+    List.init (Date.diff _good_friday_as_of start + 1) ~f:(Date.add_days start)
+    |> List.filter ~f:(fun d ->
+        Date.is_weekday d && not (Date.equal d _good_friday))
+    |> List.map ~f:_bar
+  in
+  Bar_reader.of_in_memory_bars [ (_symbol, bars); (_index, bars) ]
+
+let test_holiday_week_replays_its_last_session _ =
+  let thursday = Date.of_string "2024-03-28" in
+  let snapshot, calls =
+    _generate ~placed:thursday ~bar_reader:_good_friday_reader
+      ~as_of:_good_friday_as_of _config
+  in
+  assert_that calls
+    (equal_to
+       [
+         _call "2024-03-15" [];
+         _call "2024-03-22" [];
+         _call "2024-03-28" [];
+         _call "2024-04-05" [ _symbol ];
+       ]);
+  assert_that snapshot.standing_tickets
+    (elements_are
+       [
+         field
+           (fun (s : Weekly_snapshot.standing_ticket) ->
+             (s.symbol, s.placed, s.weeks_standing))
+           (equal_to (_symbol, thursday, 1));
+       ])
+
+(* The index lacks the whole week of 01-12: its last bar through that Friday is
+   01-05, which already had its own review and is not reviewed again. *)
+let test_week_without_index_bars_not_replayed_twice _ =
+  let in_gap d =
+    Date.between d ~low:(Date.of_string "2024-01-06") ~high:_missing
+  in
+  let bar_reader =
+    Bar_reader.of_in_memory_bars
+      [
+        (_symbol, List.map _weekdays ~f:_bar);
+        ( _index,
+          List.filter _weekdays ~f:(fun d -> not (in_gap d)) |> List.map ~f:_bar
+        );
+      ]
+  in
+  let _, calls = _generate ~bar_reader _config in
+  assert_that calls
+    (equal_to
+       [
+         _call "2024-01-05" [];
+         _call "2024-01-19" [ _symbol ];
+         _call "2024-01-26" [ _symbol ];
+       ])
+
 let suite =
   "standing_ticket_replay"
   >::: [
          "replay_order_held_and_listed" >:: test_replay_order_held_and_listed;
+         "thursday_as_of_replays_fridays"
+         >:: test_thursday_as_of_replays_fridays;
+         "holiday_week_replays_its_last_session"
+         >:: test_holiday_week_replays_its_last_session;
+         "week_without_index_bars_not_replayed_twice"
+         >:: test_week_without_index_bars_not_replayed_twice;
          "not_armed_replays_nothing" >:: test_not_armed_replays_nothing;
          "unbounded_clock_warns" >:: test_unbounded_clock_warns;
          "short_ticket_replayed_and_listed"

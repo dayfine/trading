@@ -60,13 +60,14 @@ let _ok_exn ~what = function
   | Ok v -> v
   | Error err -> assert_failure (what ^ ": " ^ Status.show err)
 
+(* [symbols]: (symbol, daily bars). *)
 let _write_warehouse ~snapshot_dir symbols =
   let schema = Snapshot_schema.default in
   let entries =
-    List.map symbols ~f:(fun (symbol, after) ->
+    List.map symbols ~f:(fun (symbol, bars) ->
         let rows =
           _ok_exn ~what:"build_for_symbol"
-            (Pipeline.build_for_symbol ~symbol ~bars:(_bars ~after) ~schema ())
+            (Pipeline.build_for_symbol ~symbol ~bars ~schema ())
         in
         let path = Filename.concat snapshot_dir (symbol ^ ".snap") in
         _ok_exn ~what:"Snapshot_format.write" (Snapshot_format.write ~path rows);
@@ -128,26 +129,29 @@ let _trade_audit =
 let _summary =
   "((start_date 2020-01-01) (end_date 2020-12-31) (universe_size 3))"
 
-let _write_scenario dir =
-  Out_channel.write_all (Filename.concat dir "trades.csv") ~data:_trades_csv;
+let _write_scenario ~trades_csv dir =
+  Out_channel.write_all (Filename.concat dir "trades.csv") ~data:trades_csv;
   Out_channel.write_all
     (Filename.concat dir "trade_audit.sexp")
     ~data:_trade_audit;
   Out_channel.write_all (Filename.concat dir "summary.sexp") ~data:_summary
 
-let _run_report ~grade_horizon =
+let _default_warehouse =
+  [
+    ("AAA", _bars ~after:_hump);
+    ("BBB", _bars ~after:_jump);
+    ("CCC", _bars ~after:(fun d -> 100.0 +. (0.5 *. d)));
+  ]
+
+let _run_report ?(trades_csv = _trades_csv) ?(warehouse = _default_warehouse)
+    ~grade_horizon () =
   let root = Filename_unix.temp_dir "dg_bin" "" in
   let scenario_dir = Filename.concat root "scn" in
   let snapshot_dir = Filename.concat root "snap" in
   Core_unix.mkdir scenario_dir;
   Core_unix.mkdir snapshot_dir;
-  _write_scenario scenario_dir;
-  _write_warehouse ~snapshot_dir
-    [
-      ("AAA", fun d -> _hump d);
-      ("BBB", fun d -> _jump d);
-      ("CCC", fun d -> 100.0 +. (0.5 *. d));
-    ];
+  _write_scenario ~trades_csv scenario_dir;
+  _write_warehouse ~snapshot_dir warehouse;
   let out = Filename.concat root "report.md" in
   let log = Filename.concat root "stderr.log" in
   let cmd =
@@ -189,7 +193,7 @@ Net value-add = realized − counterfactual-if-held (positive = the exits helped
 |}
 
 let test_report _ =
-  let rc, markdown = _run_report ~grade_horizon:13 in
+  let rc, markdown = _run_report ~grade_horizon:13 () in
   assert_that (rc, markdown) (equal_to (0, _expected))
 
 let _expected_4w =
@@ -203,30 +207,105 @@ Net value-add = realized − counterfactual-if-held (positive = the exits helped
 
 | exit_reason | n | mean realized | mean post-exit cont. | % premature | % good exit | mean net value-add | mean capture |
 |---|---|---|---|---|---|---|---|
-| laggard_rotation | 1 | -10.0% | -5.8% | 0% | 0% | +5.8% | n/a |
-| stop_loss | 1 | +20.0% | +11.5% | 100% | 0% | -11.5% | 0.50 |
-| unlabeled | 1 | +0.0% | +11.5% | 100% | 0% | -11.5% | n/a |
+| laggard_rotation | 1 | -10.0% | -7.0% | 0% | 0% | +7.0% | n/a |
+| stop_loss | 1 | +20.0% | +14.0% | 100% | 0% | -14.0% | 0.50 |
+| unlabeled | 1 | +0.0% | +14.0% | 100% | 0% | -14.0% | n/a |
 
 ### Disaster-avoidance vs upside-foregone (the insurance decomposition)
 
 | exit_reason | n | mean disaster dodged | mean upside foregone | cont p10 | cont p90 | disaster-dodge rate |
 |---|---|---|---|---|---|---|
-| laggard_rotation | 1 | -5.8% | +0.0% | -5.8% | -5.8% | 0% |
-| stop_loss | 1 | +0.0% | +11.5% | +11.5% | +11.5% | 0% |
-| unlabeled | 1 | +0.0% | +11.5% | +11.5% | +11.5% | 0% |
+| laggard_rotation | 1 | -7.0% | +0.0% | -7.0% | -7.0% | 0% |
+| stop_loss | 1 | +0.0% | +14.0% | +14.0% | +14.0% | 0% |
+| unlabeled | 1 | +0.0% | +14.0% | +14.0% | +14.0% | 0% |
 |}
 
 (* Same fixture graded at 4w: AAA is still up at 4 weeks, so its verdict flips;
    pins that [--grade-horizon] reaches [Grade.grade_exit]'s config. *)
 let test_report_grade_horizon_4 _ =
-  let rc, markdown = _run_report ~grade_horizon:4 in
+  let rc, markdown = _run_report ~grade_horizon:4 () in
   assert_that (rc, markdown) (equal_to (0, _expected_4w))
+
+(* Splits after a Tuesday 2020-03-03 exit at 100. In exit-day terms each stock
+   holds 100 and steps to 110 ten days later, so every row must read +10%
+   continuation, +10% upside and no drop, whatever the split did to raw prices:
+   - DDD: 4-for-1 on Thursday of the exit week, before that week's last bar.
+   - EEE: 4-for-1 on the Wednesday of the next week.
+   - FFF: 1-for-4 (reverse) on that Wednesday. *)
+let _split_exit = Date.create_exn ~y:2020 ~m:Month.Mar ~d:3
+
+let _split_bars ~split_date ~ratio =
+  let last_price = 1.0 /. ratio in
+  List.map
+    (_bars ~after:(fun _ -> 100.0))
+    ~f:(fun (b : Types.Daily_price.t) ->
+      let real = if Date.diff b.date _split_exit < 10 then 100.0 else 110.0 in
+      let raw =
+        if Date.( < ) b.date split_date then real else real *. last_price
+      in
+      {
+        b with
+        open_price = raw;
+        high_price = raw;
+        low_price = raw;
+        close_price = raw;
+        adjusted_close = real *. last_price;
+      })
+
+let _split_trades_csv =
+  let row symbol trigger =
+    sprintf
+      "%s,LONG,2020-01-03,2020-03-03,60,100.0,100.0,10,0.0,0.0,90.0,90.0,%s\n"
+      symbol trigger
+  in
+  "symbol,side,entry_date,exit_date,days_held,entry_price,exit_price,quantity,pnl_dollars,pnl_percent,entry_stop,exit_stop,exit_trigger\n"
+  ^ row "DDD" "laggard_rotation"
+  ^ row "EEE" "stop_loss" ^ row "FFF" ""
+
+let _expected_splits =
+  {|# Decision-grading report — scn
+
+Period: 2020-01-01 .. 2020-12-31 | round-trips graded: 3 | grade horizon: 4w
+
+Net value-add = realized − counterfactual-if-held (positive = the exits helped). % premature = gave up a winner; % good exit = dodged a drop.
+
+### Exit value vs hold-counterfactual
+
+| exit_reason | n | mean realized | mean post-exit cont. | % premature | % good exit | mean net value-add | mean capture |
+|---|---|---|---|---|---|---|---|
+| laggard_rotation | 1 | +0.0% | +10.0% | 100% | 0% | -10.0% | n/a |
+| stop_loss | 1 | +0.0% | +10.0% | 100% | 0% | -10.0% | n/a |
+| unlabeled | 1 | +0.0% | +10.0% | 100% | 0% | -10.0% | n/a |
+
+### Disaster-avoidance vs upside-foregone (the insurance decomposition)
+
+| exit_reason | n | mean disaster dodged | mean upside foregone | cont p10 | cont p90 | disaster-dodge rate |
+|---|---|---|---|---|---|---|
+| laggard_rotation | 1 | +0.0% | +10.0% | +10.0% | +10.0% | 0% |
+| stop_loss | 1 | +0.0% | +10.0% | +10.0% | +10.0% | 0% |
+| unlabeled | 1 | +0.0% | +10.0% | +10.0% | +10.0% | 0% |
+|}
+
+let test_splits_are_not_moves _ =
+  let day d = Date.create_exn ~y:2020 ~m:Month.Mar ~d in
+  let warehouse =
+    [
+      ("DDD", _split_bars ~split_date:(day 5) ~ratio:4.0);
+      ("EEE", _split_bars ~split_date:(day 11) ~ratio:4.0);
+      ("FFF", _split_bars ~split_date:(day 11) ~ratio:0.25);
+    ]
+  in
+  let rc, markdown =
+    _run_report ~trades_csv:_split_trades_csv ~warehouse ~grade_horizon:4 ()
+  in
+  assert_that (rc, markdown) (equal_to (0, _expected_splits))
 
 let suite =
   "decision_grading_bin"
   >::: [
          "report" >:: test_report;
          "report grade horizon 4" >:: test_report_grade_horizon_4;
+         "splits after the exit are not moves" >:: test_splits_are_not_moves;
        ]
 
 let () = run_test_tt_main suite

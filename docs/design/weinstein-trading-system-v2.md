@@ -432,7 +432,7 @@ portfolio:
   big_winner_multiplier: 2.0      # extra allocation for triple-confirm
 
 macro:
-  momentum_index_period: 200
+  momentum_index_period: 40      # weekly A-D bars ~ the book's 200-day MA (#3831)
   global_indices: [FTSE, N225, GDAXI, FCHI, AXJO]
 
 universe:

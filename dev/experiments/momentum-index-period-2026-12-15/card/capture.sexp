@@ -1,0 +1,83 @@
+((n_episodes 6144)
+ (config
+  ((min_run_pct 100) (held_through_share 0.5) (winner_pct 100) (n_listed 10)
+   (min_pairs 3) (min_t 2)))
+ (cells
+  (((arm REF) (seed k0) (n_caught 28)
+    (metrics
+     ((catch_rate_pct (0.45572916666666669)) (held_through_pct (0.1953125))
+      (kept_share (0.42570725388679731))
+      (pnl_from_list_pct (123.70127551158181)) (n_off_list_winners 2)))
+    (caught ()))
+   ((arm REF) (seed k1) (n_caught 27)
+    (metrics
+     ((catch_rate_pct (0.439453125)) (held_through_pct (0.1953125))
+      (kept_share (0.40457601983306307))
+      (pnl_from_list_pct (123.51338118966513)) (n_off_list_winners 1)))
+    (caught ()))
+   ((arm REF) (seed k2) (n_caught 28)
+    (metrics
+     ((catch_rate_pct (0.45572916666666669)) (held_through_pct (0.146484375))
+      (kept_share (0.23914726073619424))
+      (pnl_from_list_pct (98.713932686755)) (n_off_list_winners 2)))
+    (caught ()))
+   ((arm REF) (seed k3) (n_caught 22)
+    (metrics
+     ((catch_rate_pct (0.35807291666666669))
+      (held_through_pct (0.11393229166666667))
+      (kept_share (0.34034438422854241))
+      (pnl_from_list_pct (132.33355319976789)) (n_off_list_winners 2)))
+    (caught ()))
+   ((arm REF) (seed k4) (n_caught 25)
+    (metrics
+     ((catch_rate_pct (0.40690104166666669))
+      (held_through_pct (0.16276041666666666))
+      (kept_share (0.38724998987787684))
+      (pnl_from_list_pct (113.87087154138091)) (n_off_list_winners 2)))
+    (caught ()))
+   ((arm MI40) (seed k0) (n_caught 28)
+    (metrics
+     ((catch_rate_pct (0.45572916666666669)) (held_through_pct (0.1953125))
+      (kept_share (0.42570725388679731))
+      (pnl_from_list_pct (124.81036823107146)) (n_off_list_winners 2)))
+    (caught ()))
+   ((arm MI40) (seed k1) (n_caught 27)
+    (metrics
+     ((catch_rate_pct (0.439453125)) (held_through_pct (0.21158854166666666))
+      (kept_share (0.47439531976863508))
+      (pnl_from_list_pct (144.37225741211708)) (n_off_list_winners 1)))
+    (caught ()))
+   ((arm MI40) (seed k2) (n_caught 28)
+    (metrics
+     ((catch_rate_pct (0.45572916666666669)) (held_through_pct (0.146484375))
+      (kept_share (0.23914726073619424))
+      (pnl_from_list_pct (102.0012203044549)) (n_off_list_winners 2)))
+    (caught ()))
+   ((arm MI40) (seed k3) (n_caught 22)
+    (metrics
+     ((catch_rate_pct (0.35807291666666669))
+      (held_through_pct (0.11393229166666667))
+      (kept_share (0.34034438422854241))
+      (pnl_from_list_pct (135.83612798924423)) (n_off_list_winners 2)))
+    (caught ()))
+   ((arm MI40) (seed k4) (n_caught 26)
+    (metrics
+     ((catch_rate_pct (0.42317708333333331))
+      (held_through_pct (0.16276041666666666))
+      (kept_share (0.34034438422854241))
+      (pnl_from_list_pct (113.67430511011949)) (n_off_list_winners 2)))
+    (caught ()))))
+ (arms
+  (((arm REF) (n_cells 5) (mean_catch_rate (0.42317708333333337))
+    (mean_caught (26)) (sd_caught (2.5495097567963922))
+    (seed_jaccard (0.58076633268165523)) (vs_reference ()))
+   ((arm MI40) (n_cells 5) (mean_catch_rate (0.42643229166666669))
+    (mean_caught (26.2)) (sd_caught (2.4899799195977463))
+    (seed_jaccard (0.60795963668947528))
+    (vs_reference
+     (((reference REF) (n_pairs 5)
+       (caught_diff
+        (((mean_diff 0.2) (sd_diff 0.447213595499958) (t_stat (1)))))
+       (jaccard_vs_ref (0.96349206349206362)) (mean_only_arm (0.6))
+       (mean_only_ref (0.4)) (reading Redraw) (arm_only_top ())
+       (ref_only_top ()))))))))

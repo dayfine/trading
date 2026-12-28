@@ -230,9 +230,27 @@ let test_six_year_full_lifecycle _ =
      4), final value 487,853.30 -> 490,335.27, realized max drawdown 4.41% ->
      3.93%. Same 7-symbol set, same 2187 steps. A correctness re-pin; no
      mechanism is claimed for the direction on a 7-symbol fixture. *)
+  (* Momentum Index window (2026-12-22, issue #3831): momentum_period 200 -> 40
+     (#3831, user decision 2026-12-22), the book's 200-day MA of A-D nets in
+     weekly bars. Observed: buys 29 -> 31, sells 25 -> 27, round-trips 25 -> 27,
+     losses 21 -> 23 (wins unchanged at 4), final value 490,335.27 ->
+     488,121.20, realized max drawdown unchanged at 3.93%. Same 7-symbol set,
+     same 2187 steps. Every earlier round-trip is identical; the only
+     difference is two extra long entries filled 2023-10-21 (JNJ -$1,436, HD
+     -$767), so the macro read differs around the 2023-10-20 Friday (not traced
+     further). A faithfulness re-pin, not a result claim. *)
+  (* Index previous stage (2026-12-27, issue #3883): index_prior_stage_from_bars
+     on by default, by user decision. Observed, against the same binary with the
+     flag off (which reproduces the previous pins): buys 31 -> 34, sells 27 ->
+     30, round-trips 27 -> 30, losses 23 -> 26 (wins unchanged at 4), final
+     value 488,121.20 -> 482,524.38. Two differences in the fills: three extra
+     short trades, all losing (HD and CVX sold 2023-03-18, KO sold 2023-10-07),
+     and the MSFT long bought one week later, 2023-03-18 -> 2023-03-25 (not
+     traced further). Every other fill keeps its date and side. A faithfulness
+     re-pin, not a result claim. *)
   assert_that (List.length result.steps) (equal_to 2187);
-  assert_that n_buys (equal_to 29);
-  assert_that n_sells (equal_to 25);
+  assert_that n_buys (equal_to 34);
+  assert_that n_sells (equal_to 30);
   assert_that symbols
     (elements_are
        [
@@ -244,18 +262,19 @@ let test_six_year_full_lifecycle _ =
          equal_to "KO";
          equal_to "MSFT";
        ]);
-  assert_that (List.length round_trips) (equal_to 25);
+  assert_that (List.length round_trips) (equal_to 30);
   assert_that stats
     (is_some_and
        (all_of
           [
             field (fun s -> s.Metrics.win_count) (equal_to 4);
-            field (fun s -> s.Metrics.loss_count) (equal_to 21);
+            field (fun s -> s.Metrics.loss_count) (equal_to 26);
           ]));
-  (* Final value $490,335.27 under the #3266 ISO-week fix (was $487,853.30);
-     band re-centred at ±$3K around the new value. *)
+  (* Final value $482,524.38 with the index's previous stage (#3883; was
+     $488,121.20 under the #3831 Momentum Index window); band re-centred at
+     ±$3K. *)
   assert_that final_value
-    (is_between (module Float_ord) ~low:487_335.27 ~high:493_335.27);
+    (is_between (module Float_ord) ~low:479_524.38 ~high:485_524.38);
   (* Realized max drawdown ~3.9% under the fix; pin loose at < 0.60. *)
   assert_that max_drawdown_pct (lt (module Float_ord) 0.60)
 

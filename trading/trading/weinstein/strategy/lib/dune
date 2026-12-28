@@ -20,6 +20,7 @@
   weinstein_trading.stops
   weinstein_trading.portfolio_risk
   weinstein.stage
+  weinstein.stage_prior
   weinstein.stage3_force_exit
   weinstein.laggard_rotation
   weinstein.macro

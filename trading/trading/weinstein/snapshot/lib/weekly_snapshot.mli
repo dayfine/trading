@@ -59,7 +59,8 @@ type macro_context = {
 type standing_ticket = {
   symbol : string;  (** Ticker of the resting ticket. *)
   placed : Date.t;
-      (** The earlier Friday whose list placed the ticket (its review date). *)
+      (** The date of the earlier list that placed the ticket: a Friday, or the
+          last session of a week whose Friday is an exchange holiday. *)
   weeks_standing : int;
       (** Whole weeks the ticket has rested as of the snapshot date:
           [Date.diff date placed / 7], the age the strategy's TTL clock reads.
@@ -67,9 +68,9 @@ type standing_ticket = {
   entry : float;  (** The ticket's trigger [E], as placed. *)
   stop : float;  (** The initial stop the ticket was placed with. *)
   shares : int;
-      (** The placing Friday's sized share count, as the replay recomputes it:
+      (** The placing list's sized share count, as the replay recomputes it:
           sized against the generator's live portfolio (today's cash and
-          holdings), not the cash the account had on the placing Friday. *)
+          holdings), not the cash the account had on that list's date. *)
   ticket_side : string; [@sexp.default "long"] [@sexp_drop_default String.equal]
       (** ["long"] or ["short"] (issue #3849): a short ticket is a sell-stop
           below [entry]. Dropped from the sexp when ["long"], so a long-only
@@ -266,7 +267,8 @@ type watch_status =
           before the trigger was reached (low at or below it for a long, high at
           or above it for a short). A bar that touches both counts as a breach:
           the order within the bar is unknown, and the cautious read is that the
-          setup failed. *)
+          setup failed. Never set for a skipped name whose stop does not mark a
+          failed setup (see {!Skip_reason.stop_marks_failure}). *)
   | Dropped of string
       (** Neither level hit, and this week's screen no longer carries the name;
           the payload says why (e.g. ["left Stage 2 (now Stage 3)"]). *)

@@ -47,8 +47,10 @@ let _beyond_title ~label ~shown ~beyond ~note =
   sprintf "%s candidates (%d, %d more eligible beyond the cap%s)" label shown
     beyond note
 
-let _short_note shown =
-  if shown > Report_renderer.default_short_display_limit then
+(* The shorts-on run renders its report with every short (weekly.sh). *)
+let _short_note ~shorts_enabled shown =
+  if (not shorts_enabled) && shown > Report_renderer.default_short_display_limit
+  then
     sprintf "; the rendered report shows the top %d"
       Report_renderer.default_short_display_limit
   else ""
@@ -60,21 +62,26 @@ let _longs (snap : Weekly_snapshot.t) =
          ~shown:(List.length snap.long_candidates)
          ~beyond:snap.long_eligible_beyond_cap ~note:"")
 
-let _shorts (snap : Weekly_snapshot.t) =
+let _shorts_note ~shorts_enabled =
+  if shorts_enabled then
+    "_Shorts are on: the config sets enable_short_side true, so short tickets \
+     are placed and carried in the standing-ticket table._\n"
+  else
+    "_Shorts are report-only: the record config sets enable_short_side false._\n"
+
+let _shorts ~shorts_enabled (snap : Weekly_snapshot.t) =
   let shown = List.length snap.short_candidates in
   let table =
     _candidates snap.short_candidates
       ~title:
         (_beyond_title ~label:"Short" ~shown
-           ~beyond:snap.short_eligible_beyond_cap ~note:(_short_note shown))
+           ~beyond:snap.short_eligible_beyond_cap
+           ~note:(_short_note ~shorts_enabled shown))
   in
-  if shown = 0 then table
-  else
-    table
-    ^ "_Shorts are report-only: the record config sets enable_short_side false._\n"
+  if shown = 0 then table else table ^ _shorts_note ~shorts_enabled
 
-(* Issue #3825: resting orders from earlier lists, price-free (symbol, placed
-   Friday, weeks standing). Omitted when there is none, so a week without them
+(* Issue #3825: resting orders from earlier lists, price-free (symbol, placement
+   date, weeks standing). Omitted when there is none, so a week without them
    renders byte-identically to before. *)
 let _standing_row (s : Weekly_snapshot.standing_ticket) =
   sprintf "| %s | %s | %d |\n"
@@ -92,7 +99,8 @@ let _standing (snap : Weekly_snapshot.t) =
          %s\n"
         (String.concat (List.map tickets ~f:_standing_row))
 
-let render ?(config_path = default_config_path) (snap : Weekly_snapshot.t) =
+let render ?(config_path = default_config_path) ?(shorts_enabled = false)
+    (snap : Weekly_snapshot.t) =
   String.concat
     [
       _header ~config_path snap;
@@ -100,6 +108,6 @@ let render ?(config_path = default_config_path) (snap : Weekly_snapshot.t) =
       _sectors ~title:"Strong sectors" snap.sectors_strong;
       _sectors ~title:"Weak sectors" snap.sectors_weak;
       _longs snap;
-      _shorts snap;
+      _shorts ~shorts_enabled snap;
       _standing snap;
     ]

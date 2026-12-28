@@ -1,0 +1,82 @@
+sample	test	weeks	clip	rows	listing_weeks	diff_pp	se_quarter	loyo_min	loyo_max	second_coef	second_se
+screen	ratio>=2	12	40	7643	481	-1.19	0.37	-1.31	-1.06	NA	NA
+screen	ratio>=2	12	100	7643	481	-0.80	0.44	-0.92	-0.67	NA	NA
+screen	ratio>=2	12	200	7643	481	-0.59	0.46	-0.77	-0.44	NA	NA
+screen	ratio>=1.75	12	0	7643	430	0.08	0.59	-0.29	0.25	NA	NA
+screen	ratio>=1.75	12	60	7643	430	-0.62	0.45	-0.73	-0.45	NA	NA
+screen	ratio>=2.25	12	0	7643	496	-1.08	0.59	-1.27	-0.89	NA	NA
+screen	ratio>=2.25	12	60	7643	496	-1.34	0.36	-1.49	-1.15	NA	NA
+screen	2 to 3 against below 2	12	0	5712	481	-0.04	0.54	-0.26	0.14	NA	NA
+screen	2 to 3 against below 2	12	60	5712	481	-0.41	0.48	-0.60	-0.24	NA	NA
+screen	3 or more against below 2	12	0	4079	471	-1.37	0.81	-1.86	-1.16	NA	NA
+screen	3 or more against below 2	12	60	4079	471	-2.58	0.60	-2.85	-2.40	NA	NA
+screen	ratio>=2, buyable only	12	0	479	62	-1.23	3.33	-2.97	0.26	NA	NA
+screen	ratio>=2, buyable only	12	60	479	62	-2.71	2.90	-4.06	-1.27	NA	NA
+screen	ratio>=2, 2000-08	12	0	2109	131	0.10	1.01	-0.17	0.60	NA	NA
+screen	ratio>=2, 2000-08	12	60	2109	131	-0.36	0.96	-0.74	0.15	NA	NA
+screen	ratio>=2 with volatility, run-up and distance, 2000-08	12	0	2081	131	0.58	1.08	0.18	1.24	-3.29	1.65
+screen	ratio>=2 with volatility, run-up and distance, 2000-08	12	60	2081	131	0.43	0.98	-0.05	0.90	-3.18	1.33
+screen	ratio>=2, 2009-17	12	0	2795	180	-0.18	0.52	-0.51	0.13	NA	NA
+screen	ratio>=2, 2009-17	12	60	2795	180	-0.51	0.48	-0.78	-0.23	NA	NA
+screen	ratio>=2 with volatility, run-up and distance, 2009-17	12	0	2762	180	0.37	0.47	0.15	0.70	1.01	1.16
+screen	ratio>=2 with volatility, run-up and distance, 2009-17	12	60	2762	180	0.18	0.47	-0.05	0.46	0.54	1.12
+screen	ratio>=2, 2018-26	12	0	2739	170	-1.02	0.94	-1.85	-0.63	NA	NA
+screen	ratio>=2, 2018-26	12	60	2739	170	-2.22	0.70	-2.41	-1.99	NA	NA
+screen	ratio>=2 with volatility, run-up and distance, 2018-26	12	0	2722	170	-1.93	0.78	-2.27	-1.56	1.84	3.35
+screen	ratio>=2 with volatility, run-up and distance, 2018-26	12	60	2722	170	-1.80	0.76	-2.14	-1.58	-1.33	2.04
+screen	ratio>=2 with volatility, run-up and distance, before 2012	12	0	2884	181	0.28	0.87	-0.03	0.72	-2.05	1.51
+screen	ratio>=2 with volatility, run-up and distance, before 2012	12	60	2884	181	0.01	0.80	-0.37	0.31	-2.28	1.31
+screen	ratio>=2 with volatility, run-up and distance, from 2012	12	0	4681	300	-0.93	0.53	-1.15	-0.69	1.26	2.05
+screen	ratio>=2 with volatility, run-up and distance, from 2012	12	60	4681	300	-0.84	0.50	-1.06	-0.66	-0.61	1.27
+screen	ratio>=2 with volatility, run-up and distance, before 2015	12	0	3991	252	0.34	0.65	0.13	0.66	-1.35	1.24
+screen	ratio>=2 with volatility, run-up and distance, before 2015	12	60	3991	252	0.15	0.60	-0.09	0.37	-1.60	1.08
+screen	ratio>=2 with volatility, run-up and distance, from 2015	12	0	3574	229	-1.28	0.64	-1.58	-0.98	1.42	2.57
+screen	ratio>=2 with volatility, run-up and distance, from 2015	12	60	3574	229	-1.19	0.60	-1.50	-1.00	-0.90	1.56
+screen	ratio>=2 with volatility, run-up and distance, before 2021	12	0	5878	377	0.22	0.50	0.05	0.42	-0.12	1.59
+screen	ratio>=2 with volatility, run-up and distance, before 2021	12	60	5878	377	-0.02	0.45	-0.19	0.15	-1.15	0.94
+screen	ratio>=2 with volatility, run-up and distance, from 2021	12	0	1687	104	-2.71	1.01	-3.51	-2.19	0.16	2.78
+screen	ratio>=2 with volatility, run-up and distance, from 2021	12	60	1687	104	-2.11	1.03	-2.80	-1.76	-1.70	2.60
+screen	ratio>=2, names that stopped trading within the 12 weeks dropped	12	0	7502	480	-0.44	0.48	-0.70	-0.29	NA	NA
+screen	ratio>=2, names that stopped trading within the 12 weeks dropped	12	60	7502	480	-1.13	0.42	-1.26	-1.01	NA	NA
+screen	ratio>=2 with volatility	12	0	7565	481	-0.47	0.43	-0.58	-0.31	0.17	1.33
+screen	ratio>=2 with volatility	12	60	7565	481	-0.76	0.42	-0.89	-0.62	-2.12	0.92
+screen	ratio>=2 with volatility, run-up and distance	12	0	7565	481	-0.45	0.47	-0.59	-0.29	-0.09	1.39
+screen	ratio>=2 with volatility, run-up and distance	12	60	7565	481	-0.52	0.43	-0.67	-0.39	-1.30	0.93
+screen	ratio>=2 with non-volume score (second = per point)	12	0	7643	481	-0.56	0.59	-0.92	-0.37	-0.02	0.04
+screen	ratio>=2 with non-volume score (second = per point)	12	60	7643	481	-1.14	0.48	-1.31	-1.01	-0.00	0.03
+screen	ratio>=2 with each other score part	12	0	7643	481	-0.45	0.62	-0.88	-0.24	-2.23	1.41
+screen	ratio>=2 with each other score part	12	60	7643	481	-1.05	0.48	-1.21	-0.91	-1.82	1.15
+screen	ratio>=2, only names listed without the extra ten	12	0	4710	475	-0.23	0.74	-0.86	0.04	NA	NA
+screen	ratio>=2, only names listed without the extra ten	12	60	4710	475	-1.05	0.54	-1.30	-0.87	NA	NA
+screen	among ratio>=2: listed only by the extra ten against the rest	12	0	5494	484	-0.17	0.83	-0.57	0.33	NA	NA
+screen	among ratio>=2: listed only by the extra ten against the rest	12	60	5494	484	-0.39	0.59	-0.81	-0.04	NA	NA
+Fridays that funded nothing	ratio>=2	12	0	8480	602	-0.44	0.52	-0.66	-0.28	NA	NA
+Fridays that funded nothing	ratio>=2	12	60	8480	602	-1.00	0.42	-1.18	-0.85	NA	NA
+every Friday	ratio>=2	4	0	14862	1084	-0.31	0.19	-0.37	-0.18	NA	NA
+every Friday	ratio>=2	4	60	14862	1084	-0.43	0.18	-0.50	-0.31	NA	NA
+every Friday	ratio>=2	8	0	14816	1080	-0.39	0.28	-0.49	-0.29	NA	NA
+every Friday	ratio>=2	8	60	14816	1080	-0.74	0.26	-0.83	-0.65	NA	NA
+every Friday	ratio>=2	12	0	14767	1076	-0.46	0.35	-0.60	-0.36	NA	NA
+every Friday	ratio>=2	12	60	14767	1076	-1.11	0.28	-1.19	-1.00	NA	NA
+every Friday	ratio>=2	26	0	14599	1063	0.09	0.63	-0.55	0.32	NA	NA
+every Friday	ratio>=2	26	60	14599	1063	-1.48	0.41	-1.71	-1.33	NA	NA
+every Friday	ratio>=2	exit	0	14272	1038	0.46	0.59	0.04	0.71	NA	NA
+every Friday	ratio>=2	exit	60	14272	1038	-1.23	0.32	-1.45	-1.10	NA	NA
+every Friday	ratio>=2 with volatility	12	0	14646	1074	-0.41	0.33	-0.57	-0.28	-0.54	0.96
+every Friday	ratio>=2 with volatility	12	60	14646	1074	-0.76	0.29	-0.86	-0.63	-2.33	0.68
+every Friday	ratio>=2 with volatility, run-up and distance	12	0	14646	1074	-0.46	0.37	-0.64	-0.25	-0.87	0.90
+every Friday	ratio>=2 with volatility, run-up and distance	12	60	14646	1074	-0.65	0.31	-0.75	-0.48	-1.86	0.68
+every Friday	10 points further above the average, with volatility	12	0	14646	1115	0.17	0.39	-0.13	0.31	-0.82	0.87
+every Friday	10 points further above the average, with volatility	12	60	14646	1115	-0.42	0.27	-0.54	-0.29	-1.91	0.68
+pool, unlisted	ratio>=2	12	0	210772	342	-0.03	0.17	-0.14	0.04	NA	NA
+pool, unlisted	ratio>=2	12	60	210772	342	-0.26	0.14	-0.33	-0.19	NA	NA
+pool, unlisted	ratio>=2 with volatility, run-up and distance	12	0	210768	342	0.04	0.14	-0.02	0.10	-0.83	0.63
+pool, unlisted	ratio>=2 with volatility, run-up and distance	12	60	210768	342	-0.06	0.12	-0.11	-0.01	-1.40	0.58
+pool, listed	ratio>=2	12	0	21414	313	-0.51	0.29	-0.59	-0.40	NA	NA
+pool, listed	ratio>=2	12	60	21414	313	-0.69	0.25	-0.76	-0.57	NA	NA
+pool, listed	ratio>=2 with volatility, run-up and distance	12	0	21414	313	-0.61	0.29	-0.71	-0.40	0.23	0.86
+pool, listed	ratio>=2 with volatility, run-up and distance	12	60	21414	313	-0.50	0.26	-0.59	-0.40	-1.15	0.66
+pool	extra gap when listed (second = gap when unlisted)	12	0	232187	315	-0.59	0.33	-0.70	-0.39	-0.02	0.17
+pool	extra gap when listed (second = gap when unlisted)	12	60	232187	315	-0.52	0.28	-0.62	-0.32	-0.26	0.14
+pool, unlisted	10 points further above the average, with volatility	12	0	210768	342	0.09	0.18	-0.05	0.19	-0.73	0.63
+pool, unlisted	10 points further above the average, with volatility	12	60	210768	342	-0.13	0.15	-0.18	-0.02	-1.33	0.58

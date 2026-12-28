@@ -1,0 +1,5 @@
+clip	controls	rows	quarters	diff_pp	se_quarter	loyo_min	loyo_max	vol_coef	vol_se
+0	0	783	72	3.95	3.25	2.56	6.63	NA	NA
+0	1	783	72	5.63	4.18	2.66	9.22	2.84	3.66
+60	0	783	72	4.71	1.36	4.16	5.26	NA	NA
+60	1	783	72	4.30	1.87	3.35	5.31	-0.69	1.67

@@ -1322,6 +1322,17 @@ type config = {
           = the stage MA, bit-identical (R1). An adaptation, not a book rule.
           See {!Stop_ma_stage} and
           [Weinstein_strategy_config.trailing_stop_ma_period]. *)
+  ad_splice_rescale : Ad_bars.rescale; [@sexp.default Ad_bars.no_rescale]
+      (** #3834: rescale the Synthetic A-D fills to the NYSE scale with one
+          factor fitted over the last [calibration_days] overlapping days before
+          the join. Default off = bit-identical (R1). Data hygiene, not a
+          strategy dial. See {!Ad_bars.rescale} and
+          [Weinstein_strategy_config.ad_splice_rescale]. *)
+  index_prior_stage_from_bars : bool; [@sexp.default true]
+      (** #3883: give the macro check the primary index's previous stage, worked
+          out from its weekly bars. Default [true] since 2026-12-27; [false] =
+          no previous stage, the earlier behaviour. See
+          [Weinstein_strategy_config.index_prior_stage_from_bars]. *)
 }
 [@@deriving sexp]
 (** Complete Weinstein strategy configuration. All parameters configurable for
@@ -1342,6 +1353,11 @@ val default_config : universe:string list -> index_symbol:string -> config
 
     @param universe Ticker symbols to screen.
     @param index_symbol US benchmark index (becomes [indices.primary]). *)
+
+val load_ad_bars : config:config -> data_dir:string -> Macro.ad_bar list
+(** The A-D bars with [config.ad_splice_rescale] applied; the shared loader of
+    the backtest runner and the weekly-picks macro. See {!Ad_bars_loader.load}.
+*)
 
 (** {1 Factory} *)
 

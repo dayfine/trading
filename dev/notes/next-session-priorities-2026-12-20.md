@@ -37,18 +37,17 @@ candidate-tracking work).
 - **#3852** short tickets in the standing-ticket table, and **#3853** watchlist section: in the gate loop, both on
   their last rework round. After both merge, the **12-26 Saturday run** should show UNM (and the 12-18 bank
   near-misses JPM/ZION/USB/AMP) carried forward: #3849 / #3850 after-merge items.
-- **#3851 after-merge reading is blocked**: the only local post-#3139 record audit (vsb-1) covers 2019-2021 and its
-  warehouse is on the cloud host. Next: a record-config top-3000 26y backtest with the trade audit, plus a shorts-on
-  arm, then `decision_audit --lifecycle-*` where the warehouse lives (cloud by default).
+- **#3851 lifecycle read: running on cloud.** Observatory lane arm `sho-1` (#3861: record config + shorts on, 5 seeds
+  each, 26y top-3000) started 12-20 21:43Z in session_013VUubiUzhPT9CipZGbnJ8q (routine
+  trig_01HZnHQAqoiRUHsU65CtvH5W). All 10 cells run fresh, so each keeps its trade audit. ETA results PR (summary in
+  `dev/experiments/candidate-lifecycle-26y-*`, per-name CSVs in trading-results) Mon 12-21 ~05:00-10:00 PT; it is
+  results-only: qc-results, then merge. If the session goes stale > 45 min, wake it with a persist_session run.
 - **#3858** shorts-profile summary still says "Shorts are report-only".
 - **#3835** ad_splice_rescale: hold (`do-not-merge`) until the #3834 A/B runs.
 - Carried: #3831 Momentum Index 200 days vs weeks A/B (best next research item), reorg 1.5+, `launch_sweep.sh` /
   `sweep_disk_watcher.sh` docker-only, #3821, status reconcile, #3809, #3803, #3823.
 
-## Decisions waiting (deferred to 11:00 PT)
+## Decisions taken (user "Go", 12-20)
 
-- **Launch the #3851 26y record + shorts-on lifecycle runs on cloud?** Two arms, several hours each. They give the
-  first measured answer to "do the screen's candidates develop into the setup, and what do they return?".
-  Recommendation: yes, after #3852/#3853 merge.
-- **Stage 0 of the domains plan** (`Domain_pool` + benchmark, no call-site change): start now or after #3831?
-  Recommendation: after #3831; the plan itself expects little speed gain over fork for minutes-long jobs.
+- #3851 26y lifecycle runs: launched on cloud (above).
+- Domains plan Stage 0: after the #3831 A/B.

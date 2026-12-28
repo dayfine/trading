@@ -283,7 +283,9 @@ let test_load_with_custom_threshold_fills _ =
     ~synthetic_advn:(Some "20010912, 7\n")
     ~synthetic_decln:(Some "20010912, 8\n") (fun data_dir ->
       assert_that
-        (Weinstein_strategy.Ad_bars.load_with ~max_interior_gap_days:3 ~data_dir)
+        (Weinstein_strategy.Ad_bars.load_with
+           ~rescale:Weinstein_strategy.Ad_bars.no_rescale
+           ~max_interior_gap_days:3 ~data_dir)
         (elements_are
            [
              equal_to (_bar "2001-09-10" 1000 900);

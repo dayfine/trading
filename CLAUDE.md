@@ -252,6 +252,7 @@ when its trigger applies.** Agents that need one read it by path.
 | adding, flipping or removing a strategy-config default | `experiment-flag-discipline.md`, `config-default-blast-radius.md` |
 | weekly perf / usage / issue review | `perf-review-weekly.md`, `issue-hygiene.md` |
 | filing, closing or triaging issues | `issue-hygiene.md` |
+| proposing an experiment, or deciding on or scheduling a proposed one | `experiment-proposals.md` |
 | handing work to GHA, Codex or Jules; the lane board | `gha-local-coordination.md`, `async-lanes.md`, `cross-agent-review.md` |
 | a Weinstein faithfulness question | `book-as-authority.md` |
 | reviewing as qc-structural / qc-behavioral | `qc-structural-authority.md`, `qc-behavioral-authority.md` (they route to `experiment-flag-discipline.md` and `config-default-blast-radius.md` when a PR touches a mechanism or a config default) |

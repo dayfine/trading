@@ -1,0 +1,4 @@
+horizon	listed_seed0	equals_raw_close_return	equals_adjusted_close_return	off_by_more_than_5pp	off_by_more_than_20pp	mean_lifecycle_minus_adjusted_pp
+4w	9513	9489	8530	35	20	0.21
+8w	9501	9480	7592	71	35	0.33
+12w	9485	9461	6788	109	51	0.60

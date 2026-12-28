@@ -25,6 +25,12 @@ Every stock (and every index, and every sector group) is in exactly one stage at
 
 **Stage 4 detail (Ch. 2):** Stock breaks below bottom of support zone. Unlike upside breakouts, downside breaks do NOT need huge volume increase to be valid — stocks can fall of their own weight. But volume increase on breakdown is even more bearish. Each decline drops to new low, each rally falls short of prior peak — textbook downtrend. All below declining MA. **Absolute rule: NEVER buy or hold in Stage 4. NEVER average down.**
 
+**Flat vs declining MA on the charts (chart audit 2026-12-24):** in his examples an MA that dips slightly while
+price probes below it is still a *flat* MA — a base or a top, or "no signal" for an index dip under a still-rising
+MA (8-1, 1986). He calls a short only once the MA is visibly declining (7-9: two dips below a flat or rising MA are
+rejected shorts). The code's default calls a 4-week slope below −0.5 % declining, which labels several of those
+dips Stage 4 (NEM 1986-07, Alcoa 1973-03, the Dow in 1986-10); see the audit note, divergence D1.
+
 ## 2. Macro Market Analysis — The "Forest" (Ch. 3, 8)
 
 **This is the first and most important filter. Without bullish macro conditions, even great individual charts have low probability of success.**
@@ -65,6 +71,15 @@ A faithful implementation blocks new long entries while `index_stage.stage = Sta
 confidence, and leaves the composite governing everything else. Lands default-off as `index_stage_veto_blocks_longs`
 (experiment-flag-discipline R1/R2); promotion needs the ledger.
 
+**Previous stage of the index (resolved 2026-12-27, #3883):** a flat 30-week average is Stage 3 after an advance and
+Stage 1 after a decline, so the label needs the index's previous stage. Until this change the macro never had one and
+read every flat index as Stage 1. `index_prior_stage_from_bars` works it out from the index's own weekly bars and is **on
+by default**, by user decision on 2026-12-27. It is a faithfulness fix, not a return claim: the 26-year top-3000 5-seed
+A/B (#3914, `dev/experiments/index-prior-stage-2026-12-26/`) read INCONCLUSIVE, median −0.105 log end NAV, 5 of 5 seeds
+negative, all of it one missed trade (MMYT, October 2023). **Known gap:** the macro counts a Stage 3 index as a Bearish
+vote, which is harsher than the "caution, not a veto" above. That vote closed the long gate on ten Fridays in the A/B. With
+shorting on it can also open shorts while the index is only in Stage 3; the A/B ran with shorting off and did not measure that.
+
 ### 2.2 NYSE Advance-Decline Line (Ch. 8)
 
 Cumulative daily figure: (advancing issues) − (declining issues), added to running total.
@@ -87,6 +102,30 @@ Cumulative daily figure: (advancing issues) − (declining issues), added to run
 
 **Sell signals:** Jan 1962, early 1969, early 1972, spring 1981, Jan 1984, Oct 1987.
 **Buy signals:** Feb 1961, spring 1963, Apr 1967, Jan 1971, early 1975, Aug 1982, Jan 1985.
+
+**Implementation (resolved 2026-12-22, #3831):** the strategy feeds the Momentum Index weekly A-D bars
+(`Ad_bars_aggregation.daily_to_weekly`), so `momentum_period` counts weeks. The default is **40 weekly bars ~ the
+book's 200-day MA**. Until this change it was 200, which averaged 200 weekly bars (~4 years): a units mix-up
+between days and weekly bars. The user chose the book over the measured result ("200d -- just follow the book
+faithfully", 2026-12-22). Measured cost of the fix on the 26-year top-3000 5-seed A/B (PR #3872,
+`dev/experiments/momentum-index-period-2026-12-15/`): median −0.113 log end NAV, 4/5 seeds negative, all of it from
+the 2001–02 bear, where the 40-week mean was positive and opened the gate the 4-year mean kept shut.
+
+**Chart-audit check (2026-12-24, `dev/notes/weinstein-chart-audit-2026-12-24.md`):** the committed NYSE breadth
+files reproduce the book's printed level (1987-11-11: book −63, ours −61.4 on the daily 200-day average) and its
+mid-1986 peak. Our 40-weekly-bar zero crossings match seven of the ten dated signals within a month (1967, 1969,
+1971, 1981, 1984, 1985, Oct 1987); early 1975 and Aug 1982 come 2–3 months late (Aug 1982 also late on the daily
+average, so a data difference), early 1972 ~3 months early. Rules 2–3 (duration and depth before the crossing) are
+not implemented: the code acts on the sign alone, and the weekly series whipsaws across zero six times in
+1986-12..1987-06.
+
+**Rules 2–3 are left out on purpose (2026-12-26, #3883 N5).** Too few crossings qualify to test them, and the clearest one
+argues against them. On our composed series (NYSE, then synthetic from February 2020) the 40-week average crossed zero 41 times
+from 2000 to 2026-06, but only 7 of those ended a stretch of 26 weeks or more: up on 2001-01-12 and 2009-07-02, down on
+2002-09-27, 2007-11-23, 2015-09-04, 2018-12-14 and 2022-05-20. By rules 2–3 the January 2001 crossing was among the strongest
+of the period (77 weeks below zero, the second-deepest reading), and it opened the gate into the 2001–02 bear, the whole cost
+of the 40-week setting in the A/B above. A filter on length or depth would have kept that signal. It would mostly mute short
+crossings: 20 of the 41 fell in 2022-05 to 2023-11, 19 of them after fewer than 26 weeks. No returns were screened.
 
 ### 2.4 New Highs minus New Lows (Ch. 8)
 
@@ -182,6 +221,10 @@ Only after macro and sector pass do we evaluate individual stocks.
 - Breakout-week volume ≥ 2× average volume of prior 4 weeks, OR
 - Volume build-up over 3-4 weeks that is ≥ 2× average of prior several weeks, with at least some increase on breakout week
 - On pullback: volume should contract by 75%+ from peak levels → bullish confirmation for second entry
+
+**Chart audit (2026-12-24):** the chart examples agree — about 2× the base-period average is the least he shows on
+a breakout he buys (3-1, 2-2, 3-24), and the "heavy" winners run 4–10×. The code's default accepts 1.5× (Adequate)
+and measures the largest week of the last eight rather than the breakout week; see the audit note, divergence D3.
 
 **Real examples:** Puerto Rican Cement — 10× volume on breakout → +300%. Texas Industries (same group) — volume contracted on breakout → crashed to 22. Allied Signal — volume didn't reach 2× → stalled at resistance. Goodyear — nearly triple volume → pulled back on low volume → another buy signal → doubled.
 
@@ -439,7 +482,15 @@ pass?
 - **Base size is the book's one statement about upside.** Ch. 4: "the bigger
   the base, the bigger the move"; Ch. 3: "the bigger the base, the greater the
   upside potential". No number is given. Not computed by the screener as of
-  2026-12-06.
+  2026-12-06. Screened 2026-12-26 (#3890,
+  `dev/experiments/base-length-screen-2026-12-26/`): no build on a flat-average
+  measure of base length, which misfiles breakouts from long bases. A fair test
+  needs a base label that ends at the breakout.
+- **Distance above the 30-week MA is not limited or scored.** The chart examples
+  break out within about 15 % of it. Screened 2026-12-26 (#3892,
+  `dev/experiments/entry-distance-screen-2026-12-26/`): no build. Names listed
+  20 % or more above doubled 17.1 % of the time against 3.7 % within 15 %, while
+  the typical far trade did worse (median −7.1 against −1.5 %).
 - **Sizing is equal dollars, heavier for the big-winner pattern.** Ch. 4
   (diversification): "use approximately equal dollar amounts", 10 to 20 stocks
   for a six-digit portfolio and five or six for a small one. Ch. 5 adds "invest

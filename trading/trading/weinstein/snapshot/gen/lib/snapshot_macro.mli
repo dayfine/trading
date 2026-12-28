@@ -18,17 +18,19 @@
       switch;
     - the global indices named by [config.indices.global], read from the same
       bar reader as everything else;
-    - the prior index stage from an empty stage table. This is what the strategy
-      passes: it looks the primary index up in its per-symbol [prior_stages]
-      table, which only the universe screen and the held-position stop pass
-      write, so the index (never a universe member or a holding) is always
-      absent and the strategy's macro runs with [prior_stage = None]. A
-      stateless per-Friday generator therefore matches it exactly without
-      replaying earlier weeks. *)
+    - the index's previous stage, by the strategy's own rule. With
+      [config.index_prior_stage_from_bars] (the default) both callers derive it
+      from the index's weekly bars ([Index_prior_stage]), so a generator that
+      starts afresh each Friday matches without replaying earlier weeks. With
+      the flag off it is a lookup in the per-symbol [prior_stages] table, which
+      only the universe screen and the held-position stop pass write. The index
+      is neither, so the strategy finds nothing and the empty table passed here
+      matches it (issue #3883). *)
 
 type breadth = {
   ad_bars : Macro.ad_bar list;
-      (** Daily advance/decline rows ({!Weinstein_strategy.Ad_bars.load}). *)
+      (** Daily advance/decline rows ({!Weinstein_strategy.load_ad_bars}, the
+          backtest runner's loader, so [config.ad_splice_rescale] applies). *)
   breadth_bars : Macro.breadth_bar list;
       (** Daily participation-breadth rows
           ({!Weinstein_strategy.Breadth_bars.load}). *)

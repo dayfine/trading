@@ -1,7 +1,8 @@
-(** Sector-ETF ratings for one weekly snapshot, moved unchanged out of
+(** Sector-ETF ratings for one weekly snapshot, split out of
     {!Weekly_snapshot_generator}: each sector ETF analysed with
     {!Sector.analyze} against the primary index, on the strategy's weekly bars
-    as of the date. An ETF with no bars is skipped. *)
+    as of the date, its stage classified with the config's [stage_config]. An
+    ETF with no bars is skipped. *)
 
 open Core
 

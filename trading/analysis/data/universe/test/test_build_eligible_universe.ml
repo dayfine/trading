@@ -5,6 +5,7 @@ open Status_matchers
 open Universe
 open Universe.Snapshot
 module BEU = Build_eligible_universe
+module Runner = Build_eligible_universe_runner_lib
 
 (* ---------------------------------------------------------------------- *)
 (* Fixture builders                                                        *)
@@ -529,6 +530,159 @@ let test_empty_blocklist_is_noop _ =
     (List.sort (_symbols snapshot) ~compare:String.compare)
     (elements_are [ equal_to "AAA"; equal_to "FTHY" ])
 
+(* Issue #3136. Each name's split is dated after the build date and confirmed by
+   the raw close on 2021-06-02, so stored volume is restated by [factor]. The
+   $1M gate sees [close * volume] on the legacy basis and that divided by
+   [factor] on true dollars. [KEEP] has no splits.csv. *)
+let _add_later_split ~bars_root sym ~factor =
+  let after = 100.0 /. factor in
+  Out_channel.with_file (_bars_path ~root:bars_root sym) ~append:true
+    ~f:(fun oc ->
+      Out_channel.fprintf oc
+        "2021-06-01,100,100,100,100,100,1000\n\
+         2021-06-02,%.2f,%.2f,%.2f,%.2f,%.2f,1000\n"
+        after after after after after);
+  Corporate_actions.write_splits ~data_dir:(Fpath.v bars_root) sym
+    [ { date = Date.create_exn ~y:2021 ~m:Month.Jun ~d:2; factor } ]
+
+(* Legacy scores: KEEP 5M, FWD 5M (true 250k), REV 800k (true 8M), JUNK 5e11
+   per bar (above the 2e11 cap). *)
+let _setup_basis_fixture () =
+  let root, config =
+    _setup
+      ~specs:
+        [
+          _spec "KEEP" ~close:50.0 ~volume:100_000;
+          _spec "FWD" ~close:100.0 ~volume:50_000;
+          _spec "REV" ~close:100.0 ~volume:8_000;
+          _spec "JUNK" ~close:500.0 ~volume:1_000_000_000;
+        ]
+  in
+  let written =
+    Result.all_unit
+      [
+        _add_later_split ~bars_root:config.bars_root "FWD" ~factor:20.0;
+        _add_later_split ~bars_root:config.bars_root "REV" ~factor:0.1;
+      ]
+  in
+  assert_that written is_ok;
+  (root, config)
+
+let _sorted_symbols snapshot =
+  List.sort (_symbols snapshot) ~compare:String.compare
+
+let test_default_basis_is_legacy _ =
+  let root, config = _setup_basis_fixture () in
+  let snapshot = _build_or_fail ~config in
+  _cleanup_dir root;
+  assert_that (_sorted_symbols snapshot)
+    (elements_are [ equal_to "FWD"; equal_to "JUNK"; equal_to "KEEP" ])
+
+(* FWD (later forward split) and JUNK (implausible bars) drop, REV (later
+   reverse split) enters, and both the order and the emitted scores are on true
+   dollars: REV (8M) now ranks above KEEP (5M, unchanged). *)
+let test_true_dollar_basis_gates_on_dollars_traded _ =
+  let root, config = _setup_basis_fixture () in
+  let snapshot =
+    _build_or_fail
+      ~config:
+        { config with dollar_volume = Dollar_volume_basis.true_dollars_config }
+  in
+  _cleanup_dir root;
+  assert_that snapshot.entries
+    (elements_are
+       [
+         all_of
+           [
+             field (fun e -> e.symbol) (equal_to "REV");
+             field
+               (fun e -> e.avg_dollar_volume)
+               (is_some_and (float_equal ~epsilon:1.0 8_000_000.0));
+           ];
+         all_of
+           [
+             field (fun e -> e.symbol) (equal_to "KEEP");
+             field
+               (fun e -> e.avg_dollar_volume)
+               (is_some_and (float_equal ~epsilon:1.0 5_000_000.0));
+           ];
+       ])
+
+(* A 10:1 split inside the trailing window, nothing after the build date: 20
+   bars at close 100, then 30 from the split day at close 10, all on the
+   restated volume. Legacy averages (20 * 20M + 30 * 2M) / 50 = 9.2M; true
+   dollars divide the 20 earlier bars by 10, giving 2M. *)
+let _write_in_window_split ~bars_root sym =
+  let split_date = Date.create_exn ~y:2020 ~m:Month.Apr ~d:30 in
+  let rows =
+    List.init 50 ~f:(fun i ->
+        let date = Date.add_days split_date (i - 20) in
+        let close = if i < 20 then 100 else 10 in
+        Printf.sprintf "%s,%d,%d,%d,%d,%d,200000\n" (Date.to_string date) close
+          close close close close)
+  in
+  Out_channel.write_all
+    (_bars_path ~root:bars_root sym)
+    ~data:
+      ("date,open,high,low,close,adjusted_close,volume\n" ^ String.concat rows);
+  Corporate_actions.write_splits ~data_dir:(Fpath.v bars_root) sym
+    [ { date = split_date; factor = 10.0 } ]
+
+let _scores ~config ~dollar_volume =
+  List.map (_build_or_fail ~config:{ config with BEU.dollar_volume }).entries
+    ~f:(fun e -> e.avg_dollar_volume)
+
+let test_split_inside_window_changes_current_date_score _ =
+  let root, config = _setup ~specs:[ _spec "INWIN" ] in
+  assert_that (_write_in_window_split ~bars_root:config.bars_root "INWIN") is_ok;
+  let legacy =
+    _scores ~config ~dollar_volume:Dollar_volume_basis.legacy_config
+  in
+  let true_dollars =
+    _scores ~config ~dollar_volume:Dollar_volume_basis.true_dollars_config
+  in
+  _cleanup_dir root;
+  assert_that (legacy, true_dollars)
+    (all_of
+       [
+         field fst
+           (elements_are [ is_some_and (float_equal ~epsilon:1.0 9_200_000.0) ]);
+         field snd
+           (elements_are [ is_some_and (float_equal ~epsilon:1.0 2_000_000.0) ]);
+       ])
+
+let _run_symbols ~root ~(config : BEU.config) ~true_dollar_volume =
+  let output_path = Filename.concat root "out.sexp" in
+  (* The runner reads symbol_types.sexp and sectors.csv from [csv_data_dir]. *)
+  let (run : Runner.result Status.status_or) =
+    Runner.run ~inventory_path:config.inventory_path
+      ~csv_data_dir:config.bars_root ~date:_build_date ~min_price:5.0
+      ~min_avg_dollar_volume:1_000_000.0 ~max_staleness_trading_days:0
+      ~true_dollar_volume ~output_path
+  in
+  Result.bind run ~f:(fun _ -> Snapshot.load ~path:output_path)
+  |> Result.map ~f:_sorted_symbols
+
+let test_runner_passes_basis_to_config _ =
+  let root, config = _setup_basis_fixture () in
+  List.iter [ "symbol_types.sexp"; "sectors.csv" ] ~f:(fun name ->
+      Out_channel.write_all
+        (Filename.concat config.bars_root name)
+        ~data:(In_channel.read_all (Filename.concat root name)));
+  let legacy = _run_symbols ~root ~config ~true_dollar_volume:false in
+  let true_dollars = _run_symbols ~root ~config ~true_dollar_volume:true in
+  _cleanup_dir root;
+  assert_that (legacy, true_dollars)
+    (all_of
+       [
+         field fst
+           (is_ok_and_holds
+              (elements_are
+                 [ equal_to "FWD"; equal_to "JUNK"; equal_to "KEEP" ]));
+         field snd
+           (is_ok_and_holds (elements_are [ equal_to "KEEP"; equal_to "REV" ]));
+       ])
+
 let suite =
   "Build_eligible_universe"
   >::: [
@@ -551,6 +705,13 @@ let suite =
          "test_blocklist_drops_mislabelled_symbol"
          >:: test_blocklist_drops_mislabelled_symbol;
          "test_empty_blocklist_is_noop" >:: test_empty_blocklist_is_noop;
+         "test_default_basis_is_legacy" >:: test_default_basis_is_legacy;
+         "test_true_dollar_basis_gates_on_dollars_traded"
+         >:: test_true_dollar_basis_gates_on_dollars_traded;
+         "test_split_inside_window_changes_current_date_score"
+         >:: test_split_inside_window_changes_current_date_score;
+         "test_runner_passes_basis_to_config"
+         >:: test_runner_passes_basis_to_config;
        ]
 
 let () = run_test_tt_main suite

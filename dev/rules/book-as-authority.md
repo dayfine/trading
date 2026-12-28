@@ -26,40 +26,60 @@ looking up the answer, and whether the answer survives the session that found it
 ## Where it is
 
 ```
-/Users/difan/Downloads/486827303-Stan-Weinstein-s-Secrets-For-Profiting-in-Bull-and-Bear-Mark-pdf.txt
+/Users/difan/Downloads/Books/weinstein/        # the working copy: read this
+  README.md    # how far to trust it, above all the price fractions
+  book.md      # full text, read from the page images and corrected (~478 KB)
+  charts.md    # one row per figure (305): page, image, label source, "shows"
+  figures/     # one cropped PNG per figure, caption included: c03-02.png = Chart 3-2
+/Users/difan/Downloads/Books/486827303-Stan-Weinstein-s-Secrets-For-Profiting-in-Bull-and-Bear-Mark-pdf.pdf
 ```
 
-Plain-text extraction, 12,417 lines / 540 KB / 20 chapter markers. The `.pdf`
-sits beside it. **Do not commit either — it is purchased copyrighted text, and
-this stays true regardless of environment.** Do not extract, upload, or route
-it through any secret/artifact store for CI either — the constraint is "never
-leaves the local machine," not "never leaves git." This rule records the path
-so no local session has to rediscover it.
+The source is a 358-page scan with an OCR text layer (ABBYY FineReader 9). The
+working copy was built from it on 2026-12-25 with `~/Projects/bookparse`
+(dayfine/bookparse, private, macOS only, called scanfigs until that day; `README.md`
+in the folder has the command). It replaced the parse of 2026-12-24, which is kept
+beside it as `weinstein-v1/`. All 250 captioned charts are there under their printed
+numbers; pictures without a caption, mostly quiz charts, are `pNNN-k.png` by PDF page.
 
-This is a **macOS local path** (`/Users/...`). It exists only on the machine
-where the book was purchased and extracted — never on a GHA runner or any
-other remote/ephemeral environment. Detect which situation you're in before
-relying on it:
+**Price fractions were reconstructed.** The PDF shows most of them as debris (`37³/s`
+for 37⅜). Its glyphs settle 266 of the 385 and 116 were inferred; `corrections.tsv` in
+the folder says from what. Look there before a rule rests on a single price.
+
+**Do not commit any of it — it is purchased copyrighted
+material, and this stays true regardless of environment.** Do not extract,
+upload, or route it through any secret/artifact store for CI either — the
+constraint is "never leaves the local machine," not "never leaves git."
+
+**Text first, charts when the question is visual.**
+- Search `book.md`. `<!-- page N -->` marks each PDF page, and every chart sits
+  inline as `[CHART 3-2 -> figures/c03-02.png]` where its caption was.
+- Weinstein teaches the judgement calls by example: how flat a "flattening" MA is,
+  base width, the size of a breakout's volume surge, where resistance and the stop
+  sit, what a failed breakout or a Stage 3 top looks like. For those, open the chart
+  image with the Read tool (well under a page: about 0.4 of one).
+- Every figure has a line in the `shows` column of `charts.md` on what it adds beyond
+  the prose: read that before the image, and improve it when the image shows more.
+
+These are **macOS local paths** (`/Users/...`). They exist only on the machine
+where the book was purchased — never on a GHA runner or any other
+remote/ephemeral environment. Detect which situation you're in before relying
+on it:
 
 ```bash
-[ -f "/Users/difan/Downloads/486827303-Stan-Weinstein-s-Secrets-For-Profiting-in-Bull-and-Bear-Mark-pdf.txt" ] \
+[ -f /Users/difan/Downloads/Books/weinstein/book.md ] \
   && echo "local: book reachable" || echo "remote: book absent — use the environment-aware protocol below"
 ```
 
-### ⚠ OCR spacing — exact long-phrase greps fail
+### Searching
 
-The extraction has spacing artifacts. Line 738 reads:
-
-```
-the y e a r s , I've found that a 30-week moving average (MA) is the
-```
-
-So `grep "I've found that a 30-week"` succeeds, but `grep "over the years"`
-finds nothing even where the text says it. **Search short distinctive terms**
-(`30-week`, `Stage 2`, `breakout`, `protective stop`, `relative strength`) and
-read the surrounding context. Never conclude "the book doesn't say X" from one
-failed multi-word grep — that is a negative existence claim on an unreliable
-search surface (see `feedback_check_memory_before_claiming_about_code`).
+The old `-pdf.txt` extraction beside the PDF has OCR letter-spacing runs
+(`the y e a r s`, about 2,000 of them) that defeat phrase greps; do not use it.
+`book.md` has none. Line breaks and hyphenation (`in- stead`) still split
+phrases, so **search short distinctive terms** (`30-week`, `Stage 2`,
+`breakout`, `protective stop`, `relative strength`) and read the context. Never
+conclude "the book doesn't say X" from one failed multi-word grep — that is a
+negative existence claim on an unreliable search surface (see
+`feedback_check_memory_before_claiming_about_code`).
 
 ## The three-tier protocol
 
@@ -70,7 +90,7 @@ search surface (see `feedback_check_memory_before_claiming_about_code`).
    summary of it, and a summary cannot settle a dispute about its own scope.
 3. **Write the answer back to tier 1.** Append the resolved question, the
    answer, and a citation: **chapter plus a short distinctive quote — not a page
-   number**, because OCR pagination is unreliable.
+   number**, because book and PDF page numbers differ (cite `charts.md` ids for charts).
 
 Step 3 is the load-bearing step. It turns the reference into a **cache of
 resolved faithfulness questions that grows toward the questions actually
@@ -98,7 +118,7 @@ rather than silently degrading:
      precisely the case that would normally send you to tier 2 — do **not**
      guess, and do **not** treat the reference's silence as "the book doesn't
      say X." A negative-existence claim needs the real search surface (the
-     book itself, per the OCR caveat above); the reference being quiet is not
+     book itself, per "Searching" above); the reference being quiet is not
      that surface. Instead, record the unresolved question explicitly in the
      review output as:
      ```

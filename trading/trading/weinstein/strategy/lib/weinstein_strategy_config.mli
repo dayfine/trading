@@ -2195,8 +2195,9 @@ type config = {
             clearly topped out and started trending lower" — the permission
             clause this state satisfies verbatim.
           - {b Sector} — [Sector] buckets it at [0.0], forward-looking only:
-            every call site passes [Sector.default_config], so this flag does
-            not reach that module today.
+            every call site passes [Sector.default_config] with only its
+            [stage_config] replaced, so this flag does not reach that module
+            today.
 
           {b Scope note (#2380).} The RS-value ranking null recorded there says
           [rs_value] carries no {i ranking} signal. That is not evidence about
@@ -2430,6 +2431,57 @@ type config = {
           {b R2:} a [Variant_matrix] axis as
           [((flag trailing_stop_ma_period) (values (() (10))))]. {b R3:} no
           default flip without a ledger ACCEPT. *)
+  ad_splice_rescale : Ad_bars.rescale; [@sexp.default Ad_bars.no_rescale]
+      (** #3834 — rescale the Synthetic A-D fills to the NYSE scale at the join.
+          The A-D bars read NYSE counts (~3,000 issues) to 2020-02 and the
+          740-name Synthetic series after it (and inside any NYSE hole), so the
+          macro's cumulative A-D 26-week change and Momentum Index average mix
+          two scales across the join. With [((enabled true))] every Synthetic
+          bar the composition keeps is multiplied by one factor [k] (the ratio
+          of summed absolute daily nets, NYSE over Synthetic), fitted at load
+          time over the last [calibration_days] (default [504]) overlapping
+          trading days before the join; see {!Ad_bars.rescale} for why the fit
+          is on nets and at the join, not over the whole overlap. Read through
+          {!Ad_bars_loader.load}, the one loader of the backtest runner and the
+          weekly-picks generator ([Snapshot_macro.load_breadth]); ignored when
+          [skip_ad_breadth] is set.
+
+          {b Faithfulness.} Data hygiene, not a strategy dial: Weinstein reads
+          the NYSE advance-decline line (Ch. 8); this keeps the series on one
+          scale. No spine item changes.
+
+          {b R1:} default [{ enabled = false; ... }] is bit-identical to every
+          existing golden. {b R2:} a [Variant_matrix] axis as
+          [((flag ad_splice_rescale) (values (((enabled true)) ((enabled
+           false)))))]. {b R3:} no default flip without a ledger ACCEPT. *)
+  index_prior_stage_from_bars : bool; [@sexp.default true]
+      (** #3883 — give the macro check the primary index's previous stage.
+          [true] (default): the previous stage is worked out from the index's
+          weekly bars before the current week ({!Index_prior_stage.from_bars}),
+          so a flat average after an advance reads Stage 3 and one after a
+          decline reads Stage 1. [false]: the macro looks the index up in the
+          per-symbol [prior_stages] table, which only screened and held symbols
+          write, so the previous stage is absent and a flat index average always
+          reads Stage 1. With [true] the table is not consulted. The strategy
+          and the weekly picks ([Snapshot_macro.analyze]) share the code and get
+          the same answer once both hold the anchor week and its averaging
+          window; with less history the macro runs as with the flag off.
+
+          {b Faithfulness.} Spine item 1: the stage is set by price against the
+          weekly average, its slope, and {i prior-stage context}
+          ([docs/design/weinstein-book-reference.md], stage definitions). The
+          flag supplies the third input for the index, as the screener already
+          does for stocks.
+
+          {b Default.} On since 2026-12-27 by user decision, as a faithfulness
+          fix and not a return claim. The A/B was inconclusive (ledger
+          [2026-12-27-index-prior-stage]): median -0.105 log end NAV, 5 of 5
+          seeds negative, all of it one missed trade. The macro still counts a
+          Stage 3 index as a Bearish vote, where the book says caution.
+
+          {b R2:} a [Variant_matrix] axis as
+          [((flag index_prior_stage_from_bars) (values (true false)))]. [false]
+          reproduces runs made before the change. *)
 }
 [@@deriving sexp]
 (** Complete Weinstein strategy configuration. All parameters configurable for

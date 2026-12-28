@@ -1,0 +1,26 @@
+item	value
+Fridays with a long list	1125
+Fridays the screen read	502
+listed names the screen read, %	44.6
+listed names refused by the stop gate, %	94.4
+unique fills matched to their order	635
+weeks from the heavy week to the fill, p25	3
+weeks from the heavy week to the fill, median	5
+weeks from the heavy week to the fill, p75	9
+fills within a week of the heavy week, %	7.1
+log growth per seed, mean	2.096
+share of entries below 2x, %	16.6
+share of growth from entries below 2x, %	14.8
+entries below 2x per seed and year	3.7
+mean size, % of account	8.7
+log growth from the 6 unique trades below 2x that made 50 % or more	0.277
+idle, estimate	-0.309
+idle, se	0.183
+full, estimate	-0.067
+full, se	0.162
+full, leave one trade out, min	-0.082
+full, leave one trade out, max	0.001
+always, estimate	0.063
+always, se	0.154
+dividends left out of trade profit, % of entry, below 2x	0.45
+dividends left out of trade profit, % of entry, 2x or more	0.38

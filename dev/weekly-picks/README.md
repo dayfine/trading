@@ -144,7 +144,10 @@ eligible universe (minus the csv-only names in
 generates, validates and renders on `record-config-overrides.sexp` (the default `record`
 profile; see "Profiles"). Each step leaves a
 marker in `dev/data/weekly-picks-<friday>/done/`, so a re-run resumes at the first
-unfinished one. `SYSVER` defaults to the checkout's git HEAD; a jj workspace has none, so
+unfinished one. The fetch retries names EODHD refuses for its per-minute limit (429), a minute
+apart, and the `eligible` step stops when fewer than half of the fetched names are eligible. When
+Friday is a market holiday no name has a bar that day: pass the last trading day instead, e.g.
+`WEEKLY_ANY_DAY=1 sh dev/weekly-picks/weekly.sh 2026-12-24`. `SYSVER` defaults to the checkout's git HEAD; a jj workspace has none, so
 pass it. The bar store and the warehouse are read from the main checkout (`dev/data/`).
 
 **Publish** (the script commits, pushes and opens nothing; it prints these):
@@ -176,7 +179,7 @@ set; fetch new listings with `ops-data` first.
 | profile | config | universe | records |
 |---|---|---|---|
 | `record` (default) | `record-config-overrides.sexp` | price ≥ 5, 30-day ADV ≥ $1M | `<sysver>/` |
-| `shorts` | the record file, then `shorts-overrides.sexp` (`enable_short_side true`, `max_short_candidates 100`), layered the same way | price ≥ 5, 30-day ADV ≥ $1M | `<sysver>/shorts/` |
+| `shorts` | the record file, then `shorts-overrides.sexp` (`enable_short_side true`, `max_short_candidates 1000`), layered the same way | price ≥ 5, 30-day ADV ≥ $1M | `<sysver>/shorts/` |
 | `live-size` | the record file, then `live-size-overrides.sexp`, layered into `<work>/config-overrides.sexp` | price ≥ 5, 30-day ADV ≥ $100k | `<sysver>/live-size/` |
 
 `WEEKLY_MIN_PRICE` and `WEEKLY_MIN_ADV` override any profile's floors. The live-size and shorts
@@ -185,8 +188,8 @@ run for the same Friday.
 
 `shorts` (#3849) is a watch run, not a trading profile. The record run already lists short
 candidates, but only the top 10, and the record-would-skip gate (no structural stop) removes
-nearly all of them (2026-12-18: 0 listed, 72 more eligible beyond the cap). This profile widens
-the short list to 100 so the names with a structural stop surface, and turns on the short side
+nearly all of them (2026-12-18: 0 of 287 listed). This profile widens
+the short list to 1000 (no cap in practice) so the names with a structural stop surface, and turns on the short side
 so the standing-ticket table carries their resting sell-stop tickets until they fill or are
 cancelled (#3852). The 10-03..10-13 shorts screens were all NO-BUILD; treat the list as a
 chart-reading aid.
@@ -219,6 +222,10 @@ The account size is the `--portfolio` file, not a config field: at the $100k in
 | 2026-11-27, superseding `58fe00bc5/live-size/` | `694cbbc60/live-size/` | `live-size` |
 | 2026-12-04, 2026-12-11 | `9b1f1d7bd/`, `9b1f1d7bd/live-size/` | `record`, `live-size` |
 | 2026-01-02 .. 2026-12-11 (50 Fridays; 04-02, 06-18, 07-02 for the holidays), superseding every `record` row above | `6ce8cfbde/` | `record` |
+| 2026-12-18, 2026-12-24 (12-25 was a holiday), superseding `4f4917439/` | `354c52025/`, with `live-size/` and `shorts/` | `record`, `live-size`, `shorts` |
+
+The `4f4917439/` lists of 2026-12-18 were built with about two thirds of the prices missing (refused downloads,
+fixed in #3896). Their market reading and empty long list stand; their sectors and standing tickets do not.
 
 The `6ce8cfbde/` backfill (2026-12-14) regenerates the whole year on one build that includes #3820, so every
 week reads the market phase from the backtest's inputs (A-D breadth extended on the fixed name set). It ran

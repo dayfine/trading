@@ -22,6 +22,7 @@
  (libraries
   apply_composition_policy_runner_lib
   build_composition_universes_runner_lib
+  build_eligible_universe_runner_lib
   build_synthetic_universes_runner_lib
   core
   core_unix

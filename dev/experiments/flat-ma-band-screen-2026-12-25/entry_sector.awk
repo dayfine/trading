@@ -1,0 +1,2 @@
+# audit records, one per line -> seed, position id, decision date, sector name, sector rating
+{m=match($0,/\(alternatives_considered/);s=m?substr($0,1,m):$0;d=p=n=r="";if(match(s,/entry_date [0-9-]+/))d=substr(s,RSTART+11,10);if(match(s,/position_id [^)]+/))p=substr(s,RSTART+12,RLENGTH-12);if(match(s,/sector_name ("[^"]*"|[A-Za-z]+)/)){n=substr(s,RSTART+12,RLENGTH-12);gsub(/"/,"",n)}if(match(s,/sector_rating [A-Za-z]+/))r=substr(s,RSTART+14,RLENGTH-14);if(p!="")print k"\t"p"\t"d"\t"n"\t"r}

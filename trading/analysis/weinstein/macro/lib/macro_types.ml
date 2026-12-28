@@ -84,7 +84,7 @@ let default_indicator_weights =
 let default_indicator_thresholds =
   {
     ad_line_lookback = 26;
-    momentum_period = 200;
+    momentum_period = 40;
     nh_nl_lookback = 13;
     nh_nl_up_threshold = 1.02;
     nh_nl_down_threshold = 0.98;

@@ -1,0 +1,44 @@
+[12-23 05:21:47Z] ad-splice-rescale k2; SC_SHA=56656131009a36aa41f55bb29d5a395acb5f74e8 CELL_TIMEOUT=28000s
+[12-23 05:21:47Z] PULL image ghcr.io/dayfine/trading-ci:latest
+[12-23 05:21:56Z] HEAD=566561310 image=ghcr.io/dayfine/trading-ci:latest sha256:86a5159aa054 mem=15G par=1; build guard OK (ad_splice_rescale declared, default off, one loader; momentum_period 40 default, sign vote)
+[12-23 05:21:56Z] disk free 49G
+[12-23 05:22:00Z] LIST CHECKS OK: composition.md5 140ae53e42ab75d812ebbe4350fd5688 (58 lists match); OK: pit_twin_cooccur_check: every vintage's twin drops hold, own and inherited, and the lists nest
+[12-23 05:22:00Z] QLISTS OK: 27 lists under .sweep-output/scoring-axes/qlists/composition match dev/experiments/score-floor-2-basfy-rerun-2026-12-05/qlists.md5.txt (20 had BASFY, deleted; 7 copied)
+[12-23 05:22:02Z] SPEC CHECKS OK k2: REF = the wave's sa-S3-k2 (specs.md5.txt) below name and description; RS = REF + ((ad_splice_rescale ((enabled true)))); union/loads 9582/9597
+[12-23 05:22:02Z] BUILD
+[12-23 05:23:09Z] BUILD_DONE
+[12-23 05:23:09Z] IMAGE_PIN ghcr.io/dayfine/trading-ci:latest ghcr.io/dayfine/trading-ci@sha256:86a5159aa05420a12282f4b443ea2a4f67676142299d1262d6b32edb5de4b244 sha256:86a5159aa054
+[12-23 05:23:09Z] disk free 49G
+[12-23 05:23:09Z] PULL warehouse v13pit-12710
+[12-23 05:29:14Z] PULL corpact corpact-2026-11-23
+[12-23 05:29:15Z] PULL bars data-20261123
+[12-23 05:29:42Z] TD v13: removed 0 dividends/splits files not in corpact-2026-11-23
+[12-23 05:29:42Z] STAGE OK v13: warehouse v13pit-12710 12710 entries, corpact corpact-2026-11-23, bars data-20261123, TD 16119 dividends.csv
+[12-23 05:29:44Z] LIST CHECKS OK: composition.md5 140ae53e42ab75d812ebbe4350fd5688 (58 lists match); OK: pit_twin_cooccur_check: every vintage's twin drops hold, own and inherited, and the lists nest
+[12-23 05:29:45Z] QLISTS OK: 27 lists under .sweep-output/scoring-axes/qlists/composition match dev/experiments/score-floor-2-basfy-rerun-2026-12-05/qlists.md5.txt (20 had BASFY, deleted; 7 copied)
+[12-23 05:29:45Z] PREFLIGHT asr-REF-k2 (to 2000-03-31)
+[12-23 05:34:00Z] ABSENT asr-REF-k2: 4 of 9597 loadable names not in the v13pit-12710 manifest (art/asr-REF-k2-absent.txt)
+[12-23 05:34:00Z] PREFLIGHT_OK asr-REF-k2 (255s, initial_cash=100000.00, universe_size=9582, n_symbols=9597 absent=4)
+[12-23 05:34:00Z] PREFLIGHT asr-RS-k2 (to 2000-03-31)
+[12-23 05:37:51Z] ARM asr-RS-k2: params.sexp carries ((ad_splice_rescale ((enabled true))))
+[12-23 05:37:52Z] ABSENT asr-RS-k2: 4 of 9597 loadable names not in the v13pit-12710 manifest (art/asr-RS-k2-absent.txt)
+[12-23 05:37:52Z] PREFLIGHT_OK asr-RS-k2 (232s, initial_cash=100000.00, universe_size=9582, n_symbols=9597 absent=4)
+[12-23 05:37:52Z] RSWIRED k2 preflight: the Momentum Index is identical on all 4 shared decision dates before the join, as required (the post-join check is on the full cells)
+[12-23 05:37:52Z] CELLS k2: REF RS in this order (PAR 1, unused)
+[12-23 05:37:52Z] RUN asr-REF-k2-s0 (stage v13)
+[12-23 07:45:43Z] RESULT asr-REF-k2-s0 => log_nav_ratio 1.9052 total_return_pct 572.09346296652632 max_drawdown_pct 31.250804350061777 peak_rss_kb=6078232 (wall 7671s)
+[12-23 07:45:43Z] disk free 41G
+[12-23 07:45:43Z] REFNOTE k2: REF trades.csv md5 0cf4deee7ad6490beeec9cea13d68830 = the momentum kit's mi-MI40-k2 (description only)
+[12-23 07:45:43Z] RUN asr-RS-k2-s0 (stage v13)
+[12-23 10:08:10Z] RESULT asr-RS-k2-s0 => log_nav_ratio 1.9052 total_return_pct 572.09346296652632 max_drawdown_pct 31.250804350061777 peak_rss_kb=6101996 (wall 8547s)
+[12-23 10:08:10Z] disk free 41G
+[12-23 10:08:11Z] EXTRACT asr-REF-k2-s0: placed 705 (long 705) placed_Buffer_fallback 0 (0.0%) skipped 9330 | No_structural_stop skips 21070 | cascade 1335 Fridays, long_grade_admitted < 20 on 210, = 0 on 210
+[12-23 10:08:12Z] EXTRACT asr-RS-k2-s0: placed 705 (long 705) placed_Buffer_fallback 0 (0.0%) skipped 9330 | No_structural_stop skips 21070 | cascade 1335 Fridays, long_grade_admitted < 20 on 210, = 0 on 210
+[12-23 10:08:12Z] PAIR k2 RS vs REF: trades.csv IDENTICAL; V6 exit=0
+[12-23 10:08:12Z] LIVE k2 RS: 0 placed long entries differ from REF (0 REF-only, 0 RS-only; description, PREREG "Liveness")
+[12-23 10:08:12Z] RSWIRED k2: identical on all 368 shared decision dates to 2020-02-10; differs on 138 of 138 after it
+[12-23 10:08:12Z] MACRODIFF k2: 0 of 1335 Fridays differ in trend (), 0 more in breadth_state only; 0 differing Fridays on or before the join 2020-02-10 (expected 0); trend-differing Fridays by year: (art/asr-RS-k2-s0-macrodiff.tsv)
+[12-23 10:08:12Z] PACKPREP k2: build trade_audit_report_bin
+[12-23 10:08:13Z] PACKPREP WARN k2: trade_audit_report_bin build failed (work/build-pack.log); no reports
+[12-23 10:08:14Z] PACKPREP asr-REF-k2-s0: report no, audit.gz 1 MB
+[12-23 10:08:14Z] PACKPREP asr-RS-k2-s0: report no, audit.gz 1 MB

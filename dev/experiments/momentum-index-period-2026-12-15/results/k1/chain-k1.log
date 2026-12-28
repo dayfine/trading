@@ -1,0 +1,43 @@
+[12-16 06:22:16Z] momentum-index-period k1; SC_SHA=bc36b7803cbc85ebc215d111f111d938e391b6f5 CELL_TIMEOUT=28000s
+[12-16 06:22:16Z] PULL image ghcr.io/dayfine/trading-ci:latest
+[12-16 06:22:26Z] HEAD=bc36b7803 image=ghcr.io/dayfine/trading-ci:latest sha256:5f1044e66a5a mem=15G par=1; build guard OK (momentum_period 200 default, weekly A-D bars, config -> Ad_series_cache, sign vote)
+[12-16 06:22:26Z] disk free 49G
+[12-16 06:22:29Z] LIST CHECKS OK: composition.md5 140ae53e42ab75d812ebbe4350fd5688 (58 lists match); OK: pit_twin_cooccur_check: every vintage's twin drops hold, own and inherited, and the lists nest
+[12-16 06:22:29Z] QLISTS OK: 27 lists under .sweep-output/scoring-axes/qlists/composition match dev/experiments/score-floor-2-basfy-rerun-2026-12-05/qlists.md5.txt (20 had BASFY, deleted; 7 copied)
+[12-16 06:22:32Z] SPEC CHECKS OK k1: REF = the wave's sa-S3-k1 (specs.md5.txt) below name and description; MI40 = REF + ((macro_config ((indicator_thresholds ((momentum_period 40)))))); union/loads 9582/9597
+[12-16 06:22:32Z] BUILD
+[12-16 06:23:33Z] BUILD_DONE
+[12-16 06:23:33Z] IMAGE_PIN ghcr.io/dayfine/trading-ci:latest ghcr.io/dayfine/trading-ci@sha256:5f1044e66a5ac5542dc93f39537bb71365814d09f31702d887cf5fd1937dfd56 sha256:5f1044e66a5a
+[12-16 06:23:33Z] disk free 48G
+[12-16 06:23:33Z] PULL warehouse v13pit-12710
+[12-16 06:31:09Z] PULL corpact corpact-2026-11-23
+[12-16 06:31:10Z] PULL bars data-20261123
+[12-16 06:31:38Z] TD v13: removed 0 dividends/splits files not in corpact-2026-11-23
+[12-16 06:31:38Z] STAGE OK v13: warehouse v13pit-12710 12710 entries, corpact corpact-2026-11-23, bars data-20261123, TD 16119 dividends.csv
+[12-16 06:31:40Z] LIST CHECKS OK: composition.md5 140ae53e42ab75d812ebbe4350fd5688 (58 lists match); OK: pit_twin_cooccur_check: every vintage's twin drops hold, own and inherited, and the lists nest
+[12-16 06:31:40Z] QLISTS OK: 27 lists under .sweep-output/scoring-axes/qlists/composition match dev/experiments/score-floor-2-basfy-rerun-2026-12-05/qlists.md5.txt (20 had BASFY, deleted; 7 copied)
+[12-16 06:31:40Z] PREFLIGHT mi-REF-k1 (to 2000-03-31)
+[12-16 06:35:31Z] ABSENT mi-REF-k1: 4 of 9597 loadable names not in the v13pit-12710 manifest (art/mi-REF-k1-absent.txt)
+[12-16 06:35:31Z] PREFLIGHT_OK mi-REF-k1 (231s, initial_cash=100000.00, universe_size=9582, n_symbols=9597 absent=4)
+[12-16 06:35:31Z] PREFLIGHT mi-MI40-k1 (to 2000-03-31)
+[12-16 06:39:26Z] ARM mi-MI40-k1: params.sexp carries ((macro_config ((indicator_thresholds ((momentum_period 40))))))
+[12-16 06:39:27Z] ABSENT mi-MI40-k1: 4 of 9597 loadable names not in the v13pit-12710 manifest (art/mi-MI40-k1-absent.txt)
+[12-16 06:39:27Z] PREFLIGHT_OK mi-MI40-k1 (236s, initial_cash=100000.00, universe_size=9582, n_symbols=9597 absent=4)
+[12-16 06:39:27Z] MIWIRED k1 preflight: the Momentum Index differs on 4 of 4 shared decision dates
+[12-16 06:39:27Z] CELLS k1: REF MI40 in this order (PAR 1, unused)
+[12-16 06:39:27Z] RUN mi-REF-k1-s0 (stage v13)
+[12-16 08:43:44Z] RESULT mi-REF-k1-s0 => log_nav_ratio 2.2591 total_return_pct 857.42696887387433 max_drawdown_pct 38.150589100040342 peak_rss_kb=6052184 (wall 7457s)
+[12-16 08:43:44Z] disk free 41G
+[12-16 08:43:44Z] REFNOTE k1: REF trades.csv md5 1545cb46e88e1dc4e46e233147918338 = the wave's sa-S3-k1 (description only)
+[12-16 08:43:44Z] RUN mi-MI40-k1-s0 (stage v13)
+[12-16 10:53:41Z] RESULT mi-MI40-k1-s0 => log_nav_ratio 2.2669 total_return_pct 864.95544621824706 max_drawdown_pct 37.661452648021495 peak_rss_kb=6065888 (wall 7797s)
+[12-16 10:53:41Z] disk free 41G
+[12-16 10:53:42Z] EXTRACT mi-REF-k1-s0: placed 665 (long 665) placed_Buffer_fallback 0 (0.0%) skipped 8987 | No_structural_stop skips 20572 | cascade 1335 Fridays, long_grade_admitted < 20 on 236, = 0 on 236
+[12-16 10:53:42Z] EXTRACT mi-MI40-k1-s0: placed 690 (long 690) placed_Buffer_fallback 0 (0.0%) skipped 9333 | No_structural_stop skips 21051 | cascade 1335 Fridays, long_grade_admitted < 20 on 210, = 0 on 210
+[12-16 10:53:43Z] PAIR k1 MI40 vs REF: trades.csv differ; V6 exit=0
+[12-16 10:53:43Z] LIVE k1 MI40: 63 placed long entries differ from REF (19 REF-only, 44 MI40-only; description, PREREG "Liveness")
+[12-16 10:53:43Z] MIWIRED k1: the Momentum Index differs on 478 of 478 shared entry decision dates
+[12-16 10:53:43Z] MACRODIFF k1: 95 of 1335 Fridays differ in trend (Neutral>Bullish 19, Neutral>Bearish 22, Bullish>Neutral 6, Bearish>Neutral 48), 0 more in breadth_state only; trend-differing Fridays by year: 2001:41 2023:7 2007:3 2022:4 2003:1 2009:1 2015:4 2016:2 2002:25 2008:7 (art/mi-MI40-k1-s0-macrodiff.tsv)
+[12-16 10:53:43Z] PACKPREP k1: build trade_audit_report_bin
+[12-16 10:53:51Z] PACKPREP mi-REF-k1-s0: report yes, audit.gz 1 MB
+[12-16 10:53:55Z] PACKPREP mi-MI40-k1-s0: report yes, audit.gz 1 MB

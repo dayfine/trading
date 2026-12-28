@@ -43,3 +43,11 @@ check_container_args() {
     case "$_a" in *[[:space:]]*) die "container argument with whitespace (run-in-env.sh would split it): '$_a'" ;; esac
   done
 }
+
+# check_eligible_count <eligible-count> <fetch-count> <friday>: die when fewer than half of the
+# fetched names are eligible. A normal week keeps about 70 %; a partly refused fetch or a date
+# with no bars (a market holiday: every name reads as stale) leaves far fewer, and the picks
+# would then be an empty list that looks like a verdict.
+check_eligible_count() {
+  [ $(($1 * 2)) -ge "$2" ] || die "only $1 of $2 fetched names are eligible on $3: stale bars, or a market holiday (then pass the last trading day with WEEKLY_ANY_DAY=1)"
+}

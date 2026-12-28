@@ -1,0 +1,6 @@
+exit_trigger	trades_5_seeds	pct
+stop_loss	1570	52.9
+laggard_rotation	1346	45.3
+delisted	47	1.6
+stale_force_exit	5	0.2
+liquidity_exit	2	0.1

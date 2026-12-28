@@ -127,6 +127,21 @@ let test_missing_file_raises _ =
            ~overrides_path:"/nonexistent/overrides.sexp" (_base_config ())))
     (equal_to true)
 
+let test_enable_short_side_defaults_to_default_config _ =
+  assert_that
+    (Config_overrides_loader.enable_short_side ())
+    (equal_to (_base_config ()).enable_short_side)
+
+let test_enable_short_side_follows_overrides _ =
+  let read data =
+    Config_overrides_loader.enable_short_side
+      ~overrides_path:(_write_tmp_overrides data)
+      ()
+  in
+  assert_that
+    (read "((enable_short_side false))\n", read "((enable_short_side true))\n")
+    (equal_to (false, true))
+
 let suite =
   "config_overrides_loader"
   >::: [
@@ -135,6 +150,10 @@ let suite =
          >:: test_applies_sparse_tail_gate_overlay;
          "applies rename-detect overlay" >:: test_applies_rename_detect_overlay;
          "empty file is identity" >:: test_empty_file_is_identity;
+         "enable_short_side defaults to the default config"
+         >:: test_enable_short_side_defaults_to_default_config;
+         "enable_short_side follows overrides"
+         >:: test_enable_short_side_follows_overrides;
          "unknown key raises" >:: test_unknown_key_raises;
          "missing file raises" >:: test_missing_file_raises;
        ]

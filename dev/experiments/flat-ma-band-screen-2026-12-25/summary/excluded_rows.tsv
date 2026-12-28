@@ -1,0 +1,3 @@
+group	rows	unique	both_fills_inside_the_days_range	mean_pnl	n_ge50	n_ge100
+excluded	161	41	82	8.38	5	0
+kept	2797	841	2791	3.70	116	41

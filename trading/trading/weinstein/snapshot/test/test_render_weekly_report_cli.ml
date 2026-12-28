@@ -95,10 +95,10 @@ let _run_cli ~dir args =
 
 (* Temp dir holding the input snapshot plus whatever the CLI writes. The dir is
    left behind on failure (it is under TMPDIR) so a failing run is debuggable. *)
-let _with_snapshot_dir f =
+let _with_snapshot_dir ?(snapshot = _snapshot) f =
   let dir = Filename_unix.temp_dir "render_weekly_report_cli" "" in
   let pick_path = Filename.concat dir "picks.sexp" in
-  Out_channel.write_all pick_path ~data:(Snapshot_writer.serialize _snapshot);
+  Out_channel.write_all pick_path ~data:(Snapshot_writer.serialize snapshot);
   Exn.protect
     ~f:(fun () -> f ~dir ~pick_path)
     ~finally:(fun () ->
@@ -136,7 +136,7 @@ let test_html_out_writes_html_file_and_markdown_to_stdout _ =
                (_has_substring "# Weekly Pick Report — 2021-01-08");
              field
                (fun r -> r.stdout)
-               (_has_substring "## Long candidates (top 20)");
+               (_has_substring "## Long candidates (all 1)");
              field (fun r -> r.stdout) (_has_substring "| AAPL |");
              field (fun r -> r.stdout) (_lacks_substring "<!DOCTYPE html>");
            ]);
@@ -280,7 +280,14 @@ let test_no_arguments_is_a_usage_error _ =
 (* ------- Display limits ------- *)
 
 let test_long_limit_flag_caps_the_table _ =
-  _with_snapshot_dir (fun ~dir ~pick_path ->
+  let snapshot =
+    {
+      _snapshot with
+      long_candidates =
+        List.concat (List.init 4 ~f:(fun _ -> _snapshot.long_candidates));
+    }
+  in
+  _with_snapshot_dir ~snapshot (fun ~dir ~pick_path ->
       assert_that
         (_run_cli ~dir [ pick_path; "-long-limit"; "3" ])
         (all_of

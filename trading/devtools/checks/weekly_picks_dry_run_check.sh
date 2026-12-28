@@ -20,10 +20,13 @@
 #     exactly one bucket and loses no symbol (#3645); check_public_price_free refuses a table
 #     row with a two-decimal number; fetch_buckets.sh, run against a fake fetch_symbols.exe,
 #     exits 0 only when every process exited 0 and every log ends in a Done: line, and hands
-#     the exe the key without printing it;
-#   - the call sites of those two helpers in weekly.sh, which a dry run never executes
-#     (`run` only echoes, and the price check is skipped): `run bucket_shards` and
-#     `[ "$DRY" = 1 ] || check_public_price_free` must each appear on a non-comment line,
+#     the exe the key without printing it. A symbol refused with a 429 is fetched again, and one
+#     still refused after the last round fails the run; check_eligible_count refuses a Friday on
+#     which fewer than half of the fetched names are eligible;
+#   - the call sites of those helpers in weekly.sh, which a dry run never executes
+#     (`run` only echoes, and the other two are skipped): `run bucket_shards`,
+#     `[ "$DRY" = 1 ] || check_public_price_free` and `[ "$DRY" = 1 ] || check_eligible_count`
+#     must each appear on a non-comment line,
 #     so deleting or commenting out a call turns this red.
 # Run:  sh trading/devtools/checks/weekly_picks_dry_run_check.sh
 set -eu
@@ -105,6 +108,8 @@ expect_eq "dry run created nothing" "" \
 expect_eq "publish block present" 2 \
   "$(grep -c -e "git -C $TR commit" -e "^  2. public summary $PUB" "$TMP/out")"
 
+expect_eq "record profile: the report keeps the default short limit" 0 "$(grep -c -- '-short-limit' "$TMP/out" || true)"
+
 # Issue #3850: the generator reads the earlier records staged into the work dir.
 expect_eq "generate gets the staged prior records" "1 1" \
   "$(grep -c -- "--prior-records-dir /workspaces/trading-1/dev/data/weekly-picks-$FRI/prior " "$TMP/out") \
@@ -149,6 +154,10 @@ expect_eq "record profile: generates on the record config" 1 \
 rc=0; (export WEEKLY_MIN_PRICE=2.5 WEEKLY_MIN_ADV=250000; EODHD_API_KEY="$KEY" weekly --dry-run "$FRI") > "$TMP/out" 2> "$TMP/err" || rc=$?
 expect_eq "WEEKLY_MIN_PRICE / WEEKLY_MIN_ADV set both floors" \
   "0 -min-price 2.5 -min-adv 250000|-min-price 2.5 -min-adv 250000|" "$rc $(floors)"
+# The summary's shorts note is read from -overrides (#3869): without it the CLI falls back to the
+# default config and the record profile would publish "Shorts are on".
+expect_eq "record profile: the public summary reads the record overrides (-overrides)" 1 \
+  "$(grep -c -- "public_picks_summary.exe .* -overrides ../dev/weekly-picks/record-config-overrides.sexp -config-path " "$TMP/out")"
 rc=0; (export WEEKLY_PROFILE=live-size; EODHD_API_KEY="$KEY" weekly --dry-run "$FRI") > "$TMP/out" 2> "$TMP/err" || rc=$?
 LWORK="$FIX/dev/data/weekly-picks-$FRI-live-size"
 expect_eq "live-size profile: exits 0 with the \$100k ADV floor" \
@@ -162,6 +171,9 @@ $(grep -c "^  writes\[private\]: $TR/dev/weekly-picks/$SYSVER/live-size/" "$TMP/
 $(grep -c "^  writes\[public\]: $FIX/dev/weekly-picks/$SYSVER/live-size/$FRI-picks.md\$" "$TMP/out")"
 expect_eq "live-size profile: the public summary names both layered files, as one token" 1 \
   "$(grep -c -- "-config-path dev/weekly-picks/record-config-overrides.sexp+live-size-overrides.sexp > " "$TMP/out")"
+expect_eq "live-size profile: the public summary reads the layered overrides (-overrides)" 1 \
+  "$(grep -c -- "public_picks_summary.exe .* -overrides /workspaces/trading-1/dev/data/weekly-picks-$FRI-live-size/config-overrides.sexp -config-path " "$TMP/out")"
+expect_eq "live-size profile: the report keeps the default short limit" 0 "$(grep -c -- '-short-limit' "$TMP/out" || true)"
 expect_eq "live-size profile: every other write is under its own work dir" 0 \
   "$(grep '^  writes\[local\]' "$TMP/out" | grep -v -e "$LWORK" -e "universe-superset-$FRI-live-size" -e ": $FIX/data\$" -e ": $FIX/data/" -c || true)"
 # The three live-size overlay lines, as test_participation_gate.ml "live-size layering" loads them.
@@ -175,11 +187,15 @@ expect_eq "shorts profile (#3849): exits 0 with the record's floors" \
 expect_eq "shorts profile: layers shorts-overrides.sexp on the record's and generates on the result" "1 1" \
   "$(grep -c "layer_config $FIX/dev/weekly-picks/record-config-overrides.sexp $FIX/dev/weekly-picks/shorts-overrides.sexp $SWORK/config-overrides.sexp\$" "$TMP/out") \
 $(grep -c -- "--config-overrides /workspaces/trading-1/dev/data/weekly-picks-$FRI-shorts/config-overrides.sexp " "$TMP/out")"
+expect_eq "shorts profile: the public summary reads the layered overrides (-overrides)" 1 \
+  "$(grep -c -- "public_picks_summary.exe .* -overrides /workspaces/trading-1/dev/data/weekly-picks-$FRI-shorts/config-overrides.sexp -config-path " "$TMP/out")"
+expect_eq "shorts profile: the report lists every short (-short-limit)" 1 \
+  "$(grep -c -- "render_weekly_report.exe .* -short-limit 1000" "$TMP/out")"
 expect_eq "shorts profile: its own superset, private dir and public file" "1 5 1" \
   "$(grep -c "^  writes\[local\]: $FIX/dev/data/snapshots/universe-superset-$FRI-shorts.sexp\$" "$TMP/out") \
 $(grep -c "^  writes\[private\]: $TR/dev/weekly-picks/$SYSVER/shorts/" "$TMP/out") \
 $(grep -c "^  writes\[public\]: $FIX/dev/weekly-picks/$SYSVER/shorts/$FRI-picks.md\$" "$TMP/out")"
-expect_eq "shorts-overrides.sexp turns on the short side and widens the short list, nothing else" "((enable_short_side true))|((screening_config ((max_short_candidates 100))))|" \
+expect_eq "shorts-overrides.sexp turns on the short side and widens the short list, nothing else" "((enable_short_side true))|((screening_config ((max_short_candidates 1000))))|" \
   "$(grep -v '^;' "$ROOT/dev/weekly-picks/shorts-overrides.sexp" | grep -v '^$' | tr '\n' '|')"
 rc=0; (export WEEKLY_PROFILE=bogus; weekly --dry-run "$FRI") > /dev/null 2>&1 || rc=$?
 expect_eq "an unknown WEEKLY_PROFILE is a usage error" 2 "$rc"
@@ -274,16 +290,20 @@ done
 case "$syms" in
   *DIES*) echo "Fetching $syms"; exit 0 ;;
   *EXIT3*) printf '\nDone: 1 fetched, 0 errors.\n'; exit 3 ;;
+  *LIMITED*) # refused until the marker exists, then fetched
+    if [ -e "$FAKE_LIMIT_MARK" ]; then printf 'Fetching LIMITED ...\n  OK: 1 bars cached\n\nDone: 1 fetched, 0 errors.\n'
+    else printf 'Fetching LIMITED ...\n  ERROR: 429 Too Many Requests\n\nDone: 0 fetched, 1 errors.\n'; [ -z "$FAKE_LIMIT_CLEARS" ] || : > "$FAKE_LIMIT_MARK"; fi ;;
   *) printf 'Fetching %s\n\nDone: 2 fetched, 1 errors.\n' "$syms" ;;
 esac
 FAKE
 chmod +x "$TMP/fake_fetch"
-fetch_case() { # <name> <symbols in batch_01>: runs fetch_buckets.sh, leaves rc in $FB_RC, output in $TMP/fb-<name>.out
+fetch_case() { # <name> <symbols in batch_01> [clears]: runs fetch_buckets.sh, leaves rc in $FB_RC, output in $TMP/fb-<name>.out
   mkdir -p "$TMP/fb-$1/b"
   printf 'AAA\nBBB\n' > "$TMP/fb-$1/b/batch_00.txt"
   printf '%s\n' "$2" > "$TMP/fb-$1/b/batch_01.txt"
   FB_RC=0
-  FAKE_EXPECT_KEY="$KEY" EODHD_API_KEY="$KEY" sh "$FIX/dev/weekly-picks/fetch_buckets.sh" "$TMP/fake_fetch" \
+  FAKE_LIMIT_MARK="$TMP/fb-$1/mark" FAKE_LIMIT_CLEARS="${3:-}" FETCH_RETRY_WAIT=0 FETCH_MAX_ROUNDS=3 \
+    FAKE_EXPECT_KEY="$KEY" EODHD_API_KEY="$KEY" sh "$FIX/dev/weekly-picks/fetch_buckets.sh" "$TMP/fake_fetch" \
     "$TMP/fb-$1/data" "$TMP/fb-$1/b" "$TMP/fb-$1/logs" > "$TMP/fb-$1.out" 2>&1 || FB_RC=$?
 }
 fetch_case ok CCC
@@ -296,6 +316,16 @@ expect_eq "fetch_buckets: a bucket that exits 0 without a Done line fails the ru
 fetch_case exit3 EXIT3
 expect_eq "fetch_buckets: a bucket that exits non-zero fails the run" \
   "1 fetch_buckets: 2 buckets, 0 without a Done line, 1 per-symbol errors" "$FB_RC $(cat "$TMP/fb-exit3.out")"
+fetch_case limited LIMITED clears
+expect_eq "fetch_buckets: a symbol refused with a 429 is fetched again, alone" \
+  "0 fetch_buckets: 2 buckets, 0 without a Done line, 1 per-symbol errors LIMITED" \
+  "$FB_RC $(tail -1 "$TMP/fb-limited.out") $(cat "$TMP/fb-limited/logs/retry_1"/batch_??.txt)"
+fetch_case refused LIMITED
+expect_eq "fetch_buckets: a symbol still refused after the last round fails the run" \
+  "1 yes" "$FB_RC $(grep -q '1 symbols still refused (429) after 3 rounds' "$TMP/fb-refused.out" && echo yes || echo no)"
+eligible_case() { (die() { echo "$1"; exit 1; }; . "$FIX/dev/weekly-picks/weekly_lib.sh"; check_eligible_count "$@") > "$TMP/elig.out" 2>&1 && echo ok || echo refused; }
+expect_eq "eligible count: half of the fetched names passes, fewer is refused" "ok refused" \
+  "$(eligible_case 50 100 2026-12-24) $(eligible_case 49 100 2026-12-25)"
 rc=0; EODHD_API_KEY="" sh "$FIX/dev/weekly-picks/fetch_buckets.sh" "$TMP/fake_fetch" "$TMP/fb-ok/data" "$TMP/fb-ok/b" "$TMP/fb-ok/logs" \
   > /dev/null 2>&1 || rc=$?
 expect_eq "fetch_buckets: without a key it fails before any fetch" 1 "$rc"
@@ -339,6 +369,7 @@ expect_eq "breadth_splice: recomputed rows off the committed ones stop the splic
 calls() { sed "s/#.*//" "$FIX/dev/weekly-picks/weekly.sh" | grep -q -w -e "$1" && echo yes || echo no; }
 expect_eq "weekly.sh calls bucket_shards on a non-comment line" yes "$(calls bucket_shards)"
 expect_eq "weekly.sh calls check_public_price_free on a non-comment line" yes "$(calls check_public_price_free)"
+expect_eq "weekly.sh calls check_eligible_count on a non-comment line" yes "$(calls check_eligible_count)"
 expect_eq "weekly.sh calls breadth_splice on a non-comment line" yes "$(calls breadth_splice)"
 expect_eq "weekly.sh: crun, crun_log and crun_out each call check_container_args" 3 \
   "$(sed "s/#.*//" "$FIX/dev/weekly-picks/weekly.sh" | grep -E '^crun(_log|_out)?\(\)' | grep -c -w check_container_args)"

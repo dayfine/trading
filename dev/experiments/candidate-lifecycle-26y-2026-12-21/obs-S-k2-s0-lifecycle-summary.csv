@@ -1,0 +1,6 @@
+side,first_outcome,n,triggered,invalidated,dropped,still_listed,median_weeks_to_trigger,median_fwd_listing_4w,median_fwd_listing_8w,median_fwd_listing_12w,median_fwd_trigger_4w,median_fwd_trigger_8w,median_fwd_trigger_12w
+long,Insufficient_cash,233,109,44,80,0,1.0000,0.0078,0.0261,0.0344,0.0114,0.0356,0.0406
+long,No_structural_stop,14656,9422,1889,3335,10,1.0000,0.0049,0.0104,0.0141,0.0043,0.0083,0.0120
+long,Share_class_held,1,0,1,0,0,,-0.0380,-0.0477,-0.0162,,,
+long,Sized_to_zero,115,57,18,40,0,1.0000,0.0223,-0.0006,-0.0036,0.0091,0.0076,0.0223
+long,placed,483,254,69,160,0,1.0000,0.0094,0.0121,0.0171,0.0075,0.0023,0.0213

@@ -41,7 +41,13 @@ type indicator_weights = {
 type indicator_thresholds = {
   ad_line_lookback : int;
       (** Lookback for A-D divergence comparison (~6 months). Default: 26. *)
-  momentum_period : int;  (** MA period for the momentum index. Default: 200. *)
+  momentum_period : int;
+      (** Number of A-D bars averaged by the Momentum Index. The A-D bars are
+          {b weekly} (see the cadence contract on {!ad_bar}), so this counts
+          weeks: the default 40 weekly bars ~ the book's 200-day MA of daily
+          NYSE net advances (Ch. 8, [weinstein-book-reference.md] §2.3). Until
+          #3831 the default was 200, which averaged 200 weeks (~4 years).
+          Default: 40. *)
   nh_nl_lookback : int;
       (** Lookback for NH-NL proxy comparison (~3 months). Default: 13. *)
   nh_nl_up_threshold : float;
@@ -195,9 +201,10 @@ type callbacks = {
           offset. *)
   get_ad_momentum_ma : week_offset:int -> float option;
       (** A-D momentum MA at [week_offset] weeks back. The MA is the simple mean
-          of the most recent [min momentum_period n] A-D net values (advancing −
-          declining) ending at [week_offset]. Only [week_offset:0] is consumed
-          by {!analyze_with_callbacks}; higher offsets are permitted to return
+          of the most recent [min momentum_period n] weekly A-D net values
+          (advancing − declining) ending at [week_offset]; the default 40 weekly
+          bars ~ the book's 200-day MA. Only [week_offset:0] is consumed by
+          {!analyze_with_callbacks}; higher offsets are permitted to return
           [None]. *)
   get_pct_above_ma : week_offset:int -> float option;
       (** Percent of the universe above its 150-day MA at [week_offset] weeks
