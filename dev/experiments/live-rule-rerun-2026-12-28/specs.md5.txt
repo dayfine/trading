@@ -1,0 +1,5 @@
+8fac360f5321a5f9e95df40f543f4be4  dev/experiments/live-rule-universe-2026-12-27/specs/lru-LR-k0.sexp
+7323e609574e82633ddb5377a612fb51  dev/experiments/live-rule-universe-2026-12-27/specs/lru-LR-k1.sexp
+abae95dc5a16195169329b84497ecc26  dev/experiments/live-rule-universe-2026-12-27/specs/lru-LR-k2.sexp
+0e14166e5914f2fbfabcd1b2a41405ac  dev/experiments/live-rule-universe-2026-12-27/specs/lru-LR-k3.sexp
+c38832d95517790efbb4ff3ac156177b  dev/experiments/live-rule-universe-2026-12-27/specs/lru-LR-k4.sexp
