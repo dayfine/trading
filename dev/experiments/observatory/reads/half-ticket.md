@@ -119,7 +119,7 @@ The rule uses the paired figure. It is **-7.79 points** (-7.79, -12.29, -7.03, -
 
 ## 3. Verdict, and what this design can claim
 
-**Lower end value, not flagged by the lane rule. Closed as a route to more return.**
+**Lower end value, not flagged by the lane rule. Closed as a route to more return.** Classification: keep-as-axis. Both dials stay in config at today's defaults, and half size is not re-run as a route to more return.
 
 **As a lower-risk setting it works, but it is not better than the plain alternative.** The drawdown fell in every seed, by more than the 3 points the rule asked for. S on part of the account gives about the same return for about the same drawdown, with fewer trades and no config change. This is a decision not to build a half-size setting on this evidence. It is not proof that half size is worse.
 
@@ -150,7 +150,7 @@ Each holding's daily gain is divided by the previous day's account value and con
 | same name, other entry or exit date | +0.017 | +0.016 | +0.030 | +0.034 | +0.015 | +0.017 |
 | interest on the extra cash | +0.074 | +0.073 | +0.079 | +0.073 | +0.076 | +0.074 |
 | commission | +0.014 | +0.014 | +0.014 | +0.013 | +0.012 | +0.014 |
-| **D** | **-0.382** | **-0.519** | **-0.308** | **-0.249** | **-0.476** | **-0.382** |
+| **D** | **-0.382** | **-0.520** | **-0.308** | **-0.249** | **-0.476** | **-0.382** |
 
 Half-ticket kept nearly all of S's book. 559 to 572 trades per seed are the same in both arms, and only 2 to 13 of S's trades are missing. Those shared trades entered at half the weight and earned 0.53 to 0.55 of what they earned in S. That is the loss. The added trades and the interest on idle cash make up part of it.
 
