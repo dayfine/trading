@@ -38,7 +38,7 @@ core                        v0.17.2
 core_kernel                 v0.17.0
 core_unix                   v0.17.1
 cppo                        1.8.0
-csexp                       1.5.2
+csexp                       1.6.0
 cstruct                     6.3.0
 csv                         2.4
 ctypes                      0.24.0
