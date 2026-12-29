@@ -3,7 +3,7 @@
     {v
       generate_fair_market.exe -seed 1000 -output-dir <dir>
       generate_fair_market.exe -seed 1000 -trend -output-dir <dir>
-      generate_fair_market.exe -seed 1000 -index-drift 0.08 -winners -output-dir <dir>
+      generate_fair_market.exe -seed 1000 -index-drift 0.12 -winners -output-dir <dir>
     v}
 
     Market seeds 0-79 belong to the pre-registered no-trend test and 100-119 to

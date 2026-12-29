@@ -69,12 +69,18 @@ let paired_days (plain : Market.series) (planted : Market.series) =
         volume = bar.volume;
       })
 
-(* Each winner's window and its days. *)
+(* Each winner's window and its days: two of each of the four kinds, checked here
+   so that no test below can pass on an empty list. *)
 let paired_winners config =
-  List.zip_exn (generate_exn config) (generate_exn (Config.with_winners config))
-  |> List.filter ~f:(fun (_, planted) -> is_winner planted)
-  |> List.map ~f:(fun (plain, planted) ->
-      (Option.value_exn planted.window, paired_days plain planted))
+  let winners =
+    List.zip_exn (generate_exn config)
+      (generate_exn (Config.with_winners config))
+    |> List.filter ~f:(fun (_, planted) -> is_winner planted)
+    |> List.map ~f:(fun (plain, planted) ->
+        (Option.value_exn planted.window, paired_days plain planted))
+  in
+  assert_that winners (size_is 8);
+  winners
 
 let in_base (w : Winners.window) day =
   let base_start = Date.add_days w.start_date (-7 * w.kind.base_weeks) in
