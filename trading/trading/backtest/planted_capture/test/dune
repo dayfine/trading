@@ -8,6 +8,7 @@
   planted_capture
   strategy_profile
   trading.base
+  weinstein.screener
   weinstein.types)
  (preprocess
   (pps ppx_jane)))

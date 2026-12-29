@@ -12,7 +12,9 @@ type step =
           Bearish Friday, so stocks only the market filter kept out land here;
           one with [weeks_bearish = weeks] was kept out by the market filter. A
           stock whose order is still waiting is absent too; see
-          {!row.order_pending_at_start}. *)
+          {!row.order_pending_at_start}. So is a stock the strategy drops before
+          the log is written: in Stage 1 or 3, or in Stage 2 in a Weak sector
+          (which therefore reads here, not at [Sector]). *)
   | Market_filter  (** [Dropped_at_macro]; the strategy never logs it today. *)
   | Breakout_check
   | Sector

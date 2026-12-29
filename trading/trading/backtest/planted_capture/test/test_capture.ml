@@ -6,6 +6,7 @@ open Core
 open Matchers
 open Planted_capture
 module CL = Backtest.Candidate_log
+module TA = Backtest.Trade_audit
 module T = Strategy_profile.Profile_types
 
 let _date = Date.of_string
@@ -80,6 +81,59 @@ let _ticket ?cancel_age placed =
          placed cancel)
     |> Backtest.Ticket_lifecycle.t_of_sexp )
 
+let _audit_record ?(side = Trading_base.Types.Long) symbol ticket_lifecycle :
+    TA.audit_record =
+  let entry : TA.entry_decision =
+    {
+      symbol;
+      entry_date = _date "2015-01-02";
+      position_id = symbol ^ "-1";
+      macro_trend = Bullish;
+      macro_confidence = 0.7;
+      macro_indicators = [];
+      stage = Stage2 { weeks_advancing = 4; late = false };
+      ma_direction = Rising;
+      ma_slope_pct = 0.01;
+      rs_trend = None;
+      rs_value = None;
+      volume_quality = None;
+      volume_ratio = None;
+      resistance_quality = None;
+      support_quality = None;
+      sector_name = "";
+      sector_rating = Neutral;
+      cascade_score = 0;
+      cascade_grade = C;
+      cascade_score_components = [];
+      cascade_rationale = [];
+      side;
+      suggested_entry = 100.0;
+      close_at_decision = None;
+      adjusted_close_at_decision = None;
+      ma_value = None;
+      local_range_top = None;
+      screener_proxy_stop = 0.0;
+      installed_stop = 0.0;
+      stop_floor_kind = Buffer_fallback;
+      split_safe_basis = Flag_off;
+      risk_pct = 0.0;
+      initial_position_value = 0.0;
+      initial_risk_dollars = 0.0;
+      ticket_lifecycle;
+      alternatives_considered = [];
+    }
+  in
+  {
+    entry;
+    exit_ = None;
+    external_exit = None;
+    execution = None;
+    stop_decisions = [];
+  }
+
+let _long_tickets audit_records =
+  Capture.long_tickets { audit_records; cascade_summaries = [] }
+
 let _run ?(planted = _winner) ?(holdings = []) ?(tickets = []) ?(macro = [])
     weeks =
   Capture.rows ~planted:(_planted planted) ~holdings ~tickets
@@ -112,6 +166,33 @@ let test_missing_column_fails _ =
 let test_dates_out_of_order_fail _ =
   assert_raises (Failure "planted.csv: window dates out of order for A")
     (fun () -> _planted "A,x,x,2015-07-03,2015-01-02,2015-12-31,10,14,20")
+
+let test_unparsable_value_fails _ =
+  let parse line () = ignore (_planted line : Planted_inputs.planted list) in
+  let raises f = Result.is_error (Result.try_with f) in
+  assert_that
+    [
+      raises (parse _winner);
+      raises (parse "A,x,x,2015-01-02,2015-07-03,2015-12-31,x,14,20");
+      raises (parse "A,x,x,x,2015-07-03,2015-12-31,10,14,20");
+    ]
+    (elements_are [ equal_to false; equal_to true; equal_to true ])
+
+let test_long_tickets_only _ =
+  let ticket placed = snd (_ticket placed) in
+  assert_that
+    (_long_tickets
+       [
+         _audit_record "A" (Some (ticket "2014-12-05"));
+         _audit_record "B" (Some (ticket "2014-12-12")) ~side:Short;
+       ]
+    |> List.map ~f:(fun (symbol, (t : Backtest.Ticket_lifecycle.t)) ->
+        (symbol, t.placement_date)))
+    (elements_are [ equal_to ("A", _date "2014-12-05") ])
+
+let test_long_ticket_without_lifecycle_fails _ =
+  assert_raises (Failure "trade_audit.sexp: no ticket_lifecycle for A")
+    (fun () -> _long_tickets [ _audit_record "A" None ])
 
 let test_long_holdings_only _ =
   assert_that
@@ -278,7 +359,10 @@ let test_held_at_start _ =
   let old = _holding "2014-11-03" 9.0 ~exit:("2015-01-02", 10.0) in
   assert_that
     (_run [] ~holdings:[ _holding "2015-03-02" 12.0; old ])
-    (all_of [ _outcome (Held_at_start (_date "2014-11-03")); _kept is_none ])
+    (all_of [ _outcome (Held_at_start (_date "2014-11-03")); _kept is_none ]);
+  assert_that
+    (_run [] ~holdings:[ _holding "2014-11-03" 9.0 ])
+    (_outcome (Held_at_start (_date "2014-11-03")))
 
 (* 1.2 x 1.25; the trades before and after the window add nothing. *)
 let test_kept_two_trades _ =
@@ -325,6 +409,10 @@ let suite =
   >::: [
          "missing column fails" >:: test_missing_column_fails;
          "dates out of order fail" >:: test_dates_out_of_order_fail;
+         "value that does not parse fails" >:: test_unparsable_value_fails;
+         "only long tickets" >:: test_long_tickets_only;
+         "long ticket without lifecycle fails"
+         >:: test_long_ticket_without_lifecycle_fails;
          "only long positions" >:: test_long_holdings_only;
          "steps in the plan's order" >:: test_steps_in_order;
          "not in the log" >:: test_not_in_log;
