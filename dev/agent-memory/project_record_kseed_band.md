@@ -4,6 +4,8 @@ description: K=5 Seeded band #3467 (median 2.78, SD 0.225) carried the #3664 bas
 metadata:
   type: project
 ---
+**Superseded as the record on 2026-12-28 (#3930):** the baseline is now the month-end live-rule lists, see [[project-live-rule-universe]]. Do not compare new arms with the numbers below.
+
 `dev/experiments/record-kseed-2026-10-27/` (run tree fc78391dd, top-3000 PIT v12, 2000-01 → 2026-06, seeds k0-k4,
 V6 = 0 everywhere). Supersedes N (`breadth-fix-rb1`) as the record.
 - Per seed total return: k0 +1,313 % (default config), k1 +2,219, k2 +1,515, k3 +1,193, k4 +1,649. Median ln 2.7819
