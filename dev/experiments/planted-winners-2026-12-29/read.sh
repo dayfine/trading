@@ -14,15 +14,17 @@
 #            order_waiting (an order placed before the start was still open), market_filter (every week Bearish), not_in_log.
 #            not_in_log is mostly stocks the strategy drops before the log is written: in Stage 1 or 3, or in a Weak
 #            sector (so `sector` misses only those that got as far as the log)
+#            not_reached is a stock in the top 20 that was removed before the stop check (liquidity, recency, delisting,
+#            falling average)
 #   gate     breakout_check misses by sub-reason, as a share of all the group's misses
 #   kept     caught winners pooled within a market: sum of kept log gains / sum of log price changes. Caught winners whose
 #            price did not rise have no kept share and are left out; they are counted on their own line.
 #   kept0    the same with missed winners counted as zero (again only winners whose price rose)
 # The plan's rules read these lines, fixed before the test ran:
 #   textbook against placebo    diff textbook-placebo: the low end must be above 0
-#   main leak                   miss textbook <step>: mean at least 0.30 and low end above 0.20
-#   exits the larger problem    kept all: mean under 1/3. "Caught winners" in the plan has no kind, so it is all four
-#                               kinds pooled; the per-kind lines are detail
+#   main leak                   miss textbook <step>: mean at least 0.30 and low end above 0.20. Every step that passes is named
+#   exits the larger problem    kept <kind>: mean under 1/3, one answer for each of the four kinds. The plan pools "over the
+#                               caught winners of each kind in a market". `kept all`, textbook and plain are detail
 set -eu
 [ $# -ge 1 ] || { sed -n '3,30p' "$0" >&2; exit 2; }
 ART=$1 MODE=${2:-test}
@@ -132,6 +134,10 @@ awk -F, -v bear="$bear" -v mode="$MODE" '
     for (key in mean) if (key ~ /^miss textbook / && mean[key] >= 0.3 && low[key] > 0.2) {
       leak = 1; print tag "rule main leak: " substr(key, 15) }
     if (!leak) print tag "rule main leak: none"
-    if ("kept all" in mean) print tag "rule exits the larger problem: " (mean["kept all"] < 1 / 3 ? "yes" : "no")
-    else print tag "rule exits the larger problem: no caught winner to read"
+    nkind = split("textbook-3x textbook-8x plain-3x plain-8x", kinds, " ")
+    for (i = 1; i <= nkind; i++) {
+      key = "kept " kinds[i]
+      print tag "rule exits the larger problem, " kinds[i] ": " \
+        (key in mean ? (mean[key] < 1 / 3 ? "yes" : "no") : "no caught winner to read")
+    }
   }' $files
