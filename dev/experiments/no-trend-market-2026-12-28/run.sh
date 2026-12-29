@@ -62,6 +62,8 @@ cell() { # $1 arm, $2 seed
   "$CHK" -market-dir "$w/market" > "$ART/$tag-selfcheck.txt" 2>&1 || true   # a FAIL is counted in the table, not fatal
   grep -q '^SELF-CHECK' "$ART/$tag-selfcheck.txt" || die "$tag: self-check did not run"
   cp "$w/market/market_config.sexp" "$ART/$tag-market_config.sexp"
+  # Amendment 1, item 1: without it a fill at the stop gains by itself. The generator's default is off.
+  grep -q '(continuous_extremes true)' "$ART/$tag-market_config.sexp" || die "$tag: continuous extremes are off"
   ulimit -n 4096
   "$SNAP" -universe-path "$w/market/warehouse_universe.sexp" -csv-data-dir "$w/market" -output-dir "$w/wh" \
     -benchmark-symbol GSPC.INDX > "$w/snap.log" 2>&1 || die "$tag: warehouse failed ($w/snap.log)"

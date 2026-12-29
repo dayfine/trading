@@ -24,6 +24,11 @@ trpass=$(awk -F, 'NR > 1 && $2 == "tr" && $4 == "PASS" { printf "%s ", $1 }' "$T
 echo "no-trend  n mean lo hi: $nt"
 echo "no-trend, self-check passed only: $ntp"
 echo "trend     n mean lo hi: $tr"
+# Reported, not decisive: one market cannot see a common drift of 2 % a year, the average over all of them can. (261 trading days a year.)
+ART=$(dirname "$TABLE")/art
+awk '/daily drift, index removed/ { for (i = 1; i < NF; i++) { if ($i == "value") v += $(i + 1); if ($i == "se") s += $(i + 1) ^ 2 } n++ }
+  END { if (n) printf "no-trend generator drift, index removed, mean of %d markets: %+.3f %% a year, z %+.2f\n", n, 26100 * v / n, v / sqrt(s) }' \
+  "$ART"/nt-*-selfcheck.txt
 echo "no-trend markets failing the self-check: $bad; median trades: $med; trend markets that passed it: ${trpass:-none}"
 echo "$nt $tr $med $bad" | awk '{
   n = $1; m = $2; lo = $3; hi = $4; tm = $6; tlo = $7; med = $9; bad = $10; half = (hi - lo) / 2
