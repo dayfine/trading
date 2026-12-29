@@ -1,0 +1,36 @@
+[12-28 21:27:18Z] live-rule-rerun k1; SC_SHA=59cbe3c51962862f9eb4de9e6c3043beafcd00f2 CELL_TIMEOUT=28000s
+[12-28 21:27:18Z] PULL image ghcr.io/dayfine/trading-ci:latest
+[12-28 21:27:28Z] OLD CELL OK k1: lru-LR-k1-s0 trades.csv md5 a85c8c7baf9b45ab73ae2eae9f1d59b5
+[12-28 21:27:28Z] HEAD=59cbe3c51 image=ghcr.io/dayfine/trading-ci:latest sha256:55ebf7f781b2 mem=15G par=1; build guard OK 
+[12-28 21:27:28Z] disk free 49G
+[12-28 21:27:28Z] TOOLS OK: 10 exe references resolve to sources; 8 scripts and data files present
+[12-28 21:27:28Z] BUILD
+[12-28 21:28:02Z] BUILD_DONE
+[12-28 21:28:03Z] IMAGE_PIN ghcr.io/dayfine/trading-ci:latest ghcr.io/dayfine/trading-ci@sha256:55ebf7f781b24c44bdad7e4ea119c5b1a77824eded2a77d1ee72b18e21870463 sha256:55ebf7f781b2
+[12-28 21:28:03Z] disk free 48G
+[12-28 21:28:03Z] PULL warehouse live-rule-13158
+[12-28 21:34:07Z] WAREHOUSE live-rule-13158 manifest.sexp md5 d855e1235722f6b3d89545fc302b1ab8 (the old run's)
+[12-28 21:34:07Z] PULL corpact corpact-2026-12-27
+[12-28 21:34:08Z] PULL bars data-20261227
+[12-28 21:34:38Z] TD v13: removed 0 dividends/splits files not in corpact-2026-12-27
+[12-28 21:34:39Z] STAGE OK v13: warehouse live-rule-13158 13158 entries, corpact corpact-2026-12-27, bars data-20261227, TD 16119 dividends.csv
+[12-28 21:34:39Z] PULL lists live-rule-lists-2026-12-27b
+[12-28 21:34:45Z] LIVE LISTS OK: 318 month-end lists match lists.md5.txt
+[12-28 21:34:50Z] TWINS OK: 3967 twin-pairs.txt rows, 86972 pair-lists checked, none shares a list
+[12-28 21:34:59Z] SPEC CHECKS OK k1: lrr-LR-k1 = dev/experiments/live-rule-universe-2026-12-27/specs/lru-LR-k1.sexp below name and description; 318 lists, union/loads 12193/12208
+[12-28 21:34:59Z] PREFLIGHT lrr-LR-k1 (to 2000-03-31)
+[12-28 21:39:31Z] ABSENT lrr-LR-k1: 0 of 12208 loadable names not in the live-rule-13158 manifest (art/lrr-LR-k1-absent.txt)
+[12-28 21:39:31Z] LISTWIRED preflight lrr-LR-k1: OK, all 4 placed names are on their governing list
+[12-28 21:39:31Z] PREFLIGHT_OK lrr-LR-k1 (272s, initial_cash=100000.00, universe_size=12193, n_symbols=12208 absent=0)
+[12-28 21:39:31Z] RUN lrr-LR-k1-s0 (stage v13)
+[12-28 23:49:39Z] RESULT lrr-LR-k1-s0 => log_nav_ratio 1.8408 total_return_pct 530.14355414661134 max_drawdown_pct 35.112201699812942 peak_rss_kb=7520884 (wall 7808s)
+[12-28 23:49:39Z] disk free 41G
+[12-28 23:49:41Z] EXTRACT lrr-LR-k1-s0: placed 746 (long 746) placed_Buffer_fallback 0 (0.0%) skipped 9831 | No_structural_stop skips 20855 | cascade 1335 Fridays, long_grade_admitted < 20 on 219, = 0 on 219
+[12-28 23:49:41Z] LISTWIRED lrr-LR-k1-s0: OK, 0 placed names not on their governing list (art/lrr-LR-k1-s0-listwired.tsv)
+[12-28 23:49:41Z] VALIDATOR lrr-LR-k1-s0: wrote /w/.sweep-output/live-rule-ab/art/lrr-LR-k1-s0-validator.sexp.sexp + /w/.sweep-output/live-rule-ab/art/lrr-LR-k1-s0-validator.sexp.md exit=0 
+[12-28 23:49:41Z] PAIR k1 new vs old: trades.csv differ; V6 exit=0
+[12-28 23:49:41Z] V6COUNT k1: OK, 0 violations (PREREG expects 0)
+[12-28 23:49:41Z] LIVE k1: 43 placed long entries differ from the old cell (20 old-only, 23 new-only; description only)
+[12-28 23:49:41Z] MACROSERIES k1: OK, macro_trend.sexp md5 9ded2c4fce8fe10ad5488bc0c47e8953, expected the flag-on series 9ded2c4fce8fe10ad5488bc0c47e8953
+[12-28 23:49:41Z] PACKPREP k1: build trade_audit_report_bin
+[12-28 23:49:46Z] PACKPREP lrr-LR-k1-s0: report yes, audit.gz 1 MB
