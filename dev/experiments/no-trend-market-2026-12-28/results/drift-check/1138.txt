@@ -1,0 +1,8 @@
+pass  end/start - 1                          value +0.263834  se 0.991860  z +0.27
+info  end/start - 1, stocks as independent   value +0.263834  se 0.170906  z +1.54
+pass  daily drift, index removed             value -0.000060  se 0.000041  z -1.47
+pass  daily autocorrelation                  value -0.000248  se 0.001031  z -0.24
+pass  weekly autocorrelation                 value -0.000497  se 0.002178  z -0.23
+pass  volume vs sign of return               value +0.002005  se 0.002606  z +0.77
+info  gain per stop filled at its trigger    value -0.000000  se 0.000042  z -0.01
+SELF-CHECK PASS
