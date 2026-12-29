@@ -51,3 +51,9 @@ Stage 2 lists: `/Users/difan/Projects/trading-1/.sweep-output/live-rule-universe
 - Returns within path noise: REF/LR % 984/595, 904/657, 572/638, 509/475, 567/549, median -0.070 log. SPY total return +706 %: all five LR and three of five REF seeds end below it.
 - The cells ran with `index_prior_stage_from_bars` off and all hold MMYT 2023-10-06, so they cannot pin main: rerun LR on current defaults and repeat the bar walk, or pin false. Route is the user's choice.
 - k2/k3 published 2026-12-27 evening after the rerun with trading-results attached.
+
+**RERUN on current defaults (2026-12-28, PR #3929, kit `live-rule-rerun-2026-12-28`, build `59cbe3c51`): data checks PASS, so LR becomes the baseline (user: "Rerun, then switch"; switch MERGED 2026-12-28, #3930 `afdefa549`; specs in `dev/experiments/record-live-rule-2026-12-28/`).**
+- Defective trades (VTIQ 2020 all seeds, LACO 2020 in k1/k2/k4, GRA 2015 in k3/k4) hold 3.81/4.15/4.12/4.16/4.30 % of summed |w| vs 5 %. With uncertain trades 4.62 % at most (MRUS cleared in review by the company's SC 14D9/A). Wrong-constant-scale files still fail every seed if counted (7.5-8.2 %); OGZPY 2004 as a defect would too, and it is clean (bars and applied factor both 2.5; the earlier 10-share ratio and date are unsourced).
+- Return k0-k4 513/536/574/431/551 %, max DD 30-35 %; median -0.098 log vs the flag-off cells, all MMYT 2023-10-06 not bought. SPY total return +701 %: every seed below it.
+- New seed band for pre-registrations: 1.67-1.91 log, median 1.85, SD 0.09. The old record's quoted +859 % median is not comparable ($1M start, other floors, lists and data stage).
+- Left after the switch: capture-section reference list from LR's warehouse, forward-track decision, list-fault rules (#3239).
