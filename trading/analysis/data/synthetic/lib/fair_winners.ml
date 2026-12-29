@@ -246,7 +246,7 @@ let change window date =
 (* --- Truth file ----------------------------------------------------------- *)
 
 let truth_header =
-  "symbol,kind,placebo_of,start_date,half_date,end_date,eve_close,half_close,end_close"
+  "symbol,kind,window_kind,start_date,half_date,end_date,eve_close,half_close,end_close"
 
 (* Last close on or before [date]. *)
 let _close_at bars date =
@@ -257,11 +257,9 @@ let _close_at bars date =
 
 let truth_row ~symbol window ~bars =
   let { kind; is_placebo; start_date; half_date; end_date } = window in
-  let label, copied =
-    if is_placebo then (_placebo_name, kind.name) else (kind.name, "")
-  in
+  let label = if is_placebo then _placebo_name else kind.name in
   let eve = Date.add_days start_date (-1) in
-  [ symbol; label; copied ]
+  [ symbol; label; kind.name ]
   @ List.map [ start_date; half_date; end_date ] ~f:Date.to_string
   @ List.map [ eve; half_date; end_date ] ~f:(_close_at bars)
   |> String.concat ~sep:","
