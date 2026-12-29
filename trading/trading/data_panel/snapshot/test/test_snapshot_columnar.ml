@@ -345,6 +345,71 @@ let test_read_all_reads_every_column_at_correct_offset _ =
     (_write_then_read path rows)
     (is_ok_and_holds (field _bits_of_rows (equal_to expected_bits)))
 
+(* ----- column read: same cells as the full-row read ----- *)
+
+let _cell_bits (date, v) = (Date.to_string date, Int64.bits_of_float v)
+
+let _column_of_rows rows ~col =
+  List.map rows ~f:(fun (s : Snapshot.t) -> _cell_bits (s.date, s.values.(col)))
+
+(* (via the column read, via full rows) for every column over one range. *)
+let _both_reads reader (from, until) =
+  Result.bind (Snapshot_columnar.read_range reader ~from ~until) ~f:(fun rows ->
+      List.init (Snapshot_schema.n_fields Snapshot_schema.default)
+        ~f:(fun col ->
+          Snapshot_columnar.read_column_range reader ~col ~from ~until
+          |> Result.map ~f:(fun cells ->
+              (List.map cells ~f:_cell_bits, _column_of_rows rows ~col)))
+      |> Result.all)
+
+let _with_sample_reader f =
+  let path = _tmp_path () in
+  Result.bind
+    (Snapshot_columnar.write ~path (_sample_rows ()))
+    ~f:(fun () -> Snapshot_columnar.with_reader ~path ~f)
+
+let test_column_range_matches_full_rows _ =
+  let d = Date.of_string in
+  let ranges =
+    [
+      (d "2024-01-01", d "2024-12-31");
+      (d "2024-01-20", d "2024-02-10");
+      (d "2024-02-10", d "2024-01-20");
+      (d "2020-01-01", d "2020-12-31");
+    ]
+  in
+  assert_that
+    (_with_sample_reader (fun reader ->
+         List.map ranges ~f:(_both_reads reader) |> Result.all))
+    (is_ok_and_holds
+       (each
+          (each
+             (field
+                (fun (cells, from_rows) ->
+                  List.equal
+                    (Tuple2.equal ~eq1:String.equal ~eq2:Int64.equal)
+                    cells from_rows)
+                (equal_to true)))))
+
+let test_column_range_reads_the_asked_column _ =
+  let date = Date.of_string "2024-01-04" in
+  assert_that
+    (_with_sample_reader (fun reader ->
+         Snapshot_columnar.read_column_range reader ~col:5 ~from:date
+           ~until:date))
+    (is_ok_and_holds
+       (elements_are [ equal_to ((date, 306.0) : Date.t * float) ]))
+
+let test_column_range_rejects_unknown_column _ =
+  let date = Date.of_string "2024-01-04" in
+  let read col =
+    _with_sample_reader (fun reader ->
+        Snapshot_columnar.read_column_range reader ~col ~from:date ~until:date)
+  in
+  assert_that
+    (List.map [ -1; Snapshot_schema.n_fields Snapshot_schema.default ] ~f:read)
+    (each (is_error_with Status.Invalid_argument))
+
 let suite =
   "Snapshot_columnar tests"
   >::: [
@@ -368,6 +433,12 @@ let suite =
          >:: test_date_round_trips_through_epoch_days;
          "read_all reads every column at correct offset"
          >:: test_read_all_reads_every_column_at_correct_offset;
+         "column range matches full rows"
+         >:: test_column_range_matches_full_rows;
+         "column range reads the asked column"
+         >:: test_column_range_reads_the_asked_column;
+         "column range rejects unknown column"
+         >:: test_column_range_rejects_unknown_column;
        ]
 
 let () = run_test_tt_main suite

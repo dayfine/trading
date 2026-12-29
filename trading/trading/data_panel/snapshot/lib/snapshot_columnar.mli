@@ -4,7 +4,7 @@
     This is the Phase-C "partial decode" format: a struct-of-arrays (kdb-style
     "splayed") layout on {!Core_unix.map_file} that supports {b range pruning}
     (binary-search the sorted date index, then map only the matching row range)
-    and — in later steps — {b column pruning} (page-fault only the columns a
+    and {b column pruning} ({!read_column_range} page-faults only the column a
     caller reads). It lives {b alongside} the v1 sexp format {!Snapshot_format};
     v1 is retained until the warehouse is regenerated.
 
@@ -121,8 +121,21 @@ val read_range :
     entirely before the first date, or entirely after the last date) yields
     [Ok []], not an error — mirroring {!Daily_panels.read_history}.
 
-    For S1, reconstructs full rows over the matching range; field-column pruning
-    is a later step. *)
+    Reconstructs full rows; a caller that needs one field uses
+    {!read_column_range}. *)
+
+val read_column_range :
+  reader ->
+  col:int ->
+  from:Core.Date.t ->
+  until:Core.Date.t ->
+  (Core.Date.t * float) list Status.status_or
+(** [read_column_range r ~col ~from ~until] is {!read_range} narrowed to the
+    zero-based column [col] of the schema: the same dates in the same order,
+    each paired with that column's cell (bit-identical, NaN included), without
+    touching the other columns. Empty ranges yield [Ok []].
+
+    Returns [Error Invalid_argument] when [col] is not a column of the file. *)
 
 val read_with_expected_schema :
   path:string -> expected:Snapshot_schema.t -> Snapshot.t list Status.status_or

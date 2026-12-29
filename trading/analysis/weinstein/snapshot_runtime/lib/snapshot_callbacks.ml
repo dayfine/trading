@@ -35,14 +35,18 @@ let _make_read_field panels ~symbol ~date ~field =
   let%bind snapshot = Daily_panels.read_today panels ~symbol ~date in
   _field_value_or_error snapshot ~field
 
-let _row_field_pair (snapshot : Snapshot.t) ~field =
-  Result.map (_field_value_or_error snapshot ~field) ~f:(fun v ->
-      (snapshot.date, v))
-
-let _make_read_field_history panels ~symbol ~from ~until ~field =
+(* The error belongs to a row that lacks the field, so an empty range is still
+   [Ok []]. *)
+let _missing_field_history panels ~symbol ~from ~until ~field =
   let open Result.Let_syntax in
   let%bind rows = Daily_panels.read_history panels ~symbol ~from ~until in
-  List.map rows ~f:(fun row -> _row_field_pair row ~field) |> Result.all
+  match rows with [] -> Ok [] | row :: _ -> _missing_field_error row ~field
+
+let _make_read_field_history panels ~symbol ~from ~until ~field =
+  match Snapshot_schema.index_of (Daily_panels.schema panels) field with
+  | Some col ->
+      Daily_panels.read_column_history panels ~symbol ~col ~from ~until
+  | None -> _missing_field_history panels ~symbol ~from ~until ~field
 
 let of_daily_panels panels =
   {

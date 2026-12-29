@@ -109,6 +109,28 @@ let test_read_field_history_empty_range _ =
        ~field:Snapshot_schema.EMA_50)
     (is_ok_and_holds (size_is 0))
 
+let test_read_field_history_missing_field _ =
+  let cb = _setup ~symbols:[ "AAPL" ] ~n_days:5 in
+  assert_that
+    (cb.read_field_history ~symbol:"AAPL" ~from:_start
+       ~until:(Date.add_days _start 3) ~field:Snapshot_schema.RSI_14)
+    (is_error_with Status.Failed_precondition)
+
+(* No row lacks the field when no row is in range. *)
+let test_read_field_history_missing_field_empty_range _ =
+  let cb = _setup ~symbols:[ "AAPL" ] ~n_days:5 in
+  assert_that
+    (cb.read_field_history ~symbol:"AAPL" ~from:(Date.add_days _start 100)
+       ~until:(Date.add_days _start 110) ~field:Snapshot_schema.RSI_14)
+    (is_ok_and_holds (size_is 0))
+
+let test_read_field_history_unknown_symbol _ =
+  let cb = _setup ~symbols:[ "AAPL" ] ~n_days:5 in
+  assert_that
+    (cb.read_field_history ~symbol:"ZZZ" ~from:_start ~until:_start
+       ~field:Snapshot_schema.EMA_50)
+    (is_error_with Status.NotFound)
+
 let suite =
   "Snapshot_callbacks tests"
   >::: [
@@ -121,6 +143,12 @@ let suite =
          >:: test_read_field_history_chronological;
          "read_field_history empty range"
          >:: test_read_field_history_empty_range;
+         "read_field_history missing field"
+         >:: test_read_field_history_missing_field;
+         "read_field_history missing field, empty range"
+         >:: test_read_field_history_missing_field_empty_range;
+         "read_field_history unknown symbol"
+         >:: test_read_field_history_unknown_symbol;
        ]
 
 let () = run_test_tt_main suite
