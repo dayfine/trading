@@ -20,7 +20,7 @@ let _index_symbol = "GSPCX"
 (* A Friday soon after the 40-week-base breakout (from a 2022-01-01 start), so
    AAPL is a GENUINELY-EARLY Stage-2 long candidate (weeks_advancing <= 4). The
    generator now chains the stage classifier (see the prior_stage fix in
-   [weekly_snapshot_generator._chained_prior_stage] +
+   [Chained_prior_stage.of_weekly_bars] +
    [dev/notes/live-generator-prior-stage-bug-2026-07-01.md]); before that fix it
    passed prior_stage:None, which reset weeks_advancing to ~1 and admitted the
    breakout at ANY later Friday (this date used to be 2022-10-07, ~6 weeks post

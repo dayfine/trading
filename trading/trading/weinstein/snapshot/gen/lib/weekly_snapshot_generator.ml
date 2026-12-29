@@ -36,29 +36,6 @@ let _sectors_by_rating ~(inputs : inputs) ~index_bars wanted =
   Sector_ratings.names_rated ~config:inputs.config ~bar_reader:inputs.bar_reader
     ~as_of:inputs.as_of ~index_bars wanted
 
-(* Reconstruct the chained prior-week stage the way the backtest does: roll the
-   stage classifier over the weekly prefix threading [prior_stage], and return
-   the stage AFTER the second-to-last week. The generator is a one-shot with no
-   cross-week state, so without this it passed [prior_stage:None] and the
-   classifier reset [weeks_advancing] to ~1 for EVERY Stage-2 stock — collapsing
-   the whole Stage-2 lifecycle to "Early Stage2" and admitting extended
-   advancers the <=4-week gate should reject. See
-   [dev/notes/live-generator-prior-stage-bug-2026-07-01.md]. *)
-let _chained_prior_stage ~(stage_config : Stage.config) weekly_bars =
-  let arr = Array.of_list weekly_bars in
-  let n = Array.length arr in
-  if n <= 1 then None
-  else begin
-    let prior = ref None in
-    for i = 0 to n - 2 do
-      let bars = Array.to_list (Array.sub arr ~pos:0 ~len:(i + 1)) in
-      prior :=
-        Some
-          (Stage.classify ~config:stage_config ~bars ~prior_stage:!prior).stage
-    done;
-    !prior
-  end
-
 (* Resistance-v2 sketch thunk for one ticker (§D4-D6, live bar-list path).
    When the overhead-supply score is armed ([overhead_supply = Some]), compute
    the sketch from the ticker's FULL daily history — the live path fetches the
@@ -95,7 +72,8 @@ let _analyze_ticker ~(inputs : inputs)
   if List.is_empty bars then None
   else
     let prior_stage =
-      _chained_prior_stage ~stage_config:analysis_config.stage bars
+      Chained_prior_stage.of_weekly_bars ~stage_config:analysis_config.stage
+        bars
     in
     let get_sketch = _sketch_thunk ~inputs ~analysis_config ticker in
     let callbacks =
