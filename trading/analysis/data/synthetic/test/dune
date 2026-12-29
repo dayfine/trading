@@ -7,6 +7,7 @@
   test_factor_model
   test_synth_v3
   test_fair_market
+  test_fair_market_fairness
   test_fair_market_store
   test_fair_market_check)
  (modules
@@ -17,12 +18,14 @@
   test_factor_model
   test_synth_v3
   test_fair_market
+  test_fair_market_fairness
   test_fair_market_store
   test_fair_market_check)
  (libraries
   core
   core_unix
   core_unix.filename_unix
+  core_unix.sys_unix
   ounit2
   matchers
   status_matchers

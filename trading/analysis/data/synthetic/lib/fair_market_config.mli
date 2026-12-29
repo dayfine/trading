@@ -16,8 +16,9 @@ type calendar = {
   continuous_extremes : bool;
       (** [false]: high and low are the extremes of the simulated points.
           [true]: they also include what a continuous path reaches between two
-          points, sampled exactly from the Brownian-bridge extreme law. The
-          points themselves are the same either way. *)
+          points. The high and the low each follow the exact Brownian-bridge
+          extreme law, but are drawn independently within a step, so not from
+          their joint law. The points themselves are the same either way. *)
 }
 [@@deriving sexp, eq, show]
 

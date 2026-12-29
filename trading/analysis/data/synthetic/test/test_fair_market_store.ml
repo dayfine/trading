@@ -49,6 +49,46 @@ let test_write_then_load _ =
     (* 5 stocks; plus the index, 11 funds and 3 foreign indices. *)
     (elements_are [ equal_to 5; equal_to 20 ])
 
+let write_exn () =
+  let dir = Filename.concat (Filename_unix.temp_dir "fair_market" "") "m" in
+  assert_that (Store.write ~dir config ~seed:7) is_ok;
+  dir
+
+(* The market gate reads these two files. *)
+let test_advance_decline_files _ =
+  let dir = write_exn () in
+  let closes =
+    List.map (Store.of_series (generate_exn ~seed:7)).stocks ~f:(fun s ->
+        s.closes)
+  in
+  let expected count =
+    List.mapi (Market.weekdays config.calendar) ~f:(fun day date ->
+        sprintf "%s, %d"
+          (Date.to_string_iso8601_basic date)
+          (count (Store.breadth ~closes ~day)))
+    |> List.tl_exn
+  in
+  let lines name = In_channel.read_lines (Filename.concat dir name) in
+  assert_that
+    (lines "breadth/synthetic_advn.csv")
+    (equal_to (expected (fun d -> d.advances)));
+  assert_that
+    (lines "breadth/synthetic_decln.csv")
+    (equal_to (expected (fun d -> d.declines)))
+
+let stock_file dir = Filename.concat dir "N/2/NT0002/data.csv"
+
+let test_short_series_is_refused _ =
+  let dir = write_exn () in
+  let lines = In_channel.read_lines (stock_file dir) in
+  Out_channel.write_lines (stock_file dir) (List.drop_last_exn lines);
+  assert_that (Store.load ~dir) is_error
+
+let test_missing_series_is_refused _ =
+  let dir = write_exn () in
+  Sys_unix.remove (stock_file dir);
+  assert_that (Store.load ~dir) is_error
+
 let test_breadth_by_hand _ =
   let series f = Array.init 151 ~f:(fun day -> f (Float.of_int day)) in
   let rising = series (fun d -> 10.0 +. d) in
@@ -95,6 +135,9 @@ let suite =
   "fair_market_store"
   >::: [
          "write then load" >:: test_write_then_load;
+         "advance and decline files" >:: test_advance_decline_files;
+         "short series is refused" >:: test_short_series_is_refused;
+         "missing series is refused" >:: test_missing_series_is_refused;
          "breadth by hand" >:: test_breadth_by_hand;
        ]
 
