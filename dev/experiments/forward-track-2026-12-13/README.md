@@ -1,10 +1,49 @@
 # Forward track: the record config on bars no experiment has read
 
 Run kit for §1 of `dev/plans/forward-track-2026-12-13.md`. Each run is a backtest of the frozen record config
-from the origin to the latest Friday, K = 5 tie seeds, on freshly fetched bars, plus the strategy profile card
+from the origin to the last trading day of the latest week, K = 5 tie seeds, on freshly fetched bars, plus the strategy profile card
 over the five cells. This directory holds only the kit. Every price-bearing or per-ticker output (trades,
 equity curves, the card, the monster list, coverage lists) goes to the private results repo under
-`dev/forward-track/<TRACK>/run-<END>/` (EODHD terms; the first track is `record-484ae7c99`).
+`dev/forward-track/<TRACK>/run-<END>/` (EODHD terms; the tracks are in "Two tracks").
+
+## Two tracks
+
+The record was switched on 2026-12-28 to the month-end live-rule lists with the index previous-stage flag on
+(`../record-live-rule-2026-12-28/`, #3930). A promotion starts a new track and the old one keeps running as the
+control (plan §1), so `run.sh` takes `TRACK`:
+
+| `TRACK` | role | code | config | stock lists |
+|---|---|---|---|---|
+| `live-rule-afdefa549` | the record from 2026-12-28 | `afdefa549` (#3930) | `../record-live-rule-2026-12-28/specs/rl-kK.sexp` | month-end live-rule lists, 2026-06-30 onwards |
+| `record-484ae7c99` | control | `484ae7c99` (#3818) | `../scoring-axes-2026-12-07/specs/sa-S3-kK.sexp` | PIT top-3000 by year |
+
+Origin, seeds, cash, `universe_size` and every step are the same. The sections below describe the control track where
+they name `484ae7c99`, `sa-S3` or the yearly lists; the live-rule track differs only as this section says. Its
+directories end in `-live-rule-afdefa549`, so both tracks can run to one END. Run the `refresh`, `fetch` and `breadth`
+steps of the two tracks one after the other (they write the shared `data/`); the rest can run side by side.
+
+**Not blind.** The live-rule config was chosen on runs that end 2026-06-26, but the track was started on 2026-12-28, when
+the bars of July to December already existed and the control had been read to 2026-12-11. The quarters from 2027 on are
+the ones nobody could have seen.
+
+### The live-rule track's lists
+
+`live_lists.sh <out-dir> <month-end>...` builds each list with the live picks' rule ($5, $1M a day on true dollars) and
+cleans it by the rules the 26-year lists got (`../live-rule-universe-2026-12-27/PREREG.md`; the awk files are in
+`lists/`). Lists are vendor-derived, so they stay in the git-ignored `.sweep-output/forward-lists/`; `lists.md5.txt`
+has their md5s and `run.sh lists` copies them into the run tree only if they match. A list is fixed once it is in
+`lists.md5.txt`. It needs the private work directory of the 26-year lists (`HIST`), which holds each name's list history.
+
+The bars must be fresh before a list is built, or a name whose bars lag is dropped as inactive. The first build, on
+unrefreshed bars, missed 2 to 4 names a list and kept old tickers of renamed ones; hence the `refresh` step. Order for a new quarter:
+
+```
+TRACK=live-rule-afdefa549 END=<last trading day> sh run.sh tree && ... build && ... refresh
+sh live_lists.sh <main>/.sweep-output/forward-lists <each new month-end before END>
+TRACK=live-rule-afdefa549 END=<last trading day> sh run.sh all
+```
+
+Refresh the split records too before a build (`fetch_corporate_actions.exe`): true-dollar volume reads them.
 
 ## Frozen
 
@@ -34,12 +73,14 @@ The four `pit-v13/quarantine.txt` names are kept out of the warehouse, as in the
 
 ## Steps
 
-`END=<Friday> sh run.sh all`, or the steps one at a time (`sh run.sh` prints the list). Everything bulky lands
+`TRACK=<id> END=<last trading day of a week> sh run.sh all`, or the steps one at a time (`sh run.sh` prints the list). Everything bulky lands
 under `.sweep-output/forward-track/` of the main checkout (git-ignored):
 
 | step | what | output |
 |---|---|---|
 | `tree` | create the run tree (`git worktree add --detach .claude/worktrees/forward-track-<FROZEN> FROZEN`) if absent, then check HEAD = `FROZEN` and a clean tree. The check runs again before `build`, `run`, `monsters` and `card` | `.claude/worktrees/forward-track-<FROZEN>/` |
+| `refresh` | live-rule track, not part of `all`: re-fetch every store name whose last bar is between `REFRESH_FROM` (2026-05-15; move it forward each quarter) and END | `data/`, `run-END/refresh/` |
+| `lists` | live-rule track: copy the month-end lists into the run tree, md5-checked | `<run tree>/.sweep-output/forward-lists/` |
 | `specs` | the five specs | `run-END/specs/` |
 | `coverage` | last bar date of every universe name (schedule lists + `pit-v13/warehouse-extras.txt`) in `data/` | `run-END/coverage-pre.txt` |
 | `build` | `dune build` of the seven executables in the run tree, after the tree check | |
@@ -112,7 +153,7 @@ the gate stops the run; find the name and fix the list rather than loosen the ga
 
 ## Next quarter
 
-`END=<new Friday> sh run.sh all` from an up-to-date main (the kit); the run tree stays at `FROZEN`. The `fetch`
+`TRACK=<id> END=<last trading day of the week> sh run.sh all`, for each track (the live-rule one after its lists are built, above), from an up-to-date main (the kit); the run tree stays at `FROZEN`. The `fetch`
 step refreshes stale names. A new year past its 05-31 needs that year's `pit-v13/composition/top-3000-YYYY.sexp`
 (feat-data builds it) in the run tree: `make_specs.sh` fails rather than reuse the old list, and the fix is a
 justified `FROZEN` move ("Frozen") to a SHA that has the list. Each run builds its own warehouse (`warehouse-END/`); delete the previous one once its run is

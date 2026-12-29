@@ -2,8 +2,11 @@
 # run.sh -- one forward-track run: the record config from ORIGIN (2026-07-03) to END (a Friday), K = 5 tie seeds,
 # on bars fetched through END. Plan: dev/plans/forward-track-2026-12-13.md §1. README "Steps" for each step.
 #
-# usage: END=YYYY-MM-DD sh run.sh <step> [<step> ...]     steps, in order:
+# usage: TRACK=<id> END=YYYY-MM-DD sh run.sh <step> [<step> ...]     steps, in order:
 #   tree       create the run tree (a detached git worktree at FROZEN) if absent, then check it
+#   refresh    live-rule track, before live_lists.sh: re-fetch every store name whose last bar is in REFRESH_FROM .. END
+#              (a name with stale bars drops off the later month-end lists); then build the lists, then "all"
+#   lists      live-rule track only: copy the cleaned month-end lists (live_lists.sh) into the run tree, md5-checked
 #   coverage   last bar date of every universe name (the schedule's lists + the warehouse extras) -> coverage-pre.txt
 #   fetch      re-fetch every name whose last bar is before END (EODHD; key from $EODHD_API_KEY, never printed)
 #   recheck    coverage again -> coverage-post.txt
@@ -17,7 +20,7 @@
 #   monsters   monster_scan breakouts ORIGIN .. END over the warehouse (the card's aspect G list)
 #   card       strategy_profile_bin over the five cells (tickers in: private only)
 #   collect    copy the private set to $TR/dev/forward-track/$TRACK/run-END/ (commit + push there by hand)
-#   all        tree specs coverage build fetch recheck breadth warehouse td run monsters card collect
+#   all        tree lists specs coverage build fetch recheck breadth warehouse td run monsters card collect
 #
 # Two trees (README "Two trees"). The RUN tree is a detached git worktree at FROZEN under .claude/worktrees/: every
 # executable is built there, and the fixtures (scenario lists, test_data breadth/macro, share classes) are read from
@@ -31,8 +34,15 @@ set -u
 
 END=${END:?set END=YYYY-MM-DD (the last Friday with bars)}
 ORIGIN=${ORIGIN:-2026-07-03}
-FROZEN=${FROZEN:-484ae7c99}                 # the track's code; README "Frozen" says when it may move
-TRACK=${TRACK:-record-484ae7c99}            # the track id: the private directory; a promotion starts a new one
+# The track (README "Two tracks"): its id is the private directory; a promotion starts a new one. Each has its own code
+# (FROZEN; README "Frozen" says when it may move), cells and directories, so both can run to the same END.
+TRACK=${TRACK:?set TRACK=live-rule-afdefa549 (the record) or TRACK=record-484ae7c99 (the control)}
+case "$TRACK" in
+  record-484ae7c99) FROZEN=${FROZEN:-484ae7c99}; CELLS=yearly; SFX= ;;
+  live-rule-afdefa549) FROZEN=${FROZEN:-afdefa549}; CELLS=live-rule; SFX=-$TRACK ;;
+  *) echo "run.sh: unknown TRACK $TRACK" >&2; exit 2 ;;
+esac
+export CELLS
 HERE=$(cd "$(dirname "$0")" && pwd)
 KIT=$(cd "$HERE/../../.." && pwd)
 MAIN=${MAIN:-${KIT%%/.claude/worktrees/*}}
@@ -42,9 +52,11 @@ CROOT=${CROOT:-$(trading_croot "$MAIN")}
 [ -n "$TRADING_GNU_TIME" ] || { echo "run.sh: no GNU time for the RSS reads (brew install gnu-time)" >&2; exit 2; }
 TR=${TR:-$MAIN/../trading-results}
 FT=$MAIN/.sweep-output/forward-track       # git-ignored; shared by runs (fetch logs, warehouses, TDs)
-OUT=$FT/run-$END
-WH=$FT/warehouse-$END
-TD=$FT/td-$END
+LISTS=${LISTS:-$MAIN/.sweep-output/forward-lists}   # live_lists.sh's out-dir (live-rule track)
+OUT=$FT/run-$END$SFX
+WH=$FT/warehouse-$END$SFX
+TD=$FT/td-$END$SFX
+BD=$FT/breadth-$END$SFX
 ART=$OUT/art
 PIT=trading/test_data/backtest_scenarios/pit-v13
 WH_START=1998-01-01                         # the PIT builder's start: resistance looks back 520 weeks
@@ -90,7 +102,7 @@ coverage() { # $1 out file: "SYM last-date first-date" or "SYM MISSING"
     f=$(printf %s "$s" | cut -c1); l=$(printf %s "$s" | rev | cut -c1); p=$MAIN/data/$f/$l/$s/data.csv
     if [ -s "$p" ]; then echo "$s $(tail -1 "$p" | cut -d, -f1) $(sed -n 2p "$p" | cut -d, -f1)"; else echo "$s MISSING"; fi
   done > "$1"
-  n=$(wc -l < "$1" | tr -d ' '); m=$(grep -c MISSING "$1"); c=$(awk -v e="$END" '$2 == e' "$1" | wc -l | tr -d ' ')
+  n=$(wc -l < "$1" | tr -d ' '); m=$(grep -c MISSING "$1"); c=$(awk -v e="$END" '$2 != "MISSING" && $2 >= e' "$1" | wc -l | tr -d ' ')
   w=$(awk -v o="$ORIGIN" -v e="$END" '$2 != "MISSING" && $2 >= o && $2 < e' "$1" | wc -l | tr -d ' ')
   p=$(awk -v o="$ORIGIN" '$2 != "MISSING" && $2 < o' "$1" | wc -l | tr -d ' ')
   log "COVERAGE $(basename "$1"): $n names, $c through $END, $w end inside the window, $p end before $ORIGIN, $m missing"
@@ -133,7 +145,7 @@ step_fetch() {
 # splice, and the set's stale names re-fetched first. data/breadth/ and the committed files are never written.
 . "$KIT/dev/lib/breadth_extend.sh"
 step_breadth() {
-  bd=$FT/breadth-$END; old=$RUN/trading/test_data/breadth; rm -rf "$bd"; mkdir -p "$bd"
+  bd=$BD; old=$RUN/trading/test_data/breadth; rm -rf "$bd"; mkdir -p "$bd"
   breadth_stale_names "$KIT/dev/lib/breadth_names.txt" "$MAIN" "$old" "$END" "$bd/stale.txt"
   log "BREADTH re-fetch $(wc -l < "$bd/stale.txt" | tr -d ' ') breadth names whose last bar is before $END"
   fetch_list "$bd/stale.txt" "$bd/fetch"
@@ -167,10 +179,33 @@ step_td() {
   rm -rf "$TD"; mkdir -p "$TD"
   for d in "$MAIN"/data/?; do ln -s "../../../data/$(basename "$d")" "$TD/$(basename "$d")"; done
   for f in share_classes.sexp sectors.csv macro breadth; do cp -R "$RUN/trading/test_data/$f" "$TD/" || die "td: $f"; done
-  sp=$FT/breadth-$END/spliced
+  sp=$BD/spliced
   [ -s "$sp/synthetic_advn.csv" ] && [ -s "$sp/synthetic_decln.csv" ] || die "td: no spliced breadth in $sp (run the breadth step)"
   cp "$sp"/synthetic_advn.csv "$sp"/synthetic_decln.csv "$TD/breadth/"
   log "TD $TD: $(ls "$TD" | wc -l | tr -d ' ') entries; tbill series ends $(tail -1 "$TD/macro/tbill_3m_dtb3.csv" | cut -d, -f1) (forward-filled past it); synthetic A-D ends $(tail -1 "$TD/breadth/synthetic_advn.csv" | cut -d, -f1)"
+}
+
+# The store is refreshed name by name by whatever job last needed a name, so a live name can lag by weeks. A name whose
+# bars stop before REFRESH_FROM is taken as gone. Works off data/, not a list: it runs before the lists exist.
+REFRESH_FROM=${REFRESH_FROM:-2026-05-15}
+step_refresh() {
+  find "$MAIN/data" -maxdepth 4 -name data.csv | xargs -n 500 tail -n 1 -v 2> /dev/null > "$OUT/refresh-last.txt"
+  awk -v f="$REFRESH_FROM" -v e="$END" '/^==> /{ n = split($2, p, "/"); s = p[n - 1]; next } /^[0-9]/ { d = substr($0, 1, 10); if (d >= f && d < e) print s }' \
+    "$OUT/refresh-last.txt" | LC_ALL=C sort -u > "$OUT/refresh.txt"
+  log "REFRESH $(wc -l < "$OUT/refresh.txt" | tr -d ' ') store names with a last bar in $REFRESH_FROM .. $END"
+  fetch_list "$OUT/refresh.txt" "$OUT/refresh"
+}
+
+# The month-end lists are vendor-derived, so they are git-ignored; their md5s are committed (lists.md5.txt). The specs
+# name them by a path inside the run tree (.sweep-output/ is ignored there, so the tree stays clean).
+step_lists() {
+  [ "$CELLS" = live-rule ] || return 0
+  ld=$RUN/.sweep-output/forward-lists; rm -rf "$ld"; mkdir -p "$ld"; n=0
+  while read -r m f; do
+    [ "$(md5 -q "$LISTS/clean/$f" 2> /dev/null || md5sum "$LISTS/clean/$f" | cut -d' ' -f1)" = "$m" ] || die "LISTS $f does not match lists.md5.txt"
+    cp "$LISTS/clean/$f" "$ld/"; n=$((n + 1))
+  done < "$HERE/lists.md5.txt"
+  log "LISTS $n month-end lists, md5 ok"
 }
 
 step_specs() { rm -rf "$OUT/specs"; FIXREPO=$RUN sh "$HERE/make_specs.sh" "$END" "$OUT/specs" | tee -a "$OUT/run.log"; }
@@ -245,7 +280,7 @@ step_card() {
 # keeps the A-D inputs the run changed: the spliced files, the recomputed series, and the splice / compute logs.
 step_collect() {
   [ -e "$TR/.git" ] || die "TR=$TR is not a git checkout of the private results repo"
-  dst=$TR/dev/forward-track/$TRACK/run-$END; bd=$FT/breadth-$END
+  dst=$TR/dev/forward-track/$TRACK/run-$END; bd=$BD
   mkdir -p "$dst/art" "$dst/card" "$dst/specs" "$dst/breadth/spliced" "$dst/breadth/recomputed"
   cp "$ART"/fwd-k* "$dst/art/"; cp "$OUT"/card/* "$dst/card/"; cp "$OUT"/specs/*.sexp "$dst/specs/"
   for f in monsters.csv coverage-pre.txt coverage-post.txt run.log warehouse-build.log; do [ -s "$OUT/$f" ] && cp "$OUT/$f" "$dst/"; done
@@ -259,8 +294,8 @@ step_collect() {
 [ $# -ge 1 ] || { sed -n '2,31p' "$0"; exit 2; }
 for s in "$@"; do
   case $s in
-    all) for t in tree specs coverage build fetch recheck breadth warehouse td run monsters card collect; do "step_$t"; done ;;
-    tree|coverage|fetch|recheck|breadth|warehouse|td|specs|build|run|monsters|card|collect) "step_$s" ;;
+    all) for t in tree lists specs coverage build fetch recheck breadth warehouse td run monsters card collect; do "step_$t"; done ;;
+    tree|refresh|lists|coverage|fetch|recheck|breadth|warehouse|td|specs|build|run|monsters|card|collect) "step_$s" ;;
     *) echo "run.sh: unknown step $s" >&2; exit 2 ;;
   esac
 done

@@ -10,6 +10,9 @@
 #                     (schedule date YYYY-05-31, as the 26-year cells); a year whose list does not exist yet
 #                     is a hard error (README "Next quarter")
 #   initial_cash      100000, universe_size 3000, the S3 expected ranges
+# CELLS=live-rule (default: yearly) writes the live-rule track's cells instead: the config of
+# ../record-live-rule-2026-12-28/specs/rl-kK.sexp, on the month-end lists lists.md5.txt names (schedule date = list
+# date; the first is the last month-end before ORIGIN), read from .sweep-output/forward-lists/ of the tree.
 # Nothing else differs from the record cells. The block's identity is checked: the five blocks must be equal
 # but for the tiebreak_seed line. FIXREPO (default: this checkout) is the tree the S3 specs and the universe lists are
 # read from; run.sh passes its run tree (the worktree at FROZEN), so the cells are the frozen tree's.
@@ -20,7 +23,13 @@ END=$1; OUTD=$2
 ORIGIN=${ORIGIN:-2026-07-03}
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=${FIXREPO:-$(cd "$HERE/../../.." && pwd)}
-SRC=$REPO/dev/experiments/scoring-axes-2026-12-07/specs
+CELLS=${CELLS:-yearly}
+case "$CELLS" in
+  yearly) SRC=$REPO/dev/experiments/scoring-axes-2026-12-07/specs/sa-S3; WHAT="S3 config, PIT top-3000 by year" ;;
+  live-rule) SRC=$REPO/dev/experiments/record-live-rule-2026-12-28/specs/rl; WHAT="config, month-end live-rule lists" ;;
+  *) echo "make_specs: bad CELLS $CELLS" >&2; exit 2 ;;
+esac
+LDIR=../../../.sweep-output/forward-lists
 FIX=trading/test_data/backtest_scenarios
 COMP=pit-v13/composition
 
@@ -31,7 +40,21 @@ echo "$END" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' || { echo "make_specs: bad
 block_of() { awk '/^ \(config_overrides/ { on = 1 } on { print } on && /^  \)\)$/ { exit }' "$1"; }
 
 # The schedule: one entry per year from the origin's to the end's, dated YYYY-05-31 and not after END.
+month_before() { date -j -v-1m -f %Y-%m-%d "$1-15" +%Y-%m 2> /dev/null || date -d "$1-15 -1 month" +%Y-%m; }
+live_schedule() {
+  ds=$(sed -n 's/.* live-\([0-9-]*\)\.sexp$/\1/p' "$HERE/lists.md5.txt" | LC_ALL=C sort)
+  for m in $(month_before "$(echo "$ORIGIN" | cut -c1-7)") $(month_before "$(echo "$END" | cut -c1-7)"); do
+    echo "$ds" | grep -q "^$m" || { echo "make_specs: no $m list in lists.md5.txt (live_lists.sh)" >&2; exit 1; }
+  done
+  for d in $ds; do
+    [ ! "$d" \> "$END" ] || continue
+    [ -s "$REPO/$FIX/$LDIR/live-$d.sexp" ] || { echo "make_specs: live-$d.sexp missing (run.sh lists)" >&2; exit 1; }
+    echo "  ($d \"$LDIR/live-$d.sexp\")"
+  done
+}
+
 schedule() {
+  [ "$CELLS" = yearly ] || { live_schedule; return; }
   y=$(echo "$ORIGIN" | cut -c1-4); ye=$(echo "$END" | cut -c1-4)
   while [ "$y" -le "$ye" ]; do
     d=$y-05-31
@@ -44,10 +67,11 @@ schedule() {
 }
 
 mkdir -p "$OUTD"
-first=$(echo "$ORIGIN" | cut -c1-4)
-ref=$(block_of "$SRC/sa-S3-k0.sexp" | grep -v tiebreak_seed)
+sched=$(schedule)
+first=$(echo "$sched" | sed -n '1s/.*"\(.*\)").*/\1/p')
+ref=$(block_of "$SRC-k0.sexp" | grep -v tiebreak_seed)
 for k in 0 1 2 3 4; do
-  s=$SRC/sa-S3-k$k.sexp
+  s=$SRC-k$k.sexp
   [ -s "$s" ] || { echo "make_specs: $s missing" >&2; exit 1; }
   b=$(block_of "$s")
   [ "$(echo "$b" | grep -v tiebreak_seed)" = "$ref" ] || { echo "make_specs: $s block differs from k0's beyond the seed" >&2; exit 1; }
@@ -55,14 +79,14 @@ for k in 0 1 2 3 4; do
   exp=$(sed -n '/^ (expected/,$p' "$s")
   [ -n "$exp" ] || { echo "make_specs: $s has no expected block" >&2; exit 1; }
   {
-    echo ";; forward-track-2026-12-13 fwd-k$k: the record config (sa-S3-k$k's config_overrides, verbatim) on the"
+    echo ";; forward-track-2026-12-13 fwd-k$k: the record config ($(basename "$s" .sexp)'s config_overrides, verbatim) on the"
     echo ";; forward window. Staging scenario, NOT a golden. Written by ../make_specs.sh; see ../README.md."
     echo "((name \"fwd-k$k\")"
-    echo " (description \"forward track: record S3 config, PIT top-3000 by year, tie seed $k, $ORIGIN .. $END\")"
+    echo " (description \"forward track: record $WHAT, tie seed $k, $ORIGIN .. $END\")"
     echo " (period ((start_date $ORIGIN) (end_date $END)))"
-    echo " (universe_path \"$COMP/top-3000-$first.sexp\")"
+    echo " (universe_path \"$first\")"
     echo " (universe_schedule ("
-    schedule
+    echo "$sched"
     echo "  ))"
     echo " (universe_size 3000)"
     echo " (initial_cash 100000.0)"
