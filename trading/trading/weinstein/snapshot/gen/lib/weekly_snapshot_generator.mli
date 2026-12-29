@@ -45,7 +45,8 @@
       rules).
     - A sector ETF with no bars (or too few) is skipped; its tickers default to
       a {!Screener.Neutral} sector rating (the screener's own fallback for
-      unknown tickers).
+      unknown tickers). A configured ETF with no bars at the screen date also
+      adds a line to {!Weekly_snapshot.t.warnings}.
     - An empty / too-short primary index degrades the macro gate to
       {!Weinstein_types.Neutral} (both long and short candidates remain
       eligible), matching {!Weinstein_strategy.make}'s no-index behaviour.
