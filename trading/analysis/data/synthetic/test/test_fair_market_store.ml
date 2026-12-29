@@ -76,6 +76,46 @@ let test_advance_decline_files _ =
     (lines "breadth/synthetic_decln.csv")
     (equal_to (expected (fun d -> d.declines)))
 
+(* Every file but the CSV store's manifests, which hold the time of writing. *)
+let rec market_files dir =
+  Sys_unix.ls_dir dir
+  |> List.concat_map ~f:(fun name ->
+      let path = Filename.concat dir name in
+      if Sys_unix.is_directory_exn path then market_files path
+      else if String.equal name "manifest.sexp" then []
+      else [ path ])
+
+(* One digest over every file's path and content. *)
+let market_digest config =
+  let dir = Filename.concat (Filename_unix.temp_dir "fair_market" "") "m" in
+  assert_that (Store.write ~dir config ~seed:7) is_ok;
+  market_files dir
+  |> List.map ~f:(fun path ->
+      let name = String.chop_prefix_exn path ~prefix:(dir ^ "/") in
+      (name, In_channel.read_all path))
+  |> List.sort ~compare:(fun (a, _) (b, _) -> String.compare a b)
+  |> List.concat_map ~f:(fun (name, text) -> [ name; "\n"; text ])
+  |> String.concat |> Stdlib.Digest.string |> Stdlib.Digest.to_hex
+
+(* Captured from the generator at 6956f0eca, before the index drift and the
+   planted winners existed. A change here means that old seeds no longer rebuild
+   the markets already reported on. *)
+let test_old_markets_are_unchanged _ =
+  let trending = Config.with_trend config in
+  let trending =
+    {
+      trending with
+      calendar = { trending.calendar with continuous_extremes = true };
+    }
+  in
+  assert_that
+    (List.map [ config; trending ] ~f:market_digest)
+    (elements_are
+       [
+         equal_to "1fc4ee1210772599e8f40d97ab25ad5c";
+         equal_to "4c3ee7a1e230ee2f6b695644a47c711e";
+       ])
+
 let stock_file dir = Filename.concat dir "N/2/NT0002/data.csv"
 
 let test_short_series_is_refused _ =
@@ -135,6 +175,7 @@ let suite =
   "fair_market_store"
   >::: [
          "write then load" >:: test_write_then_load;
+         "old markets are unchanged" >:: test_old_markets_are_unchanged;
          "advance and decline files" >:: test_advance_decline_files;
          "short series is refused" >:: test_short_series_is_refused;
          "missing series is refused" >:: test_missing_series_is_refused;

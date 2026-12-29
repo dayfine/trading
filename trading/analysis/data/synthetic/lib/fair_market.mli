@@ -11,7 +11,7 @@
     where [variance] is the total variance of the shocks in that step, fixed
     before the day begins (see {!Fair_shock}). For a normal shock this makes the
     expected gross return of the step exactly 1 when [drift] is 0. Drift is 0
-    unless the trend switch is on.
+    unless the trend switch or the index drift is on.
 
     Open, high, low and close are read from that one path. The path itself is
     never rounded; only the reported prices are, to 4 decimals, so rounding does
@@ -20,6 +20,13 @@
     Volume depends on the size of the day's shock and not on its sign. The shock
     is taken before the [- variance / 2] correction, whose sign would otherwise
     leak in.
+
+    {1 Index drift}
+
+    [index_annual_drift] is a drift of the market factor: every series gets its
+    beta times it, spread evenly over the year's days. No random draw depends on
+    it. It is the log of the {i expected} yearly growth; the typical log change
+    is lower by half the series' variance.
 
     {1 Trend switch}
 

@@ -63,6 +63,8 @@ type t = {
   volume : volume;
   trend : trend;
   context : context;
+  index_annual_drift : float;
+      [@sexp.default 0.0] [@sexp_drop_default Float.equal]
 }
 [@@deriving sexp, eq, show]
 
@@ -137,9 +139,11 @@ let default =
     volume = _default_volume;
     trend = { enabled = false; annual_drift = 0.8; mean_duration_days = 500.0 };
     context = _default_context;
+    index_annual_drift = 0.0;
   }
 
 let with_trend t = { t with trend = { t.trend with enabled = true } }
+let with_index_drift t annual = { t with index_annual_drift = annual }
 
 let _require condition message =
   if condition then Ok () else Status.error_invalid_argument message
@@ -189,6 +193,9 @@ let _validate_rest t =
       t.volume.start_dollars_max;
     _non_negative "move_sensitivity" t.volume.move_sensitivity;
     _non_negative "noise_sd" t.volume.noise_sd;
+    _require
+      (Float.is_finite t.index_annual_drift)
+      "index_annual_drift must be finite";
     _non_negative "annual_drift" t.trend.annual_drift;
     _require
       Float.(t.trend.mean_duration_days >= 1.0)

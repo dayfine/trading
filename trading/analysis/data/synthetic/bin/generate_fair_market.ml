@@ -3,10 +3,11 @@
     {v
       generate_fair_market.exe -seed 1000 -output-dir <dir>
       generate_fair_market.exe -seed 1000 -trend -output-dir <dir>
+      generate_fair_market.exe -seed 1000 -index-drift 0.08 -output-dir <dir>
     v}
 
-    Market seeds 0-79 belong to the pre-registered no-trend test; use 1000 and
-    up for anything else.
+    Market seeds 0-79 belong to the pre-registered no-trend test and 100-119 to
+    the planted-winners test; use 1000 and up for anything else.
 
     [-print-config] prints the default config; edit it and pass it back with
     [-config]. See [Synthetic.Fair_market] for the model and
@@ -19,10 +20,14 @@ let _load_config = function
   | Some path ->
       Sexp.load_sexp_conv_exn path Synthetic.Fair_market_config.t_of_sexp
 
-let _apply_flags (config : Synthetic.Fair_market_config.t) ~trend
+let _apply_flags (config : Synthetic.Fair_market_config.t) ~trend ~index_drift
     ~continuous_extremes =
   let config =
     if trend then Synthetic.Fair_market_config.with_trend config else config
+  in
+  let config =
+    Option.fold index_drift ~init:config
+      ~f:Synthetic.Fair_market_config.with_index_drift
   in
   let calendar =
     {
@@ -40,8 +45,11 @@ let _generate config ~seed ~output_dir =
       eprintf "Error: %s\n%!" (Status.show status);
       exit 1
 
-let _run ~config ~trend ~continuous_extremes ~print_config ~seed ~output_dir =
-  let config = _apply_flags (_load_config config) ~trend ~continuous_extremes in
+let _run ~config ~trend ~index_drift ~continuous_extremes ~print_config ~seed
+    ~output_dir =
+  let config =
+    _apply_flags (_load_config config) ~trend ~index_drift ~continuous_extremes
+  in
   match output_dir with
   | _ when print_config ->
       print_s (Synthetic.Fair_market_config.sexp_of_t config)
@@ -63,6 +71,9 @@ let command =
        flag "config" (optional string)
          ~doc:"FILE Config sexp (default: the built-in config)"
      and trend = flag "trend" no_arg ~doc:" Turn the per-stock drift regimes on"
+     and index_drift =
+       flag "index-drift" (optional float)
+         ~doc:"X Log drift a year of the market factor (default: the config's)"
      and continuous_extremes =
        flag "continuous-extremes" no_arg
          ~doc:" Highs and lows of a continuous path, not only of its points"
@@ -70,6 +81,7 @@ let command =
        flag "print-config" no_arg ~doc:" Print the config and stop"
      in
      fun () ->
-       _run ~config ~trend ~continuous_extremes ~print_config ~seed ~output_dir)
+       _run ~config ~trend ~index_drift ~continuous_extremes ~print_config ~seed
+         ~output_dir)
 
 let () = Command_unix.run command

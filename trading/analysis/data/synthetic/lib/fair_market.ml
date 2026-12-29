@@ -15,6 +15,7 @@ type instrument = {
       (** Names its random streams: >= 1 for stocks, < 0 else. *)
   symbol : string;
   role : role;
+  market_beta : float;  (** Also the first of the [loadings]. *)
   loadings : (float * Fair_shock.recorded) list;
   own_annual : float;
   start_price : float;
@@ -39,13 +40,23 @@ let weekdays (calendar : Fair_market_config.calendar) =
   Date.dates_between ~min:calendar.start_date ~max:last
   |> List.filter ~f:Date.is_weekday
 
-let _drifts_of (config : Fair_market_config.t) ~seed ~days instrument =
+let _regime_drifts (config : Fair_market_config.t) ~seed ~days instrument =
   match instrument.role with
   | Stock _ when config.trend.enabled ->
       Fair_day.drifts config
         ~rng:(_rng ~seed Regime instrument.stream_index)
         ~days
   | Stock _ | Index | Sector_etf _ | Global_index -> Array.create ~len:days 0.0
+
+(* Each day's drift: the stock's own regimes, if on, plus its share of the
+   index's. *)
+let _drifts_of (config : Fair_market_config.t) ~seed ~days instrument =
+  let index_daily =
+    config.index_annual_drift /. config.calendar.days_per_year
+  in
+  let shared = instrument.market_beta *. index_daily in
+  Array.map (_regime_drifts config ~seed ~days instrument) ~f:(fun own ->
+      own +. shared)
 
 (* --- One series ----------------------------------------------------------- *)
 
@@ -142,6 +153,7 @@ let _stock grid ~market ~sectors number =
     stream_index = number;
     symbol = sprintf "%s%04d" stocks.symbol_prefix number;
     role = Stock { sector };
+    market_beta = beta;
     loadings = [ (beta, market); (1.0, factor) ];
     own_annual;
     start_price;
@@ -150,11 +162,13 @@ let _stock grid ~market ~sectors number =
   }
 
 (* An index or fund: same start price, and the top of the volume range. *)
-let _context_instrument grid ~stream_index ~symbol ~role ~loadings ~own_annual =
+let _context_instrument grid ~stream_index ~symbol ~role ~market_beta ~loadings
+    ~own_annual =
   {
     stream_index;
     symbol;
     role;
+    market_beta;
     loadings;
     own_annual;
     start_price = grid.config.context.index_start_price;
@@ -165,20 +179,21 @@ let _context_instruments grid ~market ~sectors =
   let context = grid.config.context in
   let index =
     _context_instrument grid ~stream_index:(-1) ~symbol:context.index_symbol
-      ~role:Index
+      ~role:Index ~market_beta:1.0
       ~loadings:[ (1.0, market) ]
       ~own_annual:0.0
   in
   let etf position ((symbol, _), (sector, factor)) =
     _context_instrument grid ~stream_index:(-2 - position) ~symbol
       ~role:(Sector_etf { sector })
+      ~market_beta:1.0
       ~loadings:[ (1.0, market); (1.0, factor) ]
       ~own_annual:0.0
   in
   let global position symbol =
     _context_instrument grid
       ~stream_index:(-2 - Array.length sectors - position)
-      ~symbol ~role:Global_index
+      ~symbol ~role:Global_index ~market_beta:context.global_beta
       ~loadings:[ (context.global_beta, market) ]
       ~own_annual:context.global_own_annual
   in
