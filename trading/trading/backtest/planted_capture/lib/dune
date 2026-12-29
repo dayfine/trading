@@ -1,0 +1,5 @@
+(library
+ (name planted_capture)
+ (libraries core backtest strategy_profile trading.base)
+ (preprocess
+  (pps ppx_jane)))

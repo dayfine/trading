@@ -1,0 +1,13 @@
+(test
+ (name test_capture)
+ (libraries
+  ounit2
+  core
+  matchers
+  backtest
+  planted_capture
+  strategy_profile
+  trading.base
+  weinstein.types)
+ (preprocess
+  (pps ppx_jane)))

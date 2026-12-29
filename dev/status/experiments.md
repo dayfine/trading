@@ -1,11 +1,13 @@
 # Status: experiments
 
-## Last updated: 2026-12-26
+## Last updated: 2026-12-29
 
 ## Status
 MERGED
 
 ## Notes
+**2026-12-29 — `planted_capture` counter (plan `dev/plans/planted-winners-test-2026-12-29.md`).** New module tree `trading/trading/backtest/planted_capture/{lib,bin,test}`: for one finished run on a generated market it reads `planted.csv` plus the run's trades, open positions, candidate log and macro trend, and writes one CSV row per planted or placebo stock: caught, held at the start, where a miss stopped, and the share of the advance kept. The candidate log has no long rows on Bearish Fridays, so a stock only the market filter kept out reads `not_in_log`; `weeks_bearish` bounds how often. Verify: `dune build trading/backtest/planted_capture`, `dune runtest trading/backtest/planted_capture/test`.
+
 **2026-12-15 — `macro_dump` per-indicator macro dump.** New module tree `trading/trading/backtest/macro_dump/{lib,bin,test}`: for every screening Friday in a window it prints TSV rows (date, trend, breadth_state, confidence, then signal / weight / detail for Index Stage, A-D Line, Momentum Index, NH-NL, Global Markets) computed through `Snapshot_macro.analyze` -> `Weinstein_strategy_macro.run_macro_only`, with the macro config taken from a spec's `config_overrides` on the runner's base config. `--breadth-data-dir` picks the breadth CSVs (use `trading/test_data` for the fixture the backtests read; local `data/breadth/nyse_*` predate #3339), `--ad-advn`/`--ad-decln` swap in an alternate synthetic A-D pair. Parity: trend + breadth_state match `sa-S3-k4-s0-macro_trend.sexp` on all 1,335 recorded Fridays 2000-2026. Run: `dune exec trading/backtest/macro_dump/bin/macro_dump.exe -- --spec <spec> --breadth-data-dir test_data --out <tsv>`. Tests: `macro_dump/test/test_macro_dump_row.ml`.
 
 **2026-12-12 — big-winner capture, aspect G of the profile card (plan `dev/plans/big-winner-capture-2026-12-12.md`, PR #3813).** New `strategy_profile/lib/profile_capture.ml(.mli)`: loads a `monster_scan` breakout CSV into episodes (`fwd_run_pct >= min_run_pct`, default 100, one per symbol per up-leg), matches trades by symbol + overlapping `[breakout, peak]`, and computes G1 catch rate, G2 held-through rate, G3 kept share (summed log returns of matching trades), G4 pnl from list trades, G5 off-list winners, plus per-arm seed-baseline Jaccard, Jaccard vs `--reference` and the Redraw / Changes_capture / Different_winners reading. `strategy_profile_bin --monsters FILE [--min-run-pct PCT]` appends section G to `card.md` and writes `capture.sexp`; without the flag the card is unchanged. `--no-tickers` strips the caught-only lists. Tests: `strategy_profile/test/test_profile_capture.ml`. Next: the plan's validation run on the scoring-axes arms in the private repo.
