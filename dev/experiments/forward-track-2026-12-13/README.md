@@ -1,10 +1,49 @@
 # Forward track: the record config on bars no experiment has read
 
 Run kit for §1 of `dev/plans/forward-track-2026-12-13.md`. Each run is a backtest of the frozen record config
-from the origin to the latest Friday, K = 5 tie seeds, on freshly fetched bars, plus the strategy profile card
+from the origin to the last trading day of the latest week, K = 5 tie seeds, on freshly fetched bars, plus the strategy profile card
 over the five cells. This directory holds only the kit. Every price-bearing or per-ticker output (trades,
 equity curves, the card, the monster list, coverage lists) goes to the private results repo under
-`dev/forward-track/<TRACK>/run-<END>/` (EODHD terms; the first track is `record-484ae7c99`).
+`dev/forward-track/<TRACK>/run-<END>/` (EODHD terms; the tracks are in "Two tracks").
+
+## Two tracks
+
+The record was switched on 2026-12-28 to the month-end live-rule lists with the index previous-stage flag on
+(`../record-live-rule-2026-12-28/`, #3930). A promotion starts a new track and the old one keeps running as the
+control (plan §1), so `run.sh` takes `TRACK`:
+
+| `TRACK` | role | code | config | stock lists |
+|---|---|---|---|---|
+| `live-rule-afdefa549` | the record from 2026-12-28 | `afdefa549` (#3930) | `../record-live-rule-2026-12-28/specs/rl-kK.sexp` | month-end live-rule lists, 2026-06-30 onwards |
+| `record-484ae7c99` | control | `484ae7c99` (#3818) | `../scoring-axes-2026-12-07/specs/sa-S3-kK.sexp` | PIT top-3000 by year |
+
+Origin, seeds, cash, `universe_size` and every step are the same. The sections below describe the control track where
+they name `484ae7c99`, `sa-S3` or the yearly lists; the live-rule track differs only as this section says. Its
+directories end in `-live-rule-afdefa549`, so both tracks can run to one END. Run the `refresh`, `fetch` and `breadth`
+steps of the two tracks one after the other (they write the shared `data/`); the rest can run side by side.
+
+**Not blind.** The live-rule config was chosen on runs that end 2026-06-26, but the track was started on 2026-12-28, when
+the bars of July to December already existed and the control had been read to 2026-12-11. The quarters from 2027 on are
+the ones nobody could have seen.
+
+### The live-rule track's lists
+
+`live_lists.sh <out-dir> <month-end>...` builds each list with the live picks' rule ($5, $1M a day on true dollars) and
+cleans it by the rules the 26-year lists got (`../live-rule-universe-2026-12-27/PREREG.md`; the awk files are in
+`lists/`). Lists are vendor-derived, so they stay in the git-ignored `.sweep-output/forward-lists/`; `lists.md5.txt`
+has their md5s and `run.sh lists` copies them into the run tree only if they match. A list is fixed once it is in
+`lists.md5.txt`. It needs the private work directory of the 26-year lists (`HIST`), which holds each name's list history.
+
+The bars must be fresh before a list is built, or a name whose bars lag is dropped as inactive. The first build, on
+unrefreshed bars, missed 2 to 4 names a list and kept old tickers of renamed ones; hence the `refresh` step. Order for a new quarter:
+
+```
+TRACK=live-rule-afdefa549 END=<last trading day> sh run.sh tree && ... build && ... refresh
+sh live_lists.sh <main>/.sweep-output/forward-lists <each new month-end before END>
+TRACK=live-rule-afdefa549 END=<last trading day> sh run.sh all
+```
+
+Refresh the split records too before a build (`fetch_corporate_actions.exe`): true-dollar volume reads them.
 
 ## Frozen
 
@@ -34,12 +73,14 @@ The four `pit-v13/quarantine.txt` names are kept out of the warehouse, as in the
 
 ## Steps
 
-`END=<Friday> sh run.sh all`, or the steps one at a time (`sh run.sh` prints the list). Everything bulky lands
+`TRACK=<id> END=<last trading day of a week> sh run.sh all`, or the steps one at a time (`sh run.sh` prints the list). Everything bulky lands
 under `.sweep-output/forward-track/` of the main checkout (git-ignored):
 
 | step | what | output |
 |---|---|---|
 | `tree` | create the run tree (`git worktree add --detach .claude/worktrees/forward-track-<FROZEN> FROZEN`) if absent, then check HEAD = `FROZEN` and a clean tree. The check runs again before `build`, `run`, `monsters` and `card` | `.claude/worktrees/forward-track-<FROZEN>/` |
+| `refresh` | live-rule track, not part of `all`: re-fetch every store name whose last bar is between `REFRESH_FROM` (2026-05-15; move it forward each quarter) and END | `data/`, `run-END/refresh/` |
+| `lists` | live-rule track: copy the month-end lists into the run tree, md5-checked | `<run tree>/.sweep-output/forward-lists/` |
 | `specs` | the five specs | `run-END/specs/` |
 | `coverage` | last bar date of every universe name (schedule lists + `pit-v13/warehouse-extras.txt`) in `data/` | `run-END/coverage-pre.txt` |
 | `build` | `dune build` of the seven executables in the run tree, after the tree check | |
@@ -110,9 +151,71 @@ committed rows (2016-01 .. 2026-06-22). Overlap with the committed rows: 2026-01
 max 3. The off-by-one days were not traced (presumably single-bar vendor revisions). If a later fetch rewrites a name's history,
 the gate stops the run; find the name and fix the list rather than loosen the gate.
 
+## Result to 2026-12-23 (both tracks)
+
+Run on 2026-12-28 with `END=2026-12-24`. The runner's end date is exclusive, so the last valued day is **2026-12-23**, and
+every comparison below ends there. Over the same span (close of 2026-07-02 to close of 2026-12-23) the S&P 500 index
+returned **-1.4 %**, and SPY with dividends -0.8 %.
+
+| seed | live-rule return | control return | live-rule max drawdown | control max drawdown |
+|---|---:|---:|---:|---:|
+| k0 | +1.1 % | -3.2 % | 15.1 % | 18.2 % |
+| k1 | +1.2 % | -4.2 % | 14.0 % | 17.8 % |
+| k2 | -0.3 % | -4.1 % | 15.0 % | 19.2 % |
+| k3 | -6.8 % | -5.2 % | 13.4 % | 18.8 % |
+| k4 | -6.5 % | -2.1 % | 13.8 % | 17.4 % |
+| median | -0.3 % | -4.1 % | 14.0 % | 18.2 % |
+
+Log return minus the index's, by quarter, against the p10 to p90 band of Bullish quarters. The third quarter was Bullish on all
+12 Fridays, on both tracks. The fourth was mostly Bullish on the control (7 Bullish, 1 Neutral, 4 Bearish) but tied on the
+live-rule track (5, 2, 5), so that quarter is checked against the Bearish band as well, below:
+
+| track | 2026Q3, k0 to k4 | 2026Q4 to 12-23, k0 to k4 | band | reading |
+|---|---|---|---|---|
+| live-rule | -0.038 / -0.026 / -0.027 / -0.077 / -0.087 | +0.063 / +0.052 / +0.038 / +0.021 / +0.034 | -0.118 to +0.066 | in line |
+| control | -0.068 / -0.091 / -0.065 / -0.091 / -0.069 | +0.050 / +0.062 / +0.038 / +0.051 / +0.062 | -0.106 to +0.082 | in line |
+
+- **Reading: in line on excess return and drawdown, both tracks. Exposure is not judged** (no quarterly band exists for it), so
+  this is not the plan's full "every metric" reading. The fourth quarter is not complete. Largest drawdown of any seed in
+  either quarter, against the p90 of Bullish quarters:
+
+  | drawdown | live-rule | p90 | control | p90 |
+  |---|---:|---:|---:|---:|
+  | at quarter end | 10.6 % | 22.1 % | 14.4 % | 21.7 % |
+  | worst inside the quarter | 15.1 % | 25.2 % | 19.2 % | 24.9 % |
+
+  The tied live-rule quarter is also inside the Bearish band: excess +0.021 to +0.063 (band -0.055 to +0.124), drawdown at
+  quarter end 8.2 to 9.6 % (3.9 to 23.1 %), worst inside the quarter 13.4 to 15.1 % (6.3 to 23.5 %). No drawdown is near its
+  record's worst (35.1 % live-rule, 43.0 % control).
+- **The live-rule track is not shown to be better.** It is ahead in three of five seeds on return. Its drawdown is smaller in all five, but
+  the seeds share the same six months and most of their trades, so they are not five independent readings.
+- **One trade explains most of the seed spread.** k0, k1 and k2 took the same stock on 2026-07-21 and closed it at +70 %
+  (about 5.9 % of starting cash). k3 and k4 never entered it and closed no winning trade. All five control seeds held it.
+- **Profit is concentrated.** Every seed's closed trades lost money in total, on both tracks. Each seed ends with 2 to
+  5 open positions. One of them, held in all ten cells, carries an unrealized gain of 6.7 to 7.2 % of starting cash (market
+  value 13.3 to 14.2 %).
+- **Big winners.** Neither track caught a stock that had gained 100 % or more from its breakout (4 on the live-rule
+  list, 1 on the control's). The record catches about one a year, so half a year with none says little.
+  The open position above is itself up 101 % from its entry on 2026-10-12, in every seed. The card does not count it: the
+  list dates that stock's breakout to November, and the card's off-list count covers closed trades only.
+- **Exposure in Bullish weeks** was 70 % (live-rule) and 50 % (control), against 62 % and 64 % over 26 years. Recorded, not
+  judged.
+- **Validator.** The control passes every invariant in all five cells. V7 fails once each in live-rule k3 and k4: one stock with
+  86 weekly bars is graded as having no overhead supply. It is the known short-history class, 28 to 32 a seed
+  in the 26-year live-rule cells.
+
+**What this does not show.** July to December 2026 is not blind for the live-rule track ("Not blind", above). The first
+quarter nobody could have seen is January to March 2027.
+
+`band/quarters.awk` starts the index at its first session on or after the equity curve's first row (2026-07-03, a market holiday), which
+drops the index's move of 2026-07-06. The 2026Q3 figures here subtract that move (0.007) as well.
+
+Per-seed trades, curves, cards and validator reports: private repo at `be7c3ba`,
+`dev/forward-track/<TRACK>/run-2026-12-24/`.
+
 ## Next quarter
 
-`END=<new Friday> sh run.sh all` from an up-to-date main (the kit); the run tree stays at `FROZEN`. The `fetch`
+`TRACK=<id> END=<last trading day of the week> sh run.sh all`, for each track (the live-rule one after its lists are built, above), from an up-to-date main (the kit); the run tree stays at `FROZEN`. The `fetch`
 step refreshes stale names. A new year past its 05-31 needs that year's `pit-v13/composition/top-3000-YYYY.sexp`
 (feat-data builds it) in the run tree: `make_specs.sh` fails rather than reuse the old list, and the fix is a
 justified `FROZEN` move ("Frozen") to a SHA that has the list. Each run builds its own warehouse (`warehouse-END/`); delete the previous one once its run is

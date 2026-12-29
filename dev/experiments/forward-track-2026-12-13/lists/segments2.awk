@@ -1,0 +1,3 @@
+# G rows: gap segments (>90 days without a bar). F rows: years with >=2 overnight raw-close jumps of >=20x (scale flicker).
+function dn(d, y,m,a){y=substr(d,1,4);m=substr(d,6,2)+0;a=int((14-m)/12);y=y+4800-a;m=m+12*a-3;return substr(d,9,2)+int((153*m+2)/5)+365*y+int(y/4)-int(y/100)+int(y/400)}
+{s=$1;f=$2;n=0;p="";st="";split("",J);while((getline b < f)>0){split(b,c,",");if(c[1]!~/^[0-9]/||c[5]+0<=0)continue;x=dn(c[1]);if(p!=""){if(x-px>90){print "G",s,++n,st,p;st=""}else{r=c[5]/pc;if(r>=20||r<=.05)J[substr(c[1],1,4)]++}}if(st=="")st=c[1];p=c[1];px=x;pc=c[5]+0}close(f);if(p!="")print "G",s,++n,st,p;for(y in J)if(J[y]>=2)print "F",s,y,J[y]}
