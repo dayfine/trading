@@ -1,0 +1,225 @@
+open Core
+
+type role =
+  | Stock of { sector : string }
+  | Index
+  | Sector_etf of { sector : string }
+  | Global_index
+[@@deriving show, eq]
+
+type series = { symbol : string; role : role; bars : Types.Daily_price.t list }
+
+(* What makes one series different from another. *)
+type instrument = {
+  stream_index : int;
+      (** Names its random streams: >= 1 for stocks, < 0 else. *)
+  symbol : string;
+  role : role;
+  loadings : (float * Fair_shock.recorded) list;
+  own_annual : float;
+  start_price : float;
+  start_dollars : float;
+}
+
+(* Separate random streams, so that switching one part of the model on or off
+   leaves the draws of the others unchanged. *)
+type stream = Market | Sector | Traits | Own | Volume | Regime | Extremes
+[@@deriving enumerate, eq]
+
+let _stream_id stream =
+  fst (List.findi_exn all_of_stream ~f:(fun _ s -> equal_stream s stream))
+
+let _rng ~seed stream index =
+  Stdlib.Random.State.make [| seed; _stream_id stream; index |]
+
+let weekdays (calendar : Fair_market_config.calendar) =
+  let last =
+    Date.add_days (Date.add_years calendar.start_date calendar.years) (-1)
+  in
+  Date.dates_between ~min:calendar.start_date ~max:last
+  |> List.filter ~f:Date.is_weekday
+
+let _drifts_of (config : Fair_market_config.t) ~seed ~days instrument =
+  match instrument.role with
+  | Stock _ when config.trend.enabled ->
+      Fair_day.drifts config
+        ~rng:(_rng ~seed Regime instrument.stream_index)
+        ~days
+  | Stock _ | Index | Sector_etf _ | Global_index -> Array.create ~len:days 0.0
+
+(* --- One series ----------------------------------------------------------- *)
+
+type grid = {
+  config : Fair_market_config.t;
+  seed : int;
+  dates : Date.t list;
+  shares : float array;
+}
+
+let _daily_variance grid annual =
+  annual *. annual /. grid.config.calendar.days_per_year
+
+let _source grid stream index ~annual =
+  Fair_shock.create
+    ~rng:(_rng ~seed:grid.seed stream index)
+    ~shares:grid.shares
+    ~daily_variance:(_daily_variance grid annual)
+    ~alpha:grid.config.volatility.garch_alpha
+    ~beta:grid.config.volatility.garch_beta
+
+(* Adds the shared factors' shocks for [day] to [shocks] and returns the
+   variance they contribute. *)
+let _add_factor ~day ~shocks variance (loading, (factor : Fair_shock.recorded))
+    =
+  let steps = Array.length shocks in
+  for step = 0 to steps - 1 do
+    shocks.(step) <-
+      shocks.(step) +. (loading *. factor.shocks.((day * steps) + step))
+  done;
+  variance +. (loading *. loading *. factor.variances.(day))
+
+let _long_run_sd grid instrument =
+  let factor_variance (loading, (factor : Fair_shock.recorded)) =
+    (* The first day runs at the long-run variance. *)
+    loading *. loading *. factor.variances.(0)
+  in
+  Float.sqrt
+    (_daily_variance grid instrument.own_annual
+    +. List.sum (module Float) instrument.loadings ~f:factor_variance)
+
+let _simulate grid instrument =
+  let index = instrument.stream_index in
+  let days = List.length grid.dates in
+  let rng stream = _rng ~seed:grid.seed stream index in
+  let own = _source grid Own index ~annual:instrument.own_annual in
+  let drifts = _drifts_of grid.config ~seed:grid.seed ~days instrument in
+  let extremes =
+    Option.some_if grid.config.calendar.continuous_extremes (rng Extremes)
+  in
+  let volume =
+    Fair_day.volume grid.config.volume ~rng:(rng Volume)
+      ~log_level:
+        (Float.log (instrument.start_dollars /. instrument.start_price))
+      ~long_run_sd:(_long_run_sd grid instrument)
+  in
+  let shocks = Array.create ~len:(Array.length grid.shares) 0.0 in
+  let log_price = ref (Float.log instrument.start_price) in
+  List.mapi grid.dates ~f:(fun day date ->
+      let own_variance = Fair_shock.next_day own ~into:shocks ~pos:0 in
+      let variance =
+        List.fold instrument.loadings ~init:own_variance
+          ~f:(_add_factor ~day ~shocks)
+      in
+      let today : Fair_day.t = { shocks; variance; drift = drifts.(day) } in
+      let log_bar : Fair_day.log_bar =
+        Fair_day.walk ~shares:grid.shares ~extremes ~from:!log_price today
+      in
+      log_price := log_bar.close;
+      Fair_day.bar ~date ~volume:(volume today) log_bar)
+
+(* --- The market ----------------------------------------------------------- *)
+
+let _uniform rng low high =
+  low +. ((high -. low) *. Stdlib.Random.State.float rng 1.0)
+
+let _log_uniform rng low high =
+  Float.exp (_uniform rng (Float.log low) (Float.log high))
+
+let _stock grid ~market ~sectors number =
+  let { Fair_market_config.stocks; volatility; volume; _ } = grid.config in
+  let rng = _rng ~seed:grid.seed Traits number in
+  let sector, factor =
+    sectors.(Stdlib.Random.State.int rng (Array.length sectors))
+  in
+  let beta = _uniform rng stocks.beta_min stocks.beta_max in
+  let own_annual =
+    _uniform rng volatility.own_annual_min volatility.own_annual_max
+  in
+  let start_price =
+    _log_uniform rng stocks.start_price_min stocks.start_price_max
+  in
+  {
+    stream_index = number;
+    symbol = sprintf "%s%04d" stocks.symbol_prefix number;
+    role = Stock { sector };
+    loadings = [ (beta, market); (1.0, factor) ];
+    own_annual;
+    start_price;
+    start_dollars =
+      _log_uniform rng volume.start_dollars_min volume.start_dollars_max;
+  }
+
+(* An index or fund: same start price, and the top of the volume range. *)
+let _context_instrument grid ~stream_index ~symbol ~role ~loadings ~own_annual =
+  {
+    stream_index;
+    symbol;
+    role;
+    loadings;
+    own_annual;
+    start_price = grid.config.context.index_start_price;
+    start_dollars = grid.config.volume.start_dollars_max;
+  }
+
+let _context_instruments grid ~market ~sectors =
+  let context = grid.config.context in
+  let index =
+    _context_instrument grid ~stream_index:(-1) ~symbol:context.index_symbol
+      ~role:Index
+      ~loadings:[ (1.0, market) ]
+      ~own_annual:0.0
+  in
+  let etf position ((symbol, _), (sector, factor)) =
+    _context_instrument grid ~stream_index:(-2 - position) ~symbol
+      ~role:(Sector_etf { sector })
+      ~loadings:[ (1.0, market); (1.0, factor) ]
+      ~own_annual:0.0
+  in
+  let global position symbol =
+    _context_instrument grid
+      ~stream_index:(-2 - Array.length sectors - position)
+      ~symbol ~role:Global_index
+      ~loadings:[ (context.global_beta, market) ]
+      ~own_annual:context.global_own_annual
+  in
+  if context.write_context_series then
+    let funds = List.zip_exn context.sector_etfs (Array.to_list sectors) in
+    (index :: List.mapi funds ~f:etf)
+    @ List.mapi context.global_indices ~f:global
+  else [ index ]
+
+let _instruments grid =
+  let days = List.length grid.dates in
+  let factor stream index ~annual =
+    Fair_shock.record (_source grid stream index ~annual) ~days
+  in
+  let volatility = grid.config.volatility in
+  let market = factor Market 0 ~annual:volatility.market_annual in
+  let sectors =
+    Array.of_list_mapi grid.config.context.sector_etfs
+      ~f:(fun index (_, sector) ->
+        (sector, factor Sector index ~annual:volatility.sector_annual))
+  in
+  let stock number = _stock grid ~market ~sectors (number + 1) in
+  _context_instruments grid ~market ~sectors
+  @ List.init grid.config.stocks.count ~f:stock
+
+let _grid (config : Fair_market_config.t) ~seed =
+  let calendar = config.calendar in
+  let shares =
+    Fair_shock.step_shares ~intraday_steps:calendar.intraday_steps
+      ~overnight_share:calendar.overnight_variance_share
+  in
+  { config; seed; dates = weekdays calendar; shares }
+
+let _series grid (instrument : instrument) =
+  {
+    symbol = instrument.symbol;
+    role = instrument.role;
+    bars = _simulate grid instrument;
+  }
+
+let generate config ~seed ~f =
+  Result.map (Fair_market_config.validate config) ~f:(fun () ->
+      let grid = _grid config ~seed in
+      List.iter (_instruments grid) ~f:(fun i -> f (_series grid i)))

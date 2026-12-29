@@ -1,6 +1,14 @@
 (executables
- (names generate_synth generate_synth_v3)
- (modules generate_synth generate_synth_v3)
+ (names
+  generate_synth
+  generate_synth_v3
+  generate_fair_market
+  check_fair_market)
+ (modules
+  generate_synth
+  generate_synth_v3
+  generate_fair_market
+  check_fair_market)
  (libraries
   core
   core_unix

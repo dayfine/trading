@@ -1,11 +1,21 @@
 # Status: data-foundations
 
-## Last updated: 2026-11-26
+## Last updated: 2026-12-28
 
 ## Status
 IN_PROGRESS
 
 ## Completed
+- [x] **2026-12-28 — no-trend ("fair game") test market generator (plan #3933).**
+  `analysis/data/synthetic/lib/fair_market*.ml` + `fair_day`, `fair_shock`;
+  `generate_fair_market.exe` writes one market a seed as a ready
+  `TRADING_DATA_DIR` (500 stocks x 13 years: 11 s, 97 MB),
+  `check_fair_market.exe` runs the self-checks and exits 1 on failure.
+  The run uses `-continuous-extremes` (plan amendment 1), because highs and
+  lows read off 78 points make a stop filled at its trigger about 0.18 % too
+  kind.
+  Verify: `generate_fair_market.exe -seed 0 -output-dir D`, then
+  `check_fair_market.exe -market-dir D`.
 - [x] **2026-11-26 — pit-v13 lists re-nested; nesting check (#3732 QC on #3727).**
   `repair.sh` gains a nesting step: a top-4000-Y twin cell whose dropped leg
   stays in top-3000-Y keeps that leg instead (72 rows flipped), so every
