@@ -6,7 +6,8 @@
   test_synth_v2
   test_factor_model
   test_synth_v3
-  test_fair_market)
+  test_fair_market
+  test_fair_market_store)
  (modules
   test_block_bootstrap
   test_regime_hmm
@@ -14,7 +15,8 @@
   test_synth_v2
   test_factor_model
   test_synth_v3
-  test_fair_market)
+  test_fair_market
+  test_fair_market_store)
  (libraries
   core
   core_unix
