@@ -12,6 +12,9 @@ let _run ~market ~planted ~run ~out =
     ~holdings:
       (Planted_inputs.parse_trades (lines "trades.csv")
       @ Planted_inputs.parse_open_positions (lines "open_positions.csv"))
+    ~tickets:
+      (Capture.long_tickets
+         (Backtest.Trade_audit.audit_blob_of_sexp (sexp "trade_audit.sexp")))
     ~log:(Backtest.Candidate_log.t_of_sexp (sexp "candidates.sexp"))
     ~macro:
       (Strategy_profile.Profile_loader.parse_macro_sexp
@@ -29,8 +32,9 @@ let command =
      and run =
        flag "--run" (required string)
          ~doc:
-           "PREFIX put before trades.csv, open_positions.csv, candidates.sexp \
-            and macro_trend.sexp: 'DIR/' or 'DIR/TAG-'"
+           "PREFIX put before trades.csv, open_positions.csv, \
+            trade_audit.sexp, candidates.sexp and macro_trend.sexp: 'DIR/' or \
+            'DIR/TAG-'"
      and out = flag "--out" (required string) ~doc:"FILE output CSV" in
      fun () -> _run ~market ~planted ~run ~out)
 

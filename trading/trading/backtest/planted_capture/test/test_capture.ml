@@ -62,8 +62,27 @@ let _week (date, candidate) : CL.week =
     long_resting_reserved_pct = None;
   }
 
-let _run ?(planted = _winner) ?(holdings = []) ?(macro = []) weeks =
-  Capture.rows ~planted:(_planted planted) ~holdings
+let _ticket ?cancel_age placed =
+  let cancel =
+    Option.value_map cancel_age ~default:"" ~f:(fun weeks ->
+        sprintf
+          "(ticket_age_weeks_at_cancel %d)(cancel_reason \
+           entry_fill_rejected_by_portfolio)"
+          weeks)
+  in
+  ( "A",
+    Sexp.of_string
+      (sprintf
+         "((placement_date %s)%s(freshness_basis \
+          Ma_cross)(sized_down_wide_stop false)(triple_confirmation \
+          ((breakout_volume_multiple ())(rs_zero_cross \
+          false)(in_base_advance_pct ()))))"
+         placed cancel)
+    |> Backtest.Ticket_lifecycle.t_of_sexp )
+
+let _run ?(planted = _winner) ?(holdings = []) ?(tickets = []) ?(macro = [])
+    weeks =
+  Capture.rows ~planted:(_planted planted) ~holdings ~tickets
     ~log:(List.map weeks ~f:_week) ~macro
   |> List.hd_exn
 
@@ -200,6 +219,50 @@ let test_order_never_filled _ =
     (_run [ ("2015-02-06", _ordered) ])
     (_outcome (Missed (Order_placed, None)))
 
+let _pending expected =
+  field
+    (fun (r : Capture.row) -> r.order_pending_at_start)
+    (equal_to (expected : bool option))
+
+(* The start is Friday 2015-01-02. *)
+let test_order_pending_at_start _ =
+  let run ?(holdings = []) ticket = _run [] ~holdings ~tickets:[ ticket ] in
+  let placed = "2014-12-05" in
+  assert_that
+    [
+      run (_ticket placed);
+      run (_ticket placed) ~holdings:[ _holding "2015-02-02" 10.0 ];
+      run (_ticket placed ~cancel_age:4);
+      run (_ticket "2015-01-02");
+    ]
+    (elements_are
+       [
+         all_of [ _pending (Some true); _outcome (Missed (Not_in_log, None)) ];
+         all_of [ _pending (Some true); _outcome (Caught (_date "2015-02-02")) ];
+         _pending (Some true);
+         _pending (Some false);
+       ])
+
+let test_order_resolved_before_start _ =
+  let filled = _holding "2014-12-08" 10.0 ~exit:("2014-12-12", 9.0) in
+  assert_that
+    [
+      _run [] ~tickets:[ _ticket "2014-12-05" ~cancel_age:3 ];
+      _run [] ~tickets:[ _ticket "2014-12-05" ] ~holdings:[ filled ];
+      _run [];
+    ]
+    (each (_pending (Some false)))
+
+(* Placed on a Wednesday: the cancel fell between Dec 31 and Jan 6. *)
+let test_order_cancel_day_unknown _ =
+  let unknown = _ticket "2014-12-03" ~cancel_age:4 in
+  assert_that
+    [
+      _run [] ~tickets:[ unknown ];
+      _run [] ~tickets:[ unknown; _ticket "2014-12-10" ];
+    ]
+    (elements_are [ _pending None; _pending (Some true) ])
+
 let test_caught_boundaries _ =
   let entered date = _run ~holdings:[ _holding date 15.0 ] [] in
   assert_that
@@ -251,10 +314,10 @@ let test_placebo_csv _ =
     (elements_are
        [
          equal_to
-           "market,symbol,kind,window_kind,caught,held_at_start,entry_date,furthest_step,breakout_gate,kept_share,log_move,weeks,weeks_bearish";
-         equal_to "m1,A,placebo,plain_3x,1,0,2015-02-02,,,,-0.223144,0,0";
+           "market,symbol,kind,window_kind,caught,held_at_start,entry_date,furthest_step,breakout_gate,kept_share,log_move,weeks,weeks_bearish,order_pending_at_start";
+         equal_to "m1,A,placebo,plain_3x,1,0,2015-02-02,,,,-0.223144,0,0,0";
          equal_to
-           "m1,A,placebo,plain_3x,0,0,,breakout_check,stage_setup,0.000000,-0.223144,0,0";
+           "m1,A,placebo,plain_3x,0,0,,breakout_check,stage_setup,0.000000,-0.223144,0,0,0";
        ])
 
 let suite =
@@ -268,6 +331,9 @@ let suite =
          "furthest step and gate win" >:: test_furthest_wins;
          "weeks outside ignored" >:: test_weeks_outside_ignored;
          "order never filled" >:: test_order_never_filled;
+         "order pending at the start" >:: test_order_pending_at_start;
+         "order resolved before the start" >:: test_order_resolved_before_start;
+         "order cancelled on an unknown day" >:: test_order_cancel_day_unknown;
          "caught boundary dates" >:: test_caught_boundaries;
          "held at start" >:: test_held_at_start;
          "kept over two trades" >:: test_kept_two_trades;

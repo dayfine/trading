@@ -2,6 +2,7 @@
 
 open Core
 module CL = Backtest.Candidate_log
+module TL = Backtest.Ticket_lifecycle
 module P = Planted_inputs
 module T = Strategy_profile.Profile_types
 
@@ -54,7 +55,17 @@ type row = {
   kept_share : float option;
   weeks : int;
   weeks_bearish : int;
+  order_pending_at_start : bool option;
 }
+
+let long_tickets (blob : Backtest.Trade_audit.audit_blob) =
+  List.filter_map blob.audit_records ~f:(fun { entry; _ } ->
+      match (entry.side, entry.ticket_lifecycle) with
+      | Short, _ -> None
+      | Long, Some ticket -> Some (entry.symbol, ticket)
+      | Long, None ->
+          failwithf "trade_audit.sexp: no ticket_lifecycle for %s" entry.symbol
+            ())
 
 let _before_half (p : P.planted) date =
   Date.(p.start_date <= date && date < p.half_date)
@@ -116,7 +127,31 @@ let _kept_share p holdings ~log_move = function
       let kept = List.sum (module Float) holdings ~f:(_kept p) in
       Option.some_if Float.(log_move > 0.0) (kept /. log_move)
 
-let _row ~(macro : T.macro_week list) (p : P.planted) ~holdings ~events =
+let _days_per_week = 7
+
+(* Whether [ticket] was unresolved when the start day began; [None] when the
+   week its cancel fell in spans the start. *)
+let _pending (p : P.planted) holdings (ticket : TL.t) =
+  let placed = ticket.placement_date in
+  match TL.ticket_age_weeks_at_cancel ticket with
+  | _ when Date.(placed >= p.start_date) -> Some false
+  | Some weeks ->
+      let first = Date.add_days placed (weeks * _days_per_week) in
+      let last = Date.add_days first (_days_per_week - 1) in
+      if Date.(first >= p.start_date) then Some true
+      else Option.some_if Date.(last < p.start_date) false
+  | None ->
+      _first_entry holdings ~f:(fun h -> Date.(h.entry_date > placed))
+      |> Option.for_all ~f:(fun filled -> Date.(filled >= p.start_date))
+      |> Option.some
+
+let _order_pending p holdings tickets =
+  let answers = List.map tickets ~f:(_pending p holdings) in
+  let has = List.mem answers ~equal:[%equal: bool option] in
+  if has (Some true) then Some true else Option.some_if (not (has None)) false
+
+let _row ~(macro : T.macro_week list) (p : P.planted) ~holdings ~tickets ~events
+    =
   let outcome = _outcome p holdings events in
   let log_move = Float.log (p.end_close /. p.eve_close) in
   let weeks = List.filter macro ~f:(fun w -> _before_half p w.date) in
@@ -127,6 +162,7 @@ let _row ~(macro : T.macro_week list) (p : P.planted) ~holdings ~events =
     kept_share = _kept_share p holdings ~log_move outcome;
     weeks = List.length weeks;
     weeks_bearish = List.count weeks ~f:(fun w -> T.equal_trend w.trend Bearish);
+    order_pending_at_start = _order_pending p holdings tickets;
   }
 
 let _long_event (week : CL.week) (c : CL.candidate) =
@@ -134,7 +170,7 @@ let _long_event (week : CL.week) (c : CL.candidate) =
   | Short -> None
   | Long -> Some (c.symbol, (week.date, (step_of_candidate c, c.breakout_gate)))
 
-let rows ~planted ~holdings ~(log : CL.t) ~macro =
+let rows ~planted ~holdings ~tickets ~(log : CL.t) ~macro =
   let events =
     List.concat_map log ~f:(fun w ->
         List.filter_map w.candidates ~f:(_long_event w))
@@ -144,9 +180,11 @@ let rows ~planted ~holdings ~(log : CL.t) ~macro =
     List.map holdings ~f:(fun (h : P.holding) -> (h.symbol, h))
     |> String.Table.of_alist_multi
   in
+  let tickets = String.Table.of_alist_multi tickets in
   List.map planted ~f:(fun (p : P.planted) ->
       _row ~macro p
         ~holdings:(Hashtbl.find_multi holdings p.symbol)
+        ~tickets:(Hashtbl.find_multi tickets p.symbol)
         ~events:(Hashtbl.find_multi events p.symbol))
 
 let _name sexp = String.lowercase (Sexp.to_string sexp)
@@ -169,9 +207,11 @@ let _line ~market r =
       sprintf "%.6f" r.log_move;
       Int.to_string r.weeks;
       Int.to_string r.weeks_bearish;
+      Option.value_map r.order_pending_at_start ~default:"" ~f:(fun pending ->
+          Int.to_string (Bool.to_int pending));
     ]
   |> String.concat ~sep:","
 
 let to_csv ~market rows =
-  "market,symbol,kind,window_kind,caught,held_at_start,entry_date,furthest_step,breakout_gate,kept_share,log_move,weeks,weeks_bearish"
+  "market,symbol,kind,window_kind,caught,held_at_start,entry_date,furthest_step,breakout_gate,kept_share,log_move,weeks,weeks_bearish,order_pending_at_start"
   :: List.map rows ~f:(_line ~market)

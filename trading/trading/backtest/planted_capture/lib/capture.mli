@@ -10,8 +10,9 @@ type step =
   | Not_in_log
       (** No long row in any counted week. The log has no long rows at all on a
           Bearish Friday, so stocks only the market filter kept out land here;
-          see {!row.weeks_bearish}. Names with a resting order are absent too.
-      *)
+          one with [weeks_bearish = weeks] was kept out by the market filter. A
+          stock whose order is still waiting is absent too; see
+          {!row.order_pending_at_start}. *)
   | Market_filter  (** [Dropped_at_macro]; the strategy never logs it today. *)
   | Breakout_check
   | Sector
@@ -51,11 +52,32 @@ type row = {
           whose price did not rise. *)
   weeks : int;  (** Screened weeks from the start to before half-way. *)
   weeks_bearish : int;  (** Of those, weeks the market filter blocked buys. *)
+  order_pending_at_start : bool option;
+      (** Whether an order placed before [start_date] was still waiting when
+          that day began: neither filled nor cancelled on an earlier day. Never
+          changes [outcome].
+
+          Read from [trade_audit.sexp], field [ticket_lifecycle]:
+          [placement_date], and [ticket_age_weeks_at_cancel] for a cancelled
+          order. An order without a cancel was filled at the stock's first entry
+          after the placement (from [holdings]), or waited to the end of the
+          run.
+
+          [None] when the files cannot tell: the cancel is recorded as an age in
+          whole weeks, so its day is known only to within seven days, and those
+          days span [start_date]. An order withdrawn and re-issued by the
+          default-off macro suspension counts as waiting throughout. *)
 }
+
+val long_tickets :
+  Backtest.Trade_audit.audit_blob -> (string * Backtest.Ticket_lifecycle.t) list
+(** Every long order of a run with its symbol. Raises on an audit row written
+    before the lifecycle was recorded. *)
 
 val rows :
   planted:Planted_inputs.planted list ->
   holdings:Planted_inputs.holding list ->
+  tickets:(string * Backtest.Ticket_lifecycle.t) list ->
   log:Backtest.Candidate_log.t ->
   macro:Strategy_profile.Profile_types.macro_week list ->
   row list
