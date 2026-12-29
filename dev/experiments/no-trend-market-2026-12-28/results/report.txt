@@ -1,0 +1,30 @@
+== spread of the 10-year gain across markets, %
+arm n min p10 median p90 max sd
+nt 40 -34.1 -26.3 -11.0 +14.5 +77.4 22.9
+tr 10 +46.5 +92.6 +205.2 +1017.4 +1074.0 373.7
+== gain per closed trade, %
+arm measure count mean z_over_markets
+nt gain_pct 3596 -0.8397 -2.80
+tr gain_pct 652 +28.1590 +2.86
+== fills against that day's bar (vs_* in %)
+arm measure count mean z_over_markets
+nt entry_outside_by_over_a_cent 3596 +0.0000 -
+nt entry_position 3596 +0.5177 +87.59
+nt entry_vs_close 3596 +0.1824 +3.45
+nt entry_vs_middle 3596 +0.0449 +1.22
+nt entry_vs_open 3596 -0.0376 -1.11
+nt stop_exit_outside_by_over_a_cent 2689 +0.0000 -
+nt stop_exit_position 2689 +0.2629 +48.91
+nt stop_exit_vs_close 2689 -0.3097 -7.97
+nt stop_exit_vs_middle 2689 -1.3108 -37.39
+nt stop_exit_vs_open 2689 -2.6173 -54.85
+tr entry_outside_by_over_a_cent 652 +0.0000 -
+tr entry_position 652 +0.4625 +43.92
+tr entry_vs_close 652 +0.0854 +1.34
+tr entry_vs_middle 652 -0.2554 -4.06
+tr entry_vs_open 652 -0.6140 -5.15
+tr stop_exit_outside_by_over_a_cent 450 +0.0000 -
+tr stop_exit_position 450 +0.2742 +22.48
+tr stop_exit_vs_close 450 -0.3106 -3.28
+tr stop_exit_vs_middle 450 -1.3738 -16.64
+tr stop_exit_vs_open 450 -2.7495 -32.80

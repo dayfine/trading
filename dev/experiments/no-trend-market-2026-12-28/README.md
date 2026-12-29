@@ -10,6 +10,7 @@ the reading is added after the run.
 | `trend-config.sexp` | The generator config of the trend markets: drift 0.8 a year, mean regime 500 days (amendment 2). `run.sh` passes it with `-trend`; the no-trend markets use the built-in config. |
 | `read.sh` | Applies the plan's rule to the table that `run.sh table` writes, and names the markets that failed the self-check. It gives no reading unless the table holds exactly the plan's seeds. The generator's average drift is read from `art/` beside the table. |
 | `report.sh` | The plan's reported-only numbers: spread across markets, gain per trade, and where entries and stop exits fill in the day's bar. Written before any test market was run. |
+| `decompose.sh` | Splits the no-trend gain into closed trades, open positions and stop-fill cost. Written after the result was read. |
 
 ```sh
 TREE=<clean checkout with the generator> sh run.sh all

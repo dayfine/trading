@@ -1,0 +1,6 @@
+gain                     -0.0593  se 0.0363
+closed                   -0.0879  se 0.0324
+open                     +0.0286  se 0.0109
+stop_cost                +0.0216  se 0.0016
+gain_plus_stop_cost      -0.0377  se 0.0369
+stop exits: 2689, mean fill against a fair one -0.312 %
