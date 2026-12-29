@@ -7,7 +7,7 @@ Rule: `PREREG.md` in this directory, merged at 59cbe3c51 before the run and unch
 Three things to know about this pass:
 
 - **One reading of the rule, written down before the run.** A file on a wrong but constant price scale is not a defect. If those trades counted, every seed would fail: 7.36 to 7.95 % on this read's list, 5.31 to 6.76 % on the clear cases alone.
-- **k4 has little room.** With the uncertain calls counted it would be just over the line (5.03 %). With the trades that have a fault but a right return it would be over: 4.98 % on the first reader's eleven, 7.10 % with the three the second reader added, mostly `OGZPY`. The rule skips both groups.
+- **k4 has little room.** With the uncertain calls counted it reads 4.62 %. It read 5.03 % until a company filing cleared `MRUS` during review (§1.2). With the trades that have a fault but a right return it would be over: 4.98 % on the first reader's eleven, 7.10 % with the three the second reader added, mostly `OGZPY`. The rule skips both groups.
 - **Mostly one trade.** `VTIQ` 2020-03-13 is 89 to 100 % of the defective share. It is also the largest profit in every seed.
 
 **Returns do not decide, and they are within path noise of the old run.** The median change is −0.098 log, about 0.4 points a year. The PREREG allows the word "lower" only from 0.20. All five seeds are down because all five miss the same trade: the index flag closes the gate on 2023-10-06, so `MMYT` is not bought. Without that one trade in the old run, the median change is +0.091. Every seed ends below SPY with dividends.
@@ -41,7 +41,7 @@ The 10 largest gains and 10 largest losses in each seed are 100 rows and 32 dist
 | % of summed \|w\| (`a09`) | k0 | k1 | k2 | k3 | k4 |
 |---|---:|---:|---:|---:|---:|
 | **defective (decides; the line is 5)** | **3.81** | **4.15** | **4.12** | **4.16** | **4.30** |
-| defective + uncertain | 4.55 | 4.90 | 4.55 | 4.60 | 5.03 |
+| defective + uncertain | 4.14 | 4.48 | 4.13 | 4.17 | 4.62 |
 | defective + other faults that leave the return right (`f14`) | 4.34 | 4.50 | 4.33 | 4.76 | 4.98 |
 | defective + wrong constant scale, this read's list | 7.36 | 7.95 | 7.40 | 7.80 | 7.91 |
 | the same, clear multiples only | 5.31 | 6.76 | 6.27 | 5.64 | 5.93 |
@@ -55,13 +55,14 @@ The 10 largest gains and 10 largest losses in each seed are 100 rows and 32 dist
 - `LACO` 2020-05-22 (k1, k2, k4, +31 %, 0.26 to 0.27 %). The bars are the Mexico City line in pesos; none exists on a Mexican holiday. It is the only trade outside the walk that carries an old DEFECTIVE call.
 - `GRA` 2015-06-05 (k3, k4, −19.9 %, 0.19 to 0.20 %). The old table had it uncertain; this read is stricter. The file carries a later spin-off's factor (about 0.8) up to 2015-12-31 and drops it on 2016-01-04, a month before the ex-date. The false step triggered a ticket that had rested since June 2015. The real spin-off on 2016-02-04 then fell inside the hold, unadjusted and uncredited, so the true return is near zero. The rule names "an unadjusted split" and adds that a factor that changes during the hold counts "where it makes the trade's return wrong". This one does. With `GRA` left uncertain, k3 and k4 read 3.96 and 4.11 %, and the outcome is the same.
 
-**The three uncertain trades**, none of them in the walk
+**The two uncertain trades**, neither of them in the walk
 
 | trade | seeds | return | share, % | why it cannot be settled from the bars |
 |---|---|---:|---:|---|
-| `MRUS` 2025-06-06 | all | +45 % | 0.41 to 0.43 | the delisting exit took a last bar with no volume, below the last traded close; the old second read called it clean |
 | `ABEV` 2004-05-21 | k0 k1 k4 | +34 % | 0.31 to 0.32 | 110 of 172 bars repeat a price with no volume; the exit is at the last traded close |
 | `MTRJY` 2010-08-20 | all | −1.5 % | 0.01 | 16 of 28 bars have no volume |
+
+**Cleared during review: `MRUS` 2025-06-06** (all seeds, +45 %, 0.41 to 0.43 %). It was uncertain because the delisting exit took a last bar with no volume, below the last traded close. The company's [filing](https://www.sec.gov/Archives/edgar/data/1651311/000119312525335925/d949701dsc14d9a.htm) says the shares ceased to trade before the open on 2025-12-30, so that bar, 2025-12-29, was the last session. It also says the last tender period ended that day and the holders left were paid the offer price less Dutch withholding tax. The bar's range lies between that net amount and the offer price. `qc-results` found the filing after the result was known, and the call moved in the favourable direction; the deciding row does not use it. With `MRUS` still uncertain the row reads 4.55 / 4.90 / 4.55 / 4.60 / 5.03 %.
 
 **Other faults, not counted.** The rule asks about a trade's own prices. Eleven trades (dated by fill) have a fault in the file or in the order, but real prices in the hold and a right return. They are the OTHER_FAULT rows of `barwalk-public.tsv`:
 
@@ -69,9 +70,9 @@ The 10 largest gains and 10 largest losses in each seed are 100 rows and 32 dist
 - **A false step in the adjusted series** (`f13`): `WDR` and `CVBF` again, `BN` 2013-10-17 and `TTDKY` 2009-12-14 (all seeds), `WAVX` 2014-06-03 (all but k2), `LSTA` 2013-09-23 (k3), `MRH` 2014-10-22 (k0).
 - **Others:** `HPC` 2008-04-18 (k3, k4), one price repeated without volume in the months before the fill; `WATT` 2018-01-24 (k0, k3, k4), sold by the liquidity exit on a wrong volume; `FANUY` 2015-02-17 (k1, k4), a doubtful dividend.
 
-The old second read called `WDR`, `HPC` and `LSTA` uncertain. The rule carries only the calls in the old public table, so that stays a note; with those three added to the uncertain, k3 and k4 would read 4.86 and 5.31 %. The scan for false steps used a cut of 8 % and 400 days before the decision. It also finds `UUGRY` 2006-08-14, which is in the wrong-scale list; with it k4 would read 5.11 %. At a cut of 5 % six more trades come in, where an ordinary day's move looks the same as a false step.
+The old second read called `WDR`, `HPC` and `LSTA` uncertain. The rule carries only the calls in the old public table, so that stays a note; with those three added to the uncertain, k3 and k4 would read 4.43 and 4.90 %. The scan for false steps used a cut of 8 % and 400 days before the decision. It also finds `UUGRY` 2006-08-14, which is in the wrong-scale list; with it k4 would read 4.70 %. At a cut of 5 % six more trades come in, where an ordinary day's move looks the same as a false step.
 
-**What would change the outcome.** `MRUS` alone as a defect still passes everywhere (4.71 % at most). `MRUS` and `ABEV` together put k4 at 5.01 % (`d02`). `MRUS` and the eleven other faults together put k3 and k4 at 5.19 and 5.39 % (`f14`). `MRUS` and `ABEV` are not walked, so two walk readers will not settle them; `qc-results` should look at both. One missed defect in a large clean winner would also fail a seed: `TRGT` `OGZPY` `ODSY` `DXCM` `PEGA` `LQDT` in every seed; `NFLX` `AN` `GPN` `HOV` in k1 to k4; `LGND` `HURN` `LAD` in some; `HOFF` in k1; `TGI` `BHC` `ADNT` in k4. No walked loss is large enough.
+**What would change the outcome.** `MRUS` alone as a defect still passes everywhere (4.71 % at most). `MRUS` and `ABEV` together put k4 at 5.01 % (`d02`). `MRUS` and the eleven other faults together put k3 and k4 at 5.19 and 5.39 % (`f14`). `qc-results` checked both: `MRUS` is clean, and `ABEV` stays uncertain, leaning clean. With `MRUS` settled, no call on `ABEV` or `MTRJY` can fail a seed. One missed defect in a large clean winner would also fail a seed: `TRGT` `OGZPY` `ODSY` `DXCM` `PEGA` `LQDT` in every seed; `NFLX` `AN` `GPN` `HOV` in k1 to k4; `LGND` `HURN` `LAD` in some; `HOFF` in k1; `TGI` `BHC` `ADNT` in k4. No walked loss is large enough.
 
 **Wrong constant scale.** 43 trades (23 to 28 a seed) sit on a file whose closes differ from the traded price by one constant factor through the hold, so their returns are right. 24 are the old first reader's clear multiples (`ARDX` `BFH` `CASC` `CBI` `CEDCQ` `CGRN` `CPA` `DSGR` `EMWP` `EPRS` `GECC` twice `HOFF` `ITRA` `MECA` `MTCH` `NVLN` `OVRL` `PARL` `PHLY` `RTKH` `SATCQ` `SGU` `VION`). Another 13 were on the old second reader's list (`CBSH` `CRESY` `GASS` twice `IART` `IMOS` `IP` `JEF_old` `RAH` twice `UUGRY` `WAVX` `ZD`). Six are new finds (`ARA_old` `DSCP` `IUSA_old` `RSE1` `ZWS` twice). The two `GASS` trades are walked; the old first read had them clean, and its second read put them on a wrong scale. Test (`a07`): every close from 90 days before the decision to the exit fits one factor at least 1 % away from the cent grid, or the tick grid or a later reverse split shows a clear multiple.
 
@@ -85,15 +86,15 @@ A second reader called the 32 walked trades from the bars alone. It saw no earli
 |---|---:|---:|---:|---:|---:|
 | second reader alone, walked trades: defective | 3.81 | 3.88 | 3.85 | 4.16 | 4.03 |
 | **standing call (the stricter of both reads and the carried call): defective** | **3.81** | **4.15** | **4.12** | **4.16** | **4.30** |
-| standing: defective + uncertain | 4.55 | 4.90 | 4.55 | 4.60 | 5.03 |
+| standing: defective + uncertain | 4.14 | 4.48 | 4.13 | 4.17 | 4.62 |
 | standing: defective + other faults, both readers' | 6.41 | 6.58 | 6.41 | 6.95 | 7.10 |
 | every trade either reader puts on a wrong scale, + `VHI` + `VGR` | 7.60 | 8.20 | 7.48 | 8.05 | 8.15 |
 
 - **Same two defects:** `VTIQ` and `GRA`. The second reader nearly called `GRA` "other fault", because its prices are real; the wrong return decided it. `LACO` is not walked and stays defective by the carried call.
 - **Same wrong scales:** both `GASS` trades.
-- **Three trades this read had clean and the second has as "other fault".** `OGZPY` 2004-09-17 (1.64 to 1.76 %): the split file has the 2006 change of the receipt ratio as 2-for-1 and a day late, while the bars and the trade use 2.5, so the return is right. `WCRX` 2010-08-27 and 2010-09-03 (0.42 to 0.43 % together): the special dividend is stored about a quarter too small, so the price return is right and the dividend credit too low. Under the rule both count as clean. If `OGZPY` were a defect every seed would fail, so `qc-results` should check it with `MRUS` and `ABEV`.
+- **Three trades this read had clean and the second has as "other fault".** `OGZPY` 2004-09-17 (1.64 to 1.76 %): the split file has the 2006 change of the receipt ratio as 2-for-1 and a day late, while the bars and the trade use 2.5, so the return is right. `WCRX` 2010-08-27 and 2010-09-03 (0.42 to 0.43 % together): the special dividend is stored about a quarter too small, so the price return is right and the dividend credit too low. Under the rule both count as clean. If `OGZPY` were a defect every seed would fail. `qc-results` checked it and calls it clean: it cites the [April 2006 notice](https://www.lse.co.uk/rns/form-f-6-filed-with-sec-gxoxi9x9e2rvkus.html) of a change from ten shares a receipt to four, which is the factor 2.5. It found no source for the exact effective date.
 
-No call was cleared by a new fact.
+One call was cleared by a new fact: `MRUS`, during review (§1.2). It is not in the walk.
 
 ### 1.4 Against the old run (description only)
 
@@ -250,7 +251,7 @@ I found no contradiction with the ledger or the memories.
 5. **Only md5s for the lists.** They are vendor data.
 6. **Section G's reference list** of the profile card, rebuilt from LR's warehouse before the next card.
 7. **The new seed band** for later pre-registrations: 1.67 to 1.91 log, median 1.85, standard deviation 0.09; maximum drawdown 30 to 35 %, median 32.
-8. The ledger row, this directory's `README.md` (it still says nothing has run) and the memory note.
+8. The ledger row, this directory's `README.md` and the memory note (all done with this report).
 9. **The known list faults, each with an owner** (#3239 holds the checklist). Each fix is a rule on every list, never a name taken out by hand. The yearly lists' own faults, ten foreign lines and a gold future, leave with them.
    - **Symbol changes.** A held name must move to its new symbol; a dead symbol must not return to the lists or be reused (`VTIQ`). Expect a re-pin: marked at its successor's close, `VTIQ` alone adds about 0.18 log a seed (`b31`).
    - **Foreign series** in edge years (`LACO`, `MGROS`, `DPM`) or never flagged (`SUPR_old2`).
