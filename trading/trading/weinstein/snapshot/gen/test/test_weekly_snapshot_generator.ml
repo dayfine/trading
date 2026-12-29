@@ -922,6 +922,37 @@ let test_armed_spike_leaves_other_candidates_untouched _ =
          field _quiet_long_row (is_some_and (equal_to quiet_before));
        ])
 
+(* Five names on the same bars, so they score the same and only the tie draw
+   orders them. *)
+let _tied_symbols = [ "TIEA"; "TIEB"; "TIEC"; "TIED"; "TIEE" ]
+
+let _tied_inputs ~as_of : Generator.inputs =
+  let tied_bars =
+    _bars_for ~syn_config:_quiet_long_syn_config _quiet_long_symbol
+  in
+  _inputs_at ~as_of
+    ~bar_reader:
+      (Bar_reader.of_in_memory_bars
+         ((_index_symbol, _bars_for ~syn_config:_syn_config _index_symbol)
+         :: List.map _tied_symbols ~f:(fun s -> (s, tied_bars))))
+    ~ticker_sectors:
+      (List.map _tied_symbols ~f:(fun s -> (s, "Information Technology")))
+
+let _tied_by_draw ?as_of ~tiebreak_seed () =
+  List.sort _tied_symbols
+    ~compare:
+      (Comparable.lift Int.compare
+         ~f:(Screener.seeded_tiebreak_key ~tiebreak_seed ?as_of))
+
+(* The strategy draws ties from seed, screen date and ticker. The list must make
+   the same draw, or its top-N cut keeps different names from the backtest's. *)
+let test_ties_are_drawn_with_the_screen_date _ =
+  let inputs = _tied_inputs ~as_of:_as_of in
+  let tiebreak_seed = inputs.config.screening_config.tiebreak_seed in
+  let dated = _tied_by_draw ~as_of:_as_of ~tiebreak_seed () in
+  assert_that (_tied_by_draw ~tiebreak_seed ()) (not_ (equal_to dated));
+  assert_that (_long_symbols (Generator.generate inputs)) (equal_to dated)
+
 (* AAPL's [resistance_grade] display string from a generated snapshot. *)
 let _aapl_resistance_grade (snap : Weekly_snapshot.t) : string option =
   List.find snap.long_candidates ~f:(fun (c : Weekly_snapshot.candidate) ->
@@ -2305,6 +2336,8 @@ let suite =
          "armed spike leaves the other candidate untouched \
           (length/order/fields)"
          >:: test_armed_spike_leaves_other_candidates_untouched;
+         "ties are drawn with the screen date"
+         >:: test_ties_are_drawn_with_the_screen_date;
          "armed spike flags SHORT candidate (kept) and warns"
          >:: test_armed_spike_flags_short_candidate_and_warns;
          "participation cap scales with the live account"

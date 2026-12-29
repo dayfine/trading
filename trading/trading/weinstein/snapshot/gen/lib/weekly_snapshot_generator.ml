@@ -242,9 +242,13 @@ let _analyze_week (inputs : inputs) : _week =
 let _snapshot_of_week ~(inputs : inputs) ~extra_held (w : _week) :
     Weekly_snapshot.t =
   let result =
-    Screener.screen ~config:inputs.config.screening_config
+    (* [as_of] reaches the [Seeded] tie draw, so equal scores are cut by the
+       same draw the strategy makes on this date. No stop-outs are known here,
+       which leaves the cooldown gate a no-op. *)
+    Screener.screen_with_cooldown ~config:inputs.config.screening_config
       ~macro_trend:w.macro.trend ~sector_map:w.sector_map ~stocks:w.stocks
       ~held_tickers:(w.held_tickers @ extra_held)
+      ~as_of:inputs.as_of ~last_stop_out_dates:[] ()
   in
   let sizing_cash = inputs.live_portfolio.cash in
   let portfolio_value =
