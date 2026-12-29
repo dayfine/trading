@@ -384,7 +384,7 @@ trap 'rc=$?; [ "$rc" -eq 0 ] || printf "weekly.sh: step %s failed (exit %s); fix
 
 step() {
   N=$((N + 1)); CURRENT=$1; marked=1
-  case "$1" in preflight | cleanup) marked=0 ;; esac
+  case "$1" in preflight) marked=0 ;; esac
   if [ "$marked" = 1 ] && [ -f "$DONE/$1" ]; then
     printf '== step %d/%d %s (marker present: skipped)\n' "$N" "$TOTAL" "$1"
     return 0
@@ -396,7 +396,7 @@ step() {
 
 printf 'weekly.sh: friday=%s sysver=%s profile=%s (universe: price >= %s, 30d ADV >= %s) dry_run=%s\n  repo=%s\n  work=%s\n  trading-results=%s\n' \
   "$FRIDAY" "$SYSVER" "$PROFILE" "$MIN_PRICE" "$MIN_ADV" "$DRY" "$ROOT" "$WORK" "$TR"
-[ "$DRY" = 1 ] || unmark_deleted_warehouse "$DONE" "$WAREHOUSE"
+[ "$DRY" = 1 ] || unmark_deleted_warehouse "$WAREHOUSE" "$DONE"
 for s in $STEPS; do step "$s"; done
 
 if [ "$DRY" = 1 ]; then

@@ -169,7 +169,7 @@ Do not edit a record by hand.
 
 **Side effects.** `build_inventory` rewrites the tracked `data/inventory.sexp` in the data
 checkout; never commit it. Each run leaves a work dir (a few MB; its 300 MB warehouse is
-deleted at the end, and rebuilt if you remove a later step's marker and re-run) and
+deleted at the end, and rebuilt if you remove the generate, validate or render marker and re-run) and
 `dev/data/snapshots/universe-superset-<friday>.sexp`, which is next week's prior superset:
 delete old work dirs, keep the superset. A symbol never fetched before is not in the fetch
 set; fetch new listings with `ops-data` first.
