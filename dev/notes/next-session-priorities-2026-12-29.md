@@ -21,7 +21,9 @@ Supersedes `next-session-priorities-2026-12-28-eod.md`.
 
 ## Next
 
-1. **#3941:** make a missing sector fund fail or warn, then deal with the 07-31 list.
+1. **#3941:** the generator now names a sector fund without bars, and validation flags a list with no sector rated (branch
+   `fix/weekly-picks-missing-sector-funds`, stacked on #3940). Of 85 stored lists only 07-31 trips it. That list is marked in
+   `dev/weekly-picks/README.md`, not rebuilt.
 2. **Rest of the picks gap:** score differences on 09-18 and 10-23 are not traced. The market state differs from the new track on
    11-06, 11-13 and 11-27; the index previous-stage flag is the likely reason, not checked.
 3. **Generator follow-ups from #3934's review:** examples use `-seed 0` instead of a practice seed; built-in trend defaults are still
