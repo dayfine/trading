@@ -166,26 +166,40 @@ returned **-1.4 %**, and SPY with dividends -0.8 %.
 | k4 | -6.5 % | -2.1 % | 13.8 % | 17.4 % |
 | median | -0.3 % | -4.1 % | 14.0 % | 18.2 % |
 
-Log return minus the index's, by quarter, against the p10 to p90 band of quarters of the same macro state (both quarters
-were mostly Bullish):
+Log return minus the index's, by quarter, against the p10 to p90 band of Bullish quarters. The third quarter was Bullish on all
+12 Fridays, on both tracks. The fourth was mostly Bullish on the control (7 Bullish, 1 Neutral, 4 Bearish) but tied on the
+live-rule track (5, 2, 5), so that quarter is checked against the Bearish band as well, below:
 
 | track | 2026Q3, k0 to k4 | 2026Q4 to 12-23, k0 to k4 | band | reading |
 |---|---|---|---|---|
 | live-rule | -0.038 / -0.026 / -0.027 / -0.077 / -0.087 | +0.063 / +0.052 / +0.038 / +0.021 / +0.034 | -0.118 to +0.066 | in line |
 | control | -0.068 / -0.091 / -0.065 / -0.091 / -0.069 | +0.050 / +0.062 / +0.038 / +0.051 / +0.062 | -0.106 to +0.082 | in line |
 
-- **Reading under the plan's rule: in line, both tracks.** No quarter is outside its band and no drawdown is near its
-  record's worst (35.1 % live-rule, 43.0 % control). The fourth quarter is not complete.
+- **Reading: in line on excess return and drawdown, both tracks. Exposure is not judged** (no quarterly band exists for it), so
+  this is not the plan's full "every metric" reading. The fourth quarter is not complete. Largest drawdown of any seed in
+  either quarter, against the p90 of Bullish quarters:
+
+  | drawdown | live-rule | p90 | control | p90 |
+  |---|---:|---:|---:|---:|
+  | at quarter end | 10.6 % | 22.1 % | 14.4 % | 21.7 % |
+  | worst inside the quarter | 15.1 % | 25.2 % | 19.2 % | 24.9 % |
+
+  The tied live-rule quarter is also inside the Bearish band: excess +0.021 to +0.063 (band -0.055 to +0.124), drawdown at
+  quarter end 8.2 to 9.6 % (3.9 to 23.1 %), worst inside the quarter 13.4 to 15.1 % (6.3 to 23.5 %). No drawdown is near its
+  record's worst (35.1 % live-rule, 43.0 % control).
 - **The live-rule track is not shown to be better.** It is ahead in three of five seeds on return. Its drawdown is smaller in all five, but
   the seeds share the same six months and most of their trades, so they are not five independent readings.
 - **One trade explains most of the seed spread.** k0, k1 and k2 took the same stock on 2026-07-21 and closed it at +70 %
   (about 5.9 % of starting cash). k3 and k4 never entered it and closed no winning trade. All five control seeds held it.
-- **Profit is concentrated.** Every seed's closed trades lost money in total, on both tracks. One position still open at the
-  end is worth 6.7 to 7.2 % of starting cash in every seed.
+- **Profit is concentrated.** Every seed's closed trades lost money in total, on both tracks. Each seed ends with 2 to
+  5 open positions. One of them, held in all ten cells, carries an unrealized gain of 6.7 to 7.2 % of starting cash (market
+  value 13.3 to 14.2 %).
 - **Big winners.** Neither track caught a stock that had gained 100 % or more from its breakout (4 on the live-rule
   list, 1 on the control's). The record catches about one a year, so half a year with none says little.
-- **Exposure in Bullish weeks** was 70 % (live-rule) and 50 % (control), against 62 % and 64 % over 26 years. No quarterly
-  band exists for exposure, so this is recorded and not judged.
+  The open position above is itself up 101 % from its entry on 2026-10-12, in every seed. The card does not count it: the
+  list dates that stock's breakout to November, and the card's off-list count covers closed trades only.
+- **Exposure in Bullish weeks** was 70 % (live-rule) and 50 % (control), against 62 % and 64 % over 26 years. Recorded, not
+  judged.
 - **Validator.** The control passes every invariant in all five cells. V7 fails once each in live-rule k3 and k4: one stock with
   86 weekly bars is graded as having no overhead supply. It is the known short-history class, 28 to 32 a seed
   in the 26-year live-rule cells.
@@ -196,7 +210,8 @@ quarter nobody could have seen is January to March 2027.
 `band/quarters.awk` starts the index at its first session on or after the equity curve's first row (2026-07-03, a market holiday), which
 drops the index's move of 2026-07-06. The 2026Q3 figures here subtract that move (0.007) as well.
 
-Per-seed trades, curves, cards and validator reports: private repo, `dev/forward-track/<TRACK>/run-2026-12-24/`.
+Per-seed trades, curves, cards and validator reports: private repo at `be7c3ba`,
+`dev/forward-track/<TRACK>/run-2026-12-24/`.
 
 ## Next quarter
 

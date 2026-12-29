@@ -1,5 +1,5 @@
 #!/bin/sh
-# run.sh -- one forward-track run: the record config from ORIGIN (2026-07-03) to END (a Friday), K = 5 tie seeds,
+# run.sh -- one forward-track run: the record config from ORIGIN (2026-07-03) to END (exclusive), K = 5 tie seeds,
 # on bars fetched through END. Plan: dev/plans/forward-track-2026-12-13.md §1. README "Steps" for each step.
 #
 # usage: TRACK=<id> END=YYYY-MM-DD sh run.sh <step> [<step> ...]     steps, in order:
