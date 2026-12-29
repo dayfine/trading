@@ -22,13 +22,18 @@ let test_default_kinds_are_the_planned_ones _ =
          equal_to (("plain-8x", 20, 8.0, 78), (0, 1.0), (0.0, 1.0));
        ])
 
+let test_default_is_off_with_the_planned_dates _ =
+  let { Winners.enabled; first_date; last_date; _ } = Winners.default in
+  assert_that
+    (enabled, Date.to_string first_date, Date.to_string last_date)
+    (equal_to (false, "2013-01-01", "2022-12-31"))
+
+let _draw ?(config = Winners.default) ?(stock_count = 500) seed =
+  Winners.draw config ~rng:(Stdlib.Random.State.make [| seed |]) ~stock_count
+  |> Array.to_list
+
 let test_draw_of_the_planned_market _ =
-  let windows =
-    Winners.draw Winners.default
-      ~rng:(Stdlib.Random.State.make [| 5 |])
-      ~stock_count:500
-    |> Array.to_list
-  in
+  let windows = _draw 5 in
   let count ~is_placebo name =
     List.count windows ~f:(fun w ->
         Bool.equal w.is_placebo is_placebo && String.equal w.kind.name name)
@@ -47,6 +52,42 @@ let test_draw_of_the_planned_market _ =
   assert_that (List.map names ~f:(count ~is_placebo:false)) (each (equal_to 20));
   assert_that (List.map names ~f:(count ~is_placebo:true)) (each (equal_to 105));
   assert_that (List.filter windows ~f:misplaced) is_empty
+
+(* 80 winners in 500 stocks: 16 expected in each block of 100. *)
+let test_winners_are_spread_over_the_stocks _ =
+  let winners block =
+    List.count block ~f:(fun (w : Winners.window) -> not w.is_placebo)
+  in
+  assert_that
+    (_draw 5 |> List.chunks_of ~length:100 |> List.map ~f:winners)
+    (all_of [ size_is 5; each (is_between (module Int_ord) ~low:6 ~high:26) ])
+
+(* Four Mondays leave room for one week. With 100 windows of each sort, each of
+   the four turns up unless it cannot be drawn. *)
+let test_every_monday_with_room_is_drawn _ =
+  let kind = List.last_exn Winners.default.kinds in
+  let config : Winners.config =
+    {
+      enabled = true;
+      first_date = Date.of_string "2013-01-02";
+      last_date = Date.of_string "2013-02-01";
+      kinds = [ { kind with count = 100; advance_weeks = 1 } ];
+    }
+  in
+  let windows = _draw ~config ~stock_count:200 5 in
+  let starts ~is_placebo =
+    List.filter windows ~f:(fun w -> Bool.equal w.is_placebo is_placebo)
+    |> List.map ~f:(fun w -> Date.to_string w.start_date)
+    |> List.dedup_and_sort ~compare:String.compare
+  in
+  let mondays = [ "2013-01-07"; "2013-01-14"; "2013-01-21"; "2013-01-28" ] in
+  assert_that
+    [ starts ~is_placebo:false; starts ~is_placebo:true ]
+    (each (equal_to mondays))
+
+let test_draw_depends_on_the_seed_only _ =
+  let same a b = List.equal Winners.equal_window (_draw a) (_draw b) in
+  assert_that (same 5 5, same 5 6) (equal_to (true, false))
 
 (* The most a start week can hold: the whole advance is its jump. The first day
    still carries only a fifth, so the half-way date is the third day. *)
@@ -173,6 +214,7 @@ let test_truth_row_by_hand _ =
 let test_validation _ =
   let on : Winners.config = { Winners.default with enabled = true } in
   let kinds change = { on with kinds = List.map on.kinds ~f:change } in
+  let one change = { on with kinds = [ change (List.hd_exn on.kinds) ] } in
   let dates first last =
     {
       on with
@@ -187,6 +229,7 @@ let test_validation _ =
   in
   let too_long = dates "2021-08-01" "2022-12-31" in
   assert_that (validate on) is_ok;
+  assert_that (validate (one Fn.id)) is_ok;
   assert_that (validate { too_long with enabled = false }) is_ok;
   assert_that (validate ~stock_count:79 on) is_error;
   assert_that
@@ -198,7 +241,11 @@ let test_validation _ =
          dates "2010-09-01" "2022-12-31";
          kinds (fun k -> { k with name = "same" });
          kinds (fun k -> { k with name = k.name ^ "," });
+         one (fun k -> { k with name = "" });
+         one (fun k -> { k with name = "placebo" });
          kinds (fun k -> { k with count = 0 });
+         kinds (fun k -> { k with multiple = Float.infinity });
+         kinds (fun k -> { k with start_log_jump = -0.1 });
          kinds (fun k -> { k with multiple = 1.0; start_log_jump = 0.0 });
          kinds (fun k -> { k with advance_weeks = 0 });
          kinds (fun k -> { k with base_weeks = -1 });
@@ -208,15 +255,44 @@ let test_validation _ =
        ])
     (each is_error)
 
+(* A kind with no base still needs a week of bars before [first_date]. *)
+let test_a_week_of_bars_before_the_first_date _ =
+  let plain =
+    List.filter Winners.default.kinds ~f:(fun k -> k.base_weeks = 0)
+  in
+  let validate first =
+    Winners.validate
+      {
+        Winners.default with
+        enabled = true;
+        first_date = Date.of_string first;
+        kinds = plain;
+      }
+      ~stock_count:80
+      ~calendar_start:(Date.of_string "2010-01-01")
+      ~calendar_end:(Date.of_string "2022-12-31")
+  in
+  assert_that (validate "2010-01-07") is_error;
+  assert_that (validate "2010-01-08") is_ok
+
 let suite =
   "fair_winners"
   >::: [
          "default kinds are the planned ones"
          >:: test_default_kinds_are_the_planned_ones;
          "draw of the planned market" >:: test_draw_of_the_planned_market;
+         "default is off with the planned dates"
+         >:: test_default_is_off_with_the_planned_dates;
+         "winners are spread over the stocks"
+         >:: test_winners_are_spread_over_the_stocks;
+         "every monday with room is drawn"
+         >:: test_every_monday_with_room_is_drawn;
+         "draw depends on the seed only" >:: test_draw_depends_on_the_seed_only;
          "half date is after the start" >:: test_half_date_is_after_the_start;
          "change by hand" >:: test_change_by_hand;
          "truth row by hand" >:: test_truth_row_by_hand;
+         "a week of bars before the first date"
+         >:: test_a_week_of_bars_before_the_first_date;
          "validation" >:: test_validation;
        ]
 
