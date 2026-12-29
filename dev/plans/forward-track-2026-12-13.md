@@ -75,8 +75,8 @@ A promoted config starts a new forward track (§1).
 
 | when | what | where |
 |---|---|---|
-| each Saturday | weekly picks (existing slot) + parity check | local session |
-| each quarter end | forward run, band comparison, card | local or cloud; results private |
+| each Saturday | weekly picks (existing slot) | local session |
+| each quarter end | forward run, parity count, band comparison, card | local or cloud; results private |
 | per idea | screen → (maybe) 26-year run → promotion gate | as today |
 
 ## First steps
@@ -85,7 +85,9 @@ A promoted config starts a new forward track (§1).
    p10/p50/p90 per metric. It is per-quarter returns, so it goes to the private repo with aggregates here.
 2. Fetch bars through the latest Friday, build the monster list and warehouse for the forward window, and run
    the first forward cell set (origin 2026-07-03).
-3. Add the parity check to the weekly runner's output: the overlap count only, so it is price-free.
+3. Add the parity check: the overlap count only, so it is price-free. Built as the forward run's `parity` step
+   (`dev/weekly-picks/parity.sh`), not in the weekly runner: on a Saturday no backtest covers that Friday yet,
+   so each forward run counts every week since the origin.
 
 ## Out of scope
 

@@ -1664,6 +1664,14 @@
  (action
   (run sh %{dep:weekly_picks_dry_run_check.sh})))
 
+; Pin dev/weekly-picks/parity.sh: the picks-versus-forward-run shortlist count.
+
+(rule
+ (alias runtest)
+ (deps _check_lib.sh (universe))
+ (action
+  (run sh %{dep:weekly_picks_parity_test.sh})))
+
 ; EODHD bar fixtures must not be tracked (#3676): they live in private
 ; dayfine/trading-results. Reads live git state via repo_root(), so (universe).
 

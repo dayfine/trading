@@ -92,6 +92,7 @@ under `.sweep-output/forward-track/` of the main checkout (git-ignored):
 | `run` | the five cells, one at a time, each under `timeout CELL_TIMEOUT` (3,600 s: ~10x the slowest first-run cell, 336 s), then `post_run_validator_cli` on each (its exit must be 0 before the cell is marked done) | `run-END/art/` |
 | `monsters` | `monster_scan` breakouts ORIGIN .. END over the warehouse (book volume rule, 52-week forward horizon) | `run-END/monsters.csv` |
 | `card` | `strategy_profile_bin --cell FWD:kK:<prefix> ... --data-dir data --monsters` | `run-END/card/` |
+| `parity` | `dev/weekly-picks/parity.sh` over the newest record of each week in `$TR/dev/weekly-picks/` and seeds k0 and k1: how many names the picks and the backtest both shortlist, with the two seeds against each other as the yardstick; counts only | `run-END/parity.txt` |
 | `collect` | copy the private set to `$TR/dev/forward-track/$TRACK/run-END/`, including `breadth/` (the spliced files, the recomputed series, `splice.log`, `compute.log`, `stale.txt`); commit and push it there by hand | |
 
 Runs on the host; dune and the executables run in the dev container (`sh dev/lib/ensure_container.sh` first).

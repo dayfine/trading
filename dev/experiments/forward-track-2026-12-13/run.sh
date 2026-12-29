@@ -19,14 +19,16 @@
 #   run        the five cells, one at a time, + post_run_validator per cell
 #   monsters   monster_scan breakouts ORIGIN .. END over the warehouse (the card's aspect G list)
 #   card       strategy_profile_bin over the five cells (tickers in: private only)
+#   parity     dev/weekly-picks/parity.sh: names the weekly picks and seed k0 both shortlist, per week, with k1 against
+#              k0 as the yardstick -> parity.txt (counts only)
 #   collect    copy the private set to $TR/dev/forward-track/$TRACK/run-END/ (commit + push there by hand)
-#   all        tree lists specs coverage build fetch recheck breadth warehouse td run monsters card collect
+#   all        tree lists specs coverage build fetch recheck breadth warehouse td run monsters card parity collect
 #
 # Two trees (README "Two trees"). The RUN tree is a detached git worktree at FROZEN under .claude/worktrees/: every
 # executable is built there, and the fixtures (scenario lists, test_data breadth/macro, share classes) are read from
 # it, so a moving main never changes the track's code. Its HEAD must be FROZEN and it must be clean (whole tree), checked
 # before build, run, monsters and card. This checkout (the KIT) supplies only the scripts: run.sh, make_specs.sh,
-# dev/lib/breadth_extend.sh and breadth_names.txt, dev/weekly-picks/{weekly_lib,fetch_buckets}.sh. Runs on the host;
+# dev/lib/breadth_extend.sh and breadth_names.txt, dev/weekly-picks/{weekly_lib,fetch_buckets,parity}.sh. Runs on the host;
 # dune and the executables run where dev/lib/env_mode.sh puts the toolchain: natively (the trading-native switch) or
 # in the dev container ($TRADING_CONTAINER_NAME) through docker exec, so both trees sit under $MAIN.
 # One run per END at a time (lock $OUT.lock).
@@ -276,6 +278,25 @@ step_card() {
   log "CARD $OUT/card/card.md"
 }
 
+# When a picks record was written: its commit time, or the file's own time if it is not committed yet (as weekly.sh).
+record_time() {
+  _t=$(git -C "$TR" log -1 --format=%ct -- "$1" 2>/dev/null || true)
+  [ -n "$_t" ] || _t=$(stat -c %Y "$1" 2>/dev/null || stat -f %m "$1")
+  echo "$_t"
+}
+
+# The newest record of each week wins (weekly.sh rebuilds a week under a new build id). A count that cannot be made is
+# logged and does not stop the run: the track's own numbers do not depend on it.
+step_parity() {
+  rm -rf "$OUT/picks"; mkdir -p "$OUT/picks"
+  for f in "$TR"/dev/weekly-picks/*/????-??-??.sexp; do
+    if [ -f "$f" ]; then printf '%s %s\n' "$(record_time "$f")" "$f"; fi
+  done | sort -n | while read -r _ f; do cp "$f" "$OUT/picks/"; done
+  if sh "$KIT/dev/weekly-picks/parity.sh" "$OUT/picks" "$ART/fwd-k0-trade_audit.sexp" "$ART/fwd-k1-trade_audit.sexp" > "$OUT/parity.txt" 2>&1
+  then log "PARITY $(grep '^picks shortlist' "$OUT/parity.txt"); $(grep '^seed shortlist' "$OUT/parity.txt")"
+  else log "PARITY not counted: $(tail -1 "$OUT/parity.txt")"; fi
+}
+
 # The private set, keyed by the track id (not by FROZEN: a justified FROZEN move stays in the same track). breadth/
 # keeps the A-D inputs the run changed: the spliced files, the recomputed series, and the splice / compute logs.
 step_collect() {
@@ -283,7 +304,7 @@ step_collect() {
   dst=$TR/dev/forward-track/$TRACK/run-$END; bd=$BD
   mkdir -p "$dst/art" "$dst/card" "$dst/specs" "$dst/breadth/spliced" "$dst/breadth/recomputed"
   cp "$ART"/fwd-k* "$dst/art/"; cp "$OUT"/card/* "$dst/card/"; cp "$OUT"/specs/*.sexp "$dst/specs/"
-  for f in monsters.csv coverage-pre.txt coverage-post.txt run.log warehouse-build.log; do [ -s "$OUT/$f" ] && cp "$OUT/$f" "$dst/"; done
+  for f in monsters.csv parity.txt coverage-pre.txt coverage-post.txt run.log warehouse-build.log; do [ -s "$OUT/$f" ] && cp "$OUT/$f" "$dst/"; done
   cp "$bd"/spliced/synthetic_advn.csv "$bd"/spliced/synthetic_decln.csv "$dst/breadth/spliced/" || die "collect: no spliced breadth in $bd"
   cp "$bd"/data/breadth/synthetic_advn.csv "$bd"/data/breadth/synthetic_decln.csv "$dst/breadth/recomputed/" || die "collect: no recomputed breadth in $bd"
   for f in splice.log compute.log stale.txt; do cp "$bd/$f" "$dst/breadth/" || die "collect: $bd/$f missing"; done
@@ -294,8 +315,8 @@ step_collect() {
 [ $# -ge 1 ] || { sed -n '2,31p' "$0"; exit 2; }
 for s in "$@"; do
   case $s in
-    all) for t in tree lists specs coverage build fetch recheck breadth warehouse td run monsters card collect; do "step_$t"; done ;;
-    tree|refresh|lists|coverage|fetch|recheck|breadth|warehouse|td|specs|build|run|monsters|card|collect) "step_$s" ;;
+    all) for t in tree lists specs coverage build fetch recheck breadth warehouse td run monsters card parity collect; do "step_$t"; done ;;
+    tree|refresh|lists|coverage|fetch|recheck|breadth|warehouse|td|specs|build|run|monsters|card|parity|collect) "step_$s" ;;
     *) echo "run.sh: unknown step $s" >&2; exit 2 ;;
   esac
 done
