@@ -39,12 +39,38 @@ let test_draw_of_the_planned_market _ =
       (Day_of_week.equal (Date.day_of_week w.start_date) Mon
       && Date.( >= ) w.start_date (Date.of_string "2013-01-01")
       && Date.( <= ) w.end_date (Date.of_string "2022-12-31")
+      && Date.( < ) w.start_date w.half_date
+      && Date.( <= ) w.half_date w.end_date
       && Date.diff w.end_date w.start_date = (7 * w.kind.advance_weeks) - 3)
   in
   assert_that windows (size_is 500);
   assert_that (List.map names ~f:(count ~is_placebo:false)) (each (equal_to 20));
   assert_that (List.map names ~f:(count ~is_placebo:true)) (each (equal_to 105));
   assert_that (List.filter windows ~f:misplaced) is_empty
+
+(* The most a start week can hold: the whole advance is its jump. The first day
+   still carries only a fifth, so the half-way date is the third day. *)
+let test_half_date_is_after_the_start _ =
+  let all_jump weeks (kind : Winners.kind) =
+    {
+      kind with
+      advance_weeks = weeks;
+      start_log_jump = Float.log kind.multiple;
+    }
+  in
+  let days_to_half weeks =
+    let kinds = List.map Winners.default.kinds ~f:(all_jump weeks) in
+    Winners.draw
+      { Winners.default with kinds }
+      ~rng:(Stdlib.Random.State.make [| 3 |])
+      ~stock_count:80
+    |> Array.to_list
+    |> List.map ~f:(fun (w : Winners.window) ->
+        Date.diff w.half_date w.start_date)
+  in
+  assert_that
+    (List.concat_map [ 1; 52 ] ~f:days_to_half)
+    (all_of [ size_is 160; each (equal_to 2) ])
 
 (* --- Effect --------------------------------------------------------------- *)
 
@@ -140,7 +166,7 @@ let test_truth_row_by_hand _ =
   assert_that
     (List.map [ window; { window with is_placebo = true } ] ~f:row)
     (elements_are
-       [ equal_to ("X,k,," ^ rest); equal_to ("X,placebo,k," ^ rest) ])
+       [ equal_to ("X,k,k," ^ rest); equal_to ("X,placebo,k," ^ rest) ])
 
 (* --- Validation ----------------------------------------------------------- *)
 
@@ -188,6 +214,7 @@ let suite =
          "default kinds are the planned ones"
          >:: test_default_kinds_are_the_planned_ones;
          "draw of the planned market" >:: test_draw_of_the_planned_market;
+         "half date is after the start" >:: test_half_date_is_after_the_start;
          "change by hand" >:: test_change_by_hand;
          "truth row by hand" >:: test_truth_row_by_hand;
          "validation" >:: test_validation;

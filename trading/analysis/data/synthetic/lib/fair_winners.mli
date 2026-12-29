@@ -54,7 +54,9 @@ type window = {
   is_placebo : bool;  (** The dates of [kind], with no effect on the stock. *)
   start_date : Date.t;
   half_date : Date.t;
-      (** First day by whose close half of [log multiple] has been applied. *)
+      (** First day by whose close half of [log multiple] has been applied.
+          Always after [start_date]: one day carries at most a fifth of the
+          total. *)
   end_date : Date.t;
 }
 [@@deriving eq, show]
@@ -79,6 +81,7 @@ val truth_header : string
 
 val truth_row :
   symbol:string -> window -> bars:Types.Daily_price.t list -> string
-(** One line of the truth file: symbol, kind ([placebo] for one), the kind whose
-    dates a placebo copies (else empty), the three dates, and the closes on the
-    eve of the start, on the half-way date and on the end date. *)
+(** One line of the truth file: symbol, kind ([placebo] for one), window kind
+    (the winner's own kind, or the one whose length a placebo copies), the three
+    dates, and the closes on the eve of the start, on the half-way date and on
+    the end date. *)
