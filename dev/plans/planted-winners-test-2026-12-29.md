@@ -60,6 +60,9 @@ tie seed = market seed, and `--emit-candidates` on. Practice uses seeds 1000 and
   - An order placed before the start and still waiting hides the stock from the log. Such stocks are flagged and counted separately.
   - An order placed before half-way but filled later is a miss at "placed but not filled".
   - A trade held past the end is valued at the window's last close. Kept is blank when the stock did not rise over the window.
+  - Chance leaves some planted winners with little or no gain, and a ratio over a tiny move explodes. The kept figure the reading uses is
+    therefore pooled: the sum of kept log gains over the sum of log price changes, over the caught winners of each kind in a market.
+  - The stated multiples are expected values. On three practice markets the pooled means were 3.2 and 7.8 (textbook) and 3.1 and 9.6 (plain).
 
 Rates are averaged over markets, with a 95 % bootstrap interval over the 20 markets (10,000 resamples).
 
