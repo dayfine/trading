@@ -65,7 +65,8 @@ val draw :
   config -> rng:Stdlib.Random.State.t -> stock_count:int -> window array
 (** One window for each stock, in stock order. Which stocks win is random, as is
     each start, uniform over the Mondays that leave room for the advance.
-    Placebos cycle through the kinds. Needs a valid config. *)
+    Placebos cycle through the kinds. Needs a valid config, and draws whether or
+    not it is [enabled]: the caller checks that. *)
 
 type day_change = {
   drift : float;  (** Added to the day's log drift. *)
@@ -84,4 +85,4 @@ val truth_row :
 (** One line of the truth file: symbol, kind ([placebo] for one), window kind
     (the winner's own kind, or the one whose length a placebo copies), the three
     dates, and the closes on the eve of the start, on the half-way date and on
-    the end date. *)
+    the end date. Raises unless [bars] has one before the start. *)
