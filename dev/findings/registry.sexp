@@ -503,3 +503,8 @@
          (unit ("trading/trading/weinstein/snapshot/test/test_snapshot_validator.ml"
                 "no_rated_sector_is_a_warning"))))
  (status fixed))
+((issue 3949) (ref "weekly picks warehouse shorter than the resistance look-back")
+ (finding "weekly.sh loaded prices from 2024-06-01 while overhead resistance looks back 520 weeks, so older highs were invisible and names below them were graded too clean")
+ (guard ((unit ("trading/devtools/checks/weekly_picks_dry_run_check.sh"
+                "the warehouse reaches back ten years"))))
+ (status fixed))

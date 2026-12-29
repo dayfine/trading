@@ -217,8 +217,8 @@ expect_eq "a done marker skips its step, the rest still run" "14 skipped no-dock
 # The backtest warehouse holds the 520 weeks that overhead resistance looks back; this one must too.
 WH_START=$(sed -n "s/.*build_snapshots.exe .* -start-date \([0-9-]*\) .*/\1/p" "$TMP/out" | head -1)
 TEN_YEARS_BACK=$(($(echo "$FRI" | cut -c1-4) - 10))$(echo "$FRI" | cut -c5-)
-expect_eq "the warehouse reaches back ten years (start $WH_START, needed by $TEN_YEARS_BACK)" yes \
-  "$([ -n "$WH_START" ] && [ "$(echo "$WH_START" | tr -d -)" -le "$(echo "$TEN_YEARS_BACK" | tr -d -)" ] && echo yes || echo no)"
+expect_eq "the warehouse reaches back ten years" yes \
+  "$([ -n "$WH_START" ] && [ "$(echo "$WH_START" | tr -d -)" -le "$(echo "$TEN_YEARS_BACK" | tr -d -)" ] && echo yes || echo "no: starts $WH_START, needs $TEN_YEARS_BACK")"
 
 # The last step deletes the run's warehouse, even with a stray cleanup marker (created above); WEEKLY_KEEP_WAREHOUSE=1 keeps it.
 expect_eq "cleanup deletes this run's warehouse" 1 \
