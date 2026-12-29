@@ -18,9 +18,10 @@ let small ?(years = 2) () : Config.t =
 
 let generate_exn ?(seed = 7) config =
   let all = ref [] in
-  match Market.generate config ~seed ~f:(fun s -> all := s :: !all) with
-  | Ok () -> List.rev !all
-  | Error status -> failwith (Status.show status)
+  assert_that
+    (Market.generate config ~seed ~f:(fun s -> all := s :: !all))
+    is_ok;
+  List.rev !all
 
 let with_start_price config price : Config.t =
   {

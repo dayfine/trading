@@ -18,9 +18,10 @@ let config : Config.t =
 
 let market_exn config =
   let all = ref [] in
-  match Market.generate config ~seed:11 ~f:(fun s -> all := s :: !all) with
-  | Ok () -> Store.of_series (List.rev !all)
-  | Error status -> failwith (Status.show status)
+  assert_that
+    (Market.generate config ~seed:11 ~f:(fun s -> all := s :: !all))
+    is_ok;
+  Store.of_series (List.rev !all)
 
 let honest = lazy (market_exn config)
 

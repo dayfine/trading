@@ -16,9 +16,10 @@ let config : Config.t =
 
 let generate_exn ~seed =
   let all = ref [] in
-  match Market.generate config ~seed ~f:(fun s -> all := s :: !all) with
-  | Ok () -> List.rev !all
-  | Error status -> failwith (Status.show status)
+  assert_that
+    (Market.generate config ~seed ~f:(fun s -> all := s :: !all))
+    is_ok;
+  List.rev !all
 
 let test_write_then_load _ =
   let root = Filename_unix.temp_dir "fair_market" "" in
