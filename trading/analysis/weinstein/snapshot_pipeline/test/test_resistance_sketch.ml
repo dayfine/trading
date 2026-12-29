@@ -331,17 +331,26 @@ let test_split_parity_bit_identical _ =
 
 (* [compute_last_day] must be the full computation's last day, bit for bit. The
    shape puts supply above the close in every age band, ends mid-week, and pays a
-   dividend part-way so the adjusted-basis rescale is live. The corrupt series
-   ends on a zero close, where every cell is NaN. *)
+   dividend part-way so the adjusted-basis rescale is live. Its last day makes a
+   new high at a new close, so reading any column one day early shows. The
+   corrupt series ends on a zero close, where every cell is NaN. The new-week
+   series is short enough that [bars_seen] is below its cap, and ends on a
+   week's first day, the only day on which [bars_seen] steps up. *)
 let _last_day_bars =
   _weeks_bars ~n_weeks:600 ~week_shape:(fun w ->
       if w % 7 = 0 then Some (8.0 +. Float.of_int (w % 3), 6.0) else None)
   |> List.mapi ~f:(fun i (b : Types.Daily_price.t) ->
       if i < 1_500 then { b with adjusted_close = b.close_price *. 0.9 } else b)
-  |> fun bars -> List.take bars (List.length bars - 2)
+  |> fun bars ->
+  List.take bars (List.length bars - 3)
+  @ [ _bar ~date:(_day ~w:599 ~d:2) ~close:5.5 ~high:12.0 ~low:4.0 () ]
 
 let _corrupt_last_day_bars =
   _last_day_bars @ [ _bar ~date:(_day ~w:599 ~d:3) ~close:0.0 () ]
+
+let _new_week_last_day_bars =
+  let bars = _weeks_bars ~n_weeks:10 ~week_shape:(fun _ -> None) in
+  List.take bars (List.length bars - 4)
 
 let _last_day_mismatches bars =
   let bars_arr = Array.of_list bars in
@@ -361,8 +370,9 @@ let test_last_day_matches_full_computation _ =
     [
       _last_day_mismatches _last_day_bars;
       _last_day_mismatches _corrupt_last_day_bars;
+      _last_day_mismatches _new_week_last_day_bars;
     ]
-    (elements_are [ equal_to 0; equal_to 0 ]);
+    (elements_are [ equal_to 0; equal_to 0; equal_to 0 ]);
   assert_that (_last_day_supply _last_day_bars) (gt (module Float_ord) 0.0)
 
 (* bars_seen honesty: with 550 weeks of deep history before the window, the

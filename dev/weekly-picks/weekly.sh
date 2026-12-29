@@ -20,7 +20,7 @@
 #   validate   validate_weekly_snapshot; errors do not stop the run (README "Weekly cadence")
 #   render     full .md/.html and the price-free public summary
 #   stage      full records -> $TR/dev/weekly-picks/<sysver>/, summary -> dev/weekly-picks/<sysver>/
-#   cleanup    delete this run's warehouse, about 300 MB, now that its lists are staged (never marked)
+#   cleanup    delete this run's warehouse, about 1 GB, now that its lists are staged (never marked)
 #
 # EODHD terms (user decisions 2026-11-14): bars and anything printing prices (closes, entries,
 # stops, tickets) stay in the work dir (gitignored, dev/data/) and the private trading-results
