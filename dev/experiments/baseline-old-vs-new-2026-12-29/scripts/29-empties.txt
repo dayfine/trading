@@ -1,0 +1,92 @@
+no audit F1M k0
+no audit F1M k1
+no audit F1M k2
+no audit F1M k3
+no audit F1M k4
+no audit P100k k0
+no audit P100k k1
+no audit P100k k2
+no audit P100k k3
+no audit P100k k4
+no audit F100k k0
+no audit F100k k1
+no audit F100k k2
+no audit F100k k3
+no audit F100k k4
+no audit P1M k0
+no audit P1M k1
+no audit P1M k2
+no audit P1M k3
+no audit P1M k4
+  485473
+   17370
+do seeds and arms on one list agree on the lowest score kept that Friday?
+  v13: Fridays with 2+ records 648, same lowest score 612 (94%), within 5 points 35
+  live: Fridays with 2+ records 659, same lowest score 628 (95%), within 5 points 30
+== A-C: inferred class (rows) against recorded evidence: trades a seed, log points a seed
+X guessed cash | a in the 20, same seed                                                            0.4  +0.003
+X guessed cash | c in the 20 on every recorded seed                                               16.6  -0.106
+X guessed cash | d in the 20 on some recorded seeds (tie draw)                                     2.2  +0.001
+X guessed cash | e not in the 20 on any recorded seed, score below the lowest kept                 0.6  +0.005
+X guessed cash | f not in the 20 on any recorded seed, score at the lowest kept (tie draw)         1.0  -0.008
+X guessed cash | g not in the 20 on any recorded seed though its score was above the lowest kept   0.2  +0.002
+X guessed cash | h no seed recorded that Friday                                                   16.8  -0.120
+X guessed not20 | c in the 20 on every recorded seed                                               7.0  -0.042
+X guessed not20 | d in the 20 on some recorded seeds (tie draw)                                    3.8  -0.012
+X guessed not20 | e not in the 20 on any recorded seed, score below the lowest kept                0.6  +0.006
+X guessed not20 | g not in the 20 on any recorded seed though its score was above the lowest kept   0.6  +0.003
+X guessed not20 | h no seed recorded that Friday                                                  10.8  -0.074
+Y guessed cash | a in the 20, same seed                                                            9.6  +0.029
+Y guessed cash | b not in the 20, same seed                                                        0.4  -0.000
+Y guessed cash | c in the 20 on every recorded seed                                               13.4  +0.031
+Y guessed cash | d in the 20 on some recorded seeds (tie draw)                                     1.0  -0.004
+Y guessed cash | f not in the 20 on any recorded seed, score at the lowest kept (tie draw)         0.6  -0.000
+Y guessed cash | h no seed recorded that Friday                                                    5.8  +0.027
+Y guessed not20 | a in the 20, same seed                                                           4.0  +0.007
+Y guessed not20 | c in the 20 on every recorded seed                                               5.6  +0.010
+Y guessed not20 | d in the 20 on some recorded seeds (tie draw)                                    1.4  -0.001
+Y guessed not20 | f not in the 20 on any recorded seed, score at the lowest kept (tie draw)        1.6  -0.007
+Y guessed not20 | h no seed recorded that Friday                                                  11.4  -0.018
+== A-B: inferred class (rows) against recorded evidence: trades a seed, log points a seed
+X guessed cash | a in the 20, same seed                                                            2.8  -0.002
+X guessed cash | c in the 20 on every recorded seed                                               15.8  -0.133
+X guessed cash | d in the 20 on some recorded seeds (tie draw)                                     0.4  -0.001
+X guessed cash | f not in the 20 on any recorded seed, score at the lowest kept (tie draw)         1.2  -0.022
+X guessed cash | h no seed recorded that Friday                                                    2.8  +0.004
+X guessed not20 | c in the 20 on every recorded seed                                               1.4  +0.007
+X guessed not20 | d in the 20 on some recorded seeds (tie draw)                                    0.4  -0.011
+X guessed not20 | g not in the 20 on any recorded seed though its score was above the lowest kept   0.8  +0.007
+X guessed not20 | h no seed recorded that Friday                                                   3.8  +0.033
+Y guessed cash | a in the 20, same seed                                                           10.4  +0.017
+Y guessed cash | c in the 20 on every recorded seed                                               14.0  +0.011
+Y guessed cash | d in the 20 on some recorded seeds (tie draw)                                     0.8  -0.003
+Y guessed cash | f not in the 20 on any recorded seed, score at the lowest kept (tie draw)         0.6  +0.001
+Y guessed cash | h no seed recorded that Friday                                                    4.0  -0.009
+Y guessed not20 | a in the 20, same seed                                                           4.8  -0.002
+Y guessed not20 | c in the 20 on every recorded seed                                               9.8  +0.070
+Y guessed not20 | d in the 20 on some recorded seeds (tie draw)                                    1.4  +0.005
+Y guessed not20 | f not in the 20 on any recorded seed, score at the lowest kept (tie draw)        2.2  -0.001
+Y guessed not20 | h no seed recorded that Friday                                                   8.4  -0.002
+== B-C: inferred class (rows) against recorded evidence: trades a seed, log points a seed
+X guessed cash | a in the 20, same seed                                                            1.2  +0.006
+X guessed cash | c in the 20 on every recorded seed                                               22.0  -0.029
+X guessed cash | d in the 20 on some recorded seeds (tie draw)                                     1.6  +0.003
+X guessed cash | e not in the 20 on any recorded seed, score below the lowest kept                 1.0  +0.009
+X guessed cash | f not in the 20 on any recorded seed, score at the lowest kept (tie draw)         1.4  +0.002
+X guessed cash | h no seed recorded that Friday                                                   16.6  -0.062
+X guessed not20 | a in the 20, same seed                                                           0.2  -0.001
+X guessed not20 | b not in the 20, same seed                                                       0.4  -0.001
+X guessed not20 | c in the 20 on every recorded seed                                               9.6  -0.058
+X guessed not20 | d in the 20 on some recorded seeds (tie draw)                                    4.2  -0.012
+X guessed not20 | e not in the 20 on any recorded seed, score below the lowest kept                1.2  +0.013
+X guessed not20 | f not in the 20 on any recorded seed, score at the lowest kept (tie draw)        1.0  -0.006
+X guessed not20 | h no seed recorded that Friday                                                  12.4  -0.163
+Y guessed cash | a in the 20, same seed                                                            2.8  +0.029
+Y guessed cash | c in the 20 on every recorded seed                                               15.4  -0.004
+Y guessed cash | d in the 20 on some recorded seeds (tie draw)                                     0.8  -0.000
+Y guessed cash | h no seed recorded that Friday                                                    6.2  +0.035
+Y guessed not20 | a in the 20, same seed                                                           0.2  +0.002
+Y guessed not20 | c in the 20 on every recorded seed                                               4.8  +0.000
+Y guessed not20 | d in the 20 on some recorded seeds (tie draw)                                    0.8  +0.002
+Y guessed not20 | f not in the 20 on any recorded seed, score at the lowest kept (tie draw)        0.8  -0.008
+Y guessed not20 | h no seed recorded that Friday                                                   8.8  -0.043

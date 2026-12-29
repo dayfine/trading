@@ -1,0 +1,10 @@
+arm C book, average over all decision Fridays: off 8.9 both 8.9 shared 36.7 cash 45.4
+   ... over Fridays with cash under 14 % (1254 seed-Fridays): off 16.0 both 18.3 shared 59.0 cash 6.7
+   on the 388 cash misses, each counted once: off 18.9 both 17.9 shared 53.5 cash 9.7
+   weighted by the size of the missed trade: off 22.4 both 15.4 shared 52.2 cash 9.9
+   on the 40 misses worth 0.03 log or more: off 18.8 both 14.0 shared 57.4 cash 9.8
+arm A book, average over all decision Fridays: off 4.5 both 13.0 shared 36.7 cash 45.8
+   ... over Fridays with cash under 14 % (1262 seed-Fridays): off 9.4 both 25.4 shared 58.3 cash 6.9
+   on the 301 cash misses, each counted once: off 10.8 both 26.7 shared 53.4 cash 9.1
+   weighted by the size of the missed trade: off 11.0 both 27.4 shared 52.5 cash 9.2
+   on the 19 misses worth 0.03 log or more: off 9.3 both 29.6 shared 51.8 cash 9.4

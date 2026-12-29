@@ -438,7 +438,7 @@ Names that could not be bought took the slot of the one that could.
 - **The tail.** The band's best trip is +196.7 %, against +525.6 % in band 1–3000. At S3's rate of ≥ +200 % events (6 of 854 distinct events), the band's 186 distinct events would hold about 1.3, and none is roughly a one-in-four outcome. This says nothing either way about the band's tail.
 - **Cheap names.** The band is cheap (30–37 % of its trips are ≤ $14), yet none of its cheap trips doubled (M3).
 - **v12 against v13.**
-  - 24–28 of each seed's deep-band trips, worth 10.0–24.9 NAV %, are names that v12 ranked inside its top-3000 that year. Among them are HURN (2005 list) and IPHI (2014 list): true-dollar ranking moved them below 3000.
+  - 24–28 of each seed's deep-band trips, worth 10.0–24.9 NAV %, are names that v12 ranked inside its top-3000 that year. Among them are HURN (2005 list) and IPHI (2014 list): v13 added names above them, which pushed them below 3000 (corrected 2026-12-29: v12 and v13 rank on the same true dollar volume, `dev/experiments/baseline-old-vs-new-2026-12-29/READ.md` §2).
   - OGZPY, GMCR, ANIK, AUTH, HOV and HQCL were outside v12's top-3000 too.
 
 **Trace 2: OGZPY and GMCR, the 2000–08 lead.**
@@ -580,9 +580,9 @@ Year-end running Δ, ln(U4 NAV / S3 NAV), from `equity_curve.csv`:
   - 77.6–80.8 % of S3's placements are also placed by P-100k on the same date.
   - Only 20–25 per seed are names absent from the v12 list in force. Their round trips (18–23 per seed) sum to −4.4 to +4.6 NAV %.
   - Most of the gap is the cascade re-drawing the path.
-- **Names moved down a band.** The rebuild's true-dollar ranking also pushed some v12 top-3000 names into v13's band 3001–4000, such as HURN in the 2005 list and IPHI in the 2014 list. P-100k traded both: HURN 2006-03-13 at +131.5 % on two seeds, and IPHI 2015-01-06 at +44.1 % on two seeds. U4 takes them back on some seeds.
+- **Names moved down a band.** The names v13 added also pushed some v12 top-3000 names into v13's band 3001–4000 (corrected 2026-12-29: not a change of ranking basis), such as HURN in the 2005 list and IPHI in the 2014 list. P-100k traded both: HURN 2006-03-13 at +131.5 % on two seeds, and IPHI 2015-01-06 at +44.1 % on two seeds. U4 takes them back on some seeds.
 - **U4 against P-100k.** Descriptively, U4 is −0.033 log against P-100k at the median (range −0.307 to +0.270).
-- **Confounded,** as in the first run: bars, corporate actions, warehouse, survivorship fill and ranking basis all change at once.
+- **Confounded,** as in the first run: bars, corporate actions, warehouse, survivorship fill and list membership all change at once (corrected 2026-12-29: the ranking basis is the same).
 
 ### 3.8 In one line
 

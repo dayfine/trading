@@ -1,0 +1,589 @@
+=== APPS 2020-06-12
+A    k0 | skipped:Insufficient_cash | rows 19: skipped:No_structural_stop=17 placed=1 skipped:Insufficient_cash=1  |  | names 8 invested 85% cash 15% (2020-06-12) | pos: none
+A    k1 | placed | rows 19: skipped:No_structural_stop=17 placed=2  |  | names 7 invested 79% cash 21% (2020-06-12) | pos: 2020-06-15->2021-05-17 w7.2% +526% c+0.308 laggard_rotation; 
+A    k2 | no row | rows 0:  |  | names 9 invested 98% cash 2% (2020-06-12) | pos: none
+A    k3 | placed | rows 19: skipped:No_structural_stop=17 placed=2  |  | names 7 invested 78% cash 22% (2020-06-12) | pos: 2020-06-15->2021-05-17 w7.2% +526% c+0.312 laggard_rotation; 
+A    k4 | no row | rows 0:  |  | names 9 invested 99% cash 1% (2020-06-12) | pos: none
+F1M  k0 | skipped:Insufficient_cash | rows 19: skipped:No_structural_stop=17 placed=1 skipped:Insufficient_cash=1  |  | names 8 invested 85% cash 15% (2020-06-12) | pos: none
+F1M  k1 | placed | rows 19: skipped:No_structural_stop=17 placed=2  |  | names 7 invested 79% cash 21% (2020-06-12) | pos: 2020-06-15->2021-05-17 w7.2% +526% c+0.308 laggard_rotation; 
+F1M  k2 | no row | rows 0:  |  | names 9 invested 98% cash 2% (2020-06-12) | pos: none
+F1M  k3 | placed | rows 19: skipped:No_structural_stop=17 placed=2  |  | names 7 invested 78% cash 22% (2020-06-12) | pos: 2020-06-15->2021-05-17 w7.2% +526% c+0.312 laggard_rotation; 
+F1M  k4 | no row | rows 0:  |  | names 9 invested 99% cash 1% (2020-06-12) | pos: none
+B    k0 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 215 graded 206 top 20 entered 2 | names 7 invested 79% cash 21% (2020-06-12) | pos: 2020-06-15->2021-05-17 w7.2% +526% c+0.288 laggard_rotation; 
+B    k1 | skipped:Insufficient_cash | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Insufficient_cash=1  | gate Bullish breakout 215 graded 206 top 20 entered 1 | names 8 invested 85% cash 15% (2020-06-12) | pos: none
+B    k2 | no row | rows 0:  | gate Bullish breakout 214 graded 205 top 20 entered 0 | names 9 invested 98% cash 2% (2020-06-12) | pos: none
+B    k3 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 215 graded 206 top 20 entered 2 | names 7 invested 78% cash 22% (2020-06-12) | pos: 2020-06-15->2021-05-17 w7.2% +526% c+0.312 laggard_rotation; 
+B    k4 | no row | rows 0:  | gate Bullish breakout 214 graded 205 top 20 entered 0 | names 9 invested 99% cash 1% (2020-06-12) | pos: none
+LRR  k0 | skipped:Insufficient_cash | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Insufficient_cash=1  | gate Bullish breakout 215 graded 206 top 20 entered 1 | names 8 invested 85% cash 15% (2020-06-12) | pos: none
+LRR  k1 | skipped:Insufficient_cash | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Insufficient_cash=1  | gate Bullish breakout 215 graded 206 top 20 entered 1 | names 8 invested 85% cash 15% (2020-06-12) | pos: none
+LRR  k2 | no row | rows 0:  | gate Bullish breakout 214 graded 205 top 20 entered 0 | names 9 invested 98% cash 2% (2020-06-12) | pos: none
+LRR  k3 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 215 graded 206 top 20 entered 2 | names 7 invested 78% cash 22% (2020-06-12) | pos: 2020-06-15->2021-05-17 w7.2% +526% c+0.312 laggard_rotation; 
+LRR  k4 | no row | rows 0:  | gate Bullish breakout 214 graded 205 top 20 entered 0 | names 9 invested 99% cash 1% (2020-06-12) | pos: none
+LRL  k0 | skipped:Insufficient_cash | rows 20: skipped:No_structural_stop=15 placed=1 skipped:Insufficient_cash=4  | gate Bullish breakout 240 graded 231 top 20 entered 1 | names 7 invested 93% cash 7% (2020-06-12) | pos: none
+LRL  k1 | skipped:Insufficient_cash | rows 20: skipped:No_structural_stop=15 placed=1 skipped:Insufficient_cash=4  | gate Bullish breakout 239 graded 230 top 20 entered 1 | names 7 invested 93% cash 7% (2020-06-12) | pos: none
+LRL  k2 | skipped:Insufficient_cash | rows 20: skipped:No_structural_stop=15 placed=1 skipped:Insufficient_cash=4  | gate Bullish breakout 239 graded 230 top 20 entered 1 | names 7 invested 93% cash 7% (2020-06-12) | pos: none
+LRL  k3 | skipped:Insufficient_cash | rows 20: skipped:No_structural_stop=15 placed=1 skipped:Insufficient_cash=4  | gate Bullish breakout 240 graded 231 top 20 entered 1 | names 6 invested 87% cash 13% (2020-06-12) | pos: none
+LRL  k4 | no row | rows 0:  | gate Bullish breakout 239 graded 230 top 20 entered 0 | names 7 invested 93% cash 7% (2020-06-12) | pos: none
+C    k0 | skipped:Insufficient_cash | rows 20: skipped:No_structural_stop=15 placed=1 skipped:Insufficient_cash=4  | gate Bullish breakout 240 graded 231 top 20 entered 1 | names 7 invested 93% cash 7% (2020-06-12) | pos: none
+C    k1 | skipped:Insufficient_cash | rows 20: skipped:No_structural_stop=15 placed=1 skipped:Insufficient_cash=4  | gate Bullish breakout 239 graded 230 top 20 entered 1 | names 7 invested 93% cash 7% (2020-06-12) | pos: none
+C    k2 | skipped:Insufficient_cash | rows 20: skipped:No_structural_stop=15 placed=1 skipped:Insufficient_cash=4  | gate Bullish breakout 239 graded 230 top 20 entered 1 | names 7 invested 93% cash 7% (2020-06-12) | pos: none
+C    k3 | skipped:Insufficient_cash | rows 20: skipped:No_structural_stop=15 placed=1 skipped:Insufficient_cash=4  | gate Bullish breakout 240 graded 231 top 20 entered 1 | names 6 invested 87% cash 13% (2020-06-12) | pos: none
+C    k4 | no row | rows 0:  | gate Bullish breakout 239 graded 230 top 20 entered 0 | names 7 invested 93% cash 7% (2020-06-12) | pos: none
+=== MSTR 2020-09-18
+A    k0 | placed | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 4 invested 40% cash 60% (2020-09-18) | pos: 2020-10-12->2021-05-03 w11.1% +303% c+0.265 laggard_rotation; 
+A    k1 | no row | rows 0:  |  | names 6 invested 65% cash 35% (2020-09-18) | pos: none
+A    k2 | no row | rows 0:  |  | names 7 invested 67% cash 33% (2020-09-18) | pos: none
+A    k3 | no row | rows 0:  |  | names 6 invested 65% cash 35% (2020-09-18) | pos: none
+A    k4 | no row | rows 0:  |  | names 7 invested 67% cash 33% (2020-09-18) | pos: none
+F1M  k0 | placed | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 4 invested 40% cash 60% (2020-09-18) | pos: 2020-10-12->2021-05-03 w11.1% +303% c+0.265 laggard_rotation; 
+F1M  k1 | no row | rows 0:  |  | names 6 invested 65% cash 35% (2020-09-18) | pos: none
+F1M  k2 | no row | rows 0:  |  | names 7 invested 67% cash 33% (2020-09-18) | pos: none
+F1M  k3 | no row | rows 0:  |  | names 6 invested 65% cash 35% (2020-09-18) | pos: none
+F1M  k4 | no row | rows 0:  |  | names 7 invested 67% cash 33% (2020-09-18) | pos: none
+B    k0 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 380 graded 350 top 20 entered 1 | names 6 invested 64% cash 36% (2020-09-18) | pos: 2020-10-12->2021-05-03 w10.8% +303% c+0.246 laggard_rotation; 
+B    k1 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 380 graded 350 top 20 entered 1 | names 5 invested 47% cash 53% (2020-09-18) | pos: 2020-10-12->2021-05-03 w11.0% +303% c+0.271 laggard_rotation; 
+B    k2 | no row | rows 0:  | gate Bullish breakout 380 graded 350 top 20 entered 0 | names 7 invested 66% cash 34% (2020-09-18) | pos: none
+B    k3 | no row | rows 0:  | gate Bullish breakout 380 graded 350 top 20 entered 0 | names 6 invested 65% cash 35% (2020-09-18) | pos: none
+B    k4 | no row | rows 0:  | gate Bullish breakout 380 graded 350 top 20 entered 0 | names 7 invested 66% cash 34% (2020-09-18) | pos: none
+LRR  k0 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 378 graded 348 top 20 entered 1 | names 5 invested 47% cash 53% (2020-09-18) | pos: 2020-10-12->2021-05-03 w11.0% +303% c+0.262 laggard_rotation; 
+LRR  k1 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 378 graded 348 top 20 entered 1 | names 5 invested 47% cash 53% (2020-09-18) | pos: 2020-10-12->2021-05-03 w11.0% +303% c+0.271 laggard_rotation; 
+LRR  k2 | no row | rows 0:  | gate Bullish breakout 379 graded 349 top 20 entered 0 | names 7 invested 66% cash 34% (2020-09-18) | pos: none
+LRR  k3 | no row | rows 0:  | gate Bullish breakout 378 graded 348 top 20 entered 0 | names 6 invested 65% cash 35% (2020-09-18) | pos: none
+LRR  k4 | no row | rows 0:  | gate Bullish breakout 378 graded 348 top 20 entered 0 | names 7 invested 66% cash 34% (2020-09-18) | pos: none
+LRL  k0 | no row | rows 0:  | gate Bullish breakout 454 graded 423 top 20 entered 0 | names 5 invested 52% cash 48% (2020-09-18) | pos: none
+LRL  k1 | no row | rows 0:  | gate Bullish breakout 454 graded 423 top 20 entered 0 | names 6 invested 53% cash 47% (2020-09-18) | pos: none
+LRL  k2 | no row | rows 0:  | gate Bullish breakout 454 graded 423 top 20 entered 0 | names 6 invested 60% cash 40% (2020-09-18) | pos: none
+LRL  k3 | no row | rows 0:  | gate Bullish breakout 454 graded 423 top 20 entered 0 | names 5 invested 52% cash 48% (2020-09-18) | pos: none
+LRL  k4 | no row | rows 0:  | gate Bullish breakout 454 graded 423 top 20 entered 0 | names 6 invested 60% cash 40% (2020-09-18) | pos: none
+C    k0 | no row | rows 0:  | gate Bullish breakout 454 graded 423 top 20 entered 0 | names 5 invested 52% cash 48% (2020-09-18) | pos: none
+C    k1 | no row | rows 0:  | gate Bullish breakout 454 graded 423 top 20 entered 0 | names 6 invested 53% cash 47% (2020-09-18) | pos: none
+C    k2 | no row | rows 0:  | gate Bullish breakout 454 graded 423 top 20 entered 0 | names 6 invested 60% cash 40% (2020-09-18) | pos: none
+C    k3 | no row | rows 0:  | gate Bullish breakout 454 graded 423 top 20 entered 0 | names 5 invested 52% cash 48% (2020-09-18) | pos: none
+C    k4 | no row | rows 0:  | gate Bullish breakout 454 graded 423 top 20 entered 0 | names 6 invested 60% cash 40% (2020-09-18) | pos: none
+=== ADMA 2023-08-18
+A    k0 | placed | rows 20: skipped:No_structural_stop=18 placed=2  |  | names 3 invested 34% cash 66% (2023-08-18) | pos: 2023-12-19->2024-12-23 w9.9% +300% c+0.274 laggard_rotation; 
+A    k1 | placed | rows 20: skipped:No_structural_stop=18 placed=2  |  | names 3 invested 34% cash 66% (2023-08-18) | pos: 2023-12-19->2024-12-23 w10.0% +300% c+0.278 laggard_rotation; 
+A    k2 | placed | rows 20: skipped:No_structural_stop=18 placed=2  |  | names 3 invested 34% cash 66% (2023-08-18) | pos: 2023-12-19->2024-12-23 w9.9% +300% c+0.274 laggard_rotation; 
+A    k3 | placed | rows 20: skipped:No_structural_stop=18 placed=2  |  | names 3 invested 34% cash 66% (2023-08-18) | pos: 2023-12-19->2024-12-23 w10.0% +300% c+0.276 laggard_rotation; 
+A    k4 | placed | rows 19: skipped:No_structural_stop=17 placed=2  |  | names 3 invested 34% cash 66% (2023-08-18) | pos: 2023-12-19->2024-12-23 w10.0% +300% c+0.275 laggard_rotation; 
+F1M  k0 | placed | rows 20: skipped:No_structural_stop=18 placed=2  |  | names 4 invested 44% cash 56% (2023-08-18) | pos: 2023-12-19->2024-12-23 w9.6% +300% c+0.235 laggard_rotation; 
+F1M  k1 | placed | rows 20: skipped:No_structural_stop=18 placed=2  |  | names 4 invested 44% cash 56% (2023-08-18) | pos: 2023-12-19->2024-12-23 w9.8% +300% c+0.241 laggard_rotation; 
+F1M  k2 | placed | rows 20: skipped:No_structural_stop=18 placed=2  |  | names 4 invested 44% cash 56% (2023-08-18) | pos: 2023-12-19->2024-12-23 w9.7% +300% c+0.235 laggard_rotation; 
+F1M  k3 | placed | rows 20: skipped:No_structural_stop=18 placed=2  |  | names 4 invested 44% cash 56% (2023-08-18) | pos: 2023-12-19->2024-12-23 w9.6% +300% c+0.236 laggard_rotation; 
+F1M  k4 | placed | rows 19: skipped:No_structural_stop=17 placed=2  |  | names 4 invested 44% cash 56% (2023-08-18) | pos: 2023-12-19->2024-12-23 w9.7% +300% c+0.245 laggard_rotation; 
+B    k0 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 197 graded 175 top 20 entered 2 | names 4 invested 48% cash 52% (2023-08-18) | pos: 2023-12-19->2024-12-23 w9.4% +300% c+0.236 laggard_rotation; 
+B    k1 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 197 graded 175 top 20 entered 2 | names 4 invested 48% cash 52% (2023-08-18) | pos: 2023-12-19->2024-12-23 w9.5% +300% c+0.238 laggard_rotation; 
+B    k2 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 197 graded 175 top 20 entered 2 | names 3 invested 34% cash 66% (2023-08-18) | pos: 2023-12-19->2024-12-23 w9.9% +300% c+0.278 laggard_rotation; 
+B    k3 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 197 graded 175 top 20 entered 2 | names 4 invested 48% cash 52% (2023-08-18) | pos: 2023-12-19->2024-12-23 w9.5% +300% c+0.236 laggard_rotation; 
+B    k4 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 197 graded 175 top 20 entered 2 | names 4 invested 48% cash 52% (2023-08-18) | pos: 2023-12-19->2024-12-23 w9.5% +300% c+0.236 laggard_rotation; 
+LRR  k0 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 196 graded 175 top 20 entered 2 | names 4 invested 48% cash 52% (2023-08-18) | pos: 2023-12-19->2024-12-23 w8.9% +300% c+0.205 laggard_rotation; 
+LRR  k1 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 196 graded 175 top 20 entered 2 | names 4 invested 48% cash 52% (2023-08-18) | pos: 2023-12-19->2024-12-23 w9.1% +300% c+0.214 laggard_rotation; 
+LRR  k2 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 196 graded 175 top 20 entered 2 | names 3 invested 34% cash 66% (2023-08-18) | pos: 2023-12-19->2024-12-23 w9.7% +300% c+0.236 laggard_rotation; 
+LRR  k3 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 196 graded 175 top 20 entered 2 | names 4 invested 48% cash 52% (2023-08-18) | pos: 2023-12-19->2024-12-23 w9.1% +300% c+0.210 laggard_rotation; 
+LRR  k4 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 196 graded 175 top 20 entered 2 | names 4 invested 48% cash 52% (2023-08-18) | pos: 2023-12-19->2024-12-23 w9.0% +300% c+0.206 laggard_rotation; 
+LRL  k0 | no row | rows 20: skipped:No_structural_stop=17 placed=2 skipped:Sized_to_zero=1  | gate Bullish breakout 243 graded 217 top 20 entered 2 | names 4 invested 42% cash 58% (2023-08-18) | pos: none
+LRL  k1 | no row | rows 20: skipped:No_structural_stop=17 placed=2 skipped:Sized_to_zero=1  | gate Bullish breakout 243 graded 217 top 20 entered 2 | names 4 invested 42% cash 58% (2023-08-18) | pos: none
+LRL  k2 | no row | rows 20: skipped:No_structural_stop=17 placed=2 skipped:Sized_to_zero=1  | gate Bullish breakout 243 graded 217 top 20 entered 2 | names 4 invested 42% cash 58% (2023-08-18) | pos: none
+LRL  k3 | no row | rows 20: skipped:No_structural_stop=17 placed=2 skipped:Sized_to_zero=1  | gate Bullish breakout 243 graded 217 top 20 entered 2 | names 4 invested 42% cash 58% (2023-08-18) | pos: none
+LRL  k4 | no row | rows 20: skipped:No_structural_stop=17 placed=2 skipped:Sized_to_zero=1  | gate Bullish breakout 243 graded 217 top 20 entered 2 | names 4 invested 42% cash 58% (2023-08-18) | pos: none
+C    k0 | no row | rows 20: skipped:No_structural_stop=17 placed=2 skipped:Sized_to_zero=1  | gate Bullish breakout 243 graded 217 top 20 entered 2 | names 4 invested 42% cash 58% (2023-08-18) | pos: none
+C    k1 | no row | rows 20: skipped:No_structural_stop=17 placed=2 skipped:Sized_to_zero=1  | gate Bullish breakout 243 graded 217 top 20 entered 2 | names 4 invested 42% cash 58% (2023-08-18) | pos: none
+C    k2 | no row | rows 20: skipped:No_structural_stop=17 placed=2 skipped:Sized_to_zero=1  | gate Bullish breakout 243 graded 217 top 20 entered 2 | names 4 invested 42% cash 58% (2023-08-18) | pos: none
+C    k3 | no row | rows 20: skipped:No_structural_stop=17 placed=2 skipped:Sized_to_zero=1  | gate Bullish breakout 243 graded 217 top 20 entered 2 | names 4 invested 42% cash 58% (2023-08-18) | pos: none
+C    k4 | no row | rows 20: skipped:No_structural_stop=17 placed=2 skipped:Sized_to_zero=1  | gate Bullish breakout 243 graded 217 top 20 entered 2 | names 4 invested 42% cash 58% (2023-08-18) | pos: none
+=== CLS 2023-06-30
+A    k0 | no row | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 3 invested 34% cash 66% (2023-06-30) | pos: none
+A    k1 | no row | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 3 invested 34% cash 66% (2023-06-30) | pos: none
+A    k2 | no row | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 3 invested 34% cash 66% (2023-06-30) | pos: none
+A    k3 | no row | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 3 invested 34% cash 66% (2023-06-30) | pos: none
+A    k4 | no row | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 3 invested 34% cash 66% (2023-06-30) | pos: none
+F1M  k0 | no row | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 4 invested 43% cash 57% (2023-06-30) | pos: none
+F1M  k1 | no row | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 4 invested 43% cash 57% (2023-06-30) | pos: none
+F1M  k2 | no row | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 4 invested 43% cash 57% (2023-06-30) | pos: none
+F1M  k3 | no row | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 4 invested 43% cash 57% (2023-06-30) | pos: none
+F1M  k4 | no row | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 4 invested 43% cash 57% (2023-06-30) | pos: none
+B    k0 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 265 graded 250 top 20 entered 2 | names 3 invested 34% cash 66% (2023-06-30) | pos: 2023-07-03->2024-08-12 w10.5% +231% c+0.217 laggard_rotation; 
+B    k1 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 265 graded 250 top 20 entered 2 | names 3 invested 34% cash 66% (2023-06-30) | pos: 2023-07-03->2024-08-12 w10.5% +231% c+0.219 laggard_rotation; 
+B    k2 | no row | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 265 graded 250 top 20 entered 1 | names 3 invested 34% cash 66% (2023-06-30) | pos: none
+B    k3 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 265 graded 250 top 20 entered 2 | names 3 invested 34% cash 66% (2023-06-30) | pos: 2023-07-03->2024-08-12 w10.5% +231% c+0.218 laggard_rotation; 
+B    k4 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 265 graded 250 top 20 entered 2 | names 3 invested 34% cash 66% (2023-06-30) | pos: 2023-07-03->2024-08-12 w10.5% +231% c+0.218 laggard_rotation; 
+LRR  k0 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 265 graded 250 top 20 entered 2 | names 3 invested 34% cash 66% (2023-06-30) | pos: 2023-07-03->2024-08-12 w10.5% +231% c+0.205 laggard_rotation; 
+LRR  k1 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 265 graded 250 top 20 entered 2 | names 3 invested 34% cash 66% (2023-06-30) | pos: 2023-07-03->2024-08-12 w10.5% +231% c+0.207 laggard_rotation; 
+LRR  k2 | no row | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 265 graded 250 top 20 entered 1 | names 3 invested 34% cash 66% (2023-06-30) | pos: none
+LRR  k3 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 265 graded 250 top 20 entered 2 | names 3 invested 34% cash 66% (2023-06-30) | pos: 2023-07-03->2024-08-12 w10.5% +231% c+0.208 laggard_rotation; 
+LRR  k4 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 265 graded 250 top 20 entered 2 | names 3 invested 34% cash 66% (2023-06-30) | pos: 2023-07-03->2024-08-12 w10.5% +231% c+0.206 laggard_rotation; 
+LRL  k0 | no row | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Sized_to_zero=1  | gate Bullish breakout 299 graded 285 top 20 entered 1 | names 4 invested 43% cash 57% (2023-06-30) | pos: none
+LRL  k1 | no row | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Sized_to_zero=1  | gate Bullish breakout 299 graded 285 top 20 entered 1 | names 4 invested 43% cash 57% (2023-06-30) | pos: none
+LRL  k2 | no row | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Sized_to_zero=1  | gate Bullish breakout 299 graded 285 top 20 entered 1 | names 4 invested 43% cash 57% (2023-06-30) | pos: none
+LRL  k3 | no row | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Sized_to_zero=1  | gate Bullish breakout 299 graded 285 top 20 entered 1 | names 4 invested 43% cash 57% (2023-06-30) | pos: none
+LRL  k4 | no row | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Sized_to_zero=1  | gate Bullish breakout 299 graded 285 top 20 entered 1 | names 4 invested 43% cash 57% (2023-06-30) | pos: none
+C    k0 | no row | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Sized_to_zero=1  | gate Bullish breakout 299 graded 285 top 20 entered 1 | names 4 invested 43% cash 57% (2023-06-30) | pos: none
+C    k1 | no row | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Sized_to_zero=1  | gate Bullish breakout 299 graded 285 top 20 entered 1 | names 4 invested 43% cash 57% (2023-06-30) | pos: none
+C    k2 | no row | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Sized_to_zero=1  | gate Bullish breakout 299 graded 285 top 20 entered 1 | names 4 invested 43% cash 57% (2023-06-30) | pos: none
+C    k3 | no row | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Sized_to_zero=1  | gate Bullish breakout 299 graded 285 top 20 entered 1 | names 4 invested 43% cash 57% (2023-06-30) | pos: none
+C    k4 | no row | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Sized_to_zero=1  | gate Bullish breakout 299 graded 285 top 20 entered 1 | names 4 invested 43% cash 57% (2023-06-30) | pos: none
+=== NFLX 2010-02-12
+A    k0 | no row | rows 19: skipped:No_structural_stop=18 placed=1  |  | names 4 invested 45% cash 55% (2010-02-12) | pos: none
+A    k1 | placed | rows 19: skipped:No_structural_stop=17 placed=2  |  | names 4 invested 45% cash 55% (2010-02-12) | pos: 2010-02-25->2011-08-19 w11.9% +239% c+0.219 stop_loss; 
+A    k2 | placed | rows 19: skipped:No_structural_stop=17 placed=2  |  | names 3 invested 32% cash 68% (2010-02-12) | pos: 2010-02-25->2011-08-19 w12.1% +239% c+0.220 stop_loss; 
+A    k3 | no row | rows 19: skipped:No_structural_stop=18 placed=1  |  | names 3 invested 32% cash 68% (2010-02-12) | pos: none
+A    k4 | placed | rows 19: skipped:No_structural_stop=17 placed=2  |  | names 4 invested 45% cash 55% (2010-02-12) | pos: 2010-02-25->2011-08-19 w11.9% +239% c+0.210 stop_loss; 
+F1M  k0 | no row | rows 19: skipped:No_structural_stop=18 placed=1  |  | names 4 invested 45% cash 55% (2010-02-12) | pos: none
+F1M  k1 | placed | rows 19: skipped:No_structural_stop=17 placed=2  |  | names 4 invested 45% cash 55% (2010-02-12) | pos: 2010-02-25->2011-08-19 w11.9% +239% c+0.219 stop_loss; 
+F1M  k2 | placed | rows 19: skipped:No_structural_stop=17 placed=2  |  | names 3 invested 32% cash 68% (2010-02-12) | pos: 2010-02-25->2011-08-19 w12.1% +239% c+0.220 stop_loss; 
+F1M  k3 | no row | rows 19: skipped:No_structural_stop=18 placed=1  |  | names 3 invested 32% cash 68% (2010-02-12) | pos: none
+F1M  k4 | placed | rows 19: skipped:No_structural_stop=17 placed=2  |  | names 4 invested 45% cash 55% (2010-02-12) | pos: 2010-02-25->2011-08-19 w11.9% +239% c+0.210 stop_loss; 
+B    k0 | no row | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 136 graded 113 top 20 entered 1 | names 5 invested 52% cash 48% (2010-02-12) | pos: none
+B    k1 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 136 graded 113 top 20 entered 2 | names 5 invested 52% cash 48% (2010-02-12) | pos: 2010-02-25->2011-08-19 w11.9% +239% c+0.218 stop_loss; 
+B    k2 | no row | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 136 graded 113 top 20 entered 1 | names 5 invested 52% cash 48% (2010-02-12) | pos: none
+B    k3 | no row | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 136 graded 113 top 20 entered 1 | names 5 invested 52% cash 48% (2010-02-12) | pos: none
+B    k4 | no row | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 136 graded 113 top 20 entered 1 | names 5 invested 52% cash 48% (2010-02-12) | pos: none
+LRR  k0 | no row | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 136 graded 113 top 20 entered 1 | names 5 invested 52% cash 48% (2010-02-12) | pos: none
+LRR  k1 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 136 graded 113 top 20 entered 2 | names 5 invested 52% cash 48% (2010-02-12) | pos: 2010-02-25->2011-08-19 w11.8% +239% c+0.218 stop_loss; 
+LRR  k2 | no row | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 136 graded 113 top 20 entered 1 | names 5 invested 52% cash 48% (2010-02-12) | pos: none
+LRR  k3 | no row | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 136 graded 113 top 20 entered 1 | names 5 invested 52% cash 48% (2010-02-12) | pos: none
+LRR  k4 | no row | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 136 graded 113 top 20 entered 1 | names 5 invested 52% cash 48% (2010-02-12) | pos: none
+LRL  k0 | no row | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 120 graded 104 top 20 entered 1 | names 4 invested 42% cash 58% (2010-02-12) | pos: none
+LRL  k1 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 120 graded 104 top 20 entered 2 | names 4 invested 42% cash 58% (2010-02-12) | pos: 2010-02-25->2011-08-19 w11.9% +239% c+0.247 stop_loss; 
+LRL  k2 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 121 graded 105 top 20 entered 2 | names 3 invested 29% cash 71% (2010-02-12) | pos: 2010-02-25->2011-08-19 w12.0% +239% c+0.243 stop_loss; 
+LRL  k3 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 121 graded 105 top 20 entered 2 | names 3 invested 30% cash 70% (2010-02-12) | pos: 2010-02-25->2011-08-19 w12.0% +239% c+0.247 stop_loss; 
+LRL  k4 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 120 graded 104 top 20 entered 2 | names 4 invested 42% cash 58% (2010-02-12) | pos: 2010-02-25->2011-08-19 w11.9% +239% c+0.243 stop_loss; 
+C    k0 | no row | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 120 graded 104 top 20 entered 1 | names 4 invested 42% cash 58% (2010-02-12) | pos: none
+C    k1 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 120 graded 104 top 20 entered 2 | names 4 invested 42% cash 58% (2010-02-12) | pos: 2010-02-25->2011-08-19 w11.9% +239% c+0.248 stop_loss; 
+C    k2 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 121 graded 105 top 20 entered 2 | names 3 invested 29% cash 71% (2010-02-12) | pos: 2010-02-25->2011-08-19 w12.1% +239% c+0.243 stop_loss; 
+C    k3 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 121 graded 105 top 20 entered 2 | names 3 invested 30% cash 70% (2010-02-12) | pos: 2010-02-25->2011-08-19 w12.1% +239% c+0.247 stop_loss; 
+C    k4 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 120 graded 104 top 20 entered 2 | names 4 invested 42% cash 58% (2010-02-12) | pos: 2010-02-25->2011-08-19 w11.9% +239% c+0.243 stop_loss; 
+=== LAD 2012-08-10
+A    k0 | placed | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 6 invested 56% cash 44% (2012-08-10) | pos: 2012-08-13->2013-11-11 w14.3% +117% c+0.143 laggard_rotation; 
+A    k1 | placed | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 6 invested 64% cash 36% (2012-08-10) | pos: 2012-08-13->2013-11-11 w14.3% +117% c+0.144 laggard_rotation; 
+A    k2 | placed | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 5 invested 49% cash 51% (2012-08-10) | pos: 2012-08-13->2013-11-11 w14.3% +117% c+0.143 laggard_rotation; 
+A    k3 | placed | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 7 invested 67% cash 33% (2012-08-10) | pos: 2012-08-13->2013-11-11 w14.3% +117% c+0.145 laggard_rotation; 
+A    k4 | placed | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 6 invested 57% cash 43% (2012-08-10) | pos: 2012-08-13->2013-11-11 w14.3% +117% c+0.144 laggard_rotation; 
+F1M  k0 | placed | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 6 invested 56% cash 44% (2012-08-10) | pos: 2012-08-13->2013-11-11 w14.3% +117% c+0.143 laggard_rotation; 
+F1M  k1 | placed | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 6 invested 64% cash 36% (2012-08-10) | pos: 2012-08-13->2013-11-11 w14.3% +117% c+0.144 laggard_rotation; 
+F1M  k2 | placed | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 5 invested 49% cash 51% (2012-08-10) | pos: 2012-08-13->2013-11-11 w14.3% +117% c+0.143 laggard_rotation; 
+F1M  k3 | placed | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 7 invested 67% cash 33% (2012-08-10) | pos: 2012-08-13->2013-11-11 w14.3% +117% c+0.145 laggard_rotation; 
+F1M  k4 | placed | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 6 invested 57% cash 43% (2012-08-10) | pos: 2012-08-13->2013-11-11 w14.3% +117% c+0.144 laggard_rotation; 
+B    k0 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 321 graded 303 top 20 entered 1 | names 6 invested 71% cash 29% (2012-08-10) | pos: 2012-08-13->2013-11-11 w14.3% +117% c+0.148 laggard_rotation; 
+B    k1 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 320 graded 302 top 20 entered 1 | names 8 invested 78% cash 22% (2012-08-10) | pos: 2012-08-13->2013-11-11 w14.3% +117% c+0.143 laggard_rotation; 
+B    k2 | no row | rows 0:  | gate Bullish breakout 323 graded 305 top 20 entered 0 | names 9 invested 94% cash 6% (2012-08-10) | pos: none
+B    k3 | no row | rows 0:  | gate Bullish breakout 320 graded 302 top 20 entered 0 | names 10 invested 95% cash 5% (2012-08-10) | pos: none
+B    k4 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 321 graded 303 top 20 entered 1 | names 8 invested 79% cash 21% (2012-08-10) | pos: 2012-08-13->2013-11-11 w14.3% +117% c+0.143 laggard_rotation; 
+LRR  k0 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 319 graded 301 top 20 entered 1 | names 6 invested 71% cash 29% (2012-08-10) | pos: 2012-08-13->2013-11-11 w14.3% +117% c+0.148 laggard_rotation; 
+LRR  k1 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 318 graded 300 top 20 entered 1 | names 7 invested 70% cash 30% (2012-08-10) | pos: 2012-08-13->2013-11-11 w14.3% +117% c+0.143 laggard_rotation; 
+LRR  k2 | no row | rows 0:  | gate Bullish breakout 322 graded 304 top 20 entered 0 | names 9 invested 100% cash 0% (2012-08-10) | pos: none
+LRR  k3 | no row | rows 0:  | gate Bullish breakout 318 graded 300 top 20 entered 0 | names 10 invested 95% cash 5% (2012-08-10) | pos: none
+LRR  k4 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 319 graded 301 top 20 entered 1 | names 8 invested 79% cash 21% (2012-08-10) | pos: 2012-08-13->2013-11-11 w14.3% +117% c+0.143 laggard_rotation; 
+LRL  k0 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 325 graded 304 top 20 entered 1 | names 7 invested 66% cash 34% (2012-08-10) | pos: 2012-08-13->2013-11-11 w14.3% +117% c+0.145 laggard_rotation; 
+LRL  k1 | no row | rows 0:  | gate Bullish breakout 324 graded 303 top 20 entered 0 | names 10 invested 88% cash 12% (2012-08-10) | pos: none
+LRL  k2 | no row | rows 0:  | gate Bullish breakout 326 graded 305 top 20 entered 0 | names 11 invested 94% cash 6% (2012-08-10) | pos: none
+LRL  k3 | no row | rows 0:  | gate Bullish breakout 327 graded 306 top 20 entered 0 | names 9 invested 76% cash 24% (2012-08-10) | pos: 2012-08-21->2013-11-11 w14.3% +117% c+0.142 laggard_rotation; 
+LRL  k4 | no row | rows 0:  | gate Bullish breakout 328 graded 307 top 20 entered 0 | names 8 invested 75% cash 25% (2012-08-10) | pos: none
+C    k0 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 325 graded 304 top 20 entered 1 | names 7 invested 66% cash 34% (2012-08-10) | pos: 2012-08-13->2013-11-11 w14.3% +117% c+0.145 laggard_rotation; 
+C    k1 | no row | rows 0:  | gate Bullish breakout 324 graded 303 top 20 entered 0 | names 10 invested 88% cash 12% (2012-08-10) | pos: none
+C    k2 | no row | rows 0:  | gate Bullish breakout 326 graded 305 top 20 entered 0 | names 11 invested 94% cash 6% (2012-08-10) | pos: none
+C    k3 | no row | rows 0:  | gate Bullish breakout 327 graded 306 top 20 entered 0 | names 9 invested 76% cash 24% (2012-08-10) | pos: 2012-08-21->2013-11-11 w14.3% +117% c+0.142 laggard_rotation; 
+C    k4 | no row | rows 0:  | gate Bullish breakout 328 graded 307 top 20 entered 0 | names 8 invested 75% cash 25% (2012-08-10) | pos: none
+=== FOSL 2010-08-13
+A    k0 | no row | rows 0:  |  | names 7 invested 90% cash 10% (2010-08-13) | pos: none
+A    k1 | placed | rows 19: skipped:No_structural_stop=18 placed=1  |  | names 6 invested 77% cash 23% (2010-08-13) | pos: 2010-08-16->2011-10-03 w14.1% +83% c+0.096 laggard_rotation; 
+A    k2 | placed | rows 19: skipped:No_structural_stop=18 placed=1  |  | names 6 invested 82% cash 18% (2010-08-13) | pos: 2010-08-16->2011-10-03 w14.1% +83% c+0.095 laggard_rotation; 
+A    k3 | placed | rows 19: skipped:No_structural_stop=18 placed=1  |  | names 7 invested 81% cash 19% (2010-08-13) | pos: 2010-08-16->2011-10-03 w14.0% +83% c+0.100 laggard_rotation; 
+A    k4 | placed | rows 19: skipped:No_structural_stop=18 placed=1  |  | names 6 invested 81% cash 19% (2010-08-13) | pos: 2010-08-16->2011-10-03 w14.0% +83% c+0.091 laggard_rotation; 
+F1M  k0 | no row | rows 0:  |  | names 7 invested 90% cash 10% (2010-08-13) | pos: none
+F1M  k1 | placed | rows 19: skipped:No_structural_stop=18 placed=1  |  | names 6 invested 77% cash 23% (2010-08-13) | pos: 2010-08-16->2011-10-03 w14.1% +83% c+0.096 laggard_rotation; 
+F1M  k2 | placed | rows 19: skipped:No_structural_stop=18 placed=1  |  | names 6 invested 82% cash 18% (2010-08-13) | pos: 2010-08-16->2011-10-03 w14.1% +83% c+0.095 laggard_rotation; 
+F1M  k3 | placed | rows 19: skipped:No_structural_stop=18 placed=1  |  | names 7 invested 81% cash 19% (2010-08-13) | pos: 2010-08-16->2011-10-03 w14.0% +83% c+0.100 laggard_rotation; 
+F1M  k4 | placed | rows 19: skipped:No_structural_stop=18 placed=1  |  | names 6 invested 81% cash 19% (2010-08-13) | pos: 2010-08-16->2011-10-03 w14.0% +83% c+0.091 laggard_rotation; 
+B    k0 | no row | rows 0:  | gate Bullish breakout 163 graded 155 top 20 entered 0 | names 7 invested 91% cash 9% (2010-08-13) | pos: none
+B    k1 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 162 graded 154 top 20 entered 1 | names 6 invested 84% cash 16% (2010-08-13) | pos: 2010-08-16->2011-10-03 w14.0% +83% c+0.097 laggard_rotation; 
+B    k2 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 161 graded 153 top 20 entered 1 | names 6 invested 74% cash 26% (2010-08-13) | pos: 2010-08-16->2011-10-03 w14.0% +83% c+0.095 laggard_rotation; 
+B    k3 | no row | rows 0:  | gate Bullish breakout 162 graded 154 top 20 entered 0 | names 7 invested 88% cash 12% (2010-08-13) | pos: none
+B    k4 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 163 graded 155 top 20 entered 1 | names 7 invested 82% cash 18% (2010-08-13) | pos: 2010-08-16->2011-10-03 w14.0% +83% c+0.095 laggard_rotation; 
+LRR  k0 | no row | rows 0:  | gate Bullish breakout 164 graded 156 top 20 entered 0 | names 7 invested 91% cash 9% (2010-08-13) | pos: none
+LRR  k1 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 163 graded 155 top 20 entered 1 | names 6 invested 84% cash 16% (2010-08-13) | pos: 2010-08-16->2011-10-03 w14.0% +83% c+0.097 laggard_rotation; 
+LRR  k2 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 162 graded 154 top 20 entered 1 | names 6 invested 74% cash 26% (2010-08-13) | pos: 2010-08-16->2011-10-03 w14.0% +83% c+0.095 laggard_rotation; 
+LRR  k3 | no row | rows 0:  | gate Bullish breakout 163 graded 155 top 20 entered 0 | names 7 invested 88% cash 12% (2010-08-13) | pos: none
+LRR  k4 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 165 graded 157 top 20 entered 1 | names 7 invested 77% cash 23% (2010-08-13) | pos: 2010-08-16->2011-10-03 w14.0% +83% c+0.093 laggard_rotation; 
+LRL  k0 | no row | rows 0:  | gate Bullish breakout 167 graded 162 top 20 entered 0 | names 6 invested 74% cash 26% (2010-08-13) | pos: none
+LRL  k1 | no row | rows 0:  | gate Bullish breakout 166 graded 161 top 20 entered 0 | names 4 invested 60% cash 40% (2010-08-13) | pos: none
+LRL  k2 | no row | rows 0:  | gate Bullish breakout 166 graded 161 top 20 entered 0 | names 4 invested 60% cash 40% (2010-08-13) | pos: none
+LRL  k3 | no row | rows 0:  | gate Bullish breakout 166 graded 161 top 20 entered 0 | names 4 invested 60% cash 40% (2010-08-13) | pos: none
+LRL  k4 | no row | rows 0:  | gate Bullish breakout 166 graded 161 top 20 entered 0 | names 4 invested 60% cash 40% (2010-08-13) | pos: none
+C    k0 | no row | rows 0:  | gate Bullish breakout 167 graded 162 top 20 entered 0 | names 6 invested 74% cash 26% (2010-08-13) | pos: none
+C    k1 | no row | rows 0:  | gate Bullish breakout 166 graded 161 top 20 entered 0 | names 4 invested 60% cash 40% (2010-08-13) | pos: none
+C    k2 | no row | rows 0:  | gate Bullish breakout 166 graded 161 top 20 entered 0 | names 4 invested 60% cash 40% (2010-08-13) | pos: none
+C    k3 | no row | rows 0:  | gate Bullish breakout 166 graded 161 top 20 entered 0 | names 4 invested 60% cash 40% (2010-08-13) | pos: none
+C    k4 | no row | rows 0:  | gate Bullish breakout 166 graded 161 top 20 entered 0 | names 4 invested 60% cash 40% (2010-08-13) | pos: none
+=== SKX 2014-03-07
+A    k0 | placed | rows 20: skipped:No_structural_stop=18 placed=2  |  | names 7 invested 69% cash 31% (2014-03-07) | pos: 2014-03-10->2014-11-03 w10.5% +54% c+0.054 laggard_rotation; 
+A    k1 | placed | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 7 invested 68% cash 32% (2014-03-07) | pos: 2014-03-10->2014-11-03 w10.5% +54% c+0.054 laggard_rotation; 
+A    k2 | placed | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 8 invested 76% cash 24% (2014-03-07) | pos: 2014-03-10->2014-11-03 w10.5% +54% c+0.054 laggard_rotation; 
+A    k3 | placed | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 8 invested 76% cash 24% (2014-03-07) | pos: 2014-03-10->2014-11-03 w10.5% +54% c+0.054 laggard_rotation; 
+A    k4 | placed | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 9 invested 85% cash 15% (2014-03-07) | pos: 2014-03-10->2014-11-03 w10.5% +54% c+0.055 laggard_rotation; 
+F1M  k0 | placed | rows 20: skipped:No_structural_stop=18 placed=2  |  | names 7 invested 69% cash 31% (2014-03-07) | pos: 2014-03-10->2014-11-03 w10.5% +54% c+0.054 laggard_rotation; 
+F1M  k1 | placed | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 7 invested 68% cash 32% (2014-03-07) | pos: 2014-03-10->2014-11-03 w10.5% +54% c+0.054 laggard_rotation; 
+F1M  k2 | placed | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 8 invested 76% cash 24% (2014-03-07) | pos: 2014-03-10->2014-11-03 w10.5% +54% c+0.054 laggard_rotation; 
+F1M  k3 | placed | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 8 invested 76% cash 24% (2014-03-07) | pos: 2014-03-10->2014-11-03 w10.5% +54% c+0.054 laggard_rotation; 
+F1M  k4 | placed | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 9 invested 85% cash 15% (2014-03-07) | pos: 2014-03-10->2014-11-03 w10.5% +54% c+0.055 laggard_rotation; 
+B    k0 | no row | rows 0:  | gate Bullish breakout 583 graded 572 top 20 entered 0 | names 11 invested 97% cash 3% (2014-03-07) | pos: none
+B    k1 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 586 graded 575 top 20 entered 1 | names 8 invested 77% cash 23% (2014-03-07) | pos: 2014-03-10->2014-11-03 w10.5% +54% c+0.054 laggard_rotation; 
+B    k2 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 586 graded 575 top 20 entered 1 | names 7 invested 66% cash 34% (2014-03-07) | pos: 2014-03-10->2014-11-03 w10.5% +54% c+0.055 laggard_rotation; 
+B    k3 | no row | rows 0:  | gate Bullish breakout 582 graded 571 top 20 entered 0 | names 9 invested 90% cash 10% (2014-03-07) | pos: none
+B    k4 | no row | rows 0:  | gate Bullish breakout 583 graded 572 top 20 entered 0 | names 10 invested 92% cash 8% (2014-03-07) | pos: none
+LRR  k0 | no row | rows 0:  | gate Bullish breakout 581 graded 570 top 20 entered 0 | names 11 invested 97% cash 3% (2014-03-07) | pos: none
+LRR  k1 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 584 graded 573 top 20 entered 1 | names 8 invested 77% cash 23% (2014-03-07) | pos: 2014-03-10->2014-11-03 w10.5% +54% c+0.054 laggard_rotation; 
+LRR  k2 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 583 graded 572 top 20 entered 1 | names 9 invested 82% cash 18% (2014-03-07) | pos: 2014-03-10->2014-11-03 w10.5% +54% c+0.056 laggard_rotation; 
+LRR  k3 | no row | rows 0:  | gate Bullish breakout 580 graded 569 top 20 entered 0 | names 9 invested 90% cash 10% (2014-03-07) | pos: none
+LRR  k4 | no row | rows 0:  | gate Bullish breakout 581 graded 570 top 20 entered 0 | names 10 invested 92% cash 8% (2014-03-07) | pos: none
+LRL  k0 | no row | rows 0:  | gate Bullish breakout 694 graded 683 top 20 entered 0 | names 10 invested 92% cash 8% (2014-03-07) | pos: none
+LRL  k1 | no row | rows 0:  | gate Bullish breakout 694 graded 683 top 20 entered 0 | names 9 invested 90% cash 10% (2014-03-07) | pos: none
+LRL  k2 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 693 graded 682 top 20 entered 2 | names 7 invested 63% cash 37% (2014-03-07) | pos: 2014-03-10->2014-11-03 w10.5% +54% c+0.055 laggard_rotation; 
+LRL  k3 | skipped:Insufficient_cash | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Insufficient_cash=1  | gate Bullish breakout 694 graded 683 top 20 entered 1 | names 9 invested 86% cash 14% (2014-03-07) | pos: none
+LRL  k4 | no row | rows 0:  | gate Bullish breakout 697 graded 686 top 20 entered 0 | names 10 invested 95% cash 5% (2014-03-07) | pos: none
+C    k0 | no row | rows 0:  | gate Bullish breakout 694 graded 683 top 20 entered 0 | names 10 invested 92% cash 8% (2014-03-07) | pos: none
+C    k1 | no row | rows 0:  | gate Bullish breakout 694 graded 683 top 20 entered 0 | names 9 invested 90% cash 10% (2014-03-07) | pos: none
+C    k2 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 693 graded 682 top 20 entered 2 | names 7 invested 63% cash 37% (2014-03-07) | pos: 2014-03-10->2014-11-03 w10.5% +54% c+0.055 laggard_rotation; 
+C    k3 | skipped:Insufficient_cash | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Insufficient_cash=1  | gate Bullish breakout 694 graded 683 top 20 entered 1 | names 9 invested 86% cash 14% (2014-03-07) | pos: none
+C    k4 | no row | rows 0:  | gate Bullish breakout 697 graded 686 top 20 entered 0 | names 10 invested 95% cash 5% (2014-03-07) | pos: none
+=== GDI1 2005-08-12
+A    k0 | placed | rows 20: skipped:No_structural_stop=18 placed=2  |  | names 9 invested 81% cash 19% (2005-08-12) | pos: 2005-09-14->2006-07-31 w7.2% +60% c+0.040 laggard_rotation; 
+A    k1 | placed | rows 20: skipped:No_structural_stop=18 placed=2  |  | names 8 invested 75% cash 25% (2005-08-12) | pos: 2005-09-14->2006-07-31 w7.2% +60% c+0.040 laggard_rotation; 
+A    k2 | placed | rows 20: skipped:No_structural_stop=18 placed=2  |  | names 9 invested 80% cash 20% (2005-08-12) | pos: 2005-09-14->2006-07-31 w7.2% +60% c+0.043 laggard_rotation; 
+A    k3 | placed | rows 20: skipped:No_structural_stop=17 placed=2 skipped:Insufficient_cash=1  |  | names 9 invested 81% cash 19% (2005-08-12) | pos: 2005-09-14->2006-07-31 w7.2% +60% c+0.043 laggard_rotation; 
+A    k4 | placed | rows 20: skipped:No_structural_stop=17 placed=3  |  | names 7 invested 64% cash 36% (2005-08-12) | pos: 2005-09-14->2006-07-31 w7.2% +60% c+0.040 laggard_rotation; 
+F1M  k0 | placed | rows 20: skipped:No_structural_stop=18 placed=2  |  | names 9 invested 81% cash 19% (2005-08-12) | pos: 2005-09-14->2006-07-31 w7.2% +60% c+0.040 laggard_rotation; 
+F1M  k1 | placed | rows 20: skipped:No_structural_stop=18 placed=2  |  | names 8 invested 75% cash 25% (2005-08-12) | pos: 2005-09-14->2006-07-31 w7.2% +60% c+0.040 laggard_rotation; 
+F1M  k2 | placed | rows 20: skipped:No_structural_stop=18 placed=2  |  | names 9 invested 80% cash 20% (2005-08-12) | pos: 2005-09-14->2006-07-31 w7.2% +60% c+0.043 laggard_rotation; 
+F1M  k3 | placed | rows 20: skipped:No_structural_stop=17 placed=2 skipped:Insufficient_cash=1  |  | names 9 invested 81% cash 19% (2005-08-12) | pos: 2005-09-14->2006-07-31 w7.2% +60% c+0.043 laggard_rotation; 
+F1M  k4 | placed | rows 20: skipped:No_structural_stop=17 placed=3  |  | names 7 invested 64% cash 36% (2005-08-12) | pos: 2005-09-14->2006-07-31 w7.2% +60% c+0.040 laggard_rotation; 
+B    k0 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 503 graded 469 top 20 entered 2 | names 8 invested 68% cash 32% (2005-08-12) | pos: 2005-09-14->2006-07-31 w7.3% +60% c+0.042 laggard_rotation; 
+B    k1 | skipped:Insufficient_cash | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Insufficient_cash=1  | gate Bullish breakout 503 graded 469 top 20 entered 1 | names 10 invested 84% cash 16% (2005-08-12) | pos: none
+B    k2 | skipped:Insufficient_cash | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Insufficient_cash=1  | gate Bullish breakout 503 graded 469 top 20 entered 1 | names 10 invested 83% cash 17% (2005-08-12) | pos: none
+B    k3 | skipped:Insufficient_cash | rows 20: skipped:No_structural_stop=17 placed=1 skipped:Insufficient_cash=2  | gate Bullish breakout 503 graded 469 top 20 entered 1 | names 10 invested 83% cash 17% (2005-08-12) | pos: none
+B    k4 | skipped:Insufficient_cash | rows 20: skipped:No_structural_stop=17 placed=1 skipped:Insufficient_cash=2  | gate Bullish breakout 503 graded 469 top 20 entered 1 | names 10 invested 84% cash 16% (2005-08-12) | pos: none
+LRR  k0 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 502 graded 468 top 20 entered 2 | names 9 invested 76% cash 24% (2005-08-12) | pos: 2005-09-14->2006-07-31 w7.2% +60% c+0.041 laggard_rotation; 
+LRR  k1 | skipped:Insufficient_cash | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Insufficient_cash=1  | gate Bullish breakout 502 graded 468 top 20 entered 1 | names 10 invested 84% cash 16% (2005-08-12) | pos: none
+LRR  k2 | skipped:Insufficient_cash | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Insufficient_cash=1  | gate Bullish breakout 502 graded 468 top 20 entered 1 | names 10 invested 83% cash 17% (2005-08-12) | pos: none
+LRR  k3 | skipped:Insufficient_cash | rows 20: skipped:No_structural_stop=17 placed=1 skipped:Insufficient_cash=2  | gate Bullish breakout 502 graded 468 top 20 entered 1 | names 10 invested 83% cash 17% (2005-08-12) | pos: none
+LRR  k4 | skipped:Insufficient_cash | rows 20: skipped:No_structural_stop=17 placed=1 skipped:Insufficient_cash=2  | gate Bullish breakout 502 graded 468 top 20 entered 1 | names 10 invested 84% cash 16% (2005-08-12) | pos: none
+LRL  k0 | no row | rows 0:  | gate Bullish breakout 567 graded 526 top 20 entered 0 | names 11 invested 94% cash 6% (2005-08-12) | pos: none
+LRL  k1 | no row | rows 0:  | gate Bullish breakout 567 graded 526 top 20 entered 0 | names 11 invested 95% cash 5% (2005-08-12) | pos: none
+LRL  k2 | no row | rows 0:  | gate Bullish breakout 567 graded 526 top 20 entered 0 | names 11 invested 93% cash 7% (2005-08-12) | pos: none
+LRL  k3 | no row | rows 0:  | gate Bullish breakout 567 graded 526 top 20 entered 0 | names 11 invested 95% cash 5% (2005-08-12) | pos: none
+LRL  k4 | no row | rows 0:  | gate Bullish breakout 567 graded 526 top 20 entered 0 | names 11 invested 95% cash 5% (2005-08-12) | pos: none
+C    k0 | no row | rows 0:  | gate Bullish breakout 567 graded 526 top 20 entered 0 | names 11 invested 94% cash 6% (2005-08-12) | pos: none
+C    k1 | no row | rows 0:  | gate Bullish breakout 567 graded 526 top 20 entered 0 | names 11 invested 95% cash 5% (2005-08-12) | pos: none
+C    k2 | no row | rows 0:  | gate Bullish breakout 567 graded 526 top 20 entered 0 | names 11 invested 93% cash 7% (2005-08-12) | pos: none
+C    k3 | no row | rows 0:  | gate Bullish breakout 567 graded 526 top 20 entered 0 | names 11 invested 95% cash 5% (2005-08-12) | pos: none
+C    k4 | no row | rows 0:  | gate Bullish breakout 567 graded 526 top 20 entered 0 | names 11 invested 95% cash 5% (2005-08-12) | pos: none
+=== SGEN 2019-10-11
+A    k0 | placed | rows 19: skipped:No_structural_stop=16 placed=3  |  | names 6 invested 66% cash 34% (2019-10-11) | pos: 2019-10-14->2020-02-24 w14.1% +40% c+0.055 laggard_rotation; 
+A    k1 | placed | rows 19: skipped:No_structural_stop=17 placed=2  |  | names 5 invested 51% cash 49% (2019-10-11) | pos: 2019-10-14->2020-02-24 w14.1% +40% c+0.055 laggard_rotation; 
+A    k2 | placed | rows 19: skipped:No_structural_stop=16 placed=3  |  | names 6 invested 66% cash 34% (2019-10-11) | pos: 2019-10-14->2020-02-24 w14.1% +40% c+0.054 laggard_rotation; 
+A    k3 | placed | rows 19: skipped:No_structural_stop=17 placed=2  |  | names 5 invested 52% cash 48% (2019-10-11) | pos: 2019-10-14->2020-02-24 w14.1% +40% c+0.055 laggard_rotation; 
+A    k4 | placed | rows 19: skipped:No_structural_stop=17 placed=2  |  | names 7 invested 73% cash 27% (2019-10-11) | pos: 2019-10-14->2020-02-24 w14.1% +40% c+0.054 laggard_rotation; 
+F1M  k0 | placed | rows 19: skipped:No_structural_stop=16 placed=3  |  | names 6 invested 66% cash 34% (2019-10-11) | pos: 2019-10-14->2020-02-24 w14.1% +40% c+0.055 laggard_rotation; 
+F1M  k1 | placed | rows 19: skipped:No_structural_stop=17 placed=2  |  | names 5 invested 51% cash 49% (2019-10-11) | pos: 2019-10-14->2020-02-24 w14.1% +40% c+0.055 laggard_rotation; 
+F1M  k2 | placed | rows 19: skipped:No_structural_stop=16 placed=3  |  | names 6 invested 66% cash 34% (2019-10-11) | pos: 2019-10-14->2020-02-24 w14.1% +40% c+0.054 laggard_rotation; 
+F1M  k3 | placed | rows 19: skipped:No_structural_stop=17 placed=2  |  | names 5 invested 52% cash 48% (2019-10-11) | pos: 2019-10-14->2020-02-24 w14.1% +40% c+0.055 laggard_rotation; 
+F1M  k4 | placed | rows 19: skipped:No_structural_stop=17 placed=2  |  | names 7 invested 73% cash 27% (2019-10-11) | pos: 2019-10-14->2020-02-24 w14.1% +40% c+0.054 laggard_rotation; 
+B    k0 | skipped:Insufficient_cash | rows 20: skipped:No_structural_stop=17 placed=2 skipped:Insufficient_cash=1  | gate Bullish breakout 198 graded 179 top 20 entered 2 | names 8 invested 80% cash 20% (2019-10-11) | pos: none
+B    k1 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 196 graded 177 top 20 entered 2 | names 7 invested 72% cash 28% (2019-10-11) | pos: 2019-10-14->2020-02-24 w14.1% +40% c+0.054 laggard_rotation; 
+B    k2 | placed | rows 20: skipped:No_structural_stop=17 placed=2 skipped:Insufficient_cash=1  | gate Bullish breakout 197 graded 178 top 20 entered 2 | names 7 invested 73% cash 27% (2019-10-11) | pos: 2019-10-14->2020-02-24 w14.1% +40% c+0.054 laggard_rotation; 
+B    k3 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 197 graded 178 top 20 entered 2 | names 6 invested 58% cash 42% (2019-10-11) | pos: 2019-10-14->2020-02-24 w14.1% +40% c+0.055 laggard_rotation; 
+B    k4 | placed | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Insufficient_cash=1  | gate Bullish breakout 196 graded 177 top 20 entered 1 | names 8 invested 80% cash 20% (2019-10-11) | pos: none
+LRR  k0 | placed | rows 20: skipped:No_structural_stop=17 placed=2 skipped:Insufficient_cash=1  | gate Bullish breakout 197 graded 178 top 20 entered 2 | names 7 invested 73% cash 27% (2019-10-11) | pos: 2019-10-14->2020-02-24 w14.1% +40% c+0.054 laggard_rotation; 
+LRR  k1 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 196 graded 177 top 20 entered 2 | names 7 invested 72% cash 28% (2019-10-11) | pos: 2019-10-14->2020-02-24 w14.1% +40% c+0.054 laggard_rotation; 
+LRR  k2 | placed | rows 20: skipped:No_structural_stop=17 placed=2 skipped:Insufficient_cash=1  | gate Bullish breakout 197 graded 178 top 20 entered 2 | names 7 invested 73% cash 27% (2019-10-11) | pos: 2019-10-14->2020-02-24 w14.1% +40% c+0.054 laggard_rotation; 
+LRR  k3 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 197 graded 178 top 20 entered 2 | names 6 invested 58% cash 42% (2019-10-11) | pos: 2019-10-14->2020-02-24 w14.1% +40% c+0.055 laggard_rotation; 
+LRR  k4 | placed | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Insufficient_cash=1  | gate Bullish breakout 196 graded 177 top 20 entered 1 | names 8 invested 80% cash 20% (2019-10-11) | pos: none
+LRL  k0 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 236 graded 213 top 20 entered 1 | names 7 invested 79% cash 21% (2019-10-11) | pos: none
+LRL  k1 | placed | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Insufficient_cash=1  | gate Bullish breakout 237 graded 214 top 20 entered 1 | names 7 invested 80% cash 20% (2019-10-11) | pos: none
+LRL  k2 | placed | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Insufficient_cash=1  | gate Bullish breakout 236 graded 213 top 20 entered 1 | names 7 invested 80% cash 20% (2019-10-11) | pos: none
+LRL  k3 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 236 graded 213 top 20 entered 1 | names 6 invested 67% cash 33% (2019-10-11) | pos: 2019-10-14->2020-02-24 w14.1% +40% c+0.053 laggard_rotation; 
+LRL  k4 | placed | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Insufficient_cash=1  | gate Bullish breakout 236 graded 213 top 20 entered 1 | names 7 invested 81% cash 19% (2019-10-11) | pos: none
+C    k0 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 236 graded 213 top 20 entered 1 | names 7 invested 79% cash 21% (2019-10-11) | pos: none
+C    k1 | placed | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Insufficient_cash=1  | gate Bullish breakout 237 graded 214 top 20 entered 1 | names 7 invested 80% cash 20% (2019-10-11) | pos: none
+C    k2 | placed | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Insufficient_cash=1  | gate Bullish breakout 236 graded 213 top 20 entered 1 | names 7 invested 80% cash 20% (2019-10-11) | pos: none
+C    k3 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 236 graded 213 top 20 entered 1 | names 6 invested 67% cash 33% (2019-10-11) | pos: 2019-10-14->2020-02-24 w14.1% +40% c+0.053 laggard_rotation; 
+C    k4 | placed | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Insufficient_cash=1  | gate Bullish breakout 236 graded 213 top 20 entered 1 | names 7 invested 81% cash 19% (2019-10-11) | pos: none
+=== WING 2017-05-12
+A    k0 | placed | rows 20: skipped:No_structural_stop=17 placed=1 skipped:Insufficient_cash=2  |  | names 9 invested 87% cash 13% (2017-05-12) | pos: 2017-08-08->2018-07-30 w7.4% +51% c+0.041 laggard_rotation; 
+A    k1 | placed | rows 20: skipped:No_structural_stop=17 placed=1 skipped:Insufficient_cash=2  |  | names 9 invested 90% cash 10% (2017-05-12) | pos: 2017-08-08->2018-07-30 w7.6% +51% c+0.044 laggard_rotation; 
+A    k2 | placed | rows 20: skipped:No_structural_stop=17 placed=1 skipped:Insufficient_cash=2  |  | names 9 invested 88% cash 12% (2017-05-12) | pos: 2017-08-08->2018-07-30 w7.4% +51% c+0.042 laggard_rotation; 
+A    k3 | placed | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Insufficient_cash=1  |  | names 9 invested 90% cash 10% (2017-05-12) | pos: 2017-08-08->2018-07-30 w7.5% +51% c+0.042 laggard_rotation; 
+A    k4 | placed | rows 20: skipped:No_structural_stop=17 placed=1 skipped:Insufficient_cash=2  |  | names 9 invested 89% cash 11% (2017-05-12) | pos: 2017-08-08->2018-07-30 w7.4% +51% c+0.042 laggard_rotation; 
+F1M  k0 | placed | rows 20: skipped:No_structural_stop=17 placed=1 skipped:Insufficient_cash=2  |  | names 9 invested 87% cash 13% (2017-05-12) | pos: 2017-08-08->2018-07-30 w7.4% +51% c+0.041 laggard_rotation; 
+F1M  k1 | placed | rows 20: skipped:No_structural_stop=17 placed=1 skipped:Insufficient_cash=2  |  | names 9 invested 90% cash 10% (2017-05-12) | pos: 2017-08-08->2018-07-30 w7.6% +51% c+0.044 laggard_rotation; 
+F1M  k2 | placed | rows 20: skipped:No_structural_stop=17 placed=1 skipped:Insufficient_cash=2  |  | names 9 invested 88% cash 12% (2017-05-12) | pos: 2017-08-08->2018-07-30 w7.4% +51% c+0.042 laggard_rotation; 
+F1M  k3 | placed | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Insufficient_cash=1  |  | names 9 invested 90% cash 10% (2017-05-12) | pos: 2017-08-08->2018-07-30 w7.5% +51% c+0.042 laggard_rotation; 
+F1M  k4 | placed | rows 20: skipped:No_structural_stop=17 placed=1 skipped:Insufficient_cash=2  |  | names 9 invested 89% cash 11% (2017-05-12) | pos: 2017-08-08->2018-07-30 w7.4% +51% c+0.042 laggard_rotation; 
+B    k0 | placed | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Insufficient_cash=1  | gate Bullish breakout 355 graded 315 top 20 entered 1 | names 10 invested 92% cash 8% (2017-05-12) | pos: 2017-08-08->2018-07-30 w7.6% +51% c+0.042 laggard_rotation; 
+B    k1 | placed | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Insufficient_cash=1  | gate Bullish breakout 355 graded 314 top 20 entered 1 | names 9 invested 88% cash 12% (2017-05-12) | pos: 2017-08-08->2018-07-30 w7.7% +51% c+0.042 laggard_rotation; 
+B    k2 | placed | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Insufficient_cash=1  | gate Bullish breakout 354 graded 314 top 20 entered 1 | names 9 invested 90% cash 10% (2017-05-12) | pos: 2017-08-08->2018-07-30 w7.6% +51% c+0.041 laggard_rotation; 
+B    k3 | no row | rows 0:  | gate Bullish breakout 354 graded 314 top 20 entered 0 | names 10 invested 94% cash 6% (2017-05-12) | pos: none
+B    k4 | placed | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Insufficient_cash=1  | gate Bullish breakout 355 graded 315 top 20 entered 1 | names 9 invested 90% cash 10% (2017-05-12) | pos: 2017-08-08->2018-07-30 w7.7% +51% c+0.043 laggard_rotation; 
+LRR  k0 | placed | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Insufficient_cash=1  | gate Bullish breakout 352 graded 312 top 20 entered 1 | names 10 invested 92% cash 8% (2017-05-12) | pos: 2017-08-08->2018-07-30 w7.6% +51% c+0.044 laggard_rotation; 
+LRR  k1 | placed | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Insufficient_cash=1  | gate Bullish breakout 352 graded 311 top 20 entered 1 | names 9 invested 89% cash 11% (2017-05-12) | pos: 2017-08-08->2018-07-30 w7.7% +51% c+0.042 laggard_rotation; 
+LRR  k2 | placed | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Insufficient_cash=1  | gate Bullish breakout 351 graded 311 top 20 entered 1 | names 9 invested 90% cash 10% (2017-05-12) | pos: 2017-08-08->2018-07-30 w7.6% +51% c+0.041 laggard_rotation; 
+LRR  k3 | no row | rows 0:  | gate Bullish breakout 350 graded 311 top 20 entered 0 | names 10 invested 94% cash 6% (2017-05-12) | pos: none
+LRR  k4 | placed | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Insufficient_cash=1  | gate Bullish breakout 352 graded 312 top 20 entered 1 | names 9 invested 90% cash 10% (2017-05-12) | pos: 2017-08-08->2018-07-30 w7.7% +51% c+0.043 laggard_rotation; 
+LRL  k0 | no row | rows 0:  | gate Bullish breakout 455 graded 412 top 20 entered 0 | names 10 invested 96% cash 4% (2017-05-12) | pos: none
+LRL  k1 | no row | rows 0:  | gate Bullish breakout 454 graded 410 top 20 entered 0 | names 10 invested 99% cash 1% (2017-05-12) | pos: none
+LRL  k2 | no row | rows 0:  | gate Bullish breakout 453 graded 410 top 20 entered 0 | names 10 invested 97% cash 3% (2017-05-12) | pos: none
+LRL  k3 | no row | rows 0:  | gate Bullish breakout 455 graded 411 top 20 entered 0 | names 10 invested 96% cash 4% (2017-05-12) | pos: none
+LRL  k4 | no row | rows 0:  | gate Bullish breakout 455 graded 411 top 20 entered 0 | names 10 invested 97% cash 3% (2017-05-12) | pos: none
+C    k0 | no row | rows 0:  | gate Bullish breakout 455 graded 412 top 20 entered 0 | names 10 invested 96% cash 4% (2017-05-12) | pos: none
+C    k1 | no row | rows 0:  | gate Bullish breakout 454 graded 410 top 20 entered 0 | names 10 invested 99% cash 1% (2017-05-12) | pos: none
+C    k2 | no row | rows 0:  | gate Bullish breakout 453 graded 410 top 20 entered 0 | names 10 invested 97% cash 3% (2017-05-12) | pos: none
+C    k3 | no row | rows 0:  | gate Bullish breakout 455 graded 411 top 20 entered 0 | names 10 invested 96% cash 4% (2017-05-12) | pos: none
+C    k4 | no row | rows 0:  | gate Bullish breakout 455 graded 411 top 20 entered 0 | names 10 invested 97% cash 3% (2017-05-12) | pos: none
+=== VTIQ 2020-03-13
+A    k0 | no row | rows 18: skipped:No_structural_stop=15 placed=3  |  | names 2 invested 21% cash 79% (2020-03-13) | pos: none
+A    k1 | no row | rows 17: skipped:No_structural_stop=14 placed=3  |  | names 2 invested 21% cash 79% (2020-03-13) | pos: none
+A    k2 | no row | rows 17: skipped:No_structural_stop=14 placed=3  |  | names 2 invested 21% cash 79% (2020-03-13) | pos: none
+A    k3 | no row | rows 17: skipped:No_structural_stop=14 placed=3  |  | names 2 invested 21% cash 79% (2020-03-13) | pos: none
+A    k4 | no row | rows 17: skipped:No_structural_stop=14 placed=3  |  | names 2 invested 21% cash 79% (2020-03-13) | pos: none
+F1M  k0 | no row | rows 18: skipped:No_structural_stop=15 placed=3  |  | names 2 invested 21% cash 79% (2020-03-13) | pos: none
+F1M  k1 | no row | rows 17: skipped:No_structural_stop=14 placed=3  |  | names 2 invested 21% cash 79% (2020-03-13) | pos: none
+F1M  k2 | no row | rows 17: skipped:No_structural_stop=14 placed=3  |  | names 2 invested 21% cash 79% (2020-03-13) | pos: none
+F1M  k3 | no row | rows 17: skipped:No_structural_stop=14 placed=3  |  | names 2 invested 21% cash 79% (2020-03-13) | pos: none
+F1M  k4 | no row | rows 17: skipped:No_structural_stop=14 placed=3  |  | names 2 invested 21% cash 79% (2020-03-13) | pos: none
+B    k0 | no row | rows 18: skipped:No_structural_stop=15 placed=3  | gate Bullish breakout 48 graded 32 top 20 entered 3 | names 2 invested 22% cash 78% (2020-03-13) | pos: none
+B    k1 | no row | rows 17: skipped:No_structural_stop=14 placed=3  | gate Bullish breakout 48 graded 32 top 20 entered 3 | names 2 invested 21% cash 79% (2020-03-13) | pos: none
+B    k2 | no row | rows 17: skipped:No_structural_stop=14 placed=3  | gate Bullish breakout 48 graded 32 top 20 entered 3 | names 2 invested 21% cash 79% (2020-03-13) | pos: none
+B    k3 | no row | rows 17: skipped:No_structural_stop=14 placed=3  | gate Bullish breakout 48 graded 32 top 20 entered 3 | names 2 invested 21% cash 79% (2020-03-13) | pos: none
+B    k4 | no row | rows 17: skipped:No_structural_stop=14 placed=3  | gate Bullish breakout 48 graded 32 top 20 entered 3 | names 2 invested 22% cash 78% (2020-03-13) | pos: none
+LRR  k0 | no row | rows 18: skipped:No_structural_stop=15 placed=3  | gate Neutral breakout 48 graded 32 top 20 entered 3 | names 2 invested 21% cash 79% (2020-03-13) | pos: none
+LRR  k1 | no row | rows 17: skipped:No_structural_stop=14 placed=3  | gate Neutral breakout 48 graded 32 top 20 entered 3 | names 2 invested 21% cash 79% (2020-03-13) | pos: none
+LRR  k2 | no row | rows 17: skipped:No_structural_stop=14 placed=3  | gate Neutral breakout 48 graded 32 top 20 entered 3 | names 2 invested 21% cash 79% (2020-03-13) | pos: none
+LRR  k3 | no row | rows 17: skipped:No_structural_stop=14 placed=3  | gate Neutral breakout 48 graded 32 top 20 entered 3 | names 2 invested 21% cash 79% (2020-03-13) | pos: none
+LRR  k4 | no row | rows 17: skipped:No_structural_stop=14 placed=3  | gate Neutral breakout 48 graded 32 top 20 entered 3 | names 2 invested 22% cash 78% (2020-03-13) | pos: none
+LRL  k0 | placed | rows 19: skipped:No_structural_stop=14 placed=5  | gate Neutral breakout 61 graded 40 top 20 entered 5 | names 2 invested 21% cash 79% (2020-03-13) | pos: 2020-03-16->2020-07-13 w14.3% +217% c+0.262 liquidity_exit; 
+LRL  k1 | placed | rows 19: skipped:No_structural_stop=14 placed=5  | gate Neutral breakout 61 graded 40 top 20 entered 5 | names 2 invested 21% cash 79% (2020-03-13) | pos: 2020-03-16->2020-07-13 w14.3% +217% c+0.262 liquidity_exit; 
+LRL  k2 | placed | rows 19: skipped:No_structural_stop=14 placed=5  | gate Neutral breakout 61 graded 40 top 20 entered 5 | names 2 invested 22% cash 78% (2020-03-13) | pos: 2020-03-16->2020-07-13 w14.3% +217% c+0.262 liquidity_exit; 
+LRL  k3 | placed | rows 19: skipped:No_structural_stop=14 placed=5  | gate Neutral breakout 61 graded 40 top 20 entered 5 | names 2 invested 21% cash 79% (2020-03-13) | pos: 2020-03-16->2020-07-13 w14.5% +217% c+0.266 liquidity_exit; 
+LRL  k4 | placed | rows 19: skipped:No_structural_stop=14 placed=5  | gate Neutral breakout 61 graded 40 top 20 entered 5 | names 2 invested 22% cash 78% (2020-03-13) | pos: 2020-03-16->2020-07-13 w14.5% +217% c+0.265 liquidity_exit; 
+C    k0 | placed | rows 19: skipped:No_structural_stop=14 placed=5  | gate Bullish breakout 61 graded 40 top 20 entered 5 | names 2 invested 21% cash 79% (2020-03-13) | pos: 2020-03-16->2020-07-13 w14.3% +217% c+0.262 liquidity_exit; 
+C    k1 | placed | rows 19: skipped:No_structural_stop=14 placed=5  | gate Bullish breakout 61 graded 40 top 20 entered 5 | names 2 invested 21% cash 79% (2020-03-13) | pos: 2020-03-16->2020-07-13 w14.3% +217% c+0.262 liquidity_exit; 
+C    k2 | placed | rows 19: skipped:No_structural_stop=14 placed=5  | gate Bullish breakout 61 graded 40 top 20 entered 5 | names 2 invested 22% cash 78% (2020-03-13) | pos: 2020-03-16->2020-07-13 w14.3% +217% c+0.262 liquidity_exit; 
+C    k3 | placed | rows 19: skipped:No_structural_stop=14 placed=5  | gate Bullish breakout 61 graded 40 top 20 entered 5 | names 2 invested 21% cash 79% (2020-03-13) | pos: 2020-03-16->2020-07-13 w14.5% +217% c+0.266 liquidity_exit; 
+C    k4 | placed | rows 19: skipped:No_structural_stop=14 placed=5  | gate Bullish breakout 61 graded 40 top 20 entered 5 | names 2 invested 22% cash 78% (2020-03-13) | pos: 2020-03-16->2020-07-13 w14.5% +217% c+0.265 liquidity_exit; 
+=== TRGT 2009-07-31
+A    k0 | no row | rows 0:  |  | names 0 invested 0% cash 100% (2009-07-31) | pos: none
+A    k1 | no row | rows 0:  |  | names 0 invested 0% cash 100% (2009-07-31) | pos: none
+A    k2 | no row | rows 0:  |  | names 0 invested 0% cash 100% (2009-07-31) | pos: none
+A    k3 | no row | rows 0:  |  | names 0 invested 0% cash 100% (2009-07-31) | pos: none
+A    k4 | no row | rows 0:  |  | names 0 invested 0% cash 100% (2009-07-31) | pos: none
+F1M  k0 | no row | rows 0:  |  | names 0 invested 0% cash 100% (2009-07-31) | pos: none
+F1M  k1 | no row | rows 0:  |  | names 0 invested 0% cash 100% (2009-07-31) | pos: none
+F1M  k2 | no row | rows 0:  |  | names 0 invested 0% cash 100% (2009-07-31) | pos: none
+F1M  k3 | no row | rows 0:  |  | names 0 invested 0% cash 100% (2009-07-31) | pos: none
+F1M  k4 | no row | rows 0:  |  | names 0 invested 0% cash 100% (2009-07-31) | pos: none
+B    k0 | no row | rows 0:  | gate Bullish breakout 193 graded 181 top 20 entered 0 | names 0 invested 0% cash 100% (2009-07-31) | pos: none
+B    k1 | no row | rows 0:  | gate Bullish breakout 193 graded 181 top 20 entered 0 | names 0 invested 0% cash 100% (2009-07-31) | pos: none
+B    k2 | no row | rows 0:  | gate Bullish breakout 193 graded 181 top 20 entered 0 | names 0 invested 0% cash 100% (2009-07-31) | pos: none
+B    k3 | no row | rows 0:  | gate Bullish breakout 193 graded 181 top 20 entered 0 | names 0 invested 0% cash 100% (2009-07-31) | pos: none
+B    k4 | no row | rows 0:  | gate Bullish breakout 193 graded 181 top 20 entered 0 | names 0 invested 0% cash 100% (2009-07-31) | pos: none
+LRR  k0 | no row | rows 0:  | gate Bullish breakout 192 graded 180 top 20 entered 0 | names 0 invested 0% cash 100% (2009-07-31) | pos: none
+LRR  k1 | no row | rows 0:  | gate Bullish breakout 192 graded 180 top 20 entered 0 | names 0 invested 0% cash 100% (2009-07-31) | pos: none
+LRR  k2 | no row | rows 0:  | gate Bullish breakout 192 graded 180 top 20 entered 0 | names 0 invested 0% cash 100% (2009-07-31) | pos: none
+LRR  k3 | no row | rows 0:  | gate Bullish breakout 192 graded 180 top 20 entered 0 | names 0 invested 0% cash 100% (2009-07-31) | pos: none
+LRR  k4 | no row | rows 0:  | gate Bullish breakout 192 graded 180 top 20 entered 0 | names 0 invested 0% cash 100% (2009-07-31) | pos: none
+LRL  k0 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 195 graded 185 top 20 entered 1 | names 0 invested 0% cash 100% (2009-07-31) | pos: 2009-08-03->2010-01-19 w14.3% +100% c+0.134 laggard_rotation; 
+LRL  k1 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 195 graded 185 top 20 entered 1 | names 0 invested 0% cash 100% (2009-07-31) | pos: 2009-08-03->2010-01-19 w14.3% +100% c+0.134 laggard_rotation; 
+LRL  k2 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 195 graded 185 top 20 entered 1 | names 0 invested 0% cash 100% (2009-07-31) | pos: 2009-08-03->2010-01-19 w14.3% +100% c+0.134 laggard_rotation; 
+LRL  k3 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 195 graded 185 top 20 entered 1 | names 0 invested 0% cash 100% (2009-07-31) | pos: 2009-08-03->2010-01-19 w14.3% +100% c+0.134 laggard_rotation; 
+LRL  k4 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 195 graded 185 top 20 entered 1 | names 0 invested 0% cash 100% (2009-07-31) | pos: 2009-08-03->2010-01-19 w14.3% +100% c+0.134 laggard_rotation; 
+C    k0 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 195 graded 185 top 20 entered 1 | names 0 invested 0% cash 100% (2009-07-31) | pos: 2009-08-03->2010-01-19 w14.3% +100% c+0.134 laggard_rotation; 
+C    k1 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 195 graded 185 top 20 entered 1 | names 0 invested 0% cash 100% (2009-07-31) | pos: 2009-08-03->2010-01-19 w14.3% +100% c+0.134 laggard_rotation; 
+C    k2 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 195 graded 185 top 20 entered 1 | names 0 invested 0% cash 100% (2009-07-31) | pos: 2009-08-03->2010-01-19 w14.3% +100% c+0.134 laggard_rotation; 
+C    k3 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 195 graded 185 top 20 entered 1 | names 0 invested 0% cash 100% (2009-07-31) | pos: 2009-08-03->2010-01-19 w14.3% +100% c+0.134 laggard_rotation; 
+C    k4 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 195 graded 185 top 20 entered 1 | names 0 invested 0% cash 100% (2009-07-31) | pos: 2009-08-03->2010-01-19 w14.3% +100% c+0.134 laggard_rotation; 
+=== OGZPY 2004-09-17
+A    k0 | no row | rows 0:  |  | names 8 invested 85% cash 15% (2004-09-17) | pos: none
+A    k1 | no row | rows 0:  |  | names 8 invested 78% cash 22% (2004-09-17) | pos: none
+A    k2 | no row | rows 0:  |  | names 7 invested 71% cash 29% (2004-09-17) | pos: none
+A    k3 | no row | rows 0:  |  | names 7 invested 69% cash 31% (2004-09-17) | pos: none
+A    k4 | no row | rows 0:  |  | names 8 invested 78% cash 22% (2004-09-17) | pos: none
+F1M  k0 | no row | rows 0:  |  | names 8 invested 85% cash 15% (2004-09-17) | pos: none
+F1M  k1 | no row | rows 0:  |  | names 8 invested 78% cash 22% (2004-09-17) | pos: none
+F1M  k2 | no row | rows 0:  |  | names 7 invested 71% cash 29% (2004-09-17) | pos: none
+F1M  k3 | no row | rows 0:  |  | names 7 invested 69% cash 31% (2004-09-17) | pos: none
+F1M  k4 | no row | rows 0:  |  | names 8 invested 78% cash 22% (2004-09-17) | pos: none
+B    k0 | no row | rows 0:  | gate Bullish breakout 382 graded 377 top 20 entered 0 | names 9 invested 80% cash 20% (2004-09-17) | pos: none
+B    k1 | no row | rows 0:  | gate Bullish breakout 381 graded 376 top 20 entered 0 | names 8 invested 73% cash 27% (2004-09-17) | pos: none
+B    k2 | no row | rows 0:  | gate Bullish breakout 383 graded 378 top 20 entered 0 | names 7 invested 66% cash 34% (2004-09-17) | pos: none
+B    k3 | no row | rows 0:  | gate Bullish breakout 382 graded 377 top 20 entered 0 | names 7 invested 64% cash 36% (2004-09-17) | pos: none
+B    k4 | no row | rows 0:  | gate Bullish breakout 382 graded 377 top 20 entered 0 | names 8 invested 74% cash 26% (2004-09-17) | pos: none
+LRR  k0 | no row | rows 0:  | gate Bullish breakout 384 graded 379 top 20 entered 0 | names 9 invested 77% cash 23% (2004-09-17) | pos: none
+LRR  k1 | no row | rows 0:  | gate Bullish breakout 383 graded 378 top 20 entered 0 | names 8 invested 70% cash 30% (2004-09-17) | pos: none
+LRR  k2 | no row | rows 0:  | gate Bullish breakout 385 graded 380 top 20 entered 0 | names 7 invested 63% cash 37% (2004-09-17) | pos: none
+LRR  k3 | no row | rows 0:  | gate Bullish breakout 384 graded 379 top 20 entered 0 | names 7 invested 61% cash 39% (2004-09-17) | pos: none
+LRR  k4 | no row | rows 0:  | gate Bullish breakout 384 graded 379 top 20 entered 0 | names 8 invested 71% cash 29% (2004-09-17) | pos: none
+LRL  k0 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 384 graded 378 top 20 entered 1 | names 9 invested 89% cash 11% (2004-09-17) | pos: none
+LRL  k1 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 383 graded 377 top 20 entered 1 | names 10 invested 88% cash 12% (2004-09-17) | pos: none
+LRL  k2 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 384 graded 378 top 20 entered 1 | names 7 invested 61% cash 39% (2004-09-17) | pos: none
+LRL  k3 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 384 graded 378 top 20 entered 1 | names 7 invested 66% cash 34% (2004-09-17) | pos: none
+LRL  k4 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 384 graded 378 top 20 entered 1 | names 9 invested 81% cash 19% (2004-09-17) | pos: none
+C    k0 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 384 graded 378 top 20 entered 1 | names 9 invested 89% cash 11% (2004-09-17) | pos: none
+C    k1 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 383 graded 377 top 20 entered 1 | names 10 invested 88% cash 12% (2004-09-17) | pos: none
+C    k2 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 384 graded 378 top 20 entered 1 | names 7 invested 61% cash 39% (2004-09-17) | pos: none
+C    k3 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 384 graded 378 top 20 entered 1 | names 7 invested 66% cash 34% (2004-09-17) | pos: none
+C    k4 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 384 graded 378 top 20 entered 1 | names 9 invested 81% cash 19% (2004-09-17) | pos: none
+=== LQDT 2020-08-28
+A    k0 | no row | rows 0:  |  | names 4 invested 40% cash 60% (2020-08-28) | pos: none
+A    k1 | no row | rows 0:  |  | names 5 invested 53% cash 47% (2020-08-28) | pos: none
+A    k2 | no row | rows 0:  |  | names 5 invested 51% cash 49% (2020-08-28) | pos: none
+A    k3 | no row | rows 0:  |  | names 5 invested 54% cash 46% (2020-08-28) | pos: none
+A    k4 | no row | rows 0:  |  | names 5 invested 51% cash 49% (2020-08-28) | pos: none
+F1M  k0 | no row | rows 0:  |  | names 4 invested 40% cash 60% (2020-08-28) | pos: none
+F1M  k1 | no row | rows 0:  |  | names 5 invested 53% cash 47% (2020-08-28) | pos: none
+F1M  k2 | no row | rows 0:  |  | names 5 invested 51% cash 49% (2020-08-28) | pos: none
+F1M  k3 | no row | rows 0:  |  | names 5 invested 54% cash 46% (2020-08-28) | pos: none
+F1M  k4 | no row | rows 0:  |  | names 5 invested 51% cash 49% (2020-08-28) | pos: none
+B    k0 | no row | rows 0:  | gate Bullish breakout 337 graded 308 top 20 entered 0 | names 5 invested 53% cash 47% (2020-08-28) | pos: none
+B    k1 | no row | rows 0:  | gate Bullish breakout 336 graded 307 top 20 entered 0 | names 4 invested 40% cash 60% (2020-08-28) | pos: none
+B    k2 | no row | rows 0:  | gate Bullish breakout 336 graded 307 top 20 entered 0 | names 5 invested 50% cash 50% (2020-08-28) | pos: none
+B    k3 | no row | rows 0:  | gate Bullish breakout 337 graded 308 top 20 entered 0 | names 5 invested 54% cash 46% (2020-08-28) | pos: none
+B    k4 | no row | rows 0:  | gate Bullish breakout 336 graded 307 top 20 entered 0 | names 5 invested 50% cash 50% (2020-08-28) | pos: none
+LRR  k0 | no row | rows 0:  | gate Bullish breakout 339 graded 310 top 20 entered 0 | names 4 invested 40% cash 60% (2020-08-28) | pos: none
+LRR  k1 | no row | rows 0:  | gate Bullish breakout 338 graded 309 top 20 entered 0 | names 4 invested 40% cash 60% (2020-08-28) | pos: none
+LRR  k2 | no row | rows 0:  | gate Bullish breakout 338 graded 309 top 20 entered 0 | names 5 invested 50% cash 50% (2020-08-28) | pos: none
+LRR  k3 | no row | rows 0:  | gate Bullish breakout 339 graded 310 top 20 entered 0 | names 5 invested 54% cash 46% (2020-08-28) | pos: none
+LRR  k4 | no row | rows 0:  | gate Bullish breakout 338 graded 309 top 20 entered 0 | names 5 invested 50% cash 50% (2020-08-28) | pos: none
+LRL  k0 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 409 graded 376 top 20 entered 1 | names 4 invested 40% cash 60% (2020-08-28) | pos: 2020-10-06->2021-04-26 w8.5% +117% c+0.085 laggard_rotation; 
+LRL  k1 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 409 graded 376 top 20 entered 1 | names 5 invested 48% cash 52% (2020-08-28) | pos: 2020-10-06->2021-04-26 w8.3% +117% c+0.085 laggard_rotation; 
+LRL  k2 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 409 graded 376 top 20 entered 1 | names 5 invested 48% cash 52% (2020-08-28) | pos: 2020-10-06->2021-04-26 w8.4% +117% c+0.087 laggard_rotation; 
+LRL  k3 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 409 graded 376 top 20 entered 1 | names 4 invested 41% cash 59% (2020-08-28) | pos: 2020-10-06->2021-04-26 w8.5% +117% c+0.088 laggard_rotation; 
+LRL  k4 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 409 graded 376 top 20 entered 1 | names 5 invested 48% cash 52% (2020-08-28) | pos: 2020-10-06->2021-04-26 w8.5% +117% c+0.086 laggard_rotation; 
+C    k0 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 409 graded 376 top 20 entered 1 | names 4 invested 40% cash 60% (2020-08-28) | pos: 2020-10-06->2021-04-26 w8.5% +117% c+0.085 laggard_rotation; 
+C    k1 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 409 graded 376 top 20 entered 1 | names 5 invested 48% cash 52% (2020-08-28) | pos: 2020-10-06->2021-04-26 w8.3% +117% c+0.085 laggard_rotation; 
+C    k2 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 409 graded 376 top 20 entered 1 | names 5 invested 48% cash 52% (2020-08-28) | pos: 2020-10-06->2021-04-26 w8.4% +117% c+0.087 laggard_rotation; 
+C    k3 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 409 graded 376 top 20 entered 1 | names 4 invested 41% cash 59% (2020-08-28) | pos: 2020-10-06->2021-04-26 w8.5% +117% c+0.088 laggard_rotation; 
+C    k4 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 409 graded 376 top 20 entered 1 | names 5 invested 48% cash 52% (2020-08-28) | pos: 2020-10-06->2021-04-26 w8.4% +117% c+0.086 laggard_rotation; 
+=== HURN 2006-03-10
+A    k0 | placed | rows 20: skipped:No_structural_stop=18 placed=2  |  | names 9 invested 78% cash 22% (2006-03-10) | pos: 2006-03-13->2007-06-04 w7.8% +131% c+0.095 laggard_rotation; 
+A    k1 | no row | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 10 invested 87% cash 13% (2006-03-10) | pos: none
+A    k2 | no row | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 10 invested 89% cash 11% (2006-03-10) | pos: none
+A    k3 | no row | rows 19: skipped:No_structural_stop=18 placed=1  |  | names 10 invested 88% cash 12% (2006-03-10) | pos: none
+A    k4 | skipped:Insufficient_cash | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Insufficient_cash=1  |  | names 10 invested 89% cash 11% (2006-03-10) | pos: none
+F1M  k0 | placed | rows 20: skipped:No_structural_stop=18 placed=2  |  | names 9 invested 78% cash 22% (2006-03-10) | pos: 2006-03-13->2007-06-04 w7.8% +131% c+0.095 laggard_rotation; 
+F1M  k1 | no row | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 10 invested 87% cash 13% (2006-03-10) | pos: none
+F1M  k2 | no row | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 10 invested 89% cash 11% (2006-03-10) | pos: none
+F1M  k3 | no row | rows 19: skipped:No_structural_stop=18 placed=1  |  | names 10 invested 88% cash 12% (2006-03-10) | pos: none
+F1M  k4 | skipped:Insufficient_cash | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Insufficient_cash=1  |  | names 10 invested 89% cash 11% (2006-03-10) | pos: none
+B    k0 | no row | rows 0:  | gate Bullish breakout 420 graded 405 top 20 entered 0 | names 11 invested 99% cash 1% (2006-03-10) | pos: none
+B    k1 | no row | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 421 graded 406 top 20 entered 1 | names 10 invested 90% cash 10% (2006-03-10) | pos: none
+B    k2 | no row | rows 0:  | gate Bullish breakout 421 graded 406 top 20 entered 0 | names 10 invested 98% cash 2% (2006-03-10) | pos: none
+B    k3 | no row | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 421 graded 406 top 20 entered 1 | names 9 invested 87% cash 13% (2006-03-10) | pos: none
+B    k4 | no row | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 421 graded 406 top 20 entered 1 | names 10 invested 89% cash 11% (2006-03-10) | pos: none
+LRR  k0 | no row | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 419 graded 404 top 20 entered 1 | names 10 invested 89% cash 11% (2006-03-10) | pos: none
+LRR  k1 | no row | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 420 graded 405 top 20 entered 1 | names 10 invested 90% cash 10% (2006-03-10) | pos: none
+LRR  k2 | no row | rows 0:  | gate Bullish breakout 420 graded 405 top 20 entered 0 | names 10 invested 94% cash 6% (2006-03-10) | pos: none
+LRR  k3 | no row | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 420 graded 405 top 20 entered 1 | names 10 invested 88% cash 12% (2006-03-10) | pos: none
+LRR  k4 | no row | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 420 graded 405 top 20 entered 1 | names 10 invested 89% cash 11% (2006-03-10) | pos: none
+LRL  k0 | placed | rows 20: skipped:No_structural_stop=17 placed=2 skipped:Insufficient_cash=1  | gate Bullish breakout 464 graded 441 top 20 entered 2 | names 8 invested 75% cash 25% (2006-03-10) | pos: 2006-03-13->2007-06-04 w7.8% +131% c+0.094 laggard_rotation; 
+LRL  k1 | no row | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 464 graded 441 top 20 entered 1 | names 9 invested 84% cash 16% (2006-03-10) | pos: none
+LRL  k2 | no row | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 464 graded 441 top 20 entered 1 | names 9 invested 85% cash 15% (2006-03-10) | pos: none
+LRL  k3 | no row | rows 19: skipped:No_structural_stop=18 placed=1  | gate Bullish breakout 464 graded 441 top 20 entered 1 | names 10 invested 90% cash 10% (2006-03-10) | pos: none
+LRL  k4 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 464 graded 441 top 20 entered 2 | names 9 invested 85% cash 15% (2006-03-10) | pos: 2006-03-13->2007-06-04 w7.8% +131% c+0.092 laggard_rotation; 
+C    k0 | placed | rows 20: skipped:No_structural_stop=17 placed=2 skipped:Insufficient_cash=1  | gate Bullish breakout 464 graded 441 top 20 entered 2 | names 8 invested 75% cash 25% (2006-03-10) | pos: 2006-03-13->2007-06-04 w7.8% +131% c+0.093 laggard_rotation; 
+C    k1 | no row | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 464 graded 441 top 20 entered 1 | names 9 invested 84% cash 16% (2006-03-10) | pos: none
+C    k2 | no row | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 464 graded 441 top 20 entered 1 | names 9 invested 85% cash 15% (2006-03-10) | pos: none
+C    k3 | no row | rows 19: skipped:No_structural_stop=18 placed=1  | gate Bullish breakout 464 graded 441 top 20 entered 1 | names 10 invested 90% cash 10% (2006-03-10) | pos: none
+C    k4 | placed | rows 20: skipped:No_structural_stop=18 placed=2  | gate Bullish breakout 464 graded 441 top 20 entered 2 | names 9 invested 85% cash 15% (2006-03-10) | pos: 2006-03-13->2007-06-04 w7.8% +131% c+0.092 laggard_rotation; 
+=== HURN 2006-02-24
+A    k0 | no row | rows 0:  |  | names 11 invested 97% cash 3% (2006-02-24) | pos: 2006-03-13->2007-06-04 w7.8% +131% c+0.095 laggard_rotation; 
+A    k1 | no row | rows 0:  |  | names 11 invested 99% cash 1% (2006-02-24) | pos: none
+A    k2 | no row | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 10 invested 88% cash 12% (2006-02-24) | pos: none
+A    k3 | no row | rows 0:  |  | names 11 invested 96% cash 4% (2006-02-24) | pos: none
+A    k4 | no row | rows 0:  |  | names 11 invested 97% cash 3% (2006-02-24) | pos: none
+F1M  k0 | no row | rows 0:  |  | names 11 invested 97% cash 3% (2006-02-24) | pos: 2006-03-13->2007-06-04 w7.8% +131% c+0.095 laggard_rotation; 
+F1M  k1 | no row | rows 0:  |  | names 11 invested 99% cash 1% (2006-02-24) | pos: none
+F1M  k2 | no row | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 10 invested 88% cash 12% (2006-02-24) | pos: none
+F1M  k3 | no row | rows 0:  |  | names 11 invested 96% cash 4% (2006-02-24) | pos: none
+F1M  k4 | no row | rows 0:  |  | names 11 invested 97% cash 3% (2006-02-24) | pos: none
+B    k0 | no row | rows 0:  | gate Bullish breakout 574 graded 556 top 20 entered 0 | names 11 invested 94% cash 6% (2006-02-24) | pos: none
+B    k1 | no row | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 575 graded 557 top 20 entered 1 | names 10 invested 87% cash 13% (2006-02-24) | pos: none
+B    k2 | no row | rows 0:  | gate Bullish breakout 574 graded 556 top 20 entered 0 | names 10 invested 94% cash 6% (2006-02-24) | pos: none
+B    k3 | no row | rows 0:  | gate Bullish breakout 577 graded 559 top 20 entered 0 | names 10 invested 96% cash 4% (2006-02-24) | pos: none
+B    k4 | no row | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Insufficient_cash=1  | gate Bullish breakout 575 graded 557 top 20 entered 1 | names 10 invested 88% cash 12% (2006-02-24) | pos: none
+LRR  k0 | no row | rows 0:  | gate Bullish breakout 573 graded 555 top 20 entered 0 | names 11 invested 97% cash 3% (2006-02-24) | pos: none
+LRR  k1 | no row | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 574 graded 556 top 20 entered 1 | names 10 invested 87% cash 13% (2006-02-24) | pos: none
+LRR  k2 | no row | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 573 graded 555 top 20 entered 1 | names 9 invested 80% cash 20% (2006-02-24) | pos: none
+LRR  k3 | no row | rows 0:  | gate Bullish breakout 575 graded 557 top 20 entered 0 | names 11 invested 97% cash 3% (2006-02-24) | pos: none
+LRR  k4 | no row | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Insufficient_cash=1  | gate Bullish breakout 574 graded 556 top 20 entered 1 | names 10 invested 88% cash 12% (2006-02-24) | pos: none
+LRL  k0 | no row | rows 0:  | gate Bullish breakout 642 graded 620 top 20 entered 0 | names 10 invested 95% cash 5% (2006-02-24) | pos: 2006-03-13->2007-06-04 w7.8% +131% c+0.094 laggard_rotation; 
+LRL  k1 | no row | rows 0:  | gate Bullish breakout 642 graded 620 top 20 entered 0 | names 10 invested 95% cash 5% (2006-02-24) | pos: none
+LRL  k2 | no row | rows 0:  | gate Bullish breakout 641 graded 619 top 20 entered 0 | names 10 invested 94% cash 6% (2006-02-24) | pos: none
+LRL  k3 | no row | rows 0:  | gate Bullish breakout 642 graded 620 top 20 entered 0 | names 11 invested 99% cash 1% (2006-02-24) | pos: none
+LRL  k4 | no row | rows 0:  | gate Bullish breakout 642 graded 620 top 20 entered 0 | names 10 invested 93% cash 7% (2006-02-24) | pos: 2006-03-13->2007-06-04 w7.8% +131% c+0.092 laggard_rotation; 
+C    k0 | no row | rows 0:  | gate Bullish breakout 642 graded 620 top 20 entered 0 | names 10 invested 95% cash 5% (2006-02-24) | pos: 2006-03-13->2007-06-04 w7.8% +131% c+0.093 laggard_rotation; 
+C    k1 | no row | rows 0:  | gate Bullish breakout 642 graded 620 top 20 entered 0 | names 10 invested 95% cash 5% (2006-02-24) | pos: none
+C    k2 | no row | rows 0:  | gate Bullish breakout 641 graded 619 top 20 entered 0 | names 10 invested 94% cash 6% (2006-02-24) | pos: none
+C    k3 | no row | rows 0:  | gate Bullish breakout 642 graded 620 top 20 entered 0 | names 11 invested 99% cash 1% (2006-02-24) | pos: none
+C    k4 | no row | rows 0:  | gate Bullish breakout 642 graded 620 top 20 entered 0 | names 10 invested 93% cash 7% (2006-02-24) | pos: 2006-03-13->2007-06-04 w7.8% +131% c+0.092 laggard_rotation; 
+=== VICR 2021-07-23
+A    k0 | placed | rows 20: skipped:No_structural_stop=18 placed=2  |  | names 1 invested 11% cash 89% (2021-07-23) | pos: 2021-07-27->2021-12-06 w14.3% +21% c+0.030 stop_loss; 
+A    k1 | placed | rows 20: skipped:No_structural_stop=18 placed=2  |  | names 2 invested 17% cash 83% (2021-07-23) | pos: 2021-07-27->2021-12-06 w14.3% +21% c+0.030 stop_loss; 
+A    k2 | placed | rows 20: skipped:No_structural_stop=18 placed=2  |  | names 3 invested 25% cash 75% (2021-07-23) | pos: 2021-07-27->2021-12-06 w14.3% +21% c+0.030 stop_loss; 
+A    k3 | placed | rows 20: skipped:No_structural_stop=18 placed=2  |  | names 4 invested 38% cash 62% (2021-07-23) | pos: 2021-07-27->2021-12-06 w14.3% +21% c+0.031 stop_loss; 
+A    k4 | placed | rows 20: skipped:No_structural_stop=18 placed=2  |  | names 3 invested 31% cash 69% (2021-07-23) | pos: 2021-07-27->2021-12-06 w14.3% +21% c+0.031 stop_loss; 
+F1M  k0 | placed | rows 20: skipped:No_structural_stop=18 placed=2  |  | names 1 invested 11% cash 89% (2021-07-23) | pos: 2021-07-27->2021-12-06 w14.3% +21% c+0.030 stop_loss; 
+F1M  k1 | placed | rows 20: skipped:No_structural_stop=18 placed=2  |  | names 2 invested 17% cash 83% (2021-07-23) | pos: 2021-07-27->2021-12-06 w14.3% +21% c+0.030 stop_loss; 
+F1M  k2 | placed | rows 20: skipped:No_structural_stop=18 placed=2  |  | names 3 invested 25% cash 75% (2021-07-23) | pos: 2021-07-27->2021-12-06 w14.3% +21% c+0.030 stop_loss; 
+F1M  k3 | placed | rows 20: skipped:No_structural_stop=18 placed=2  |  | names 4 invested 38% cash 62% (2021-07-23) | pos: 2021-07-27->2021-12-06 w14.3% +21% c+0.031 stop_loss; 
+F1M  k4 | placed | rows 20: skipped:No_structural_stop=18 placed=2  |  | names 3 invested 31% cash 69% (2021-07-23) | pos: 2021-07-27->2021-12-06 w14.3% +21% c+0.031 stop_loss; 
+B    k0 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 311 graded 276 top 20 entered 1 | names 2 invested 22% cash 78% (2021-07-23) | pos: 2021-07-27->2021-12-06 w14.3% +21% c+0.030 stop_loss; 
+B    k1 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 308 graded 274 top 20 entered 1 | names 3 invested 26% cash 74% (2021-07-23) | pos: 2021-07-27->2021-12-06 w14.2% +21% c+0.030 stop_loss; 
+B    k2 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 308 graded 273 top 20 entered 1 | names 3 invested 25% cash 75% (2021-07-23) | pos: 2021-07-27->2021-12-06 w14.3% +21% c+0.030 stop_loss; 
+B    k3 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 311 graded 276 top 20 entered 1 | names 4 invested 38% cash 62% (2021-07-23) | pos: 2021-07-27->2021-12-06 w14.2% +21% c+0.031 stop_loss; 
+B    k4 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 311 graded 276 top 20 entered 1 | names 3 invested 39% cash 61% (2021-07-23) | pos: 2021-07-27->2021-12-06 w14.3% +21% c+0.031 stop_loss; 
+LRR  k0 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 310 graded 275 top 20 entered 1 | names 2 invested 21% cash 79% (2021-07-23) | pos: 2021-07-27->2021-12-06 w14.3% +21% c+0.030 stop_loss; 
+LRR  k1 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 307 graded 273 top 20 entered 1 | names 3 invested 26% cash 74% (2021-07-23) | pos: 2021-07-27->2021-12-06 w14.2% +21% c+0.030 stop_loss; 
+LRR  k2 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 306 graded 272 top 20 entered 1 | names 4 invested 41% cash 59% (2021-07-23) | pos: 2021-07-27->2021-12-06 w14.3% +21% c+0.031 stop_loss; 
+LRR  k3 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 310 graded 275 top 20 entered 1 | names 4 invested 38% cash 62% (2021-07-23) | pos: 2021-07-27->2021-12-06 w14.3% +21% c+0.031 stop_loss; 
+LRR  k4 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 310 graded 275 top 20 entered 1 | names 3 invested 39% cash 61% (2021-07-23) | pos: 2021-07-27->2021-12-06 w14.3% +21% c+0.031 stop_loss; 
+LRL  k0 | no row | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 460 graded 413 top 20 entered 1 | names 3 invested 36% cash 64% (2021-07-23) | pos: none
+LRL  k1 | no row | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Sized_to_zero=1  | gate Bullish breakout 459 graded 412 top 20 entered 1 | names 3 invested 32% cash 68% (2021-07-23) | pos: none
+LRL  k2 | no row | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Sized_to_zero=1  | gate Bullish breakout 461 graded 414 top 20 entered 1 | names 4 invested 50% cash 50% (2021-07-23) | pos: none
+LRL  k3 | no row | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Sized_to_zero=1  | gate Bullish breakout 459 graded 412 top 20 entered 1 | names 3 invested 28% cash 72% (2021-07-23) | pos: none
+LRL  k4 | no row | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Sized_to_zero=1  | gate Bullish breakout 462 graded 415 top 20 entered 1 | names 2 invested 21% cash 79% (2021-07-23) | pos: none
+C    k0 | no row | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 460 graded 413 top 20 entered 1 | names 3 invested 36% cash 64% (2021-07-23) | pos: none
+C    k1 | no row | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Sized_to_zero=1  | gate Bullish breakout 459 graded 412 top 20 entered 1 | names 3 invested 32% cash 68% (2021-07-23) | pos: none
+C    k2 | no row | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Sized_to_zero=1  | gate Bullish breakout 461 graded 414 top 20 entered 1 | names 4 invested 50% cash 50% (2021-07-23) | pos: none
+C    k3 | no row | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Sized_to_zero=1  | gate Bullish breakout 459 graded 412 top 20 entered 1 | names 3 invested 28% cash 72% (2021-07-23) | pos: none
+C    k4 | no row | rows 20: skipped:No_structural_stop=18 placed=1 skipped:Sized_to_zero=1  | gate Bullish breakout 462 graded 415 top 20 entered 1 | names 2 invested 21% cash 79% (2021-07-23) | pos: none
+=== LGND 2012-12-14
+A    k0 | placed | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 8 invested 78% cash 22% (2012-12-14) | pos: 2012-12-17->2014-05-27 w6.8% +233% c+0.115 laggard_rotation; 
+A    k1 | placed | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 7 invested 69% cash 31% (2012-12-14) | pos: 2012-12-17->2014-05-27 w6.8% +233% c+0.115 laggard_rotation; 
+A    k2 | placed | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 6 invested 62% cash 38% (2012-12-14) | pos: 2012-12-17->2014-05-27 w6.8% +233% c+0.116 laggard_rotation; 
+A    k3 | no row | rows 0:  |  | names 7 invested 69% cash 31% (2012-12-14) | pos: none
+A    k4 | placed | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 8 invested 78% cash 22% (2012-12-14) | pos: 2012-12-17->2014-05-27 w6.8% +233% c+0.121 laggard_rotation; 
+F1M  k0 | placed | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 8 invested 78% cash 22% (2012-12-14) | pos: 2012-12-17->2014-05-27 w6.8% +233% c+0.115 laggard_rotation; 
+F1M  k1 | placed | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 7 invested 69% cash 31% (2012-12-14) | pos: 2012-12-17->2014-05-27 w6.8% +233% c+0.115 laggard_rotation; 
+F1M  k2 | placed | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 6 invested 62% cash 38% (2012-12-14) | pos: 2012-12-17->2014-05-27 w6.8% +233% c+0.116 laggard_rotation; 
+F1M  k3 | no row | rows 0:  |  | names 7 invested 69% cash 31% (2012-12-14) | pos: none
+F1M  k4 | placed | rows 20: skipped:No_structural_stop=19 placed=1  |  | names 8 invested 78% cash 22% (2012-12-14) | pos: 2012-12-17->2014-05-27 w6.8% +233% c+0.121 laggard_rotation; 
+B    k0 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Neutral breakout 339 graded 321 top 20 entered 1 | names 5 invested 56% cash 44% (2012-12-14) | pos: 2012-12-17->2014-05-27 w6.7% +233% c+0.116 laggard_rotation; 
+B    k1 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Neutral breakout 337 graded 319 top 20 entered 1 | names 7 invested 70% cash 30% (2012-12-14) | pos: 2012-12-17->2014-05-27 w6.8% +233% c+0.117 laggard_rotation; 
+B    k2 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Neutral breakout 338 graded 320 top 20 entered 1 | names 7 invested 63% cash 37% (2012-12-14) | pos: 2012-12-17->2014-05-27 w6.8% +233% c+0.124 laggard_rotation; 
+B    k3 | no row | rows 0:  | gate Neutral breakout 338 graded 320 top 20 entered 0 | names 6 invested 53% cash 47% (2012-12-14) | pos: none
+B    k4 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Neutral breakout 337 graded 319 top 20 entered 1 | names 8 invested 78% cash 22% (2012-12-14) | pos: 2012-12-17->2014-05-27 w6.8% +233% c+0.122 laggard_rotation; 
+LRR  k0 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 339 graded 321 top 20 entered 1 | names 5 invested 56% cash 44% (2012-12-14) | pos: 2012-12-17->2014-05-27 w6.8% +233% c+0.116 laggard_rotation; 
+LRR  k1 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 337 graded 319 top 20 entered 1 | names 7 invested 70% cash 30% (2012-12-14) | pos: 2012-12-17->2014-05-27 w6.8% +233% c+0.117 laggard_rotation; 
+LRR  k2 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 338 graded 320 top 20 entered 1 | names 7 invested 71% cash 29% (2012-12-14) | pos: 2012-12-17->2014-05-27 w6.7% +233% c+0.126 laggard_rotation; 
+LRR  k3 | no row | rows 0:  | gate Bullish breakout 338 graded 320 top 20 entered 0 | names 6 invested 53% cash 47% (2012-12-14) | pos: none
+LRR  k4 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 337 graded 319 top 20 entered 1 | names 8 invested 78% cash 22% (2012-12-14) | pos: 2012-12-17->2014-05-27 w6.7% +233% c+0.122 laggard_rotation; 
+LRL  k0 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 334 graded 320 top 20 entered 1 | names 5 invested 54% cash 46% (2012-12-14) | pos: 2012-12-17->2014-05-27 w6.7% +233% c+0.117 laggard_rotation; 
+LRL  k1 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 335 graded 321 top 20 entered 1 | names 4 invested 37% cash 63% (2012-12-14) | pos: 2012-12-17->2014-05-27 w6.8% +233% c+0.125 laggard_rotation; 
+LRL  k2 | no row | rows 0:  | gate Bullish breakout 335 graded 321 top 20 entered 0 | names 4 invested 37% cash 63% (2012-12-14) | pos: none
+LRL  k3 | no row | rows 0:  | gate Bullish breakout 334 graded 320 top 20 entered 0 | names 5 invested 52% cash 48% (2012-12-14) | pos: none
+LRL  k4 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Bullish breakout 335 graded 321 top 20 entered 1 | names 4 invested 37% cash 63% (2012-12-14) | pos: 2012-12-17->2014-05-27 w6.8% +233% c+0.122 laggard_rotation; 
+C    k0 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Neutral breakout 334 graded 320 top 20 entered 1 | names 5 invested 54% cash 46% (2012-12-14) | pos: 2012-12-17->2014-05-27 w6.7% +233% c+0.117 laggard_rotation; 
+C    k1 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Neutral breakout 335 graded 321 top 20 entered 1 | names 4 invested 37% cash 63% (2012-12-14) | pos: 2012-12-17->2014-05-27 w6.8% +233% c+0.125 laggard_rotation; 
+C    k2 | no row | rows 0:  | gate Neutral breakout 335 graded 321 top 20 entered 0 | names 4 invested 37% cash 63% (2012-12-14) | pos: none
+C    k3 | no row | rows 0:  | gate Neutral breakout 334 graded 320 top 20 entered 0 | names 5 invested 52% cash 48% (2012-12-14) | pos: none
+C    k4 | placed | rows 20: skipped:No_structural_stop=19 placed=1  | gate Neutral breakout 335 graded 321 top 20 entered 1 | names 4 invested 37% cash 63% (2012-12-14) | pos: 2012-12-17->2014-05-27 w6.8% +233% c+0.122 laggard_rotation; 

@@ -1,0 +1,23 @@
+== the pairs
+A -> F1M    undo the two later code settings on the v12 lists                  +0.251 +0.270 +0.215 +0.263 +0.218 | mean +0.243
+F1M -> P100k  account $1M to $100k, floors, 10 % cap (v12 lists, v12 bars)     +0.028 -0.012 -0.000 +0.004 -0.080 | mean -0.012
+P100k -> U13  v12 lists and bars to v13 lists and bars                         +0.068 -0.260 -0.365 -0.222 -0.352 | mean -0.226
+U13 -> SA   BASFY taken off the v13 lists                                      +0.000 +0.000 +0.061 +0.044 +0.063 | mean +0.034
+SA -> M40   Momentum Index 200 to 40 weeks on the v13 lists                    -0.111 +0.008 -0.123 -0.113 -0.118 | mean -0.091
+M40 -> B    prior-stage-from-bars flag on, v13 lists                           -0.138 -0.038 -0.105 -0.076 -0.122 | mean -0.096
+M40 -> LRR  v13 bars to December bars, same lists                              -0.148 +0.040 -0.000 +0.023 -0.097 | mean -0.036
+LRR -> LRL  yearly v13 lists to month-end live-rule lists, December bars       -0.444 -0.283 +0.093 -0.056 -0.027 | mean -0.143
+LRL -> C    flag on, live-rule lists                                           -0.134 -0.183 -0.098 -0.075 -0.005 | mean -0.099
+== the totals
+A -> B                                                                         +0.099 -0.032 -0.317 -0.100 -0.391 | mean -0.148
+B -> C                                                                         -0.589 -0.388 +0.101 -0.032 -0.007 | mean -0.183
+A -> C                                                                         -0.490 -0.420 -0.216 -0.132 -0.398 | mean -0.331
+== the sums
+A -> C: size -0.012, v12 to v13 lists and bars -0.226 (BASFY +0.034 of it apart), December bars -0.036, live-rule lists -0.143, code settings on two list versions +0.053
+chain sum -0.3312 against A -> C -0.3312
+== the old record without the trades the new lists forbid (subtraction, not a re-run), against C
+A as run                2.295 2.261 2.117 1.807 2.263 | mean 2.149
+A without those trades  1.872 1.947 1.697 1.437 1.877 | mean 1.766
+C as run                1.805 1.841 1.901 1.675 1.866 | mean 1.817
+C minus A-without       -0.068 -0.106 +0.204 +0.238 -0.012 | mean +0.051
+C without names off v12 1.394 1.450 1.300 1.303 1.460 | mean 1.381

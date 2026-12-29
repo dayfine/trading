@@ -1,0 +1,14 @@
+(a) odd lines in A, log points by seed: +0.124 +0.051 +0.102 +0.125 +0.136 | mean +0.108
+    KSL +0.005 (9) SK +0.076 (5) DPM -0.009 (5) NKRSF -0.008 (4) STEC_old1 +0.028 (3) GC +0.006 (5) LACO +0.009 (2)
+(b) names missing from the December data in A, by seed: +0.008 +0.001 +0.015 -0.024 -0.008 | mean -0.002
+    LC -0.002 (1) PSLV +0.003 (2) TCBI -0.003 (5) SBGL -0.010 (5) IAC -0.003 (1) DBD_old +0.003 (2) UN +0.014 (5) FIHL -0.004 (2)
+(c) B B-k0 entry 2025-11-04 exit 2025-11-13 return -22.1 % log -0.0190 stop_loss
+(c) B B-k1 entry 2025-11-04 exit 2025-11-13 return -22.1 % log -0.0194 stop_loss
+(c) B B-k2 entry 2025-11-04 exit 2025-11-13 return -22.1 % log -0.0198 stop_loss
+(c) B B-k3 entry 2025-11-04 exit 2025-11-13 return -22.1 % log -0.0192 stop_loss
+(c) B B-k4 entry 2025-11-04 exit 2025-11-13 return -22.1 % log -0.0192 stop_loss
+(c) C C-k0 entry 2025-10-28 exit 2025-11-10 return -2.3 % log -0.0018 laggard_rotation
+(c) C C-k1 entry 2025-10-28 exit 2025-11-10 return -2.3 % log -0.0018 laggard_rotation
+(c) C C-k2 entry 2025-10-28 exit 2025-11-10 return -2.3 % log -0.0018 laggard_rotation
+(c) C C-k3 entry 2025-10-28 exit 2025-11-10 return -2.3 % log -0.0018 laggard_rotation
+(c) C C-k4 entry 2025-10-28 exit 2025-11-10 return -2.3 % log -0.0018 laggard_rotation

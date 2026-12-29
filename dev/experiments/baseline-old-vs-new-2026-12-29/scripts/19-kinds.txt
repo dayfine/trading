@@ -1,0 +1,32 @@
+     751
+== by arm and period
+A 2000-08                          n  155.4 | price median  30.55 under5  2.1 under10  9.4 under20 24.5 % | $vol median    8.9M under1M  4.1 under2M 13.8 under5M 36.4 over20M 31.3 % | nobar 0
+A 2009-16                          n  175.2 | price median  35.55 under5  2.9 under10  7.6 under20 25.8 % | $vol median   17.2M under1M  1.0 under2M  2.4 under5M 21.3 over20M 47.7 % | nobar 0
+A 2017-26                          n  248.6 | price median  48.75 under5  1.9 under10  7.6 under20 18.6 % | $vol median   38.4M under1M  0.2 under2M  0.2 under5M  4.0 over20M 65.0 % | nobar 0
+A all                              n  579.2 | price median  38.89 under5  2.2 under10  8.1 under20 22.3 % | $vol median   20.6M under1M  1.5 under2M  4.5 under5M 18.0 over20M 50.7 % | nobar 0
+B 2000-08                          n  161.0 | price median  32.20 under5  1.2 under10  8.7 under20 22.0 % | $vol median   10.9M under1M  5.0 under2M 10.8 under5M 31.6 over20M 34.0 % | nobar 0
+B 2009-16                          n  184.0 | price median  35.08 under5  3.4 under10  8.7 under20 26.2 % | $vol median   19.4M under1M  1.0 under2M  2.2 under5M 18.2 over20M 49.3 % | nobar 0
+B 2017-26                          n  252.8 | price median  50.66 under5  1.2 under10  6.8 under20 18.0 % | $vol median   37.9M under1M  0.0 under2M  0.0 under5M  2.5 over20M 64.4 % | nobar 0
+B all                              n  597.8 | price median  39.10 under5  1.9 under10  7.9 under20 21.6 % | $vol median   21.3M under1M  1.6 under2M  3.6 under5M 15.2 over20M 51.6 % | nobar 0
+C 2000-08                          n  171.6 | price median  29.56 under5  0.0 under10  7.3 under20 25.8 % | $vol median    8.3M under1M  2.6 under2M 16.4 under5M 41.3 over20M 29.8 % | nobar 0
+C 2009-16                          n  187.8 | price median  30.20 under5  0.2 under10  6.0 under20 31.1 % | $vol median   12.2M under1M  1.4 under2M 11.4 under5M 34.1 over20M 40.1 % | nobar 0
+C 2017-26                          n  261.6 | price median  37.92 under5  0.0 under10  8.2 under20 30.2 % | $vol median   19.0M under1M  0.0 under2M  7.7 under5M 20.5 over20M 48.3 % | nobar 0
+C all                              n  621.0 | price median  31.77 under5  0.1 under10  7.3 under20 29.2 % | $vol median   13.3M under1M  1.1 under2M 11.2 under5M 30.3 over20M 40.7 % | nobar 0
+== sector share of positions (%), A B C; log points a seed A B C
+(none)                      30.3  29.7  30.5 | +0.549 +0.387 +0.700
+Communication Services       2.4   2.0   2.5 | +0.052 -0.026 +0.110
+Consumer Discretionary       9.1   9.4   8.5 | +0.308 +0.175 +0.158
+Consumer Staples             2.9   2.5   2.8 | +0.011 -0.011 +0.055
+Energy                       3.2   3.7   2.8 | +0.098 +0.045 +0.059
+Financials                   9.0   9.2  10.6 | +0.197 +0.200 +0.174
+Health Care                  9.2   8.9   9.0 | +0.528 +0.482 +0.257
+Industrials                 11.8  12.4  12.7 | +0.063 +0.108 +0.210
+Information Technology      14.4  14.5  14.8 | +0.164 +0.416 -0.043
+Materials                    4.2   3.8   4.0 | -0.019 -0.007 -0.025
+Real Estate                  1.6   1.9   0.0 | +0.023 +0.034 +0.000
+Utilities                    1.9   1.9   1.8 | -0.012 +0.006 -0.015
+== A-C one-sided sets
+A only, off the other list         n   47.8 | price median  20.39 under5 26.8 under10 43.5 under20 49.8 % | $vol median   11.2M under1M 13.8 under2M 18.8 under5M 34.3 over20M 35.1 % | nobar 0
+A only, on both lists              n  137.6 | price median  46.20 under5  0.0 under10  3.9 under20 14.7 % | $vol median   23.1M under1M  0.1 under2M  1.5 under5M 12.9 over20M 54.2 % | nobar 0
+C only, off the other list         n  128.0 | price median  17.91 under5  0.0 under10 15.9 under20 56.7 % | $vol median    2.5M under1M  3.9 under2M 37.8 under5M 74.8 over20M  5.3 % | nobar 0
+C only, on both lists              n   99.6 | price median  31.63 under5  0.4 under10  4.2 under20 24.1 % | $vol median   15.9M under1M  0.0 under2M  5.8 under5M 23.9 over20M 43.4 % | nobar 0

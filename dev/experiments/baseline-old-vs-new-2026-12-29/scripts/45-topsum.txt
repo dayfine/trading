@@ -1,0 +1,9 @@
+== A-C
+old side: 185.4 trades a seed, 422 distinct, own gain +0.945 | top 5 +0.638, rest +0.306; top 10 +0.886, rest +0.058; top 12 +0.965, rest -0.021; top 20 +1.173, rest -0.228;
+new side: 227.6 trades a seed, 484 distinct, own gain +0.591 | top 5 +0.680, rest -0.089; top 10 +0.839, rest -0.247; top 12 +0.882, rest -0.291; top 20 +1.029, rest -0.438;
+== A-B
+old side: 105.6 trades a seed, 302 distinct, own gain +0.499 | top 5 +0.271, rest +0.228; top 10 +0.387, rest +0.112; top 12 +0.428, rest +0.071; top 20 +0.558, rest -0.058;
+new side: 124.4 trades a seed, 360 distinct, own gain +0.368 | top 5 +0.373, rest -0.006; top 10 +0.464, rest -0.097; top 12 +0.491, rest -0.123; top 20 +0.580, rest -0.212;
+== B-C
+old side: 210.0 trades a seed, 485 distinct, own gain +0.991 | top 5 +0.708, rest +0.283; top 10 +0.982, rest +0.009; top 12 +1.053, rest -0.063; top 20 +1.263, rest -0.273;
+new side: 233.0 trades a seed, 488 distinct, own gain +0.773 | top 5 +0.754, rest +0.019; top 10 +0.950, rest -0.177; top 12 +1.000, rest -0.227; top 20 +1.166, rest -0.393;

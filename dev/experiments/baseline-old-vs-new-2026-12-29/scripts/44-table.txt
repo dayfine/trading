@@ -1,0 +1,37 @@
+== A to B
+list                   old-only   33.6 new-only   15.6 | -0.156 | -0.340 -0.083 -0.118 -0.006 -0.230
+cash                   old-only   56.6 new-only   60.8 | -0.221 | +0.157 -0.430 -0.118 -0.422 -0.293
+pick                   old-only   13.0 new-only   46.2 | +0.237 | +0.383 +0.476 -0.152 +0.328 +0.150
+other                  old-only    2.4 new-only    1.8 | +0.008 | -0.031 +0.026 -0.001 +0.045 +0.001
+both made it                                            | -0.020 | -0.073 -0.022 +0.061 -0.046 -0.018
+   trades both made earned: old side +1.462, new side +1.443; own trades: old +0.499, new +0.368
+== B to C
+list                   old-only   46.8 new-only  144.6 | +0.269 | +0.335 +0.288 +0.341 +0.048 +0.332
+cash                   old-only   84.2 new-only   63.4 | -0.149 | -0.459 -0.181 -0.258 +0.015 +0.137
+pick                   old-only   77.8 new-only   22.8 | -0.332 | -0.522 -0.528 -0.066 -0.076 -0.471
+other                  old-only    1.2 new-only    2.2 | -0.005 | +0.002 -0.035 +0.046 -0.054 +0.018
+both made it                                            | +0.048 | +0.070 +0.082 +0.052 +0.050 -0.016
+   trades both made earned: old side +0.820, new side +0.867; own trades: old +0.991, new +0.773
+== A to C
+list                   old-only   47.8 new-only  128.0 | +0.053 | -0.012 +0.077 +0.182 +0.002 +0.019
+cash                   old-only   77.6 new-only   60.2 | -0.308 | -0.329 -0.622 -0.270 -0.221 -0.100
+pick                   old-only   57.0 new-only   35.8 | -0.104 | -0.182 +0.045 -0.187 +0.116 -0.310
+other                  old-only    3.0 new-only    3.6 | +0.006 | +0.026 +0.028 +0.019 -0.021 -0.025
+both made it                                            | +0.032 | +0.019 +0.067 +0.043 +0.006 +0.026
+   trades both made earned: old side +1.017, new side +1.049; own trades: old +0.945, new +0.591
+== interest and costs, total log change: from logret.tsv and contribchk
+A-k0 n 591 ln_end 2.2947 positions 2.1134 interest 0.2304 other -0.0491 check 0.000001
+A-k1 n 568 ln_end 2.2610 positions 2.0685 interest 0.2403 other -0.0478 check -0.000000
+A-k2 n 571 ln_end 2.1168 positions 1.9310 interest 0.2343 other -0.0485 check 0.000000
+A-k3 n 585 ln_end 1.8070 positions 1.6152 interest 0.2394 other -0.0476 check -0.000001
+A-k4 n 581 ln_end 2.2633 positions 2.0794 interest 0.2320 other -0.0481 check -0.000001
+B-k0 n 600 ln_end 2.3933 positions 2.2090 interest 0.2318 other -0.0475 check -0.000003
+B-k1 n 582 ln_end 2.2287 positions 2.0365 interest 0.2373 other -0.0452 check -0.000001
+B-k2 n 595 ln_end 1.8001 positions 1.6032 interest 0.2449 other -0.0480 check -0.000001
+B-k3 n 606 ln_end 1.7071 positions 1.5143 interest 0.2429 other -0.0501 check 0.000001
+B-k4 n 606 ln_end 1.8726 positions 1.6888 interest 0.2317 other -0.0479 check -0.000001
+C-k0 n 632 ln_end 1.8046 positions 1.6354 interest 0.2240 other -0.0548 check -0.000000
+C-k1 n 614 ln_end 1.8408 positions 1.6628 interest 0.2285 other -0.0505 check 0.000000
+C-k2 n 614 ln_end 1.9008 positions 1.7180 interest 0.2353 other -0.0525 check 0.000000
+C-k3 n 618 ln_end 1.6746 positions 1.4967 interest 0.2298 other -0.0518 check 0.000001
+C-k4 n 627 ln_end 1.8656 positions 1.6897 interest 0.2268 other -0.0509 check 0.000000
