@@ -151,6 +151,53 @@ committed rows (2016-01 .. 2026-06-22). Overlap with the committed rows: 2026-01
 max 3. The off-by-one days were not traced (presumably single-bar vendor revisions). If a later fetch rewrites a name's history,
 the gate stops the run; find the name and fix the list rather than loosen the gate.
 
+## Result to 2026-12-23 (both tracks)
+
+Run on 2026-12-28 with `END=2026-12-24`. The runner's end date is exclusive, so the last valued day is **2026-12-23**, and
+every comparison below ends there. Over the same span (close of 2026-07-02 to close of 2026-12-23) the S&P 500 index
+returned **-1.4 %**, and SPY with dividends -0.8 %.
+
+| seed | live-rule return | control return | live-rule max drawdown | control max drawdown |
+|---|---:|---:|---:|---:|
+| k0 | +1.1 % | -3.2 % | 15.1 % | 18.2 % |
+| k1 | +1.2 % | -4.2 % | 14.0 % | 17.8 % |
+| k2 | -0.3 % | -4.1 % | 15.0 % | 19.2 % |
+| k3 | -6.8 % | -5.2 % | 13.4 % | 18.8 % |
+| k4 | -6.5 % | -2.1 % | 13.8 % | 17.4 % |
+| median | -0.3 % | -4.1 % | 14.0 % | 18.2 % |
+
+Log return minus the index's, by quarter, against the p10 to p90 band of quarters of the same macro state (both quarters
+were mostly Bullish):
+
+| track | 2026Q3, k0 to k4 | 2026Q4 to 12-23, k0 to k4 | band | reading |
+|---|---|---|---|---|
+| live-rule | -0.038 / -0.026 / -0.027 / -0.077 / -0.087 | +0.063 / +0.052 / +0.038 / +0.021 / +0.034 | -0.118 to +0.066 | in line |
+| control | -0.068 / -0.091 / -0.065 / -0.091 / -0.069 | +0.050 / +0.062 / +0.038 / +0.051 / +0.062 | -0.106 to +0.082 | in line |
+
+- **Reading under the plan's rule: in line, both tracks.** No quarter is outside its band and no drawdown is near its
+  record's worst (35.1 % live-rule, 43.0 % control). The fourth quarter is not complete.
+- **The live-rule track is not shown to be better.** It is ahead in three of five seeds on return. Its drawdown is smaller in all five, but
+  the seeds share the same six months and most of their trades, so they are not five independent readings.
+- **One trade explains most of the seed spread.** k0, k1 and k2 took the same stock on 2026-07-21 and closed it at +70 %
+  (about 5.9 % of starting cash). k3 and k4 never entered it and closed no winning trade. All five control seeds held it.
+- **Profit is concentrated.** Every seed's closed trades lost money in total, on both tracks. One position still open at the
+  end is worth 6.7 to 7.2 % of starting cash in every seed.
+- **Big winners.** Neither track caught a stock that had gained 100 % or more from its breakout (4 on the live-rule
+  list, 1 on the control's). The record catches about one a year, so half a year with none says little.
+- **Exposure in Bullish weeks** was 70 % (live-rule) and 50 % (control), against 62 % and 64 % over 26 years. No quarterly
+  band exists for exposure, so this is recorded and not judged.
+- **Validator.** The control passes every invariant in all five cells. V7 fails once each in live-rule k3 and k4: one stock with
+  86 weekly bars is graded as having no overhead supply. It is the known short-history class, 28 to 32 a seed
+  in the 26-year live-rule cells.
+
+**What this does not show.** July to December 2026 is not blind for the live-rule track ("Not blind", above). The first
+quarter nobody could have seen is January to March 2027.
+
+`band/quarters.awk` starts the index at its first session on or after the equity curve's first row (2026-07-03, a market holiday), which
+drops the index's move of 2026-07-06. The 2026Q3 figures here subtract that move (0.007) as well.
+
+Per-seed trades, curves, cards and validator reports: private repo, `dev/forward-track/<TRACK>/run-2026-12-24/`.
+
 ## Next quarter
 
 `TRACK=<id> END=<last trading day of the week> sh run.sh all`, for each track (the live-rule one after its lists are built, above), from an up-to-date main (the kit); the run tree stays at `FROZEN`. The `fetch`
