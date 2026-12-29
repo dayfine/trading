@@ -6,7 +6,6 @@ open Core
 open Matchers
 open Planted_capture
 module CL = Backtest.Candidate_log
-module TA = Backtest.Trade_audit
 module T = Strategy_profile.Profile_types
 
 let _date = Date.of_string
@@ -81,56 +80,6 @@ let _ticket ?cancel_age placed =
          placed cancel)
     |> Backtest.Ticket_lifecycle.t_of_sexp )
 
-let _audit_record ?(side = Trading_base.Types.Long) symbol ticket_lifecycle :
-    TA.audit_record =
-  let entry : TA.entry_decision =
-    {
-      symbol;
-      entry_date = _date "2015-01-02";
-      position_id = symbol ^ "-1";
-      macro_trend = Bullish;
-      macro_confidence = 0.7;
-      macro_indicators = [];
-      stage = Stage2 { weeks_advancing = 4; late = false };
-      ma_direction = Rising;
-      ma_slope_pct = 0.01;
-      rs_trend = None;
-      rs_value = None;
-      volume_quality = None;
-      volume_ratio = None;
-      resistance_quality = None;
-      support_quality = None;
-      sector_name = "";
-      sector_rating = Neutral;
-      cascade_score = 0;
-      cascade_grade = C;
-      cascade_score_components = [];
-      cascade_rationale = [];
-      side;
-      suggested_entry = 100.0;
-      close_at_decision = None;
-      adjusted_close_at_decision = None;
-      ma_value = None;
-      local_range_top = None;
-      screener_proxy_stop = 0.0;
-      installed_stop = 0.0;
-      stop_floor_kind = Buffer_fallback;
-      split_safe_basis = Flag_off;
-      risk_pct = 0.0;
-      initial_position_value = 0.0;
-      initial_risk_dollars = 0.0;
-      ticket_lifecycle;
-      alternatives_considered = [];
-    }
-  in
-  {
-    entry;
-    exit_ = None;
-    external_exit = None;
-    execution = None;
-    stop_decisions = [];
-  }
-
 let _long_tickets audit_records =
   Capture.long_tickets { audit_records; cascade_summaries = [] }
 
@@ -165,7 +114,9 @@ let test_missing_column_fails _ =
 
 let test_dates_out_of_order_fail _ =
   assert_raises (Failure "planted.csv: window dates out of order for A")
-    (fun () -> _planted "A,x,x,2015-07-03,2015-01-02,2015-12-31,10,14,20")
+    (fun () -> _planted "A,x,x,2015-07-03,2015-01-02,2015-12-31,10,14,20");
+  assert_raises (Failure "planted.csv: window dates out of order for A")
+    (fun () -> _planted "A,x,x,2015-01-02,2016-01-04,2015-12-31,10,14,20")
 
 let test_unparsable_value_fails _ =
   let parse line () = ignore (_planted line : Planted_inputs.planted list) in
@@ -183,8 +134,8 @@ let test_long_tickets_only _ =
   assert_that
     (_long_tickets
        [
-         _audit_record "A" (Some (ticket "2014-12-05"));
-         _audit_record "B" (Some (ticket "2014-12-12")) ~side:Short;
+         Audit_fixture.audit_record "A" (Some (ticket "2014-12-05"));
+         Audit_fixture.audit_record "B" (Some (ticket "2014-12-12")) ~side:Short;
        ]
     |> List.map ~f:(fun (symbol, (t : Backtest.Ticket_lifecycle.t)) ->
         (symbol, t.placement_date)))
@@ -192,7 +143,7 @@ let test_long_tickets_only _ =
 
 let test_long_ticket_without_lifecycle_fails _ =
   assert_raises (Failure "trade_audit.sexp: no ticket_lifecycle for A")
-    (fun () -> _long_tickets [ _audit_record "A" None ])
+    (fun () -> _long_tickets [ Audit_fixture.audit_record "A" None ])
 
 let test_long_holdings_only _ =
   assert_that
@@ -279,6 +230,28 @@ let test_furthest_wins _ =
          _outcome (Missed (Breakout_check, Some Breakout_volume));
        ])
 
+(* Every neighbouring pair, the deeper gate in the earlier week. *)
+let test_gates_in_order _ =
+  let gates : CL.breakout_gate list =
+    [
+      Price_floor;
+      Stage_setup;
+      Breakout_volume;
+      Rs_declining;
+      Failed_breakout;
+      Volume_band;
+    ]
+  in
+  let deeper = List.tl_exn gates in
+  let furthest shallow deep =
+    _run [ ("2015-02-06", _breakout deep); ("2015-02-13", _breakout shallow) ]
+  in
+  assert_that
+    (List.map2_exn (List.drop_last_exn gates) deeper ~f:furthest)
+    (elements_are
+       (List.map deeper ~f:(fun gate ->
+            _outcome (Missed (Breakout_check, Some gate)))))
+
 let test_weeks_outside_ignored _ =
   let run first last =
     _run
@@ -309,10 +282,12 @@ let _pending expected =
 let test_order_pending_at_start _ =
   let run ?(holdings = []) ticket = _run [] ~holdings ~tickets:[ ticket ] in
   let placed = "2014-12-05" in
+  let sold_before = _holding "2014-11-03" 9.0 ~exit:("2014-11-28", 10.0) in
   assert_that
     [
       run (_ticket placed);
       run (_ticket placed) ~holdings:[ _holding "2015-02-02" 10.0 ];
+      run (_ticket placed) ~holdings:[ sold_before ];
       run (_ticket placed ~cancel_age:4);
       run (_ticket "2015-01-02");
     ]
@@ -320,6 +295,7 @@ let test_order_pending_at_start _ =
        [
          all_of [ _pending (Some true); _outcome (Missed (Not_in_log, None)) ];
          all_of [ _pending (Some true); _outcome (Caught (_date "2015-02-02")) ];
+         _pending (Some true);
          _pending (Some true);
          _pending (Some false);
        ])
@@ -355,6 +331,49 @@ let test_caught_boundaries _ =
          all_of [ _outcome (Missed (Not_in_log, None)); _kept_multiple 1.0 ];
        ])
 
+let test_first_entry_wins _ =
+  assert_that
+    (_run []
+       ~holdings:
+         [
+           _holding "2015-04-01" 12.0;
+           _holding "2015-02-02" 10.0 ~exit:("2015-03-02", 11.0);
+         ])
+    (_outcome (Caught (_date "2015-02-02")))
+
+(* Each stock reads only its own trades, orders and log rows. *)
+let test_two_stocks _ =
+  let b_line =
+    "B,plain_3x,plain_3x,2015-01-02,2015-07-03,2015-12-31,10,14,20"
+  in
+  let b_row = { (_breakout Stage_setup) with symbol = "B" } in
+  let stock name =
+    field (fun (r : Capture.row) -> r.planted.symbol) (equal_to name)
+  in
+  assert_that
+    (Capture.rows
+       ~planted:
+         (Planted_inputs.parse_planted [ _planted_header; _winner; b_line ])
+       ~holdings:[ _holding "2015-02-02" 10.0 ]
+       ~tickets:[ ("B", snd (_ticket "2014-12-05")) ]
+       ~log:[ _week ("2015-02-06", b_row) ]
+       ~macro:[])
+    (elements_are
+       [
+         all_of
+           [
+             stock "A";
+             _outcome (Caught (_date "2015-02-02"));
+             _pending (Some false);
+           ];
+         all_of
+           [
+             stock "B";
+             _outcome (Missed (Breakout_check, Some Stage_setup));
+             _pending (Some true);
+           ];
+       ])
+
 let test_held_at_start _ =
   let old = _holding "2014-11-03" 9.0 ~exit:("2015-01-02", 10.0) in
   assert_that
@@ -373,7 +392,7 @@ let test_kept_two_trades _ =
            _holding "2014-10-01" 5.0 ~exit:("2015-01-01", 10.0);
            _holding "2015-02-02" 10.0 ~exit:("2015-04-01", 12.0);
            _holding "2015-08-03" 12.0 ~exit:("2015-12-31", 15.0);
-           _holding "2016-01-04" 20.0 ~exit:("2016-02-01", 40.0);
+           _holding "2016-01-04" 25.0 ~exit:("2016-02-01", 40.0);
          ])
     (all_of [ _outcome (Caught (_date "2015-02-02")); _kept_multiple 1.5 ])
 
@@ -417,12 +436,15 @@ let suite =
          "steps in the plan's order" >:: test_steps_in_order;
          "not in the log" >:: test_not_in_log;
          "furthest step and gate win" >:: test_furthest_wins;
+         "breakout gates in order" >:: test_gates_in_order;
          "weeks outside ignored" >:: test_weeks_outside_ignored;
          "order never filled" >:: test_order_never_filled;
          "order pending at the start" >:: test_order_pending_at_start;
          "order resolved before the start" >:: test_order_resolved_before_start;
          "order cancelled on an unknown day" >:: test_order_cancel_day_unknown;
          "caught boundary dates" >:: test_caught_boundaries;
+         "first entry wins" >:: test_first_entry_wins;
+         "two stocks" >:: test_two_stocks;
          "held at start" >:: test_held_at_start;
          "kept over two trades" >:: test_kept_two_trades;
          "kept stops at window end" >:: test_kept_stops_at_window_end;
