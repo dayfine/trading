@@ -278,6 +278,28 @@ fi
 expect_eq "partial trailing line: the valid 2-record prefix is still counted" \
   "2" "$(jq -r '.sessions[0].api_calls' "$TMP/tail.json")"
 
+# --- a transcript that grows while it is read -------------------------------
+# A jq stub appends three records to the live transcript just before the parse,
+# which is what another running session does.
+cp -R "$FIX/partial-tail" "$TMP/live"
+LIVE=$(find "$TMP/live" -name '*.jsonl' | head -1)
+awk 'NR <= 2' "$LIVE" >"$TMP/two.jsonl"
+cp "$TMP/two.jsonl" "$LIVE"
+mkdir "$TMP/bin"
+cat >"$TMP/bin/jq" <<STUB
+#!/bin/sh
+if [ "\$1" = -c ]; then for _ in 1 2 3; do head -1 "$TMP/two.jsonl" >>"$LIVE"; done; fi
+exec "$(command -v jq)" "\$@"
+STUB
+chmod +x "$TMP/bin/jq"
+set +e
+PATH="$TMP/bin:$PATH" sh "$SCRIPT" --projects-dir "$TMP/live" --format json >"$TMP/live.json" 2>"$TMP/live.err"
+expect_eq "a transcript that grows during the read still reports (exit 0)" "0" "$?"
+set -e
+expect_eq "growing transcript: the stub did append" "5" "$(awk 'END {print NR}' "$LIVE")"
+expect_eq "growing transcript: the records present at the start are counted" \
+  "2" "$(jq -r '.sessions[0].api_calls' "$TMP/live.json")"
+
 # --- 23-26: argument validation --------------------------------------------
 set +e
 sh "$SCRIPT" --projects-dir "$FIX/projects" --format yaml >/dev/null 2>&1

@@ -367,10 +367,13 @@ DISP
 # `jq -c .` stops at the FIRST parse error, so the number of records it emits
 # is exactly the count of good leading lines. Comparing that to the count of
 # non-blank input lines localises the first bad line without a second parser.
+# Both counts read one copy: a live session appends between two reads of the
+# source, and the second would then see more records than the first counted.
 normalise() {
   # $1 = source transcript, $2 = destination normalised jsonl
-  n_total=$(awk 'NF {n++} END {print n + 0}' "$1")
-  jq -c . "$1" >"$2" 2>/dev/null || true
+  cp "$1" "$WORK/raw.jsonl"
+  n_total=$(awk 'NF {n++} END {print n + 0}' "$WORK/raw.jsonl")
+  jq -c . "$WORK/raw.jsonl" >"$2" 2>/dev/null || true
   n_parsed=$(awk 'END {print NR + 0}' "$2")
   if [ "$n_total" -eq 0 ]; then
     return 0
