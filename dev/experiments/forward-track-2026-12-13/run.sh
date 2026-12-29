@@ -28,7 +28,7 @@
 # executable is built there, and the fixtures (scenario lists, test_data breadth/macro, share classes) are read from
 # it, so a moving main never changes the track's code. Its HEAD must be FROZEN and it must be clean (whole tree), checked
 # before build, run, monsters and card. This checkout (the KIT) supplies only the scripts: run.sh, make_specs.sh,
-# dev/lib/breadth_extend.sh and breadth_names.txt, dev/weekly-picks/{weekly_lib,fetch_buckets}.sh. Runs on the host;
+# dev/lib/breadth_extend.sh and breadth_names.txt, dev/weekly-picks/{weekly_lib,fetch_buckets,parity}.sh. Runs on the host;
 # dune and the executables run where dev/lib/env_mode.sh puts the toolchain: natively (the trading-native switch) or
 # in the dev container ($TRADING_CONTAINER_NAME) through docker exec, so both trees sit under $MAIN.
 # One run per END at a time (lock $OUT.lock).
@@ -278,20 +278,27 @@ step_card() {
   log "CARD $OUT/card/card.md"
 }
 
-# The private set, keyed by the track id (not by FROZEN: a justified FROZEN move stays in the same track). breadth/
-# keeps the A-D inputs the run changed: the spliced files, the recomputed series, and the splice / compute logs.
+# When a picks record was written: its commit time, or the file's own time if it is not committed yet (as weekly.sh).
+record_time() {
+  _t=$(git -C "$TR" log -1 --format=%ct -- "$1" 2>/dev/null || true)
+  [ -n "$_t" ] || _t=$(stat -c %Y "$1" 2>/dev/null || stat -f %m "$1")
+  echo "$_t"
+}
+
 # The newest record of each week wins (weekly.sh rebuilds a week under a new build id). A count that cannot be made is
 # logged and does not stop the run: the track's own numbers do not depend on it.
 step_parity() {
   rm -rf "$OUT/picks"; mkdir -p "$OUT/picks"
   for f in "$TR"/dev/weekly-picks/*/????-??-??.sexp; do
-    if [ -f "$f" ]; then printf '%s %s\n' "$(git -C "$TR" log -1 --format=%ct -- "$f")" "$f"; fi
+    if [ -f "$f" ]; then printf '%s %s\n' "$(record_time "$f")" "$f"; fi
   done | sort -n | while read -r _ f; do cp "$f" "$OUT/picks/"; done
   if sh "$KIT/dev/weekly-picks/parity.sh" "$OUT/picks" "$ART/fwd-k0-trade_audit.sexp" "$ART/fwd-k1-trade_audit.sexp" > "$OUT/parity.txt" 2>&1
   then log "PARITY $(grep '^picks shortlist' "$OUT/parity.txt"); $(grep '^seed shortlist' "$OUT/parity.txt")"
   else log "PARITY not counted: $(tail -1 "$OUT/parity.txt")"; fi
 }
 
+# The private set, keyed by the track id (not by FROZEN: a justified FROZEN move stays in the same track). breadth/
+# keeps the A-D inputs the run changed: the spliced files, the recomputed series, and the splice / compute logs.
 step_collect() {
   [ -e "$TR/.git" ] || die "TR=$TR is not a git checkout of the private results repo"
   dst=$TR/dev/forward-track/$TRACK/run-$END; bd=$BD

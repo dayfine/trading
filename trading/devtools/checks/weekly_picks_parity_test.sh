@@ -10,11 +10,11 @@ T=$(mktemp -d "${TMPDIR:-/tmp}/parity_test.XXXXXX")
 trap 'rm -rf "$T"' EXIT
 mkdir "$T/picks" "$T/late"
 
-# 01-02: AAA is listed, BBB would be skipped (field split over lines), SHO is a
+# 01-02: AAA and EEE are listed (the backtest has only AAA), BBB would be skipped (field split over lines), SHO is a
 # short and XXX a held name: neither is in the long shortlist.
 cat > "$T/picks/2026-01-02.sexp" <<'S'
 ((date 2026-01-02) (macro ((regime Bullish) (score 1)))
- (long_candidates (((symbol AAA) (score 80) (entry 98.76))))
+ (long_candidates (((symbol AAA) (score 80) (entry 98.76)) ((symbol EEE) (score 70))))
  (short_candidates (((symbol SHO))))
  (record_would_skip
   (((symbol BBB)
@@ -34,7 +34,7 @@ cat > "$T/k0.sexp" <<'S'
 ((trades (((symbol AAA) (side Long))))
  (cascade_summaries
   (((date 2026-01-02) (macro_trend Bullish)
-    (decisions (((symbol BBB) (side Long) (outcome Placed))
+    (decisions (((symbol AAA) (side Long) (outcome Placed)) ((symbol BBB) (side Long) (outcome Placed))
       ((symbol CCC)
        (side Long) (outcome (Skipped X))) ((symbol SHO) (side Short) (outcome Placed)))))
    ((date 2026-01-09) (macro_trend Bearish) (decisions ())))))
@@ -45,12 +45,12 @@ expect() { # <label> <fixed text the output must hold>
   grep -qF -- "$2" "$T/out" || { cat "$T/out"; die "weekly_picks_parity_test: $1: missing '$2'"; }
 }
 sh "$SCRIPT" "$T/picks" "$T/k0.sexp" "$T/k1.sexp" > "$T/out"
-expect "a week's row" "2026-01-02       2         2       1  same"
-expect "a week with no longs on one side is left out" "picks shortlist: 1 of 2 names shared (50 %) over 1 weeks"
+expect "a week's row" "2026-01-02       3         3       2  same"
+expect "a week with no longs on one side is left out" "picks shortlist: 2 of 3 names shared (67 %) over 1 weeks"
 expect "market state on every shared week" "picks market state: same in 1 of 2 weeks"
 expect "the differing state is named" "Neutral vs Bearish"
-expect "yardstick" "seed shortlist: 1 of 2 names shared (50 %) over 1 weeks"
-if grep -qE 'AAA|BBB|CCC|DDD|SHO|XXX|98\.76|12\.34|2026-01-16' "$T/out"; then
+expect "yardstick" "seed shortlist: 2 of 3 names shared (67 %) over 1 weeks"
+if grep -qE 'AAA|BBB|CCC|DDD|EEE|SHO|XXX|98\.76|12\.34|2026-01-16' "$T/out"; then
   cat "$T/out"; die "weekly_picks_parity_test: a ticker, a price or an unshared week was printed"
 fi
 if sh "$SCRIPT" "$T/late" "$T/k0.sexp" > "$T/out" 2>&1; then
