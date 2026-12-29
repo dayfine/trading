@@ -60,7 +60,8 @@ Interval: 95 % bootstrap over markets, 10,000 resamples.
 The control must have a higher mean gain than the no-trend markets, with an interval entirely above 0. If not, a PASS
 says little, because the strategy could not profit from trends that were there.
 
-Void, not a result: fewer than 100 trades in the median no-trend market, or a generator self-check failure.
+Void, not a result: fewer than 40 trades in the median no-trend market (was 100, amendment 2), or too many generator self-check
+failures (amendment 1, item 4).
 
 **Generator self-checks** (before any backtest): across stocks the mean of end price / start price is within 3 standard
 errors of 1; autocorrelation of daily and weekly returns is within 3 standard errors of 0; volume is uncorrelated with
@@ -93,6 +94,31 @@ result sets nothing here, and that seed is not in the test.
 
 The generator also writes sector ETFs, foreign indices and breadth files, built from the same fair process, so the
 sector and market gates have input.
+
+## Amendment 2 (2026-12-28, before any test market was generated or read)
+
+Fifteen practice backtests over the full window, on market seeds 1000-1004, showed two numbers above to be wrong. No practice seed
+is in the test, and the reading rule for `G` is unchanged.
+
+1. **Trade minimum: 40, was 100.** The five no-trend practice markets made 52, 61, 61, 66 and 144 trades in ten years, so
+   the old line would have voided the test whatever `G` was. The strategy trades little here because the macro check
+   reads Bearish in 48 to 73 % of weeks: the index has no drift, and in a fair game most stocks fall in log terms while a few rise a lot.
+   The result must say so, because it limits how much trading the test covers. The test is void below a median of 40.
+2. **Planted trends: 0.8 a year with a mean regime of 500 days, was 0.5 and 120 days.** The control exists to show that the
+   strategy can profit from trends that are there. A 120-day regime is shorter than the 30-week average it trades on.
+
+| drift a year, mean days | gain by practice seed, costs added back |
+|---|---|
+| 0.5, 120 (before) | 1000: +4 %, 1001: -21 % |
+| 0.5, 500 | 1000: +95 %, 1001: -11 % |
+| 0.8, 300 | 1000: -3 %, 1001: +135 % |
+| **0.8, 500 (now)** | 1000: +154 %, 1001: +129 %, 1002: +1,773 %, 1003: +58 % |
+
+The setting was chosen because it pays, which is right for a positive control and for nothing else: the size of the control's gain
+is not evidence about the strategy. The weaker rows are a finding of their own. Trends of 50 % a year were not reliably caught.
+
+The no-trend practice gains were -8, -11, +12, -26 and -17 %, mean -10 %. They are disclosed because they were seen before
+the test. They set the trade minimum, not the rule.
 
 ## Order of work
 
