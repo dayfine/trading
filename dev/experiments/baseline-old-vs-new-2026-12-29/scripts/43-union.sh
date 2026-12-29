@@ -1,8 +1,8 @@
 #!/bin/sh
-# 43: which v12 yearly-list names does v13's top-4000 union (the pool the November warehouse was built from) lack, and did A ever trade them?
+# 43: which v12 yearly-list names (1999 to 2025; no run used the 1998 list) does v13's top-4000 union (the pool the November warehouse was built from) lack, and did A ever trade them?
 . "$(dirname "$0")/bon-env.sh"
 u() { for f in "$@"; do grep -oE '\(symbol [^)]*\)' "$f"; done | sed 's/(symbol //;s/)//;s/"//g' | sort -u; }
-u $PIT12/top-3000-*.sexp > $W/u12.txt
+u $PIT12/top-3000-1999.sexp $PIT12/top-3000-2*.sexp > $W/u12.txt
 u $PIT13/top-3000-*.sexp > $W/u13-3000.txt
 u $PIT13/top-4000-*.sexp > $W/u13-4000.txt
 sort -u ${MAIN_CHECKOUT:-$HOME/Projects/trading-1}/.sweep-output/live-rule-universe/wh/syms.txt > $W/wh13158.txt

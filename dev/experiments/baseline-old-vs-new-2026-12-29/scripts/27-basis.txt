@@ -5,11 +5,9 @@ v12 2001 2867 507618.45238095237
 v12 2002 2858 487534.52272727271
 == names on both lists the same year: v13 dollar volume over v12's
 pairs 69263  equal within .1% 67348 (97.24%)  within 5% 969  within 2x 686  beyond 2x 260 (0.38%)
-== list's figure against my own true and stored figures, names whose later splits make them differ by 1.5x or more (list-date rows in unl/f.tsv)
-   stored basis: v13 ALTN 2009 list 6779817 true 33899085301 stored 6779817
-   stored basis: v12 HMSY 2007 list 2929382 true 976461 stored 2929382
-v12: names 14, list figure matches true 12, matches stored 1, neither 1
-v13: names 8, list figure matches true 6, matches stored 1, neither 1
+== list's figure against my own split-divided and stored figures, names whose later splits make them differ by 1.5x or more. A match with stored is not an error: the builder skips splits the price or volume does not show
+v12: names 14, list figure matches split-divided 12, matches stored 1, neither 1
+v13: names 8, list figure matches split-divided 6, matches stored 1, neither 1
 == by list year: names on v12 | v13 | both | only v12, median rank | only v13, median rank | smallest dollar volume v13/v12
 1999 2882 | 2855 | 2614 | 268, 2748 | 241, 1700 | 1.41
 2000 2879 | 2847 | 2605 | 274, 2741 | 242, 1592 | 1.28

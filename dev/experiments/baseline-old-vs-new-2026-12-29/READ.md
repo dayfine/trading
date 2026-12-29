@@ -130,8 +130,8 @@ A to B is mostly a lottery over who caught `APPS`, `CLS`, `MSTR`, `NFLX` and `LA
 | *only the new baseline* | | | | |
 | `VTIQ` 2020-03-13 | +217 % | all | +.264 | too thin for the yearly list |
 | `TRGT` 2009-07-31 | +100 % | all | +.134 | same |
-| `OGZPY` 2004-09-17 | +197 % | all | +.124 | same |
-| `LQDT` 2020-08-28 | +117 % | all | +.086 | same |
+| `OGZPY` 2004-09-17 | +197 % | all | +.124 | not in the old record's stock data at all |
+| `LQDT` 2020-08-28 | +117 % | all | +.086 | too thin for the yearly list |
 | `HOV` 2019-09-27 | +53 % | all | +.072 | same |
 | `NFLX` 2010-02-12 | +239 % | k3 | +.050 | draw between equal scores |
 | `TNXP` 2025-06-06 | -25 % | all | +.036 | a loss only the old record took |
@@ -196,7 +196,7 @@ The same steps for each half:
 
 - Against C it gives the full effect of the lists with nothing else changed. Against A it gives prices plus account size, and size is known to be about nothing.
 - It needs about 11 hours of machine time in all: 2.0 to 2.6 hours and about 6 GB a seed, from the lru-REF chain logs.
-- 289 of the 9,185 names on those lists are missing from the December data, many of them old tickers (`scripts/43-union.txt`). A traded eight of them, worth between -.024 and +.015 a seed (`scripts/46-oddlines.txt`), so a declared exception would do.
+- 289 of the 9,185 names on those lists are missing from the December data, many of them old tickers (`scripts/43-union.txt`, lists of 1999 to 2025). A traded eight of them, worth between -.024 and +.015 a seed (`scripts/46-oddlines.txt`), so a declared exception would do.
 - I would not expect it to settle much: the error on a list change is .2 to .4.
 
 ## 5. Is it larger than noise?
@@ -315,7 +315,7 @@ This design cannot say whether the old settings had been fitted to the old lists
 - **Adds to** `project_live_rule_universe` and ledger `2026-12-28-live-rule-rerun`. Their reading, that +859 % to +530 % is a change of what is measured, stands. This says what is inside it.
 - **Refines** `project_trait_y_low_price`. Cheap stocks do hold the odd monster, but the other 19 under-$5 names here lost money.
 - **Contradicts two merged write-ups, corrected in the same change as this file:**
-  - `dev/experiments/live-rule-universe-2026-12-27/RESULT.md` lines 370 and 411 give "under $5" as a reason a stock was off the yearly list. The yearly lists have no $5 rule: `ADMA`, `BGO`, `CPE`, `SIRI` and `KSL` were under $5 on the list's own date and were on it (`scripts/25-list5.txt`). `TRGT` was off because it was too thin: about $0.1M a day over the 60 trading days to the list date, against a cut near $1.3M.
+  - `dev/experiments/live-rule-universe-2026-12-27/RESULT.md` lines 370 and 411 give "under $5" as a reason a stock was off the yearly list. The yearly lists have no $5 rule: `ADMA`, `BGO`, `CPE`, `SIRI` and `KSL` were under $5 on the list's own date and were on it (`scripts/25-list5.txt`). `TRGT` was off because it was too thin: over the 60 trading days to the list date it traded under a tenth of the dollar volume the last name on the list had.
   - `dev/experiments/universe-depth-rerun-2026-11-26/RESULTS.md` lines 441, 583 and 585 blame a new true-dollar ranking for `HURN` and `IPHI` leaving the top 3000. Their dollar volume is the same in v12 and v13. They fell because names were added above them.
 
 ## 9. What it implies next
@@ -336,11 +336,10 @@ Nothing here supports going back to the old lists, dropping the $5 rule or chang
 3. **`BASFY`,** bar of 2017-10-06 (#3775). It is still on the v12 lists, but A never traded it. udr-S3 did, on k3 and k4, for -74 %.
 4. **Split errors in the older price data:** `ON` 2006-12-28, `RGR` 2010-05-20, `CMRE` 2012-10-03, `BFH` 2004-03-10. The fills are off today's bars by one constant ratio.
 5. **`TGOPY`,** ordered on 2025-10-24 in both B and C. B filled on 4 November and was stopped out on 13 November at -22 %. C filled on 28 October and sold on 10 November at -2 % (`scripts/46-oddlines.txt`). No cash refusal is logged in B, so revised recent prices are the likely cause. Not traced.
-6. **`HMSY`** in the v12 list for 2007 and **`ALTN`** in the v13 list for 2009 carry stored instead of true dollar volume.
-7. **`entries.tsv` holds no shortlist for Fridays without an order.** The old record has no decision log at all.
-8. **The Friday screen does not see cash from stops that sold that same Friday** (`trading/trading/simulation/lib/simulator.ml`, `_process_step_day`). Cases in C: `SIMO` 2021-12-17 (k3, k4), `ELV` 2002-05-31 (k1 to k3), `AZO` 2013-11-08 (k0, k1). Small, on the careful side, and the same in all runs.
-9. **289 names on the v12 lists are missing from the December data.** A traded eight of them.
-10. **The wrong sentences in the two write-ups** in section 8, now corrected.
+6. **`entries.tsv` holds no shortlist for Fridays without an order.** The old record has no decision log at all.
+7. **The Friday screen does not see cash from stops that sold that same Friday** (`trading/trading/simulation/lib/simulator.ml`, `_process_step_day`). Cases in C: `SIMO` 2021-12-17 (k3, k4), `ELV` 2002-05-31 (k1 to k3), `AZO` 2013-11-08 (k0, k1). Small, on the careful side, and the same in all runs.
+8. **289 names on the v12 lists are missing from the December data.** A traded eight of them.
+9. **The wrong sentences in the two write-ups** in section 8, now corrected.
 
 ## 11. Files and limits
 
@@ -370,4 +369,6 @@ Nothing here supports going back to the old lists, dropping the $5 rule or chang
 
 `private-manifest.md5` files, k0 to k4: index-prior-stage ab8b30ab aeaccad6 f654744e 96af5824 c7ca7758; live-rule-rerun fcb1a439 37740146 bc4298a7 04dd0e45 679043a9; live-rule-universe 99c63b28 767a73db 3a492985 e9a83b2e ada94987.
 
-**Scripts.** `scripts/NN-*.sh`, each with a matching `.txt` output where quoted; paths are set in `scripts/bon-env.sh`. `28-named` (dollar volume by name) and the priced daily marks the scripts write to `work/` are private and not committed. The final cause table is `31-cause3`; `08-why`, `23-cause` and `30-cause2` are earlier versions and should not be used.
+**Scripts.** `scripts/NN-*.sh`, each with a matching `.txt` output where quoted; paths are set in `scripts/bon-env.sh`. `28-named` (dollar volume by name) and the priced daily marks the scripts write to `BON_WORK` are private and not committed. The final cause table is `31-cause3`; `08-why`, `23-cause` and `30-cause2` are earlier versions: do not quote them, but run them, because later scripts read the files they write.
+
+**A shortcut in two scripts.** `18-names.sh` and `20-unlisted.sh` get true volume by dividing by every later split. The list builder does so only when the split shows in the price and the volume (`trading/analysis/data/universe/lib/dollar_volume_basis.mli`). A few names therefore get the wrong reason in `20-unlisted.txt`, `OGZPY` among them. The review of this PR recomputed both under the builder's rule: no total by reason quoted here changes, the section 6 medians move by at most $0.3M and the shares by at most 0.2 points.

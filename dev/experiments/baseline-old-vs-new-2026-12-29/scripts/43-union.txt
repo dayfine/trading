@@ -1,4 +1,4 @@
-names: v12 top-3000 union     9242, v13 top-3000 union    10290, v13 top-4000 union    13061, December warehouse    13158
-v12 names missing from v13's top-4000 union:      320; from the December warehouse:      305
+names: v12 top-3000 union     9185, v13 top-3000 union    10290, v13 top-4000 union    13061, December warehouse    13158
+v12 names missing from v13's top-4000 union:      315; from the December warehouse:      289
 of them traded by A: v13 union -> CAS_old1 DBD_old EPRS FIHL GLPG HC IAC LC PSLV SBGL TCBI UN 
    December warehouse -> DBD_old FIHL IAC LC PSLV SBGL TCBI UN 
