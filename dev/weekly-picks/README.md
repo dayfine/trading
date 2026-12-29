@@ -288,3 +288,12 @@ defaults stay no-op per experiment-flag R1). Currently armed (2026-07-14):
 `extension_stop (2.0, 0.25)` (ledger 2026-07-14-extension-stop-insurance-accept)
 and `reject_declining_ma_long_entry` (#1775 ARM-FOR-BROAD). Same shape as a
 scenario's `config_overrides`; unknown keys fail loudly via `Overlay_validator`.
+
+## Known faulty list: 2026-07-31 (`6ce8cfbde/`)
+
+Built with no sector rated strong or weak, so its ranking carries no sector
+scores (#3941). It shares 4 of 20 names with the forward backtest, against 11
+to 19 in the other weeks where both have a list. The cause is unknown: the
+sector ratings regenerate normally today and the build's price snapshot is
+gone. The list is kept as published; leave the week out of, or footnote it in,
+any count that uses the ranking.

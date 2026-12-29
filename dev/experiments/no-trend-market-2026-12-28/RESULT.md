@@ -64,7 +64,9 @@ deviation 23 points. After commission, 7 of 40 ended above where they started. A
   control's strength. They led to amendment 2, which lowered the trade minimum from 100 to 40 and strengthened the planted trends. The
   reading rule for the gain never changed. **Under the original minimum of 100 trades this test would have been void.**
 - **Drift checks:** 40 further markets (1100-1139) were generated and self-checked without a backtest. They hinted at a weekly
-  autocorrelation of -0.0008 and a small gain per stop fill. Neither repeats in the 40 test markets (z -0.03 and +0.75).
+  autocorrelation of -0.0008 and a small gain per stop fill. Neither repeats in the 40 test markets (z -0.03 and +0.75). One of
+  the 40 further markets (seed 1137) failed its self-check, on volume against the sign of the return (z -3.53). It is outside the
+  test, and one failure in 40 is within the 'fewer than 4' the test itself allows.
 - `report.sh` was committed (`4ef289fd5`) before the run; `decompose.sh` after it, and extended after the first review.
 - No ledger row: the test compares no strategy variants.
 
@@ -79,4 +81,4 @@ deviation 23 points. After commission, 7 of 40 ended above where they started. A
 - `results/cells.txt`: the commit, exit code and wall time of every cell. `peak-memory.txt` and `run-log.txt`: the run.
 - `results/art/`: per market the trades, fills, end values (`actual.sexp`), self-check and weekly market state.
 - `results/drift-check/`: self-checks of the 40 further markets, seeds 1100-1139.
-- Not committed: the per-cell runner logs and daily equity curves, for size, and the practice runs' artifacts.
+- Not committed: the per-cell runner logs, the daily equity curves and the practice runs' artifacts.

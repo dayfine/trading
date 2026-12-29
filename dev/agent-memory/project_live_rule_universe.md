@@ -57,3 +57,5 @@ Stage 2 lists: `/Users/difan/Projects/trading-1/.sweep-output/live-rule-universe
 - Return k0-k4 513/536/574/431/551 %, max DD 30-35 %; median -0.098 log vs the flag-off cells, all MMYT 2023-10-06 not bought. SPY total return +701 %: every seed below it.
 - New seed band for pre-registrations: 1.67-1.91 log, median 1.85, SD 0.09. The old record's quoted +859 % median is not comparable ($1M start, other floors, lists and data stage).
 - Left after the switch: capture-section reference list from LR's warehouse, forward-track decision, list-fault rules (#3239).
+
+**Forward track on LR started 2026-12-28 (#3935)**, see [[project-trade-and-improve-decision]].
