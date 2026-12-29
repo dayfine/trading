@@ -181,6 +181,18 @@ val read_history :
     Errors are the same as {!read_today} except a date with no matching row
     yields [Ok []] rather than [Error NotFound]. *)
 
+val read_column_history :
+  t ->
+  symbol:string ->
+  col:int ->
+  from:Core.Date.t ->
+  until:Core.Date.t ->
+  (Core.Date.t * float) list Status.status_or
+(** [read_column_history t ~symbol ~col ~from ~until] is {!read_history}
+    narrowed to one column, without building the other fields of each row. [col]
+    is a zero-based index into {!schema} ([Snapshot_schema.index_of]). Errors
+    and cache accounting are those of {!read_history}. *)
+
 val active_through_for : t -> symbol:string -> Core.Date.t option
 (** [active_through_for t ~symbol] returns the per-symbol delisting marker
     recorded in the directory manifest's [file_metadata.active_through]. [None]

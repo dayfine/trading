@@ -62,6 +62,16 @@ val read_history :
     inclusive range [[from, until]], chronological. An empty / inverted range
     yields [Ok []], never an error. *)
 
+val read_column_history :
+  t ->
+  col:int ->
+  from:Core.Date.t ->
+  until:Core.Date.t ->
+  (Core.Date.t * float) list Status.status_or
+(** [read_column_history b ~col ~from ~until] is {!read_history} narrowed to the
+    schema's zero-based column [col]: the same dates, each with that column's
+    value. *)
+
 val estimate_bytes : schema:Data_panel_snapshot.Snapshot_schema.t -> t -> int
 (** [estimate_bytes ~schema b] is the heap-byte contribution of [b] to the cache
     budget. A {!Decoded} backing's estimate scales with its row count; an

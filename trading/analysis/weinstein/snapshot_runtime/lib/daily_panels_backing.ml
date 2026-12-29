@@ -154,6 +154,16 @@ let read_history b ~from ~until =
   | Decoded rows -> _decoded_read_history rows ~from ~until
   | Mmap reader -> Snapshot_columnar.read_range reader ~from ~until
 
+let _decoded_read_column rows ~col ~from ~until =
+  Result.map
+    (_decoded_read_history rows ~from ~until)
+    ~f:(List.map ~f:(fun (row : Snapshot.t) -> (row.date, row.values.(col))))
+
+let read_column_history b ~col ~from ~until =
+  match b with
+  | Decoded rows -> _decoded_read_column rows ~col ~from ~until
+  | Mmap reader -> Snapshot_columnar.read_column_range reader ~col ~from ~until
+
 let close = function
   | Decoded _ -> ()
   | Mmap reader -> Snapshot_columnar.close reader
