@@ -1,14 +1,15 @@
 #!/bin/sh
 # observatory_lane_check.sh -- fixture test of dev/experiments/observatory/lane.sh, the axis observatory lane
-# (dev/plans/axis-observatory-2026-11-14.md §2.1, §2.2). No container and no network: it builds a two-commit git repo in
-# a temp dir holding the lane, the reader, the record specs, the fixture queue (fixtures/observatory_lane/queue.tsv),
+# (dev/plans/axis-observatory-2026-11-14.md §2.1, §2.2). No container and no network: it builds a three-commit git repo in
+# a temp dir (the first before the record specs exist) holding the lane, the reader, the record specs, the fixture queue (fixtures/observatory_lane/queue.tsv),
 # an empty lane state (the surface header alone, whatever lanes have merged) and a made-up trading-results dir, and
 # checks:
 #   - --dry-run: the first pending arm is chosen, and a status on the lane-results branch beats HEAD's queue (none
 #     pending: the drift mode); each cell's reuse decision (run; trading-results for the seeds finished there; finished
-#     in OUT); the batches at PAR = (15 - 3) / 6 = 2; the tripwire's md5 and its source; the drift pair; the publish
+#     in OUT); the batches at PAR = (19 - 3) / 8 = 2 and one at a time on 15 GB; the data stage and the month-end
+#     lists; that an S from before the record is neither tripwire nor drift base; the tripwire's md5 and its source; the drift pair; the publish
 #     lists (price-bearing kinds private, mark-free kinds public, trade_audit never, kept in OUT for #3851); and that it copies nothing;
-#   - specs: obs-S-kK is rk-kK below the header, the arm adds exactly its overrides after the tiebreak line, and an arm
+#   - specs: obs-S-kK is rl-kK below the header, the arm adds exactly its overrides after the tiebreak line, and an arm
 #     that resets a field the record sets (a scalar and a list) replaces the record's line: the field appears once,
 #     and the spec is S with exactly that line replaced, matched on the full field path (a sibling under the same
 #     parent and a field sharing only the leaf name stay); a form setting two fields, or tiebreak_seed, is refused; a
@@ -50,20 +51,22 @@ md5_of() { { md5sum "$1" 2> /dev/null || md5 -q "$1" 2> /dev/null; } | cut -c1-3
 if command -v dash > /dev/null 2>&1; then psh=dash; else psh=sh; fi
 if $psh -n "$ROOT/$EXP/lane.sh"; then ok "lane.sh parses under $psh -n"; else bad "lane.sh does not parse under $psh -n"; fi
 
-# The repo: the lane, the reader, the record specs and the fixture queue, in two commits so HEAD has a parent.
-R=$TMP/repo; mkdir -p "$R/$EXP" "$R/dev/experiments/record-kseed-2026-10-27"
+# The repo: the lane, the reader, the fixture queue and then the record specs, in three commits: C0 has no record specs
+# (a HEAD on the old record), C1 adds them, C2 is HEAD.
+REC=dev/experiments/record-live-rule-2026-12-28
+R=$TMP/repo; mkdir -p "$R/$EXP"
 cp -R "$ROOT/$EXP"/. "$R/$EXP/"; cp "$LFIX/queue.tsv" "$R/$EXP/queue.tsv"
 # Merged lane results (surface rows, events, drift rows, cells, lane logs) are data, not the code under test: start
 # from the surface header alone, so the fixtures see the same state whatever lanes have merged.
 head -n 1 "$ROOT/$EXP/surface.tsv" > "$R/$EXP/surface.tsv"
 rm -rf "$R/$EXP/runs" "$R/$EXP/lane-logs" "$R/$EXP/events.tsv" "$R/$EXP/drift.tsv"
-cp -R "$ROOT/dev/experiments/record-kseed-2026-10-27/specs" "$R/dev/experiments/record-kseed-2026-10-27/"
 g() { git -C "$R" -c user.name=check -c user.email=check@example.com "$@"; }
-g init -q 2> /dev/null; g symbolic-ref HEAD refs/heads/main; g add -A; g commit -qm c1; C1=$(g rev-parse --short=9 HEAD)
+g init -q 2> /dev/null; g symbolic-ref HEAD refs/heads/main; g add -A; g commit -qm c0; C0=$(g rev-parse --short=9 HEAD)
+mkdir -p "$R/$REC"; cp -R "$ROOT/$REC/specs" "$R/$REC/"; g add -A; g commit -qm c1; C1=$(g rev-parse --short=9 HEAD)
 echo x > "$R/marker"; g add marker; g commit -qm c2; C2=$(g rev-parse --short=9 HEAD)
-# lane ARGS... -> lane.sh in the repo, with OUT $OUTX (TMP/out), trading-results $TRX (TMP/tr), MemTotal $MEMGB (15)
+# lane ARGS... -> lane.sh in the repo, with OUT $OUTX (TMP/out), trading-results $TRX (TMP/tr), MemTotal $MEMGB (19)
 # and the state ref $SREF. Set these in a subshell only: an assignment before a function call may outlive it.
-lane() { REPO=$R OUT=${OUTX:-$TMP/out} TR=${TRX:-$TMP/tr} LANE_MEM_GB=${MEMGB:-15} PAR= STATE_REF=${SREF:-origin/observatory/lane-results} \
+lane() { REPO=$R OUT=${OUTX:-$TMP/out} TR=${TRX:-$TMP/tr} LANE_MEM_GB=${MEMGB:-19} PAR= STATE_REF=${SREF:-origin/observatory/lane-results} \
   sh "$R/$EXP/lane.sh" "$@"; }
 # cell RUN ARM DIR NAME: one finished cell per seed in DIR from a gen_fixture run (plus actual, validator report, .ok)
 cell() { mkdir -p "$3"; for k in 0 1 2 3 4; do s=obs-$2-k$k-s0; d=$3/obs-$4-k$k-s0
@@ -80,14 +83,16 @@ has "A: the first pending arm" "ARM dead-arm: ((stops_config ((max_stop_distance
 has "A: S k0 runs" "CELL obs-S-k0-s0 run" A
 has "A: the arm's k4 runs" "CELL obs-dead-arm-k4-s0 run" A
 expect "A: ten cells run" 10 "$(grep -c '^CELL obs-.* run$' "$TMP/A")"
-has "A: two cells at a time on 15 GB" "PARALLEL 2 cells at a time (MemTotal 15 GB, reserve 3 GB, 6 GB per cell)" A
+has "A: two cells at a time on 19 GB" "PARALLEL 2 cells at a time (MemTotal 19 GB, reserve 3 GB, 8 GB per cell)" A
+has "A: the data stage" "STAGE warehouse live-rule-13158, corpact corpact-2026-12-27, bars data-20261227" A
+has "A: the month-end lists are staged" "LISTS live-rule-lists-2026-12-27b -> .sweep-output/live-rule-ab/lists (318 files, md5-checked against dev/experiments/live-rule-universe-2026-12-27/lists.md5.txt)" A
 has "A: batch 3 straddles S and the arm" "BATCH 3: obs-S-k4-s0 obs-dead-arm-k0-s0" A
 expect "A: five batches" 5 "$(grep -c '^BATCH ' "$TMP/A")"
-(MEMGB=14 lane run --dry-run) > "$TMP/A14" 2>&1 || bad "dry run A14 exited non-zero: $(tail -1 "$TMP/A14")"
-has "A14: one cell at a time on 14 GB: the 3 GB reserve counts" "PARALLEL 1 cells at a time (MemTotal 14 GB, reserve 3 GB, 6 GB per cell)" A14
+(MEMGB=15 lane run --dry-run) > "$TMP/A14" 2>&1 || bad "dry run A14 exited non-zero: $(tail -1 "$TMP/A14")"
+has "A14: one cell at a time on the 15 GB VM: the 3 GB reserve counts" "PARALLEL 1 cells at a time (MemTotal 15 GB, reserve 3 GB, 8 GB per cell)" A14
 expect "A14: ten batches of one" 10 "$(grep -c "^BATCH [0-9]*: obs-[^ ]*$" "$TMP/A14")"
 has "A: the preflight runs the arm" "PREFLIGHT obs-dead-arm-k0 to 2000-03-31 before the cells" A
-has "A: the tripwire is the record's" "TRIPWIRE S k0 trades.csv md5 must be 3ee10dca319e54a85f5e0a7842d8c537 the record (S k0 at the One_basis flip, #3677 = vsb-1 k0); otherwise a baseline-drift event" A
+has "A: the tripwire is the record's" "TRIPWIRE S k0 trades.csv md5 must be b4dc7ba46f4b8279df1f1f199de03ead the record (S k0 = lrr-LR-k0 of the live-rule rerun at 59cbe3c51); otherwise a baseline-drift event" A
 has "A: no drift pair" "DRIFT none: no earlier HEAD has a finished S in trading-results" A
 P=$EXP/runs/$C2/dead-arm/obs-dead-arm-k*-s0
 for f in -trades.csv -equity_curve.csv -open_positions.csv -splits.csv -validator.sexp.sexp .log .ok; do
@@ -109,6 +114,12 @@ expect "A: S's validator command has no -config" "1 0" \
 expect "run_cell runs the validator through validator_cmd and copies the config" "1 1" \
   "$(awk '/^run_cell\(\)/,/^}/' "$ROOT/$EXP/lane.sh" | grep -cF 'dk "$(validator_cmd "$root/$name" "$dest" "$tag" "$1")"') \
 $(awk '/^run_cell\(\)/,/^}/' "$ROOT/$EXP/lane.sh" | grep -cF 'cp "$SPECS/obs-$1.validator-config.sexp" "$dest/$tag-validator-config.sexp"')"
+
+# --- dry run A0: the only published S is from before the record specs, so it is neither the tripwire nor the drift base
+cell "$TMP/run" H "$TMP/tr0/$EXP/runs/$C0/S" S
+(TRX=$TMP/tr0; lane run --dry-run) > "$TMP/A0" 2>&1 || bad "dry run A0 exited non-zero: $(tail -1 "$TMP/A0")"
+has "A0: an old-record S is not the tripwire" "TRIPWIRE S k0 trades.csv md5 must be b4dc7ba46f4b8279df1f1f199de03ead the record (S k0 = lrr-LR-k0 of the live-rule rerun at 59cbe3c51); otherwise a baseline-drift event" A0
+has "A0: an old-record S is not the drift base" "DRIFT none: no earlier HEAD has a finished S in trading-results" A0
 
 # --- dry run B: trading-results has the parent's S and this HEAD's S for k0-k2
 cell "$TMP/run" H "$TMP/tr/$EXP/runs/$C1/S" S
@@ -144,9 +155,9 @@ expect "D: only the arm runs" 5 "$(grep -c '^CELL obs-.* run$' "$TMP/D")"
 
 # --- specs
 rc=0; lane specs up-arm "$TMP/specs" > "$TMP/sp" 2>&1 || rc=$?; expect "specs up-arm" 0 "$rc"
-rk=$R/dev/experiments/record-kseed-2026-10-27/specs/rk-k3.sexp; ovl='   ((stops_config ((max_stop_distance_pct 0.13))))'
+rk=$R/$REC/specs/rl-k3.sexp; ovl='   ((stops_config ((max_stop_distance_pct 0.13))))'
 sed 1,4d "$rk" > "$TMP/rk"
-expect "obs-S-k3 is rk-k3 below the header" "" "$(sed 1,4d "$TMP/specs/obs-S-k3.sexp" | diff "$TMP/rk" -)"
+expect "obs-S-k3 is rl-k3 below the header" "" "$(sed 1,4d "$TMP/specs/obs-S-k3.sexp" | diff "$TMP/rk" -)"
 expect "obs-up-arm-k3 is obs-S-k3 plus the override line" "" "$(sed 1,4d "$TMP/specs/obs-up-arm-k3.sexp" | grep -vxF "$ovl" | diff "$TMP/rk" -)"
 expect "the override follows the tiebreak line" "$ovl" "$(grep -A1 'tiebreak_seed 3' "$TMP/specs/obs-up-arm-k3.sexp" | tail -1)"
 # An override of a field the record sets replaces the record's line: the field appears once, with the arm's value.
@@ -296,6 +307,23 @@ expect "a refused drift read: one drift-read-failed event, no drift row" "1 1 0"
   "$rc $(nev "$TMP/out3/state/events.tsv" drift-read-failed) $(rows "$TMP/out3/state/drift.tsv")"
 expect "the drift-read-failed event carries obs_read's exit 2 (unequal cash)" 1 \
   "$(awk -F'\t' '$3 == "drift-read-failed"' "$TMP/out3/state/events.tsv" | grep -c '(exit 2;')"
+
+# --- the month-end lists: md5-checked on every call, no pull when marked done (318 made-up files)
+L=$R/.sweep-output/live-rule-ab/lists; LM=$R/dev/experiments/live-rule-universe-2026-12-27/lists.md5.txt
+mkdir -p "$L" "${LM%/*}"; : > "$L.done"; : > "$LM"
+i=0; while [ "$i" -lt 318 ]; do i=$((i + 1)); echo "list $i" > "$L/live-$i.sexp"; echo "$(md5_of "$L/live-$i.sexp")  live-$i.sexp" >> "$LM"; done
+rc=0; lane lists > "$TMP/LS" 2>&1 || rc=$?
+expect "lists: 318 matching files pass" "0 1" "$rc $(grep -c "LISTS OK: 318 month-end lists match" "$TMP/LS")"
+echo changed > "$L/live-7.sexp"; rc=0; lane lists > "$TMP/LS" 2>&1 || rc=$?
+expect "lists: a changed file is refused" "1 1" "$rc $(grep -c "ABORT: list live-7.sexp does not match" "$TMP/LS")"
+rm "$L/live-7.sexp"; rc=0; lane lists > "$TMP/LS" 2>&1 || rc=$?
+expect "lists: a missing file is refused" "1 1" "$rc $(grep -c "has 317 lists, expected 318" "$TMP/LS")"
+# The record README is the source of the data-stage pins: a pin changed in one file only is a mismatch here.
+pin() { sed -n "s/.*$1=\([0-9a-f]*\).*/\1/p" "$ROOT/$EXP/lane.sh" | head -1; }
+for v in WH_MD5 EXPECT_WH NSYM EXPECT_DIV; do
+  p=$(pin "$v"); expect "the record README has lane.sh's $v" yes "$([ -n "$p" ] && grep -qw -- "$p" "$ROOT/$REC/README.md" && echo yes)"
+done
+expect "stage runs the list check" 1 "$(awk "/^stage\\(\\)/,/^}/" "$ROOT/$EXP/lane.sh" | grep -cx "  lists_stage")"
 
 # --- years
 printf '%s\n' date,open,high,low,close,adjusted_close,volume 1999-12-31,1,1,1,100,1,1 2000-06-30,1,1,1,120,1,1 \

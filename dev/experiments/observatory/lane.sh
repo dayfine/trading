@@ -1,7 +1,7 @@
 #!/bin/sh
 # lane.sh -- the axis observatory lane (dev/plans/axis-observatory-2026-11-14.md §2.1, §2.2, §4). A Claude cloud session
 # takes the first pending arm of queue.tsv, runs it as K=5 seeds paired with the baseline S (the record config,
-# ../record-kseed-2026-10-27/specs/rk-kK.sexp) on one build, checks the pair, reads it with obs_read.sh and publishes the
+# ../record-live-rule-2026-12-28/specs/rl-kK.sexp) on one build, checks the pair, reads it with obs_read.sh and publishes the
 # split: mark-free files to the observatory/lane-results branch of dayfine/trading, price-bearing ones to
 # dayfine/trading-results. README.md beside this file, §Lane, has the rules; the pattern is
 # ../gate-funnel-2026-11-15/chain.sh (dev/rules/sweep-hygiene.md §"Chains that publish").
@@ -15,6 +15,7 @@
 #                                 the last HEAD whose S is in trading-results, i.e. A = the new S) into drift.tsv
 #   sh lane.sh read [LABEL]       re-run the checks and reads on finished cells (no guards; a missing V6 log needs docker)
 #   sh lane.sh stage | docker | collect | publish     one step alone, under the lock (docker: the daemon preflight)
+#   sh lane.sh lists              pull the record's month-end lists when absent and check their md5s (part of stage)
 #   sh lane.sh specs LABEL DIR    write and check obs-S-kK and obs-LABEL-kK for the queue's LABEL (no guards)
 #   sh lane.sh years CSV          print the SPY bull/bear labels of a bar file (no guards)
 # --dry-run prints the arm, the cell plan with each cell's reuse decision, the batches, the checks and the publish lists.
@@ -22,16 +23,16 @@
 #
 # Resume: a relaunch reuses every finished cell (its .ok marker), re-runs the rest, replaces its own surface row
 # (obs_read.sh keys a row by arm and commit) and commits only what changed. The lock is an flock on a descriptor.
-# Cells: a 26y top-3000 cell peaked at 5.7-5.9 GB RSS and ran 7,161-8,058 s on the cloud (#3595, stale-e-cap README), so
-# CELL_GB=6 and PAR = (MemTotal - MEM_RESERVE_GB) / CELL_GB: 2 on the 15 GB VM. CELL_TIMEOUT 20,000 s is 2.5 x the slowest
-# cell, for two cells sharing the host. R2 credentials (R2_*) come from the environment and are never printed.
+# Cells: a 26y live-rule cell (12,208 names) peaked at 7.5-7.6 GB RSS and ran 7,031-8,938 s (live-rule-rerun-2026-12-28
+# results), so CELL_GB=8 and PAR = (MemTotal - MEM_RESERVE_GB) / CELL_GB: 1 on the 15 GB VM. CELL_TIMEOUT 28,000 s is 3.1 x
+# the slowest cell, the rerun's own limit. R2 credentials (R2_*) come from the environment and are never printed.
 set -u
 
 CMD=${1:-}; [ $# -gt 0 ] && shift
 DRY=0; [ "${1:-}" = --dry-run ] && { DRY=1; shift; }
 REPO=${REPO:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}
 EXP=dev/experiments/observatory
-REC=dev/experiments/record-kseed-2026-10-27/specs
+REC=dev/experiments/record-live-rule-2026-12-28/specs
 OUT=${OUT:-$REPO/.sweep-output/observatory-lane}
 TR=${TR:-$REPO/../trading-results}                    # the session's checkout of dayfine/trading-results
 QUEUE=$REPO/$EXP/queue.tsv
@@ -41,14 +42,19 @@ IMG=${IMG:-ghcr.io/dayfine/trading-ci:latest}
 RUNNER=${RUNNER:-run}                                 # run: docker run $IMG, checkout at /w. exec: docker exec $CTR
 CTR=${CTR:-trading-1-dev}
 if [ "$RUNNER" = exec ]; then CROOT=${CROOT:?RUNNER=exec needs CROOT, the checkout path inside $CTR}; else CROOT=/w; fi
-BARS_NAME=${BARS_NAME:-data-20261102}; WH_NAME=v12wk-9236; CA_NAME=corpact-2026-10-27   # the record's stage (#3535)
-WH=${WH:-$OUT/warehouse/snap_top3000_pit_v12wk}; CA=$OUT/warehouse/corpact; BARS=$OUT/bars; TD=${TD:-$OUT/td-full}
-EXPECT_WH=9236; EXPECT_DIV=11880; NSYM=9200; MMAP_HANDLES=12000
+# The record's data stage (../record-live-rule-2026-12-28/README.md): one stage, pinned.
+BARS_NAME=${BARS_NAME:-data-20261227}; WH_NAME="live-rule-13158"; CA_NAME="corpact-2026-12-27"
+WH_MD5=d855e1235722f6b3d89545fc302b1ab8               # the warehouse manifest.sexp
+WH=${WH:-$OUT/warehouse/snap_live_rule_13158}; CA=$OUT/warehouse/$CA_NAME; BARS=$OUT/bars; TD=${TD:-$OUT/td-$BARS_NAME-$CA_NAME}
+EXPECT_WH=13158; EXPECT_DIV=16119; NSYM=12208; NABSENT=0; MMAP_HANDLES=16000
+# The month-end lists the specs name: vendor data, so only their md5s are committed. The path is fixed by the specs.
+LISTS=$REPO/.sweep-output/live-rule-ab/lists; LISTS_NAME="live-rule-lists-2026-12-27b"; LISTS_N=318
+LISTS_MD5=dev/experiments/live-rule-universe-2026-12-27/lists.md5.txt
 RUN_START=2000-01-01; RUN_END=2026-06-26; SEEDS="0 1 2 3 4"; NSEEDS=5
-TRIP_MD5=3ee10dca319e54a85f5e0a7842d8c537             # S k0 at the #3677 One_basis flip build 08e2fac19 = vsb-1 k0 trades.csv (trading-results 6cad233); was 0928cfe4 (#3595/#3602) before the flip
-CELL_TIMEOUT=${CELL_TIMEOUT:-20000}
-CELL_GB=${CELL_GB:-6}; MEM_RESERVE_GB=${MEM_RESERVE_GB:-3}
-DISK_MIN_GB=${DISK_MIN_GB:-8}; DISK_STAGE_GB=${DISK_STAGE_GB:-12}
+TRIP_MD5=b4dc7ba46f4b8279df1f1f199de03ead             # S k0 trades.csv = lrr-LR-k0 of the live-rule rerun, build 59cbe3c51
+CELL_TIMEOUT=${CELL_TIMEOUT:-28000}
+CELL_GB=${CELL_GB:-8}; MEM_RESERVE_GB=${MEM_RESERVE_GB:-3}
+DISK_MIN_GB=${DISK_MIN_GB:-8}; DISK_STAGE_GB=${DISK_STAGE_GB:-17}
 NEED="20824663d 8ee1ed797"                            # #3510 (upper-case shards), #3547 (relocatable warehouse)
 KINDS="actual.sexp trades.csv splits.csv params.sexp summary.sexp open_positions.csv force_liquidations.sexp equity_curve.csv macro_trend.sexp"
 NEED_KINDS="actual.sexp trades.csv equity_curve.csv open_positions.csv summary.sexp macro_trend.sexp validator.sexp.sexp"
@@ -134,7 +140,7 @@ select_arm() { # run mode: the first pending arm; none pending -> the drift mode
 }
 
 # --------------------------------------------------------------------------------------------------------------- specs
-# obs-$1-kK is rk-kK with the arm's overrides added after the tiebreak_seed line (../stale-e-cap-k5-*/make_specs.sh).
+# obs-$1-kK is rl-kK with the arm's overrides added after the tiebreak_seed line (../stale-e-cap-k5-*/make_specs.sh).
 # An override of a field the record already sets replaces it: the record's line for the same field path (the chain of
 # single-field records down to the value, scalar or not) is dropped, so the arm's value is the only one in the spec.
 # Each replacement is listed in $3/obs-$1.replaced as "path<TAB>record value<TAB>arm value<TAB>record line"; every
@@ -142,9 +148,9 @@ select_arm() { # run mode: the first pending arm; none pending -> the drift mode
 write_specs() { # $1 S or a label, $2 overrides ("" for S), $3 dir
   mkdir -p "$3"; : > "$3/obs-$1.replaced"; : > "$3/obs-$1.set"
   for ks in $SEEDS; do
-    { echo ";; observatory lane obs-$1-k$ks: ../record-kseed-2026-10-27/specs/rk-k$ks.sexp below this header${2:+, plus $2}."
+    { echo ";; observatory lane obs-$1-k$ks: ../record-live-rule-2026-12-28/specs/rl-k$ks.sexp below this header${2:+, plus $2}."
       echo ";; Staging scenario, NOT a golden. Written by dev/experiments/observatory/lane.sh."
-      OVRX=$2 awk -v name="obs-$1-k$ks" -v desc="observatory $1 = record config${2:+ + queue overrides}, Seeded tie order seed $ks, 26y, pit-v12" \
+      OVRX=$2 awk -v name="obs-$1-k$ks" -v desc="observatory $1 = record config${2:+ + queue overrides}, Seeded tie order seed $ks, 26y, month-end live-rule lists" \
         -v rep="$3/obs-$1.replaced" -v setf="$3/obs-$1.set" -v first="$([ "$ks" = 0 ] && echo 1)" '
         function balanced(s,   i, d, c) { d = 0
           for (i = 1; i <= length(s); i++) { c = substr(s, i, 1); if (c == "(") d++; else if (c == ")" && --d < 0) return 0 }
@@ -168,7 +174,7 @@ write_specs() { # $1 S or a label, $2 overrides ("" for S), $3 dir
         /^[ \t]*\(\(/ { split(opath($0), t, "\t")
           if (t[3] != 1 && (t[1] in ap)) { if (first) { l = $0; gsub(/^[ \t]+|[ \t]+$/, "", l); print t[1] "\t" t[2] "\t" ap[t[1]] "\t" l > rep }; next } }
         { print }
-        /\(\(screening_config \(\(tiebreak_seed [0-9]+\)\)\)\)/ && o != "" { print "   " o }' "$REPO/$REC/rk-k$ks.sexp"
+        /\(\(screening_config \(\(tiebreak_seed [0-9]+\)\)\)\)/ && o != "" { print "   " o }' "$REPO/$REC/rl-k$ks.sexp"
     } > "$3/obs-$1-k$ks.sexp"
   done
 }
@@ -184,7 +190,7 @@ spec_checks() { # $1 dir, $2 label ("" = S only), $3 overrides
   ! grep -q '^\*multi\*' "$rp" 2> /dev/null \
     || die "an override form sets more than one field ($(grep '^\*multi\*' "$rp" | cut -f2 | head -1)): write one form per field, so each replaces the record's"
   for ks in $SEEDS; do s=$1/obs-S-k$ks.sexp; ns=$(norm "$s" "")
-    [ "$ns" = "$(norm "$REPO/$REC/rk-k$ks.sexp" "")" ] || die "obs-S-k$ks differs from rk-k$ks below the header"
+    [ "$ns" = "$(norm "$REPO/$REC/rl-k$ks.sexp" "")" ] || die "obs-S-k$ks differs from rl-k$ks below the header"
     case $ns in *"((screening_config((tiebreak_seed$ks))))"*) ;; *) die "obs-S-k$ks lacks tiebreak_seed $ks" ;; esac
     [ -n "$2" ] || continue
     [ "$(norm "$1/obs-$2-k$ks.sexp" "$o")" = "$(norm "$s" "$rf")" ] \
@@ -192,7 +198,7 @@ spec_checks() { # $1 dir, $2 label ("" = S only), $3 overrides
     [ "$(norm "$1/obs-$2-k$ks.sexp" "")" != "$ns" ] || die "obs-$2-k$ks lacks the overrides"
   done
   [ -z "$2" ] || while IFS=$(printf '\t') read -r p rv av rl; do log "OVERRIDE $p: $rv -> $av"; done < "$rp"
-  log "SPEC CHECKS OK: obs-S-kK = rk-kK${2:+; obs-$2-kK = obs-S-kK + $3}"
+  log "SPEC CHECKS OK: obs-S-kK = rl-kK${2:+; obs-$2-kK = obs-S-kK + $3}"
 }
 
 # The validator's V12 reports a stop wider than gate_max_stop_distance_pct (default 0.15) as an INV violation, so an arm
@@ -224,11 +230,14 @@ decide() { # $1 arm, $2 seed -> local | trading-results | run
   elif cell_ok "$THD/$1" "obs-$1-k$2-s0"; then echo trading-results
   else echo run; fi
 }
-prev_head() { # the newest ancestor of HEAD, not HEAD, whose S k0-k4 is finished in trading-results ("" if none)
+# A HEAD that has no rl-k0 spec ran S as the old record (other lists, data stage and account size): its S is never a
+# tripwire or drift base.
+prev_head() { # the newest ancestor of HEAD, not HEAD, on this record, whose S k0-k4 is finished in trading-results ("" if none)
   ph=; pn=-1
   for pd in "$TR/$EXP/runs"/*/S; do [ -d "$pd" ] || continue; h=$(basename "$(dirname "$pd")"); [ "$h" != "$HEAD9" ] || continue
     for ks in $SEEDS; do cell_ok "$pd" "obs-S-k$ks-s0" || continue 2; done
     git -C "$REPO" merge-base --is-ancestor "$h" HEAD 2> /dev/null || continue
+    git -C "$REPO" cat-file -e "$h:$REC/rl-k0.sexp" 2> /dev/null || continue
     n=$(git -C "$REPO" rev-list --count "$h"); [ "$n" -le "$pn" ] || { ph=$h; pn=$n; }
   done
   echo "$ph"
@@ -252,7 +261,7 @@ batches() { # the cells to run, PAR at a time, in the order run_cells starts the
 }
 trip_expect() { # the md5 S k0's trades.csv must have when HEAD's trades are unchanged, and its source
   if [ -n "$PREV" ]; then echo "$(md5_of "$TR/$EXP/runs/$PREV/S/obs-S-k0-s0-trades.csv") S@$PREV in trading-results"
-  else echo "$TRIP_MD5 the record (S k0 at the One_basis flip, #3677 = vsb-1 k0)"; fi
+  else echo "$TRIP_MD5 the record (S k0 = lrr-LR-k0 of the live-rule rerun at 59cbe3c51)"; fi
 }
 
 # ------------------------------------------------------------------------------------------------- guards and stage
@@ -291,7 +300,20 @@ docker_ok() { # sweep-hygiene §"Chains that publish": a cloud session's dockerd
   i=0; while [ "$i" -lt 30 ]; do docker info > /dev/null 2>&1 && { log "DOCKER dockerd started"; return 0; }; sleep 2; i=$((i + 1)); done
   die "docker daemon down and dockerd did not start in 60 s: $(tail -3 "$WORK/dockerd.log" 2> /dev/null | tr '\n' ' ')"
 }
-stage() { # the record's data stage (../stale-e-cap-k5-2026-11-14/chain.sh), plus the archive's SPY bars for the years
+# The record's 318 month-end lists (../live-rule-rerun-2026-12-28/chain.sh pull_lists): pulled when not marked done,
+# md5-checked on every call.
+lists_stage() {
+  cd "$REPO" || exit 1
+  if [ ! -f "$LISTS.done" ]; then rm -rf "$LISTS"; mkdir -p "$(dirname "$LISTS")"
+    log "PULL lists $LISTS_NAME"; sh dev/scripts/r2_bars.sh pull-dir --dest "$LISTS" --name "$LISTS_NAME" >> "$WORK/r2.log" 2>&1 || die "pull-dir $LISTS_NAME"
+    touch "$LISTS.done"; fi
+  [ -s "$LISTS_MD5" ] || die "no list md5 file $LISTS_MD5"
+  n=$(wc -l < "$LISTS_MD5" | tr -d ' '); [ "$n" = "$LISTS_N" ] || die "$LISTS_MD5 has $n rows, expected $LISTS_N"
+  nf=$(find "$LISTS" -name 'live-*.sexp' 2> /dev/null | wc -l | tr -d ' '); [ "$nf" = "$LISTS_N" ] || die "$LISTS has $nf lists, expected $LISTS_N"
+  while read -r h f; do [ "$(md5_of "$LISTS/$f")" = "$h" ] || die "list $f does not match $LISTS_MD5 (remove $LISTS.done to re-pull)"; done < "$LISTS_MD5"
+  log "LISTS OK: $nf month-end lists match $LISTS_MD5"
+}
+stage() { # the record's data stage (../live-rule-rerun-2026-12-28/chain.sh), plus the archive's SPY bars for the years
   cd "$REPO" || exit 1; R2="sh dev/scripts/r2_bars.sh"
   if [ ! -f "$WH.done" ] || [ ! -f "$CA/.done" ] || [ ! -f "$TD/.done" ]; then
     disk_ok "$DISK_STAGE_GB" || die "disk < ${DISK_STAGE_GB}G before an unfinished stage"; fi
@@ -300,6 +322,7 @@ stage() { # the record's data stage (../stale-e-cap-k5-2026-11-14/chain.sh), plu
     log "PULL warehouse $WH_NAME"; $R2 pull-dir --dest "$WH" --name "$WH_NAME" >> "$WORK/r2.log" 2>&1 || die "pull-dir $WH_NAME"
     touch "$WH.done"; fi
   n=$(grep -c '(symbol ' "$WH/manifest.sexp"); [ "$n" = "$EXPECT_WH" ] || die "warehouse manifest has $n entries, expected $EXPECT_WH"
+  wm=$(md5_of "$WH/manifest.sexp"); [ "$wm" = "$WH_MD5" ] || die "warehouse manifest md5 $wm, expected $WH_MD5"
   if [ ! -f "$CA/.done" ]; then rm -rf "$CA"
     log "PULL corpact $CA_NAME"; $R2 pull-dir --dest "$CA" --name "$CA_NAME" >> "$WORK/r2.log" 2>&1 || die "pull-dir $CA_NAME"
     touch "$CA/.done"; fi
@@ -318,12 +341,13 @@ stage() { # the record's data stage (../stale-e-cap-k5-2026-11-14/chain.sh), plu
     (cd "$TD" && find . \( -name dividends.csv -o -name splits.csv \) | sed 's#^\./##' | LC_ALL=C sort) > "$WORK/td-ca-files.txt"
     LC_ALL=C comm -23 "$WORK/td-ca-files.txt" "$WORK/corpact-files.txt" > "$WORK/td-ca-extra.txt"
     (cd "$TD" && xargs rm -f < "$WORK/td-ca-extra.txt")
-    log "TD: removed $(wc -l < "$WORK/td-ca-extra.txt") dividends/splits files newer than $CA_NAME"
+    log "TD: removed $(wc -l < "$WORK/td-ca-extra.txt") dividends/splits files not in $CA_NAME"
     touch "$TD/.done"
   fi
   nd=$(find "$TD" -name dividends.csv | wc -l | tr -d ' ')
   [ "$nd" = "$EXPECT_DIV" ] || die "TD has $nd dividends.csv, expected $EXPECT_DIV"
   for f in share_classes.sexp macro/tbill_3m_dtb3.csv breadth/nyse_advn.csv; do [ -s "$TD/$f" ] || die "TD lacks $f"; done
+  lists_stage
   log "STAGE OK: warehouse $n entries, TD $nd dividends.csv"
 }
 # SPY bull/bear labels (README §Lane, "SPY years"): year Y is bull when the last SPY close in Y (on or before RUN_END)
@@ -375,7 +399,7 @@ preflight() {
     *) die "preflight $pf: params.sexp lacks the overrides $OVR" ;; esac
   cache=$(grep -h 'Panel_runner: snapshot cache hits' "$pd.log" | tail -1)
   ns=$(echo "$cache" | sed -n 's/.* n_symbols=\([0-9]*\) .*/\1/p'); na=$(echo "$cache" | sed -n 's/.*n_symbols_absent=\([0-9]*\).*/\1/p')
-  [ "$ns" = "$NSYM" ] && [ "$na" = 1 ] || die "preflight $pf: n_symbols=$ns n_symbols_absent=$na (expected $NSYM and 1)"
+  [ "$ns" = "$NSYM" ] && [ "$na" = "$NABSENT" ] || die "preflight $pf: n_symbols=$ns n_symbols_absent=$na (expected $NSYM and $NABSENT)"
   rm_root "$po"; log "PREFLIGHT_OK $HEAD9 $pf (n_symbols=$ns absent=$na)"
 }
 # The post-run validator on one cell. With the arm's validator config (vcfg_write) it passes -config, the copy in the cell's
@@ -518,12 +542,15 @@ lane() { # $1 run | drift
   if [ "$DRY" = 1 ]; then log "DRY-RUN lane $MODE at HEAD $HEAD9: no guards, container or network; writes only under $OUT/dry"
   else
     lock
-    rm -rf "$OUT/tmp"/r2_bars.* "$WH".partial.*   # a restart mid-pull leaves these; safe to drop under the lock
+    rm -rf "$OUT/tmp"/r2_bars.* "$WH".partial.* "$LISTS".partial.*   # a restart mid-pull leaves these; safe to drop under the lock
     log "observatory lane $MODE; LANE_SHA=${LANE_SHA:-unset} PAR=$PAR CELL_TIMEOUT=${CELL_TIMEOUT}s"
     guards; disk_ok || die "disk < ${DISK_MIN_GB}G"
   fi
   state_init; select_arm; [ "$DRY" = 1 ] || echo "${LABEL:-drift}" > "$OUT/current"
-  if [ "$DRY" = 1 ]; then log "SPY YEARS from the archive's S/Y/SPY/data.csv after the stage (rule: README §Lane)"
+  if [ "$DRY" = 1 ]; then
+    log "STAGE warehouse $WH_NAME, corpact $CA_NAME, bars $BARS_NAME"
+    log "LISTS $LISTS_NAME -> ${LISTS#"$REPO"/} ($LISTS_N files, md5-checked against $LISTS_MD5)"
+    log "SPY YEARS from the archive's S/Y/SPY/data.csv after the stage (rule: README §Lane)"
   else stage; years_step; docker_ok; build; fi
   write_specs S "" "$SPECS"; [ -z "$LABEL" ] || write_specs "$LABEL" "$OVR" "$SPECS"; spec_checks "$SPECS" "$LABEL" "$OVR"
   [ -z "$LABEL" ] || vcfg_write "$LABEL" "$SPECS"
@@ -560,6 +587,7 @@ case "$CMD" in
   run|drift) lane "$CMD" ;;
   read) cmd_read "${1:-}" ;;
   stage) lock; guards; stage ;;
+  lists) lock; lists_stage ;;
   docker) lock; docker_ok; log "DOCKER ok" ;;
   collect) lock; collect ;;
   publish) lock; guards; [ "$(cat "$OUT/current" 2> /dev/null)" = drift ] || LABEL=$(cat "$OUT/current" 2> /dev/null); publish ;;
@@ -567,5 +595,5 @@ case "$CMD" in
     cp "$QUEUE" "$STATE/queue.tsv"; set_arm "$1"; write_specs S "" "$2"; write_specs "$1" "$OVR" "$2"; spec_checks "$2" "$1" "$OVR"
     vcfg_write "$1" "$2" ;;
   years) spy_years "${1:?usage: sh $0 years SPY_CSV}" ;;
-  *) echo "usage: sh $0 {run [--dry-run] | drift [--dry-run] | read [LABEL] | stage | docker | collect | publish | specs LABEL DIR | years CSV}" >&2; exit 2 ;;
+  *) echo "usage: sh $0 {run [--dry-run] | drift [--dry-run] | read [LABEL] | stage | lists | docker | collect | publish | specs LABEL DIR | years CSV}" >&2; exit 2 ;;
 esac
