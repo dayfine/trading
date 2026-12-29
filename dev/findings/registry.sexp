@@ -489,3 +489,8 @@
          (unit ("trading/trading/backtest/test/test_runner_hypothesis_overrides.ml"
                 "dividend_max_price_fraction override lands in Runner.result"))))
  (status fixed))
+((ref "weekly picks tie draw ignored the screen date")
+ (finding "the live list drew score ties from seed and ticker only, so its top-20 cut kept different names from the backtest's dated draw")
+ (guard ((unit ("trading/trading/weinstein/snapshot/gen/test/test_weekly_snapshot_generator.ml"
+                "ties are drawn with the screen date"))))
+ (status fixed))

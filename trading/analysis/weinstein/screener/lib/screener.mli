@@ -713,9 +713,11 @@ val screen :
     @param held_tickers Tickers already in portfolio — excluded from output.
 
     Pure function. Equivalent to {!screen_with_cooldown} with no [membership_at]
-    callback, [as_of] equal to today, and [last_stop_out_dates = []] — i.e. the
-    post-stop-out cooldown gate and the point-in-time membership gate are both
-    no-ops. *)
+    callback and [last_stop_out_dates = []] — i.e. the post-stop-out cooldown
+    gate and the point-in-time membership gate are both no-ops — except that no
+    date reaches the [Seeded] tiebreak: ties are drawn from the seed and ticker
+    alone, so the same tickers win on every date. A caller that must rank as the
+    strategy does on a given date uses {!screen_with_cooldown}. *)
 
 val screen_with_cooldown :
   ?membership_at:(string -> Core.Date.t -> bool) ->
