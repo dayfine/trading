@@ -220,6 +220,17 @@ let _check_macro (m : Weekly_snapshot.macro_context) =
     [ _err "macro_regime" "macro regime is empty" ]
   else []
 
+(* All eleven sectors Neutral at once is possible but unusual; a list built
+   with no sector ETF bars always looks like this (issue #3941). *)
+let _check_sector_ratings (t : Weekly_snapshot.t) =
+  if List.is_empty t.sectors_strong && List.is_empty t.sectors_weak then
+    [
+      _warn "sector_ratings"
+        "no sector is rated strong or weak - check that the sector ETFs had \
+         bars";
+    ]
+  else []
+
 (* ---- Entry point ------------------------------------------------------ *)
 
 let _candidate_findings ~side ~through_band_pct ~extension_max_pct ?risk_budget
@@ -241,7 +252,7 @@ let validate ?(through_band_pct = 1.0) ?(extension_max_pct = 15.0) ?risk_budget
     in
     List.concat_map cs ~f
   in
-  _check_macro t.macro
+  _check_macro t.macro @ _check_sector_ratings t
   @ _check_duplicates t.long_candidates ~list_name:"long_candidates"
   @ _check_duplicates t.short_candidates ~list_name:"short_candidates"
   @ per_side ~side:`Long t.long_candidates

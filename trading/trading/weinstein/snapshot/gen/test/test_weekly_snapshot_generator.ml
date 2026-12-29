@@ -953,6 +953,31 @@ let test_ties_are_drawn_with_the_screen_date _ =
   assert_that (_tied_by_draw ~tiebreak_seed ()) (not_ (equal_to dated));
   assert_that (_long_symbols (Generator.generate inputs)) (equal_to dated)
 
+(* A configured sector fund with no bars is named in the list the user reads,
+   not only skipped (issue #3941). *)
+let test_missing_sector_fund_reaches_warnings _ =
+  let base =
+    _inputs ~bar_reader:(_breakout_bar_reader ())
+      ~ticker_sectors:[ ("AAPL", "Information Technology") ]
+  in
+  let inputs =
+    {
+      base with
+      config = { base.config with sector_etfs = [ ("XLE", "Energy") ] };
+    }
+  in
+  assert_that (Generator.generate inputs).warnings
+    (elements_are
+       [
+         matching ~msg:"warning names XLE and Energy"
+           (fun w ->
+             Option.some_if
+               (String.is_prefix w ~prefix:"XLE: no bars"
+               && String.is_substring w ~substring:"Energy sector")
+               ())
+           (equal_to ());
+       ])
+
 (* AAPL's [resistance_grade] display string from a generated snapshot. *)
 let _aapl_resistance_grade (snap : Weekly_snapshot.t) : string option =
   List.find snap.long_candidates ~f:(fun (c : Weekly_snapshot.candidate) ->
@@ -2336,6 +2361,8 @@ let suite =
          "armed spike leaves the other candidate untouched \
           (length/order/fields)"
          >:: test_armed_spike_leaves_other_candidates_untouched;
+         "a missing sector fund reaches the list's warnings"
+         >:: test_missing_sector_fund_reaches_warnings;
          "ties are drawn with the screen date"
          >:: test_ties_are_drawn_with_the_screen_date;
          "armed spike flags SHORT candidate (kept) and warns"

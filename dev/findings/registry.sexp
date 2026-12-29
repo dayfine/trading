@@ -494,3 +494,12 @@
  (guard ((unit ("trading/trading/weinstein/snapshot/gen/test/test_weekly_snapshot_generator.ml"
                 "ties are drawn with the screen date"))))
  (status fixed))
+((issue 3941)
+ (finding "the 2026-07-31 list was built with no sector rated and passed validation, because a sector ETF without bars was skipped silently")
+ (guard ((unit ("trading/trading/weinstein/snapshot/gen/test/test_sector_ratings.ml"
+                "a sector fund without bars is named"))
+         (unit ("trading/trading/weinstein/snapshot/gen/test/test_weekly_snapshot_generator.ml"
+                "a missing sector fund reaches the list's warnings"))
+         (unit ("trading/trading/weinstein/snapshot/test/test_snapshot_validator.ml"
+                "no_rated_sector_is_a_warning"))))
+ (status fixed))

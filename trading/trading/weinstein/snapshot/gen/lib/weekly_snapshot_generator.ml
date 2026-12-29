@@ -233,7 +233,10 @@ let _analyze_week (inputs : inputs) : _week =
     stocks = _analyze_universe ~inputs ~index_bars ~eligible_tickers;
     held_positions;
     held_tickers;
-    hygiene_warnings = rename_warnings @ sparse_warnings;
+    hygiene_warnings =
+      Sector_ratings.missing_fund_warnings ~config:inputs.config
+        ~bar_reader:inputs.bar_reader ~as_of:inputs.as_of
+      @ rename_warnings @ sparse_warnings;
   }
 
 (* The snapshot of one review date, screening with [extra_held] (the symbols

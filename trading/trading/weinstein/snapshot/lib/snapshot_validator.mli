@@ -30,7 +30,9 @@
       and [split_in_window] (a step in the raw/adjusted ratio marks the
       candidate's resistance grade + structural floor basis-suspect, #2133).
 
-    Snapshot-level: non-empty macro regime; no duplicate symbols per list.
+    Snapshot-level: non-empty macro regime; no duplicate symbols per list;
+    [sector_ratings] warns when no sector is rated strong or weak, which is how
+    a list built without its sector ETFs looks (issue #3941).
 
     Everything is a warning or an error: errors are internal inconsistencies of
     the artifact (wrong class, wrong risk arithmetic); warnings are

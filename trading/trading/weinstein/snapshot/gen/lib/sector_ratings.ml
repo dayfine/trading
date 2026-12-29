@@ -39,6 +39,21 @@ let sector_map ~(config : Weinstein_strategy.config) ~bar_reader ~as_of
          ~sector_map);
   sector_map
 
+let _missing_fund_warning ~config ~bar_reader ~as_of (etf, sector_name) =
+  let has_bars =
+    _weekly_bars ~config ~bar_reader ~as_of etf |> List.is_empty |> not
+  in
+  Option.some_if (not has_bars)
+    (Printf.sprintf
+       "%s: no bars as of %s, so the %s sector is unrated and its stocks are \
+        screened as Neutral (issue #3941)"
+       etf (Date.to_string as_of) sector_name)
+
+let missing_fund_warnings ~(config : Weinstein_strategy.config) ~bar_reader
+    ~as_of =
+  List.filter_map config.sector_etfs
+    ~f:(_missing_fund_warning ~config ~bar_reader ~as_of)
+
 (* [sector_name] if its ETF analyses to [wanted], else [None]. *)
 let _name_if_rated ~config ~bar_reader ~as_of ~index_bars ~wanted
     ((_etf, sector_name) as etf_sector) =
