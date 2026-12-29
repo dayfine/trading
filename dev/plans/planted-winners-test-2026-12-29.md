@@ -49,7 +49,7 @@ tie seed = market seed, and `--emit-candidates` on. Practice uses seeds 1000 and
 - **Caught:** bought on or after the start date and before half of the planted log advance has passed.
 - **Kept:** the sum over the stock's trades of log(exit / entry), restricted to the advance window, divided by the log price change
   over that window. Reported for caught winners, and with zero for missed ones.
-- **Where a miss stopped:** the furthest step the stock reached in any week before the half-way date, in this order: market filter,
+- **Where a miss stopped:** the furthest step the stock reached in any week before the half-way date, in this order: not in the log at all, market filter,
   breakout check (with its sub-reason), sector, grade, top-20 cut, stop check, cash or position limits, order placed but not
   filled. Each miss is counted once. A stock already held at the start is its own row, neither caught nor missed.
 
