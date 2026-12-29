@@ -88,3 +88,11 @@ seeds, before any test market is run.
 1. Generator: index drift, planted winners, `planted.csv`, tests. PR with full review.
 2. Counter and run kit under `dev/experiments/`, tried on practice seeds.
 3. Run on the Mac, read against the tables above, results PR.
+
+## Amendment 1 (2026-12-29, before any test market was run): the index drift is 12 % a year
+
+The 8 % drift was void on practice seeds 1000-1003: the filter was Bearish in 43 % of weeks in the median market (29, 38, 48 and 52 %).
+The one raise allowed above was used. At 12 %, on practice seeds 1000-1007, the median is 36 % (23, 26, 29, 34, 39, 39, 40 and 52 %), and
+the textbook groups' mean realised multiples are 3.3x and 8.7x against targets of 3x and 8x. The test runs at 12 %; every other setting
+and every reading rule is unchanged. The margin is thin, so the test's own 20 markets can still come out void. No second raise is allowed.
+Catch and miss figures were printed for the practice markets too, but the drift was chosen on the void check alone.
