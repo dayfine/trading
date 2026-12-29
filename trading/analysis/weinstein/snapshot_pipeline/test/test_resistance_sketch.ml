@@ -329,6 +329,52 @@ let test_split_parity_bit_identical _ =
   in
   assert_that (_sketch_bit_mismatches windowed expected) (equal_to 0)
 
+(* [compute_last_day] must be the full computation's last day, bit for bit. The
+   shape puts supply above the close in every age band, ends mid-week, and pays a
+   dividend part-way so the adjusted-basis rescale is live. Its last day makes a
+   new high at a new close, so reading any column one day early shows. The
+   corrupt series ends on a zero close, where every cell is NaN. The new-week
+   series is short enough that [bars_seen] is below its cap, and ends on a
+   week's first day, the only day on which [bars_seen] steps up. *)
+let _last_day_bars =
+  _weeks_bars ~n_weeks:600 ~week_shape:(fun w ->
+      if w % 7 = 0 then Some (8.0 +. Float.of_int (w % 3), 6.0) else None)
+  |> List.mapi ~f:(fun i (b : Types.Daily_price.t) ->
+      if i < 1_500 then { b with adjusted_close = b.close_price *. 0.9 } else b)
+  |> fun bars ->
+  List.take bars (List.length bars - 3)
+  @ [ _bar ~date:(_day ~w:599 ~d:2) ~close:5.5 ~high:12.0 ~low:4.0 () ]
+
+let _corrupt_last_day_bars =
+  _last_day_bars @ [ _bar ~date:(_day ~w:599 ~d:3) ~close:0.0 () ]
+
+let _new_week_last_day_bars =
+  let bars = _weeks_bars ~n_weeks:10 ~week_shape:(fun _ -> None) in
+  List.take bars (List.length bars - 4)
+
+let _last_day_mismatches bars =
+  let bars_arr = Array.of_list bars in
+  let full = Resistance_sketch.compute_windowed ~deep_bars:[||] ~bars_arr in
+  _sketch_bit_mismatches
+    (Resistance_sketch.compute_last_day ~bars_arr)
+    (_slice_sketch full ~offset:(Array.length bars_arr - 1) ~len:1)
+
+let _last_day_supply bars =
+  let last =
+    Resistance_sketch.compute_last_day ~bars_arr:(Array.of_list bars)
+  in
+  Array.sum (module Float) last.hist ~f:(fun cell -> cell.(0))
+
+let test_last_day_matches_full_computation _ =
+  assert_that
+    [
+      _last_day_mismatches _last_day_bars;
+      _last_day_mismatches _corrupt_last_day_bars;
+      _last_day_mismatches _new_week_last_day_bars;
+    ]
+    (elements_are [ equal_to 0; equal_to 0; equal_to 0 ]);
+  assert_that (_last_day_supply _last_day_bars) (gt (module Float_ord) 0.0)
+
 (* bars_seen honesty: with 550 weeks of deep history before the window, the
    first emitted row reports the capped true depth (520), not the window-relative
    count (1) it would report with no deep feed. *)
@@ -511,6 +557,8 @@ let suite =
          "pipeline omits retired sketch columns"
          >:: test_pipeline_omits_retired_sketch_columns;
          "split parity bit-identical" >:: test_split_parity_bit_identical;
+         "last day matches full computation"
+         >:: test_last_day_matches_full_computation;
          "deep bars_seen honesty" >:: test_deep_bars_seen_honesty;
          "deep bars basis guard (13 columns)" >:: test_deep_bars_basis_guard;
          "compute_windowed split uses adjusted supply"

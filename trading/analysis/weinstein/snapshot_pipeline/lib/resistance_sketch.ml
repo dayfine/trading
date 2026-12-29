@@ -105,9 +105,11 @@ let _accumulate_hist ~hist ~i ~band ~anchor ~weekly_high ~weekly_low =
         hist.(cell).(i) <- hist.(cell).(i) +. 1.0
     | _ -> ()
 
-let _hist_for_day ~hist ~(weekly_prefix : Weekly_prefix.t) ~i ~anchor =
+(* Fill histogram slot [i] with day [day]'s counts. The two differ only when the
+   caller keeps a single day ({!compute_last_day}). *)
+let _hist_for_day ~hist ~(weekly_prefix : Weekly_prefix.t) ~day ~i ~anchor =
   let fin = weekly_prefix.finalized in
-  let fc = weekly_prefix.finalized_count_at_day.(i) in
+  let fc = weekly_prefix.finalized_count_at_day.(day) in
   let m_fin = Int.min (_hist_lookback_weeks - 1) fc in
   for j = fc - m_fin to fc - 1 do
     (* Finalized week [j] is [fc - j] weeks before the current partial week. *)
@@ -117,7 +119,7 @@ let _hist_for_day ~hist ~(weekly_prefix : Weekly_prefix.t) ~i ~anchor =
       ~weekly_low:fin.(j).Types.Daily_price.low_price
   done;
   (* The partial (current) week is age 0 -> youngest band. *)
-  let p = weekly_prefix.partial_per_day.(i) in
+  let p = weekly_prefix.partial_per_day.(day) in
   _accumulate_hist ~hist ~i ~band:0 ~anchor
     ~weekly_high:p.Types.Daily_price.high_price
     ~weekly_low:p.Types.Daily_price.low_price
@@ -130,14 +132,13 @@ let _nan_day t ~i =
   t.bars_seen.(i) <- Float.nan;
   Array.iter t.hist ~f:(fun row -> row.(i) <- Float.nan)
 
-(* Histogram per day, anchored at the day's raw close; corrupt anchors
-   degrade the whole sketch row to NaN. *)
-let _fill_histograms t ~weekly_prefix ~bars_arr =
-  Array.iteri bars_arr ~f:(fun i (b : Types.Daily_price.t) ->
-      let anchor = b.close_price in
-      if Float.is_finite anchor && Float.(anchor > 0.0) then
-        _hist_for_day ~hist:t.hist ~weekly_prefix ~i ~anchor
-      else _nan_day t ~i)
+(* Histogram slot [i] for day [day], anchored at the day's raw close; a corrupt
+   anchor degrades the whole sketch row to NaN. *)
+let _fill_histogram t ~weekly_prefix ~day ~i (b : Types.Daily_price.t) =
+  let anchor = b.close_price in
+  if Float.is_finite anchor && Float.(anchor > 0.0) then
+    _hist_for_day ~hist:t.hist ~weekly_prefix ~day ~i ~anchor
+  else _nan_day t ~i
 
 let _highs_of bars = Array.map bars ~f:(fun b -> b.Types.Daily_price.high_price)
 
@@ -148,8 +149,8 @@ let _bars_seen_column ~fc_at_day =
 let _empty_hist ~n =
   Array.init Snapshot_schema.n_hist_cells ~f:(fun _ -> Array.create ~len:n 0.0)
 
-let compute ~(weekly_prefix : Weekly_prefix.t)
-    ~(bars_arr : Types.Daily_price.t array) =
+(* Every column but the histogram, which starts as [hist_days] empty days. *)
+let _without_histogram ~(weekly_prefix : Weekly_prefix.t) ~hist_days =
   let finalized_highs = _highs_of weekly_prefix.finalized in
   let partial_highs = _highs_of weekly_prefix.partial_per_day in
   let fc_at_day = weekly_prefix.finalized_count_at_day in
@@ -157,16 +158,39 @@ let compute ~(weekly_prefix : Weekly_prefix.t)
     _rolling_max_column ~finalized_highs ~fc_at_day ~partial_highs
       ~horizon_weeks
   in
+  {
+    max_high_130w = rolling_max _horizon_130_weeks;
+    max_high_260w = rolling_max _horizon_260_weeks;
+    max_high_520w = rolling_max _horizon_520_weeks;
+    bars_seen = _bars_seen_column ~fc_at_day;
+    hist = _empty_hist ~n:hist_days;
+  }
+
+let compute ~(weekly_prefix : Weekly_prefix.t)
+    ~(bars_arr : Types.Daily_price.t array) =
+  let t =
+    _without_histogram ~weekly_prefix ~hist_days:(Array.length bars_arr)
+  in
+  Array.iteri bars_arr ~f:(fun i b ->
+      _fill_histogram t ~weekly_prefix ~day:i ~i b);
+  t
+
+let compute_last_day ~(bars_arr : Types.Daily_price.t array) =
+  let bars_arr = Array.map bars_arr ~f:Adjusted_basis.to_adjusted_basis in
+  let weekly_prefix = Weekly_prefix.build bars_arr in
+  let all_days = _without_histogram ~weekly_prefix ~hist_days:1 in
+  let day = Array.length bars_arr - 1 in
+  let last arr = [| arr.(day) |] in
   let t =
     {
-      max_high_130w = rolling_max _horizon_130_weeks;
-      max_high_260w = rolling_max _horizon_260_weeks;
-      max_high_520w = rolling_max _horizon_520_weeks;
-      bars_seen = _bars_seen_column ~fc_at_day;
-      hist = _empty_hist ~n:(Array.length bars_arr);
+      all_days with
+      max_high_130w = last all_days.max_high_130w;
+      max_high_260w = last all_days.max_high_260w;
+      max_high_520w = last all_days.max_high_520w;
+      bars_seen = last all_days.bars_seen;
     }
   in
-  _fill_histograms t ~weekly_prefix ~bars_arr;
+  _fill_histogram t ~weekly_prefix ~day ~i:0 bars_arr.(day);
   t
 
 (* Take the trailing [len] days of every sketch column, dropping the leading

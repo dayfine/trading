@@ -168,7 +168,7 @@ backfill) are known and go in the PR body with the counts. Any other check
 Do not edit a record by hand.
 
 **Side effects.** `build_inventory` rewrites the tracked `data/inventory.sexp` in the data
-checkout; never commit it. Each run leaves a work dir (a few MB; its 300 MB warehouse is
+checkout; never commit it. Each run leaves a work dir (a few MB; its 1 GB warehouse is
 deleted at the end, and rebuilt if you remove the generate, validate or render marker and re-run) and
 `dev/data/snapshots/universe-superset-<friday>.sexp`, which is next week's prior superset:
 delete old work dirs, keep the superset. A symbol never fetched before is not in the fetch
@@ -237,6 +237,24 @@ eligible universe and warehouse. The private record also holds a scoreboard of w
 
 The `694cbbc60/` backfill (#3726) adds the entry walk's stop and the "record would skip" gate;
 `694cbbc60/backfill-comparison.md` compares it with the runs it supersedes.
+
+## Short price history in every 2026 list up to 2026-12-24
+
+`weekly.sh` loaded prices from 2024-06-01 only, while overhead resistance looks back 520 weeks. Older highs were
+invisible, so a stock trading below them was graded as if little stood overhead, and could take a top-20 place from another name.
+The warehouse now starts on 1 January ten years before the picks date, which covers the full look-back.
+
+Checked 2026-12-29 by building the 26 lists from 2026-07-02 to 2026-12-24 twice, with only the price history
+different. Both sides used the 2026-12-24 universe and breadth, so these are paired differences and not
+corrections to the published lists:
+
+- buy tickets differ in 4 of 26 weeks (2026-07-31, 08-07, 08-28, 10-02): 2 drop out, 3 come in;
+- the "record would skip" names differ in 13 weeks;
+- open orders differ in all 26, by one to four names;
+- the market state and the strong and weak sectors never differ.
+
+The lists of 2026-12-11, 12-18 and 12-24 keep the same (empty) buy list. January to June was not checked. The
+published lists are kept as they are. A full-history list takes about 19 minutes to generate, against about 4.
 
 ## Superseded records
 

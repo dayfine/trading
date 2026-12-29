@@ -67,7 +67,7 @@ val compute :
     basis (#2133) must pass adjusted bars, or use {!compute_windowed}, which
     rescales for them. Only tests call [compute] directly today; the production
     from-bars caller ({!Weinstein_snapshot_gen.Live_resistance_sketch}) goes
-    through {!compute_windowed}. *)
+    through {!compute_last_day}. *)
 
 val compute_windowed :
   deep_bars:Types.Daily_price.t array -> bars_arr:Types.Daily_price.t array -> t
@@ -109,3 +109,14 @@ val compute_windowed :
     no overlap; the combined aggregation raises [Invalid_argument] on
     out-of-order input (same contract as {!Weekly_prefix.build}). Pure function.
 *)
+
+val compute_last_day : bars_arr:Types.Daily_price.t array -> t
+(** [compute_last_day ~bars_arr] is [compute_windowed ~deep_bars:[||] ~bars_arr]
+    cut to its last day: every column holds one value, bit-identical to the last
+    value of the full computation (pinned in [test_resistance_sketch.ml]).
+
+    The histogram is the expensive column, O(520) per day, and this computes it
+    for one day instead of all of them. Use it when only the most recent day is
+    read, as the live weekly list does for each stock over ten years of bars.
+
+    Raises when [bars_arr] is empty. Pure function. *)

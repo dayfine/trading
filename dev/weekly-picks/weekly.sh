@@ -20,7 +20,7 @@
 #   validate   validate_weekly_snapshot; errors do not stop the run (README "Weekly cadence")
 #   render     full .md/.html and the price-free public summary
 #   stage      full records -> $TR/dev/weekly-picks/<sysver>/, summary -> dev/weekly-picks/<sysver>/
-#   cleanup    delete this run's warehouse, about 300 MB, now that its lists are staged (never marked)
+#   cleanup    delete this run's warehouse, about 1 GB, now that its lists are staged (never marked)
 #
 # EODHD terms (user decisions 2026-11-14): bars and anything printing prices (closes, entries,
 # stops, tickets) stay in the work dir (gitignored, dev/data/) and the private trading-results
@@ -151,7 +151,10 @@ for v in "$MIN_PRICE" "$MIN_ADV"; do
   printf '%s' "$v" | grep -Eq '^[0-9]+(\.[0-9]+)?$' || { printf 'weekly.sh: universe floor %s is not a number\n' "$v" >&2; exit 2; }
 done
 PRE_FETCH_STALENESS_DAYS=10
-WAREHOUSE_START=2024-06-01
+# Overhead resistance looks back 520 weeks (Resistance.default_config.virgin_lookback_bars). A shorter
+# warehouse hides older highs, and a name below them is graded as if nothing were overhead.
+# Taken from the picks date, so a backfill of an older week gets its full ten years too.
+WAREHOUSE_START=$((${FRIDAY%%-*} - 10))-01-01
 FETCH_BUCKETS=10
 RISK_BUDGET=1000
 THROUGH_BAND=0.0

@@ -5,9 +5,9 @@
     cells out of warehouse columns ({!Resistance_sketch_reader}). The live
     weekly-review generator has no warehouse — it holds each survivor's full
     daily history in memory. This module bridges that history to the same
-    {!Resistance_supply.sketch} record by computing the per-day sketch columns
-    ({!Snapshot_pipeline.Resistance_sketch.compute_windowed}) and extracting the
-    most-recent day (the analysis Friday). *)
+    {!Resistance_supply.sketch} record by computing the sketch at the most
+    recent day, the analysis Friday
+    ({!Snapshot_pipeline.Resistance_sketch.compute_last_day}). *)
 
 val of_daily_bars : Types.Daily_price.t list -> Resistance_supply.sketch option
 (** [of_daily_bars daily_bars] computes the resistance-v2 sketch at the most
