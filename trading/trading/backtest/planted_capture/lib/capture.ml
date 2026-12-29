@@ -58,14 +58,16 @@ type row = {
   order_pending_at_start : bool option;
 }
 
+let _long_ticket (r : Backtest.Trade_audit.audit_record) =
+  let entry = r.entry in
+  match (entry.side, entry.ticket_lifecycle) with
+  | Short, _ -> None
+  | Long, Some ticket -> Some (entry.symbol, ticket)
+  | Long, None ->
+      failwithf "trade_audit.sexp: no ticket_lifecycle for %s" entry.symbol ()
+
 let long_tickets (blob : Backtest.Trade_audit.audit_blob) =
-  List.filter_map blob.audit_records ~f:(fun { entry; _ } ->
-      match (entry.side, entry.ticket_lifecycle) with
-      | Short, _ -> None
-      | Long, Some ticket -> Some (entry.symbol, ticket)
-      | Long, None ->
-          failwithf "trade_audit.sexp: no ticket_lifecycle for %s" entry.symbol
-            ())
+  List.filter_map blob.audit_records ~f:_long_ticket
 
 let _before_half (p : P.planted) date =
   Date.(p.start_date <= date && date < p.half_date)
