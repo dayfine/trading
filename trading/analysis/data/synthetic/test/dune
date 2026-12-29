@@ -5,14 +5,16 @@
   test_garch
   test_synth_v2
   test_factor_model
-  test_synth_v3)
+  test_synth_v3
+  test_fair_market)
  (modules
   test_block_bootstrap
   test_regime_hmm
   test_garch
   test_synth_v2
   test_factor_model
-  test_synth_v3)
+  test_synth_v3
+  test_fair_market)
  (libraries
   core
   core_unix

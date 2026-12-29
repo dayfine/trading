@@ -8,7 +8,11 @@
   garch
   synth_v2
   factor_model
-  synth_v3)
- (libraries core core_unix.sys_unix csv status types)
+  synth_v3
+  fair_market_config
+  fair_shock
+  fair_day
+  fair_market)
+ (libraries core core_unix core_unix.sys_unix csv fpath status types)
  (preprocess
-  (pps ppx_deriving.show ppx_deriving.eq ppx_sexp_conv)))
+  (pps ppx_deriving.show ppx_deriving.eq ppx_sexp_conv ppx_enumerate ppx_let)))
