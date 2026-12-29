@@ -228,6 +228,13 @@ let test_trend_changes_only_stock_prices _ =
        (stock_closes plain))
     (equal_to false)
 
+(* The plan's amendment 2, and trend-config.sexp of the no-trend run. *)
+let test_default_trend_is_the_planned_one _ =
+  assert_that (Config.with_trend Config.default).trend
+    (equal_to
+       ({ enabled = true; annual_drift = 0.8; mean_duration_days = 500.0 }
+         : Config.trend))
+
 let test_bad_config_is_refused _ =
   let base = Config.default in
   let bad =
@@ -251,6 +258,8 @@ let suite =
          "same seed, same market" >:: test_same_seed_same_market;
          "trend changes only stock prices"
          >:: test_trend_changes_only_stock_prices;
+         "default trend is the planned one"
+         >:: test_default_trend_is_the_planned_one;
          "bad config is refused" >:: test_bad_config_is_refused;
        ]
 

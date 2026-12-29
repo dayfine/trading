@@ -1,9 +1,12 @@
 (** generate_fair_market -- write one no-trend test market.
 
     {v
-      generate_fair_market.exe -seed 0 -output-dir <dir>
-      generate_fair_market.exe -seed 0 -trend -output-dir <dir>
+      generate_fair_market.exe -seed 1000 -output-dir <dir>
+      generate_fair_market.exe -seed 1000 -trend -output-dir <dir>
     v}
+
+    Market seeds 0-79 belong to the pre-registered no-trend test; use 1000 and
+    up for anything else.
 
     [-print-config] prints the default config; edit it and pass it back with
     [-config]. See [Synthetic.Fair_market] for the model and

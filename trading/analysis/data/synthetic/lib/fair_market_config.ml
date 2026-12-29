@@ -135,7 +135,7 @@ let default =
     volatility = _default_volatility;
     stocks = _default_stocks;
     volume = _default_volume;
-    trend = { enabled = false; annual_drift = 0.5; mean_duration_days = 120.0 };
+    trend = { enabled = false; annual_drift = 0.8; mean_duration_days = 500.0 };
     context = _default_context;
   }
 

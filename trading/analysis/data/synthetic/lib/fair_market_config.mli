@@ -91,7 +91,8 @@ val default : t
     years from 2010-01-01, 78 intraday steps, trends off. *)
 
 val with_trend : t -> t
-(** The same market with the trend switch on. *)
+(** The same market with the trend switch on. The default regimes are those of
+    the plan's amendment 2: drift 0.8 a year, 500 days on average. *)
 
 val validate : t -> (unit, Status.t) Result.t
 (** Every range is ordered and positive, counts are at least 1, and the variance
