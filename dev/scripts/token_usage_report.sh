@@ -371,7 +371,7 @@ DISP
 # source, and the second would then see more records than the first counted.
 normalise() {
   # $1 = source transcript, $2 = destination normalised jsonl
-  cp "$1" "$WORK/raw.jsonl"
+  cat "$1" >"$WORK/raw.jsonl"
   n_total=$(awk 'NF {n++} END {print n + 0}' "$WORK/raw.jsonl")
   jq -c . "$WORK/raw.jsonl" >"$2" 2>/dev/null || true
   n_parsed=$(awk 'END {print NR + 0}' "$2")

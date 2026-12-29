@@ -279,7 +279,7 @@ expect_eq "partial trailing line: the valid 2-record prefix is still counted" \
   "2" "$(jq -r '.sessions[0].api_calls' "$TMP/tail.json")"
 
 # --- a transcript that grows while it is read -------------------------------
-# A jq stub appends three records to the live transcript just before the parse,
+# A jq stub appends three new records (own ids, so dedup cannot hide them) to the live transcript just before the parse,
 # which is what another running session does.
 cp -R "$FIX/partial-tail" "$TMP/live"
 LIVE=$(find "$TMP/live" -name '*.jsonl' | head -1)
@@ -288,7 +288,7 @@ cp "$TMP/two.jsonl" "$LIVE"
 mkdir "$TMP/bin"
 cat >"$TMP/bin/jq" <<STUB
 #!/bin/sh
-if [ "\$1" = -c ]; then for _ in 1 2 3; do head -1 "$TMP/two.jsonl" >>"$LIVE"; done; fi
+if [ "\$1" = -c ]; then for n in 1 2 3; do head -1 "$TMP/two.jsonl" | sed "s/msg_y1/msg_new\$n/" >>"$LIVE"; done; fi
 exec "$(command -v jq)" "\$@"
 STUB
 chmod +x "$TMP/bin/jq"
@@ -299,6 +299,13 @@ set -e
 expect_eq "growing transcript: the stub did append" "5" "$(awk 'END {print NR}' "$LIVE")"
 expect_eq "growing transcript: the records present at the start are counted" \
   "2" "$(jq -r '.sessions[0].api_calls' "$TMP/live.json")"
+# Read-only logs: the working copy must not inherit the mode, or the second fails.
+mkdir -p "$TMP/ro/p"
+cp "$TMP/two.jsonl" "$TMP/ro/p/a.jsonl"
+cp "$TMP/two.jsonl" "$TMP/ro/p/b.jsonl"
+chmod 444 "$TMP/ro/p/a.jsonl" "$TMP/ro/p/b.jsonl"
+expect_eq "read-only transcripts are all counted" "2" \
+  "$(sh "$SCRIPT" --projects-dir "$TMP/ro" --format json 2>/dev/null | jq -r '.sessions | length')"
 
 # --- 23-26: argument validation --------------------------------------------
 set +e
