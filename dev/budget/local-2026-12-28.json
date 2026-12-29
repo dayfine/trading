@@ -1,15 +1,15 @@
 {
   "run_id": "local-2026-12-28",
-  "timestamp": "2026-12-28T19:52:00Z",
-  "commit_sha": "5e14287ace792e7189b0bdd4f43982116382dca4",
+  "timestamp": "2026-12-29T13:24:03Z",
+  "commit_sha": "039dff17f9efa40dfe3a3fcad7bc2bf290671d2e",
   "source": "local-session",
   "measurement_source": "claude: dev/scripts/token_usage_report.sh over local transcripts (message.usage, deduped on message.id); codex: codex_review.sh run log reviews-<date>.log (turn.completed usage)",
   "notes": "Dates are UTC (a row is dated by its first record). Covers transcripts on THIS machine only; GHA runs are in dev/budget/<date>-<run>.json. No dollar figure: transcripts carry no price. Codex input_tokens include cached_input_tokens.",
   "totals": {
-    "input_tokens": 3872,
-    "output_tokens": 2919947,
-    "cache_read_input_tokens": 257806245,
-    "cache_creation_input_tokens": 32728774,
+    "input_tokens": 4236,
+    "output_tokens": 3116178,
+    "cache_read_input_tokens": 278255084,
+    "cache_creation_input_tokens": 37347349,
     "total_cost_usd": null,
     "codex_input_tokens": null,
     "codex_output_tokens": null,
@@ -18,37 +18,37 @@
   "claude": {
     "date": "2026-12-28",
     "source": "local-transcripts",
-    "generated_at": "2026-12-28T19:52:00Z",
+    "generated_at": "2026-12-29T13:24:03Z",
     "projects_dir": "/Users/difan/.claude/projects",
     "window": {
       "since": "2026-12-28",
       "until": "2026-12-28"
     },
     "totals": {
-      "dispatches": 61,
+      "dispatches": 65,
       "sessions": 0,
-      "resumes": 166,
-      "api_calls": 1885,
-      "input_tokens": 3872,
-      "output_tokens": 2919947,
-      "cache_read_input_tokens": 257806245,
-      "cache_creation_input_tokens": 32728774,
-      "subagent_tokens": 293458838,
+      "resumes": 205,
+      "api_calls": 2056,
+      "input_tokens": 4236,
+      "output_tokens": 3116178,
+      "cache_read_input_tokens": 278255084,
+      "cache_creation_input_tokens": 37347349,
+      "subagent_tokens": 318722847,
       "main_tokens": 0,
       "by_model": {
         "claude-haiku-5-5": {
-          "api_calls": 19,
-          "input_tokens": 38,
-          "output_tokens": 25483,
-          "cache_read_input_tokens": 1862590,
-          "cache_creation_input_tokens": 306608
+          "api_calls": 23,
+          "input_tokens": 46,
+          "output_tokens": 27118,
+          "cache_read_input_tokens": 2139776,
+          "cache_creation_input_tokens": 405678
         },
         "claude-opus-5-6": {
-          "api_calls": 1849,
-          "input_tokens": 3798,
-          "output_tokens": 2874901,
-          "cache_read_input_tokens": 253702480,
-          "cache_creation_input_tokens": 31857761
+          "api_calls": 2016,
+          "input_tokens": 4154,
+          "output_tokens": 3069497,
+          "cache_read_input_tokens": 273874133,
+          "cache_creation_input_tokens": 36377266
         },
         "claude-sonnet-5-6": {
           "api_calls": 17,
@@ -270,6 +270,33 @@
       },
       {
         "kind": "dispatch",
+        "session": "e63524ab-5c32-4028-8fb8-51601cc89db5",
+        "agent_id": "a6c165a4b42123a66",
+        "agent_type": "general-purpose",
+        "description": "Structural review of PR 2254",
+        "ref": "",
+        "date": "2026-12-28",
+        "wall_seconds": 29250,
+        "resumes": 14,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 59,
+            "input_tokens": 128,
+            "output_tokens": 56517,
+            "cache_read_input_tokens": 7391811,
+            "cache_creation_input_tokens": 1498356
+          }
+        },
+        "api_calls": 59,
+        "input_tokens": 128,
+        "output_tokens": 56517,
+        "cache_read_input_tokens": 7391811,
+        "cache_creation_input_tokens": 1498356
+      },
+      {
+        "kind": "dispatch",
         "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
         "agent_id": "a737226bed3986fa5",
         "agent_type": "qc-results",
@@ -294,6 +321,33 @@
         "output_tokens": 72084,
         "cache_read_input_tokens": 6432123,
         "cache_creation_input_tokens": 549057
+      },
+      {
+        "kind": "dispatch",
+        "session": "e63524ab-5c32-4028-8fb8-51601cc89db5",
+        "agent_id": "ac256a835811e566f",
+        "agent_type": "general-purpose",
+        "description": "Structural review of PR 2258",
+        "ref": "",
+        "date": "2026-12-28",
+        "wall_seconds": 6216,
+        "resumes": 11,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 46,
+            "input_tokens": 98,
+            "output_tokens": 47518,
+            "cache_read_input_tokens": 5271864,
+            "cache_creation_input_tokens": 1459884
+          }
+        },
+        "api_calls": 46,
+        "input_tokens": 98,
+        "output_tokens": 47518,
+        "cache_read_input_tokens": 5271864,
+        "cache_creation_input_tokens": 1459884
       },
       {
         "kind": "dispatch",
@@ -375,6 +429,60 @@
         "output_tokens": 35619,
         "cache_read_input_tokens": 4543133,
         "cache_creation_input_tokens": 686238
+      },
+      {
+        "kind": "dispatch",
+        "session": "e63524ab-5c32-4028-8fb8-51601cc89db5",
+        "agent_id": "ac13f811e0f7d5f86",
+        "agent_type": "general-purpose",
+        "description": "Structural review of PR 2250",
+        "ref": "",
+        "date": "2026-12-28",
+        "wall_seconds": 30819,
+        "resumes": 12,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 38,
+            "input_tokens": 84,
+            "output_tokens": 37140,
+            "cache_read_input_tokens": 3731368,
+            "cache_creation_input_tokens": 1331441
+          }
+        },
+        "api_calls": 38,
+        "input_tokens": 84,
+        "output_tokens": 37140,
+        "cache_read_input_tokens": 3731368,
+        "cache_creation_input_tokens": 1331441
+      },
+      {
+        "kind": "dispatch",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "a488f75d6f0e0a4ba",
+        "agent_type": "qc-results",
+        "description": "Results QC of rerun kit",
+        "ref": "",
+        "date": "2026-12-28",
+        "wall_seconds": 735,
+        "resumes": 4,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 30,
+            "input_tokens": 62,
+            "output_tokens": 62413,
+            "cache_read_input_tokens": 4428892,
+            "cache_creation_input_tokens": 551755
+          }
+        },
+        "api_calls": 30,
+        "input_tokens": 62,
+        "output_tokens": 62413,
+        "cache_read_input_tokens": 4428892,
+        "cache_creation_input_tokens": 551755
       },
       {
         "kind": "dispatch",
@@ -973,33 +1081,6 @@
       {
         "kind": "dispatch",
         "session": "e63524ab-5c32-4028-8fb8-51601cc89db5",
-        "agent_id": "ac13f811e0f7d5f86",
-        "agent_type": "general-purpose",
-        "description": "Structural review of PR 2250",
-        "ref": "",
-        "date": "2026-12-28",
-        "wall_seconds": 1958,
-        "resumes": 3,
-        "outcome": "APPROVED",
-        "model": "claude-opus-5-6",
-        "models": {
-          "claude-opus-5-6": {
-            "api_calls": 13,
-            "input_tokens": 30,
-            "output_tokens": 18759,
-            "cache_read_input_tokens": 1445110,
-            "cache_creation_input_tokens": 483889
-          }
-        },
-        "api_calls": 13,
-        "input_tokens": 30,
-        "output_tokens": 18759,
-        "cache_read_input_tokens": 1445110,
-        "cache_creation_input_tokens": 483889
-      },
-      {
-        "kind": "dispatch",
-        "session": "e63524ab-5c32-4028-8fb8-51601cc89db5",
         "agent_id": "a9aff6d59031b1396",
         "agent_type": "general-purpose",
         "description": "Structural review of PR 2222",
@@ -1239,6 +1320,33 @@
         "output_tokens": 14801,
         "cache_read_input_tokens": 1066880,
         "cache_creation_input_tokens": 257722
+      },
+      {
+        "kind": "dispatch",
+        "session": "e63524ab-5c32-4028-8fb8-51601cc89db5",
+        "agent_id": "acea6c2a4ad2c5769",
+        "agent_type": "general-purpose",
+        "description": "Structural review of PR 2257",
+        "ref": "",
+        "date": "2026-12-28",
+        "wall_seconds": 1513,
+        "resumes": 1,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 11,
+            "input_tokens": 22,
+            "output_tokens": 13226,
+            "cache_read_input_tokens": 1010463,
+            "cache_creation_input_tokens": 292925
+          }
+        },
+        "api_calls": 11,
+        "input_tokens": 22,
+        "output_tokens": 13226,
+        "cache_read_input_tokens": 1010463,
+        "cache_creation_input_tokens": 292925
       },
       {
         "kind": "dispatch",
@@ -1701,30 +1809,30 @@
       },
       {
         "kind": "dispatch",
-        "session": "e63524ab-5c32-4028-8fb8-51601cc89db5",
-        "agent_id": "a6c165a4b42123a66",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "a79fe35d5cc1f1de8",
         "agent_type": "general-purpose",
-        "description": "Structural review of PR 2254",
+        "description": "Read five cloud run logs",
         "ref": "",
         "date": "2026-12-28",
-        "wall_seconds": 34,
+        "wall_seconds": 10,
         "resumes": 0,
-        "outcome": "stalled",
-        "model": "claude-opus-5-6",
+        "outcome": "done",
+        "model": "claude-haiku-5-5",
         "models": {
-          "claude-opus-5-6": {
+          "claude-haiku-5-5": {
             "api_calls": 4,
             "input_tokens": 8,
-            "output_tokens": 3459,
-            "cache_read_input_tokens": 217635,
-            "cache_creation_input_tokens": 130967
+            "output_tokens": 1635,
+            "cache_read_input_tokens": 277186,
+            "cache_creation_input_tokens": 99070
           }
         },
         "api_calls": 4,
         "input_tokens": 8,
-        "output_tokens": 3459,
-        "cache_read_input_tokens": 217635,
-        "cache_creation_input_tokens": 130967
+        "output_tokens": 1635,
+        "cache_read_input_tokens": 277186,
+        "cache_creation_input_tokens": 99070
       },
       {
         "kind": "dispatch",

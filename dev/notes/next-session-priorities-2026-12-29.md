@@ -19,15 +19,24 @@ Supersedes `next-session-priorities-2026-12-28-eod.md`.
   - the picks broke score ties without the screen date and the backtest with it (#3940);
   - the 2026-07-31 list was built without sector ratings and passed validation (#3941; cause unknown, regenerates correctly now).
 
+- **Weekly picks now read ten years of prices** (#3950, closes #3949). They had loaded prices from 2024-06-01 only, while overhead
+  resistance looks back 520 weeks. Over the 26 lists from July, buy tickets differ in 4 weeks (2 out, 3 in); market state and
+  sectors never. Published lists are kept, with a note in `dev/weekly-picks/README.md`. A list takes about 19 minutes instead of
+  about 4, so Saturday's three profiles need roughly an hour and a half.
+- **Follow-ups merged:** missing sector funds are named and flagged (#3944, #3941 closed), generator practice seed and trend defaults
+  (#3945, #3946, #3947), token report reads live session logs (#3948; a log broken mid-file still stops it, #3823 open).
+
 ## Next
 
-1. **#3941:** the generator now names a sector fund without bars, and validation flags a list with no sector rated (branch
-   `fix/weekly-picks-missing-sector-funds`, stacked on #3940). Of 85 stored lists only 07-31 trips it. That list is marked in
-   `dev/weekly-picks/README.md`, not rebuilt.
-2. **Rest of the picks gap:** score differences on 09-18 and 10-23 are not traced. The market state differs from the new track on
+0. **After the Saturday 2027-01-02 09:00 picks run** (first on ten-year prices, and 2027-01-01 is a holiday, so it uses 12-31): check it
+   finished, that the lists look sane, and that no `warehouse` directory is left under `dev/data/weekly-picks-*`. The job switches
+   `~/Projects/trading-1` to `origin/main` and stops if an untracked file there is already on main; six such copies were removed
+   on 12-29. Check `git -C ~/Projects/trading-1 status` on Friday.
+1. **Small test gaps from #3950's review:** all three highs are equal on the last day of every `compute_last_day` test series, so
+   swapping the 130- and 260-week columns passes; `test_live_resistance_sketch` checks one histogram cell only.
+2. **Rest of the picks gap:** score differences on 09-18 and 10-23 are not traced; the short price history (#3949) is a candidate, not checked. The market state differs from the new track on
    11-06, 11-13 and 11-27; the index previous-stage flag is the likely reason, not checked.
-3. **Generator follow-ups from #3934's review:** examples use `-seed 0` instead of a practice seed; built-in trend defaults are still
-   0.5/120, not the 0.8/500 the test used; `sectors.csv` and `synthetic_breadth_daily.csv` are barely tested.
+3. **Generator:** `-seed` still defaults to 0, a reserved seed (#3947's review).
 4. **Capture-section reference list.** Section G of the profile card still uses the old record's big winners. Rebuild it from
    warehouse `live-rule-13158` and the month-end lists before the next arm is read.
 5. **Mark the record in the observatory tables.** `surface.tsv` and `drift.tsv` (branch `observatory/lane-results`) hold rows measured
@@ -49,4 +58,4 @@ Supersedes `next-session-priorities-2026-12-28-eod.md`.
 - The bad-price pass is thin (3.81 to 4.30 % against 5 %). Repeat the walk on any rerun.
 - The observatory lane takes about 23 h for one arm with its baseline seeds on the 15 GB cloud machine, and the changed lane has not
   yet done a full cloud run.
-- `dev/scripts/budget_local_record.sh` stops when a session log grows while it is read, so 12-28 has no spend record yet.
+- `dev/scripts/budget_local_record.sh` can be run while other sessions are active since #3948.
