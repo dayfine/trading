@@ -661,6 +661,30 @@ let test_v2_handle_cap_of_one_evicts_on_every_switch _ =
           ~n_absent:0 ~max_entries:1 ~max_mmap_open:1 ~avg_entries:1.0
           ~bytes:(Daily_panels.cache_bytes t)))
 
+(* A column read uses the cache like any other read: it counts its hits and
+   misses, and marks the symbol most recently used. With room for two readers,
+   the column read of A makes B the one evicted by C, so A is still a hit. *)
+let test_column_read_counts_and_refreshes_the_cache _ =
+  let _dir, t =
+    _v2_setup_with_cap ~max_mmap_handles:2 ~symbols:[ "A"; "B"; "C" ] ~n_days:5
+      ~max_cache_mb:1
+  in
+  let read symbol =
+    assert_that
+      (Daily_panels.read_column_history t ~symbol ~col:0 ~from:_default_start
+         ~until:_default_start)
+      (is_ok_and_holds (size_is 1))
+  in
+  List.iter [ "A"; "B"; "A"; "C"; "A" ] ~f:read;
+  assert_that
+    (Daily_panels.cache_stats t)
+    (all_of
+       [
+         field (fun (s : Daily_panels.stats) -> s.hits) (equal_to 2);
+         field (fun (s : Daily_panels.stats) -> s.misses) (equal_to 3);
+         field (fun (s : Daily_panels.stats) -> s.evictions) (equal_to 1);
+       ])
+
 (* The point of the knob: a cap at or above the symbol count keeps every v2
    reader resident, so a second full pass is all hits and nothing is evicted
    (the same 300-symbol set evicts under the built-in 256 cap in the test above). *)
@@ -941,12 +965,8 @@ let test_mixed_v1_and_v2_both_read _ =
 
 (* --- relocated warehouse (#3535) ------------------------------------- *)
 
-(* Build a v2 warehouse of [symbols] in one temp directory, then move the whole
-   directory elsewhere. The manifest entries keep the build directory's
-   absolute paths, exactly as a warehouse pulled from R2 does. Returns the new
-   directory and the manifest. *)
 (* Both file formats: a column read is the full-row read narrowed to that column,
-   and a column the schema lacks is an error rather than an exception. *)
+   and a column the schema lacks is an error, also when the range has no rows. *)
 let _assert_column_reads_match_rows (_dir, t) =
   let from = Date.add_days _default_start 1 in
   let until = Date.add_days _default_start 3 in
@@ -963,8 +983,13 @@ let _assert_column_reads_match_rows (_dir, t) =
   List.iter [ 0; 1 ] ~f:(fun col ->
       assert_that (column col)
         (is_ok_and_holds (equal_to (expected col : (Date.t * float) list))));
+  let after_last = Date.add_days _default_start 100 in
   List.iter [ -1; 1000 ] ~f:(fun col ->
-      assert_that (column col) (is_error_with Status.Invalid_argument))
+      assert_that (column col) (is_error_with Status.Invalid_argument);
+      assert_that
+        (Daily_panels.read_column_history t ~symbol:"AAPL" ~col ~from:after_last
+           ~until:after_last)
+        (is_error_with Status.Invalid_argument))
 
 let test_column_read_matches_rows_v1 _ =
   _assert_column_reads_match_rows
@@ -974,6 +999,10 @@ let test_column_read_matches_rows_v2 _ =
   _assert_column_reads_match_rows
     (_v2_setup ~symbols:[ "AAPL" ] ~n_days:5 ~max_cache_mb:16)
 
+(* Build a v2 warehouse of [symbols] in one temp directory, then move the whole
+   directory elsewhere. The manifest entries keep the build directory's
+   absolute paths, exactly as a warehouse pulled from R2 does. Returns the new
+   directory and the manifest. *)
 let _relocated_v2_warehouse ~symbols ~n_days =
   let build_dir = _make_tmp_dir () in
   let entries =
@@ -1088,6 +1117,8 @@ let suite =
          "resident and caps report live state"
          >:: test_resident_and_caps_report_live_state;
          "mixed v1 and v2 both read" >:: test_mixed_v1_and_v2_both_read;
+         "column read counts and refreshes the cache"
+         >:: test_column_read_counts_and_refreshes_the_cache;
          "column read matches rows (v1)" >:: test_column_read_matches_rows_v1;
          "column read matches rows (v2)" >:: test_column_read_matches_rows_v2;
          "relocated warehouse reads from opened dir"

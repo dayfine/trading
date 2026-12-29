@@ -259,7 +259,8 @@ let read_history t ~symbol ~from ~until =
 let read_column_history t ~symbol ~col ~from ~until =
   let open Result.Let_syntax in
   let%bind entry = _ensure_loaded t ~symbol in
-  Backing.read_column_history entry.backing ~col ~from ~until
+  Backing.read_column_history entry.backing ~schema:t.expected_schema ~col ~from
+    ~until
 
 let active_through_for t ~symbol =
   Option.bind (Snapshot_manifest.find t.manifest ~symbol)

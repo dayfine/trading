@@ -64,13 +64,15 @@ val read_history :
 
 val read_column_history :
   t ->
+  schema:Data_panel_snapshot.Snapshot_schema.t ->
   col:int ->
   from:Core.Date.t ->
   until:Core.Date.t ->
   (Core.Date.t * float) list Status.status_or
-(** [read_column_history b ~col ~from ~until] is {!read_history} narrowed to the
-    schema's zero-based column [col]: the same dates, each with that column's
-    value. *)
+(** [read_column_history b ~schema ~col ~from ~until] is {!read_history}
+    narrowed to [schema]'s zero-based column [col]: the same dates, each with
+    that column's value. A [col] outside [schema] is [Error Invalid_argument]
+    for both backings, even when the range holds no rows. *)
 
 val estimate_bytes : schema:Data_panel_snapshot.Snapshot_schema.t -> t -> int
 (** [estimate_bytes ~schema b] is the heap-byte contribution of [b] to the cache

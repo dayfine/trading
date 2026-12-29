@@ -154,22 +154,24 @@ let read_history b ~from ~until =
   | Decoded rows -> _decoded_read_history rows ~from ~until
   | Mmap reader -> Snapshot_columnar.read_range reader ~from ~until
 
-let _decoded_cell ~col (row : Snapshot.t) =
-  if col >= 0 && col < Array.length row.values then
-    Ok (row.date, row.values.(col))
+let _check_column ~schema ~col =
+  let n = Snapshot_schema.n_fields schema in
+  if col >= 0 && col < n then Ok ()
   else
     Status.error_invalid_argument
-      (Printf.sprintf "Daily_panels: column %d not in [0, %d)" col
-         (Array.length row.values))
+      (Printf.sprintf "Daily_panels: column %d not in [0, %d)" col n)
 
 let _decoded_read_column rows ~col ~from ~until =
-  Result.bind (_decoded_read_history rows ~from ~until) ~f:(fun rows ->
-      Result.all (List.map rows ~f:(_decoded_cell ~col)))
+  Result.map
+    (_decoded_read_history rows ~from ~until)
+    ~f:(List.map ~f:(fun (row : Snapshot.t) -> (row.date, row.values.(col))))
 
-let read_column_history b ~col ~from ~until =
-  match b with
-  | Decoded rows -> _decoded_read_column rows ~col ~from ~until
-  | Mmap reader -> Snapshot_columnar.read_column_range reader ~col ~from ~until
+let read_column_history b ~schema ~col ~from ~until =
+  Result.bind (_check_column ~schema ~col) ~f:(fun () ->
+      match b with
+      | Decoded rows -> _decoded_read_column rows ~col ~from ~until
+      | Mmap reader ->
+          Snapshot_columnar.read_column_range reader ~col ~from ~until)
 
 let close = function
   | Decoded _ -> ()
