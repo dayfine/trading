@@ -235,13 +235,80 @@ let test_default_trend_is_the_planned_one _ =
        ({ enabled = true; annual_drift = 0.8; mean_duration_days = 500.0 }
          : Config.trend))
 
+(* Two years at a drift of 0.08: every close of every series is up by its
+   beta's share of the drift so far, one equal step a day, and nothing else
+   moves. High prices keep the rounding out of it. *)
+let test_index_drift_reaches_all_by_beta _ =
+  let base = small () in
+  let plain =
+    {
+      base with
+      stocks =
+        {
+          base.stocks with
+          beta_min = 1.5;
+          beta_max = 1.5;
+          start_price_min = 1e6;
+          start_price_max = 1e6;
+        };
+      context = { base.context with index_start_price = 1e6; global_beta = 0.7 };
+    }
+  in
+  let trading_days_per_year = 261.0 in
+  let volumes series =
+    List.map (all_bars series) ~f:(fun (b : Types.Daily_price.t) -> b.volume)
+  in
+  let errors (a : Market.series) (b : Market.series) =
+    let beta =
+      match a.role with
+      | Stock _ -> 1.5
+      | Index | Sector_etf _ -> 1.0
+      | Global_index -> 0.7
+    in
+    List.map2_exn a.bars b.bars
+      ~f:(fun (x : Types.Daily_price.t) (y : Types.Daily_price.t) ->
+        Float.log (y.close_price /. x.close_price))
+    |> List.mapi ~f:(fun day gain ->
+        let years = Float.of_int (day + 1) /. trading_days_per_year in
+        gain -. (beta *. 0.08 *. years))
+  in
+  List.iter
+    [ plain; Config.with_trend plain ]
+    ~f:(fun config ->
+      let still = generate_exn config in
+      let rising = generate_exn (Config.with_index_drift config 0.08) in
+      assert_that (volumes rising) (equal_to (volumes still));
+      assert_that
+        (List.map2_exn still rising ~f:errors)
+        (all_of [ size_is 27; each (each (float_equal ~epsilon:1e-8 0.0)) ]))
+
+(* A config file written before the field existed has no such entry. *)
+let test_default_drift_is_not_in_the_sexp _ =
+  let round_trip config = Config.t_of_sexp (Config.sexp_of_t config) in
+  let drifting = Config.with_index_drift Config.default 0.08 in
+  let mentions config =
+    String.is_substring
+      (Sexp.to_string (Config.sexp_of_t config))
+      ~substring:"index_annual_drift"
+  in
+  assert_that
+    (List.map [ Config.default; drifting ] ~f:mentions)
+    (elements_are [ equal_to false; equal_to true ]);
+  assert_that
+    (List.map [ Config.default; drifting ] ~f:round_trip)
+    (elements_are
+       [ equal_to (Config.default : Config.t); equal_to (drifting : Config.t) ])
+
 let test_bad_config_is_refused _ =
   let base = Config.default in
   let bad =
     { base with volatility = { base.volatility with garch_beta = 0.95 } }
   in
   assert_that (Config.validate base) is_ok;
-  assert_that (Market.generate bad ~seed:0 ~f:ignore) is_error
+  assert_that (Market.generate bad ~seed:0 ~f:ignore) is_error;
+  assert_that
+    (Config.validate (Config.with_index_drift base Float.nan))
+    is_error
 
 let suite =
   "fair_market"
@@ -260,6 +327,10 @@ let suite =
          >:: test_trend_changes_only_stock_prices;
          "default trend is the planned one"
          >:: test_default_trend_is_the_planned_one;
+         "index drift reaches all by beta"
+         >:: test_index_drift_reaches_all_by_beta;
+         "default drift is not in the sexp"
+         >:: test_default_drift_is_not_in_the_sexp;
          "bad config is refused" >:: test_bad_config_is_refused;
        ]
 

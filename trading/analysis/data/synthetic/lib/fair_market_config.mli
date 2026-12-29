@@ -83,16 +83,25 @@ type t = {
   volume : volume;
   trend : trend;
   context : context;
+  index_annual_drift : float;
+      (** Log drift a year of the market factor, any sign. Every series gets its
+          beta's share. *)
 }
 [@@deriving sexp, eq, show]
+(** A field added after the first markets were made is left out of the sexp at
+    its default, so older config files parse and a market that does not use it
+    keeps its [market_config.sexp] byte for byte. *)
 
 val default : t
 (** The market of [dev/plans/no-trend-market-test-2026-12-28.md]: 500 stocks, 13
-    years from 2010-01-01, 78 intraday steps, trends off. *)
+    years from 2010-01-01, 78 intraday steps, trends off, no index drift. *)
 
 val with_trend : t -> t
 (** The same market with the trend switch on. The default regimes are those of
     the plan's amendment 2: drift 0.8 a year, 500 days on average. *)
+
+val with_index_drift : t -> float -> t
+(** The same market with this [index_annual_drift]. *)
 
 val validate : t -> (unit, Status.t) Result.t
 (** Every range is ordered and positive, counts are at least 1, and the variance
