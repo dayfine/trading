@@ -2203,6 +2203,25 @@ let test_seeded_cascade_reads_config_seed _ =
     (admitted 0, admitted 1, List.equal String.equal (admitted 0) (admitted 1))
     (equal_to (expected 0, expected 1, false))
 
+(* [screen] has no screen date: it draws ties without one, so its order is the
+   undated draw and not the draw [screen_with_cooldown] makes at [as_of]. *)
+let test_seeded_screen_draws_undated _ =
+  let admitted =
+    (screen ~config:cfg ~macro_trend:Bullish ~sector_map:(empty_sector_map ())
+       ~stocks:(_breakout_stocks _seeded_tie_tickers)
+       ~held_tickers:[])
+      .buy_candidates
+    |> List.map ~f:(fun (c : scored_candidate) -> c.ticker)
+  in
+  let undated =
+    List.sort (_seeded_tie_group ()) ~compare:(compare_for_ranking Seeded)
+    |> List.map ~f:(fun (c : scored_candidate) -> c.ticker)
+  in
+  let dated = _seeded_sort ~seed:0 ~date:as_of (_seeded_tie_group ()) in
+  assert_that
+    (admitted, List.equal String.equal undated dated)
+    (equal_to (undated, false))
+
 (* Both fields round-trip through the config sexp, and an omitted
    [tiebreak_seed] deserialises to 0 (the [@sexp.default]). *)
 let test_seeded_fields_round_trip _ =
@@ -4494,6 +4513,7 @@ let suite =
          >:: test_seeded_alphabetical_ignores_seed;
          "test_seeded_cascade_reads_config_seed"
          >:: test_seeded_cascade_reads_config_seed;
+         "test_seeded_screen_draws_undated" >:: test_seeded_screen_draws_undated;
          "test_seeded_fields_round_trip" >:: test_seeded_fields_round_trip;
          "test_price_band_counts_edges_at_or_below"
          >:: test_price_band_counts_edges_at_or_below;

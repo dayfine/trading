@@ -32,7 +32,8 @@ let _candidate ?(symbol = "TEST") ?(entry = 100.0) ?(stop = 90.0)
     score_components = [];
   }
 
-let _snapshot ?(longs = []) ?(shorts = [])
+let _snapshot ?(longs = []) ?(shorts = []) ?(sectors_strong = [ "Energy" ])
+    ?(sectors_weak = [])
     ?(macro : Weekly_snapshot.macro_context =
       { regime = "Bullish"; score = 1.0 }) () : Weekly_snapshot.t =
   {
@@ -40,8 +41,8 @@ let _snapshot ?(longs = []) ?(shorts = [])
     system_version = "test";
     date = _date;
     macro;
-    sectors_strong = [];
-    sectors_weak = [];
+    sectors_strong;
+    sectors_weak;
     long_candidates = longs;
     short_candidates = shorts;
     long_eligible_beyond_cap = 0;
@@ -327,6 +328,27 @@ let test_duplicate_symbol_is_an_error _ =
     (_checks (Snapshot_validator.validate (_snapshot ~longs ())))
     (equal_to [ "duplicate_symbol" ])
 
+(* A list with no sector rated either way is flagged; one weak sector is
+   enough to clear it (issue #3941). *)
+let test_no_rated_sector_is_a_warning _ =
+  let findings ~sectors_weak =
+    Snapshot_validator.validate (_snapshot ~sectors_strong:[] ~sectors_weak ())
+  in
+  assert_that
+    (findings ~sectors_weak:[])
+    (elements_are
+       [
+         all_of
+           [
+             _check_is "sector_ratings";
+             _symbol_is None;
+             field
+               (fun (f : Snapshot_validator.finding) -> f.level)
+               (equal_to Snapshot_validator.Warning);
+           ];
+       ]);
+  assert_that (findings ~sectors_weak:[ "Utilities" ]) _no_findings
+
 let test_empty_macro_regime_is_an_error _ =
   (* Snapshot-level finding: no symbol, and it fires even with no candidates. *)
   assert_that
@@ -440,6 +462,7 @@ let suite =
          "short_stop_below_fill_is_an_error"
          >:: test_short_stop_below_fill_is_an_error;
          "duplicate_symbol_is_an_error" >:: test_duplicate_symbol_is_an_error;
+         "no_rated_sector_is_a_warning" >:: test_no_rated_sector_is_a_warning;
          "empty_macro_regime_is_an_error"
          >:: test_empty_macro_regime_is_an_error;
          "split_in_window_is_flagged" >:: test_split_in_window_is_flagged;

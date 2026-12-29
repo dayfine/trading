@@ -804,7 +804,9 @@ val screen_with_cooldown :
       [ticker] from the cascade if
       [(as_of - date) < config.cascade_post_stop_cooldown_weeks * 7] days. When
       [config.cascade_post_stop_cooldown_weeks = 0] the gate is a no-op, so this
-      function is bit-equal to {!screen} on the same inputs (modulo PI filter).
+      function equals {!screen} on the same inputs, apart from the PI filter and
+      the order of score ties: a [Seeded] draw here uses [as_of], while
+      {!screen} has no date to give it.
 
     Authority: weinstein-book-reference.md §Buy-Side Rules — a stopped-out trade
     signals the breakout was false; book does not prescribe a specific cooldown

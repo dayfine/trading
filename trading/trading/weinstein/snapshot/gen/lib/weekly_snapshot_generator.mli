@@ -17,8 +17,9 @@
       issue #3753),
     - sector strength — {!Sector.analyze} per sector ETF, expanded to its
       tickers,
-    - ranked long / short candidates — {!Screener.screen} (score / grade /
-      suggested entry / suggested stop / sector / rationale / RS / resistance),
+    - ranked long / short candidates — {!Screener.screen_with_cooldown} (score /
+      grade / suggested entry / suggested stop / sector / rationale / RS /
+      resistance),
     - held positions — passed in by the caller (empty for a fresh generate; the
       live cycle threads real trading state here later),
     - record-would-skip rows — each candidate's stop comes from the backtest
@@ -31,8 +32,9 @@
 
     {b This module reimplements no strategy logic.} Every analysis step
     ({!Snapshot_macro.analyze}, {!Sector.analyze}, {!Stock_analysis.analyze},
-    {!Screener.screen}) is an existing pure primitive; the generator only wires
-    them in the documented cascade order, exactly as the live strategy does.
+    {!Screener.screen_with_cooldown}) is an existing pure primitive; the
+    generator only wires them in the documented cascade order, exactly as the
+    live strategy does.
 
     {1 Degraded inputs}
 
@@ -43,7 +45,8 @@
       rules).
     - A sector ETF with no bars (or too few) is skipped; its tickers default to
       a {!Screener.Neutral} sector rating (the screener's own fallback for
-      unknown tickers).
+      unknown tickers). A configured ETF with no bars at the screen date also
+      adds a line to {!Weekly_snapshot.t.warnings}.
     - An empty / too-short primary index degrades the macro gate to
       {!Weinstein_types.Neutral} (both long and short candidates remain
       eligible), matching {!Weinstein_strategy.make}'s no-index behaviour.

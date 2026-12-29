@@ -51,8 +51,33 @@ let test_slope_band_comes_from_config _ =
   assert_that (is_stage2 Stage.default_config.slope_threshold) (equal_to true);
   assert_that (is_stage2 10.0) (equal_to false)
 
+(* XLE is configured but has no bars: it is named, XLK is not (issue #3941). *)
+let test_fund_without_bars_is_named _ =
+  let bar_reader = Bar_reader.of_in_memory_bars [ ("XLK", _rising 100.0) ] in
+  let base =
+    Weinstein_strategy.default_config ~universe:[ "ABC" ] ~index_symbol:"IDX"
+  in
+  let warnings sector_etfs =
+    Sector_ratings.missing_fund_warnings ~config:{ base with sector_etfs }
+      ~bar_reader ~as_of:_as_of
+  in
+  let xlk = ("XLK", "Information Technology") in
+  assert_that
+    (warnings [ xlk; ("XLE", "Energy") ])
+    (elements_are
+       [
+         equal_to
+           "XLE: no bars as of 2024-12-27, so the Energy sector is unrated and \
+            its stocks are screened as Neutral (issue #3941)";
+       ]);
+  assert_that (warnings [ xlk ]) is_empty
+
 let suite =
   "sector_ratings"
-  >::: [ "slope_band_comes_from_config" >:: test_slope_band_comes_from_config ]
+  >::: [
+         "slope_band_comes_from_config" >:: test_slope_band_comes_from_config;
+         "a sector fund without bars is named"
+         >:: test_fund_without_bars_is_named;
+       ]
 
 let () = run_test_tt_main suite
