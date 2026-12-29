@@ -945,6 +945,35 @@ let test_mixed_v1_and_v2_both_read _ =
    directory elsewhere. The manifest entries keep the build directory's
    absolute paths, exactly as a warehouse pulled from R2 does. Returns the new
    directory and the manifest. *)
+(* Both file formats: a column read is the full-row read narrowed to that column,
+   and a column the schema lacks is an error rather than an exception. *)
+let _assert_column_reads_match_rows (_dir, t) =
+  let from = Date.add_days _default_start 1 in
+  let until = Date.add_days _default_start 3 in
+  let column col =
+    Daily_panels.read_column_history t ~symbol:"AAPL" ~col ~from ~until
+  in
+  let expected col =
+    match Daily_panels.read_history t ~symbol:"AAPL" ~from ~until with
+    | Ok rows ->
+        List.map rows ~f:(fun (r : Snapshot.t) -> (r.date, r.values.(col)))
+    | Error err -> assert_failure ("read_history: " ^ Status.show err)
+  in
+  assert_that (expected 1) (size_is 3);
+  List.iter [ 0; 1 ] ~f:(fun col ->
+      assert_that (column col)
+        (is_ok_and_holds (equal_to (expected col : (Date.t * float) list))));
+  List.iter [ -1; 1000 ] ~f:(fun col ->
+      assert_that (column col) (is_error_with Status.Invalid_argument))
+
+let test_column_read_matches_rows_v1 _ =
+  _assert_column_reads_match_rows
+    (_setup ~symbols:[ "AAPL" ] ~n_days:5 ~max_cache_mb:16 ())
+
+let test_column_read_matches_rows_v2 _ =
+  _assert_column_reads_match_rows
+    (_v2_setup ~symbols:[ "AAPL" ] ~n_days:5 ~max_cache_mb:16)
+
 let _relocated_v2_warehouse ~symbols ~n_days =
   let build_dir = _make_tmp_dir () in
   let entries =
@@ -1059,6 +1088,8 @@ let suite =
          "resident and caps report live state"
          >:: test_resident_and_caps_report_live_state;
          "mixed v1 and v2 both read" >:: test_mixed_v1_and_v2_both_read;
+         "column read matches rows (v1)" >:: test_column_read_matches_rows_v1;
+         "column read matches rows (v2)" >:: test_column_read_matches_rows_v2;
          "relocated warehouse reads from opened dir"
          >:: test_relocated_warehouse_reads_from_opened_dir;
          "relocated warehouse missing file errors clearly"
