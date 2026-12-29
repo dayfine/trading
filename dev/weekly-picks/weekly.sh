@@ -151,7 +151,9 @@ for v in "$MIN_PRICE" "$MIN_ADV"; do
   printf '%s' "$v" | grep -Eq '^[0-9]+(\.[0-9]+)?$' || { printf 'weekly.sh: universe floor %s is not a number\n' "$v" >&2; exit 2; }
 done
 PRE_FETCH_STALENESS_DAYS=10
-WAREHOUSE_START=2024-06-01
+# Overhead resistance looks back 520 weeks (Resistance.default_config.virgin_lookback_bars). A shorter
+# warehouse hides older highs, and a name below them is graded as if nothing were overhead.
+WAREHOUSE_START=2016-01-01
 FETCH_BUCKETS=10
 RISK_BUDGET=1000
 THROUGH_BAND=0.0
