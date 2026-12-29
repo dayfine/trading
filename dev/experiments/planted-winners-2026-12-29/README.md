@@ -35,3 +35,11 @@ Kept share on the eight practice markets at 12 % drift (seeds outside the test; 
 The other figures were seen too: textbook winners were caught more often than placebo windows, and two steps, the stop check and the
 breakout check, both passed the main-leak line. The plan does not say what to do when two steps pass. Settled here, before any test
 market: each step that passes is named and gets its own follow-up.
+
+The placebo comparison departs from the plan, which counts all 420 placebo windows. `read.sh` uses the 210 whose lengths match the
+textbook winners', because a longer window is easier to hit by chance. On the practice markets the difference was 0.047 this way and
+0.048 with all 420. The report gives both, and the rule reads the matched one.
+
+The plan does not say what to do when the four kinds disagree on kept share. Settled here, after the practice figures above and before
+any test market: each kind is answered alone, and "exits are the larger problem" is said only of the kinds under a third. Each kind had
+only 3 to 13 catches in practice, so the report gives the number of catches and the interval beside every kept share.
