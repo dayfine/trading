@@ -1,0 +1,8 @@
+no-trend  n mean lo hi: 40 -0.05931525 -0.12305312 0.01622512
+no-trend, self-check passed only: 40 -0.05931525 -0.12305312 0.01622512
+trend     n mean lo hi: 10 3.53787200 1.60703000 5.99169100
+no-trend generator drift, index removed, mean of 40 markets: -0.054 % a year, z -0.33
+no-trend markets failing the self-check: 0 ; median trades: 86.5; trend markets that passed it: none
+half-width 0.0696
+READING: PASS
+CONTROL: ok
