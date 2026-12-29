@@ -20,6 +20,7 @@
 #   validate   validate_weekly_snapshot; errors do not stop the run (README "Weekly cadence")
 #   render     full .md/.html and the price-free public summary
 #   stage      full records -> $TR/dev/weekly-picks/<sysver>/, summary -> dev/weekly-picks/<sysver>/
+#   cleanup    delete this run's warehouse, about 300 MB, now that its lists are staged (never marked)
 #
 # EODHD terms (user decisions 2026-11-14): bars and anything printing prices (closes, entries,
 # stops, tickets) stay in the work dir (gitignored, dev/data/) and the private trading-results
@@ -37,7 +38,8 @@
 # <main checkout>/dev/data/weekly-picks-<friday>); WEEKLY_PRIOR_SUPERSET (default: newest
 # dev/data/snapshots/universe-superset-<date>.sexp before the Friday); WEEKLY_CSV_ONLY
 # (default $TR/dev/weekly-picks/89a08b1fe/controls/csv-only-excluded.txt);
-# WEEKLY_ANY_DAY=1 (allow a non-Friday date, e.g. a holiday-shortened week).
+# WEEKLY_ANY_DAY=1 (allow a non-Friday date, e.g. a holiday-shortened week);
+# WEEKLY_KEEP_WAREHOUSE=1 (keep the warehouse, e.g. to look into a finding; a later run without it deletes it).
 #
 # Profiles (issue #3693): WEEKLY_PROFILE=record (default) screens a $5 / $1M-ADV universe on
 # record-config-overrides.sexp. WEEKLY_PROFILE=live-size layers live-size-overrides.sexp on
@@ -57,7 +59,7 @@ ROOT=$(cd "$HERE/../.." && pwd)
 
 die() { printf 'weekly.sh: %s\n' "$1" >&2; exit 1; }
 usage() { printf 'usage: weekly.sh [--dry-run] <friday YYYY-MM-DD>\n' >&2; exit 2; }
-# bucket_shards and check_public_price_free: guarded helpers, pinned directly by the check.
+# bucket_shards, check_public_price_free, delete_warehouse and others: guarded helpers, pinned directly by the check.
 . "$HERE/weekly_lib.sh"
 # breadth_stale_names, breadth_prepare, breadth_splice: the A-D breadth extension (#3753).
 . "$ROOT/dev/lib/breadth_extend.sh"
@@ -362,7 +364,18 @@ step_stage() {
   writes public "$PUBLIC"
 }
 
-STEPS="preflight build fetch-set fetch inventory eligible universe warehouse breadth generate validate render stage"
+step_cleanup() {
+  if [ "${WEEKLY_KEEP_WAREHOUSE:-0}" = 1 ]; then
+    echo "  kept (WEEKLY_KEEP_WAREHOUSE=1): $WAREHOUSE"
+  elif [ "$DRY" = 1 ]; then
+    echo "  + delete_warehouse $WAREHOUSE"
+  else
+    delete_warehouse "$WAREHOUSE"
+    echo "  deleted $WAREHOUSE"
+  fi
+}
+
+STEPS="preflight build fetch-set fetch inventory eligible universe warehouse breadth generate validate render stage cleanup"
 set -- $STEPS
 TOTAL=$#
 N=0
@@ -370,18 +383,20 @@ CURRENT=""
 trap 'rc=$?; [ "$rc" -eq 0 ] || printf "weekly.sh: step %s failed (exit %s); fix it and re-run to resume there. Logs: %s/logs\n" "$CURRENT" "$rc" "$WORK" >&2' EXIT
 
 step() {
-  N=$((N + 1)); CURRENT=$1
-  if [ "$1" != preflight ] && [ -f "$DONE/$1" ]; then
+  N=$((N + 1)); CURRENT=$1; marked=1
+  case "$1" in preflight | cleanup) marked=0 ;; esac
+  if [ "$marked" = 1 ] && [ -f "$DONE/$1" ]; then
     printf '== step %d/%d %s (marker present: skipped)\n' "$N" "$TOTAL" "$1"
     return 0
   fi
   printf '== step %d/%d %s\n' "$N" "$TOTAL" "$1"
   "step_$(printf '%s' "$1" | tr - _)"
-  if [ "$1" != preflight ] && [ "$DRY" = 0 ]; then : > "$DONE/$1"; fi
+  if [ "$marked" = 1 ] && [ "$DRY" = 0 ]; then : > "$DONE/$1"; fi
 }
 
 printf 'weekly.sh: friday=%s sysver=%s profile=%s (universe: price >= %s, 30d ADV >= %s) dry_run=%s\n  repo=%s\n  work=%s\n  trading-results=%s\n' \
   "$FRIDAY" "$SYSVER" "$PROFILE" "$MIN_PRICE" "$MIN_ADV" "$DRY" "$ROOT" "$WORK" "$TR"
+[ "$DRY" = 1 ] || unmark_deleted_warehouse "$DONE" "$WAREHOUSE"
 for s in $STEPS; do step "$s"; done
 
 if [ "$DRY" = 1 ]; then

@@ -142,7 +142,8 @@ eligible list, one `fetch_symbols` per shard-disjoint bucket), rebuilds the inve
 eligible universe (minus the csv-only names in
 `$TR/dev/weekly-picks/89a08b1fe/controls/csv-only-excluded.txt`) and the warehouse, then
 generates, validates and renders on `record-config-overrides.sexp` (the default `record`
-profile; see "Profiles"). Each step leaves a
+profile; see "Profiles"). Once the lists are staged it deletes the warehouse
+(`WEEKLY_KEEP_WAREHOUSE=1` keeps it). Each step leaves a
 marker in `dev/data/weekly-picks-<friday>/done/`, so a re-run resumes at the first
 unfinished one. The fetch retries names EODHD refuses for its per-minute limit (429), a minute
 apart, and the `eligible` step stops when fewer than half of the fetched names are eligible. When
@@ -167,7 +168,8 @@ backfill) are known and go in the PR body with the counts. Any other check
 Do not edit a record by hand.
 
 **Side effects.** `build_inventory` rewrites the tracked `data/inventory.sexp` in the data
-checkout; never commit it. Each run leaves a work dir (warehouse about 300 MB) and
+checkout; never commit it. Each run leaves a work dir (a few MB; its 300 MB warehouse is
+deleted at the end, and rebuilt if you remove a later step's marker and re-run) and
 `dev/data/snapshots/universe-superset-<friday>.sexp`, which is next week's prior superset:
 delete old work dirs, keep the superset. A symbol never fetched before is not in the fetch
 set; fetch new listings with `ops-data` first.
