@@ -27,7 +27,9 @@
 #     (`run` only echoes, and the other two are skipped): `run bucket_shards`,
 #     `[ "$DRY" = 1 ] || check_public_price_free` and `[ "$DRY" = 1 ] || check_eligible_count`
 #     must each appear on a non-comment line,
-#     so deleting or commenting out a call turns this red.
+#     so deleting or commenting out a call turns this red;
+#   - the cleanup step: it deletes this run's warehouse and is never marked, WEEKLY_KEEP_WAREHOUSE=1
+#     keeps it, delete_warehouse refuses anything else, and a re-run rebuilds it only when needed.
 # Run:  sh trading/devtools/checks/weekly_picks_dry_run_check.sh
 set -eu
 
@@ -76,7 +78,7 @@ steps() { grep '^== step' "$TMP/out" | sed 's/^== step [0-9]*\/[0-9]* \([a-z-]*\
 rc=0; dry || rc=$?
 expect_eq "dry run exits 0" 0 "$rc"
 expect_eq "step order" \
-  "preflight build fetch-set fetch inventory eligible universe warehouse breadth generate validate render stage " "$(steps)"
+  "preflight build fetch-set fetch inventory eligible universe warehouse breadth generate validate render stage cleanup " "$(steps)"
 
 # Every declared write: private under $TR, one public file, the rest local to the checkout's
 # gitignored dev/data/ or data/. Prints "<writes> <misplaced> <public>".
@@ -204,12 +206,50 @@ expect_eq "a universe floor that is not a plain number is a usage error" 2 "$rc"
 
 mkdir -p "$FIX/dev/data/weekly-picks-$FRI/done"
 : > "$FIX/dev/data/weekly-picks-$FRI/done/build"
+: > "$FIX/dev/data/weekly-picks-$FRI/done/cleanup"
 rc=0; dry || rc=$?
 expect_eq "marker run exits 0" 0 "$rc"
-expect_eq "a done marker skips its step, the rest still run" "13 skipped no-docker_dune" \
+expect_eq "a done marker skips its step, the rest still run" "14 skipped no-docker_dune" \
   "$(printf '%s %s %s' "$(grep -c '^== step' "$TMP/out")" \
-    "$(grep -q '^== step 2/13 build (marker present: skipped)$' "$TMP/out" && echo skipped)" \
+    "$(grep -q '^== step 2/14 build (marker present: skipped)$' "$TMP/out" && echo skipped)" \
     "$(grep -q 'docker_dune' "$TMP/out" && echo ran || echo no-docker_dune)")"
+
+# The last step deletes the run's warehouse, even with a stray cleanup marker (created above); WEEKLY_KEEP_WAREHOUSE=1 keeps it.
+expect_eq "cleanup deletes this run's warehouse" 1 \
+  "$(grep -c "^  + delete_warehouse $FIX/dev/data/weekly-picks-$FRI/warehouse\$" "$TMP/out")"
+rc=0; (export WEEKLY_KEEP_WAREHOUSE=1; dry) || rc=$?
+expect_eq "WEEKLY_KEEP_WAREHOUSE=1 keeps the warehouse" "0 0 1" \
+  "$rc $(grep -c 'delete_warehouse' "$TMP/out") $(grep -c '^  kept (WEEKLY_KEEP_WAREHOUSE=1)' "$TMP/out")"
+
+# The helpers behind it, on fixture directories.
+WL="$TMP/wl"
+lib() { sh -euc '. "$1"; die() { echo "die: $1" >&2; exit 1; }; shift; "$@"' _ "$FIX/dev/weekly-picks/weekly_lib.sh" "$@"; }
+mkdir -p "$WL/a/warehouse" "$WL/a/out" "$WL/b/warehouse" "$WL/c/other" "$WL/d/warehouse.deleting"
+: > "$WL/a/warehouse/manifest.sexp"; : > "$WL/a/warehouse/A.snap"; : > "$WL/c/other/manifest.sexp"
+rc=0; lib delete_warehouse "$WL/a/warehouse" || rc=$?
+expect_eq "delete_warehouse: the warehouse goes, its siblings stay" "0 out" "$rc $(ls "$WL/a" | tr '\n' ' ' | sed 's/ $//')"
+rc=0; lib delete_warehouse "$WL/a/warehouse" || rc=$?
+expect_eq "delete_warehouse: an absent warehouse is not an error" 0 "$rc"
+rc=0; lib delete_warehouse "$WL/d/warehouse" || rc=$?
+expect_eq "delete_warehouse: finishes an interrupted delete" "0 " "$rc $(ls "$WL/d")"
+mkdir -p "$WL/e/warehouse"; : > "$WL/e/warehouse/manifest.sexp"
+rc=0; sh -euc '. "$1"; rm() { [ ! -e "$2" ]; }; delete_warehouse "$2"' _ "$FIX/dev/weekly-picks/weekly_lib.sh" "$WL/e/warehouse" || rc=$?
+expect_eq "delete_warehouse: an interrupted delete leaves nothing under the warehouse name" "1 warehouse.deleting" "$rc $(ls "$WL/e")"
+rc=0; lib delete_warehouse "$WL/b/warehouse" 2> /dev/null || rc=$?
+expect_eq "delete_warehouse: refuses a directory without a manifest" "1 yes" "$rc $([ -d "$WL/b/warehouse" ] && echo yes)"
+rc=0; lib delete_warehouse "$WL/c/other" 2> /dev/null || rc=$?
+expect_eq "delete_warehouse: refuses a directory not named warehouse" "1 yes" "$rc $([ -d "$WL/c/other" ] && echo yes)"
+# unmark <warehouse present: 1/0> <marked steps>: is the warehouse marker still there afterwards?
+unmark() {
+  rm -rf "$WL/u"; mkdir -p "$WL/u/done"; [ "$1" = 0 ] || mkdir "$WL/u/warehouse"
+  for _m in warehouse $2; do : > "$WL/u/done/$_m"; done
+  lib unmark_deleted_warehouse "$WL/u/done" "$WL/u/warehouse"
+  [ -f "$WL/u/done/warehouse" ] && echo marked || echo unmarked
+}
+expect_eq "a finished run does not rebuild its deleted warehouse" marked "$(unmark 0 'generate validate render')"
+expect_eq "a deleted warehouse is rebuilt when a step that reads it must rerun" "unmarked unmarked unmarked" \
+  "$(unmark 0 'validate render') $(unmark 0 'generate render') $(unmark 0 'generate validate')"
+expect_eq "a warehouse still on disk keeps its marker" marked "$(unmark 1 '')"
 
 rc=0; weekly --dry-run 2026-11-21 > /dev/null 2>&1 || rc=$?
 expect_eq "a Saturday is a usage error" 2 "$rc"
@@ -371,6 +411,10 @@ expect_eq "weekly.sh calls bucket_shards on a non-comment line" yes "$(calls buc
 expect_eq "weekly.sh calls check_public_price_free on a non-comment line" yes "$(calls check_public_price_free)"
 expect_eq "weekly.sh calls check_eligible_count on a non-comment line" yes "$(calls check_eligible_count)"
 expect_eq "weekly.sh calls breadth_splice on a non-comment line" yes "$(calls breadth_splice)"
+expect_eq "weekly.sh unmarks a deleted warehouse right before the step loop" 'for s in $STEPS; do step "$s"; done' \
+  "$(grep -A1 -Fx '[ "$DRY" = 1 ] || unmark_deleted_warehouse "$DONE" "$WAREHOUSE"' "$FIX/dev/weekly-picks/weekly.sh" | tail -1)"
+expect_eq "weekly.sh runs delete_warehouse on its own warehouse (the dry run only prints it)" 1 \
+  "$(grep -c '^ *delete_warehouse "\$WAREHOUSE"$' "$FIX/dev/weekly-picks/weekly.sh")"
 expect_eq "weekly.sh: crun, crun_log and crun_out each call check_container_args" 3 \
   "$(sed "s/#.*//" "$FIX/dev/weekly-picks/weekly.sh" | grep -E '^crun(_log|_out)?\(\)' | grep -c -w check_container_args)"
 

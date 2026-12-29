@@ -4,6 +4,9 @@
 #   bucket_shards          the shard-disjoint fetch buckets (#3645)
 #   check_public_price_free  the price-free tripwire on the one file that reaches the public repo
 #   check_container_args   no whitespace in an argument bound for run-in-env.sh (#3698)
+#   check_eligible_count   enough of the fetched names are eligible
+#   delete_warehouse       deletes a finished run's price warehouse and nothing else
+#   unmark_deleted_warehouse  a resumed run rebuilds a deleted warehouse when a step still needs it
 #
 # The sourcing script defines die() (print a message, exit non-zero) before calling these.
 
@@ -50,4 +53,26 @@ check_container_args() {
 # would then be an empty list that looks like a verdict.
 check_eligible_count() {
   [ $(($1 * 2)) -ge "$2" ] || die "only $1 of $2 fetched names are eligible on $3: stale bars, or a market holiday (then pass the last trading day with WEEKLY_ANY_DAY=1)"
+}
+
+# delete_warehouse <dir>: delete a snapshot warehouse. Refuses a directory not named `warehouse` or
+# without the manifest build_snapshots writes. Renames first, so an interrupted delete leaves no
+# half-empty warehouse and the next call finishes it. An absent <dir> is fine: already deleted.
+delete_warehouse() {
+  case "$1" in /*/warehouse) ;; *) die "not deleting '$1': not an absolute path ending in /warehouse" ;; esac
+  rm -rf "$1.deleting"
+  [ -e "$1" ] || return 0
+  [ -f "$1/manifest.sexp" ] || die "not deleting $1: no manifest.sexp, so not a snapshot warehouse"
+  mv "$1" "$1.deleting"
+  rm -rf "$1.deleting"
+}
+
+# unmark_deleted_warehouse <done-dir> <warehouse>: the cleanup step deletes the warehouse, so its done
+# marker outlives it. When a step that reads the warehouse has yet to run (its marker was removed to
+# redo it), drop the warehouse marker so the resumed run builds it again.
+unmark_deleted_warehouse() {
+  [ ! -d "$2" ] || return 0
+  for _s in generate validate render; do
+    [ -f "$1/$_s" ] || { rm -f "$1/warehouse"; return 0; }
+  done
 }
