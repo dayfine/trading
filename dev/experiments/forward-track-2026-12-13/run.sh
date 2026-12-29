@@ -312,7 +312,7 @@ step_collect() {
   log "COLLECT -> $dst ($(du -sh "$dst" | cut -f1)); FROZEN $FROZEN; commit and push it in $TR"
 }
 
-[ $# -ge 1 ] || { sed -n '2,31p' "$0"; exit 2; }
+[ $# -ge 1 ] || { sed -n '2,34p' "$0"; exit 2; }
 for s in "$@"; do
   case $s in
     all) for t in tree lists specs coverage build fetch recheck breadth warehouse td run monsters card parity collect; do "step_$t"; done ;;
