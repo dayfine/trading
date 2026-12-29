@@ -19,7 +19,7 @@ JOBS=${JOBS:-4}
 INDEX_DRIFT=${INDEX_DRIFT:-0.12}
 START=2013-01-01 END=2022-12-31       # the generator's calendar is 13 years from 2010-01-01; 3 are history
 LAST_DAY=2022-12-30                   # last weekday of the window: a complete equity curve ends here
-CELL_TIMEOUT=${CELL_TIMEOUT:-7200}
+CELL_TIMEOUT=${CELL_TIMEOUT:-7200}    # 12 practice markets took 556-621 s each, four at a time: about 12 times that
 ART=$OUT/art
 KINDS="actual.sexp summary.sexp params.sexp trades.csv equity_curve.csv open_positions.csv macro_trend.sexp trade_audit.sexp candidates.sexp"
 
@@ -49,6 +49,14 @@ tree_check() {
   for x in "$GEN" "$SNAP" "$RUNNER" "$COUNT"; do [ -x "$x" ] || die "$x missing: dune build in $TREE"; done
 }
 
+# peak_rss_kb=N, the form other experiments' .rss files use. macOS time reports bytes, GNU time kilobytes.
+case $(uname) in Darwin) TIME_FLAG=-l ;; *) TIME_FLAG=-v ;; esac
+peak_rss() { # $1 tag
+  awk '/maximum resident set size/ { print "peak_rss_kb=" int($1 / 1024) }
+    /Maximum resident set size/ { print "peak_rss_kb=" $NF }' "$ART/$1.time" > "$ART/$1.rss"
+  rm -f "$ART/$1.time"
+}
+
 cell() { # $1 seed
   tree_check
   tag=pw-$1; w=$OUT/work/$tag; mkdir -p "$ART" "$OUT/work"
@@ -67,7 +75,7 @@ cell() { # $1 seed
   sh "$HERE/../no-trend-market-2026-12-28/make_spec.sh" "$tag" "$1" "$START" "$END" > "$w/cell/$tag.sexp"
   ex=0
   ( cd "$TREE/trading" && TRADING_DATA_DIR=$w/market TRADING_PATH_SEED_SALT=0 SNAPSHOT_CACHE_MB=1024 \
-    timeout "$CELL_TIMEOUT" "$RUNNER" --dir "$w/cell" --fixtures-root "$w/market" --snapshot-dir "$w/wh" \
+    /usr/bin/time $TIME_FLAG -o "$ART/$tag.time" timeout "$CELL_TIMEOUT" "$RUNNER" --dir "$w/cell" --fixtures-root "$w/market" --snapshot-dir "$w/wh" \
     --no-emit-all-eligible --emit-candidates --progress-every 52 --parallel 1 ) > "$ART/$tag.log" 2>&1 || ex=$?
   root=$(grep 'Output root' "$ART/$tag.log" | tail -1 | sed 's/.*: //')
   case $root in /*) ;; *) root=$TREE/trading/$root ;; esac
@@ -79,6 +87,7 @@ cell() { # $1 seed
   done
   last=$(tail -1 "$ART/$tag-equity_curve.csv" | cut -d, -f1)
   [ "$last" = "$LAST_DAY" ] || die "$tag: the equity curve ends on $last, not $LAST_DAY"
+  peak_rss "$tag"
   "$COUNT" --market "$tag" --planted "$ART/$tag-planted.csv" --run "$ART/$tag-" --out "$ART/$tag-capture.csv" \
     || die "$tag: the counter failed"
   gzip -f "$ART/$tag-candidates.sexp" "$ART/$tag-trade_audit.sexp"

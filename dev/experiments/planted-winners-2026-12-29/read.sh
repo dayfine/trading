@@ -1,34 +1,65 @@
 #!/bin/sh
 # read.sh -- the plan's measures from the finished cells: void checks, then rates with 95 % intervals.
 #
-# usage: sh read.sh <art dir> [markets expected, default 20]
+# usage: sh read.sh <art dir>            the test: exactly seeds 100..119 at index drift 0.12, or it stops
+#        sh read.sh <art dir> practice   any finished markets; every reading is labelled practice
+#
+# Only markets with an .ok marker are read. Exit 3 = VOID: the figures are printed but are not a result.
 #
 # Every figure is one number per market, averaged over markets; the interval resamples markets 10,000 times (fixed
 # random seed). A market without the denominator (no miss, no catch) is left out of that figure; `n` counts the rest.
 #   catch    caught / stocks not already held at the start
 #   diff     textbook catch rate - catch rate of placebo windows of the textbook lengths
 #   miss     share of the group's misses whose furthest step is this one. A stock not in the log splits in three:
-#            order_waiting (an order placed before the start was still open), market_filter (every week Bearish), not_in_log
+#            order_waiting (an order placed before the start was still open), market_filter (every week Bearish), not_in_log.
+#            not_in_log is mostly stocks the strategy drops before the log is written: in Stage 1 or 3, or in a Weak
+#            sector (so `sector` misses only those that got as far as the log)
 #   gate     breakout_check misses by sub-reason, as a share of all the group's misses
 #   kept     caught winners pooled within a market: sum of kept log gains / sum of log price changes. Caught winners whose
-#            price did not rise have no kept share and are left out; they are counted on the last line.
+#            price did not rise have no kept share and are left out; they are counted on their own line.
+#   kept0    the same with missed winners counted as zero (again only winners whose price rose)
+# The plan's rules read these lines, fixed before the test ran:
+#   textbook against placebo    diff textbook-placebo: the low end must be above 0
+#   main leak                   miss textbook <step>: mean at least 0.30 and low end above 0.20
+#   exits the larger problem    kept all: mean under 1/3. "Caught winners" in the plan has no kind, so it is all four
+#                               kinds pooled; the per-kind lines are detail
 set -eu
-[ $# -ge 1 ] || { sed -n '3,15p' "$0" >&2; exit 2; }
-ART=$1; WANT=${2:-20}
-set -- "$ART"/pw-*.ok
-[ -f "$1" ] || { echo "read.sh: no finished cell in $ART" >&2; exit 1; }
-[ $# -eq "$WANT" ] || { echo "read.sh: $# finished cells, expected $WANT" >&2; exit 1; }
-[ "$(cut -d' ' -f1-4 "$ART"/pw-*.ok | sort -u | wc -l)" -eq 1 ] \
-  || { echo "read.sh: the cells mix builds or drifts" >&2; exit 1; }
-echo "cells $# $(cut -d' ' -f1-4 "$1")"
+[ $# -ge 1 ] || { sed -n '3,30p' "$0" >&2; exit 2; }
+ART=$1 MODE=${2:-test}
+DRIFT=0.12
+die() { echo "read.sh: $*" >&2; exit 1; }
 
-for f in "$ART"/pw-*-macro_trend.sexp; do
-  awk '{ n += gsub(/\(trend /, "&"); b += gsub(/\(trend Bearish\)/, "&") } END { printf "%.4f\n", b / n }' "$f"
-done | sort -n | awk '{ a[NR] = $1 }
-  END { m = NR % 2 ? a[(NR + 1) / 2] : (a[NR / 2] + a[NR / 2 + 1]) / 2
-        printf "void bearish_weeks median %.3f (limit 0.400) %s\n", m, (m > 0.4 ? "VOID" : "ok") }'
+tags=
+for ok in "$ART"/pw-*.ok; do
+  [ -f "$ok" ] || die "no finished market in $ART"
+  t=$(basename "$ok" .ok); tags="$tags $t"
+  for f in capture.csv macro_trend.sexp; do [ -s "$ART/$t-$f" ] || die "$t-$f missing"; done
+done
+case $MODE in
+  test)
+    want=; i=100
+    while [ "$i" -le 119 ]; do want="$want pw-$i"; i=$((i + 1)); done
+    [ "$tags" = "$want" ] || die "the test is exactly seeds 100..119; finished here:$tags" ;;
+  practice) ;;
+  *) die "unknown mode $MODE" ;;
+esac
+builds=$(for t in $tags; do cut -d' ' -f1-4 "$ART/$t.ok"; done | sort -u)
+[ "$(echo "$builds" | wc -l)" -eq 1 ] || die "the markets mix builds or drifts"
+[ "$MODE" = practice ] || [ "${builds##* }" = "$DRIFT" ] || die "drift ${builds##* }, the test's is $DRIFT"
+# shellcheck disable=SC2086  # tags are pw-<seed>, one word each
+set -- $tags
+echo "$MODE: markets $# $builds"
 
-awk -F, '
+bear=$(for t in $tags; do
+  awk '{ n += gsub(/\(trend /, "&"); b += gsub(/\(trend Bearish\)/, "&") } END { printf "%.4f\n", b / n }' \
+    "$ART/$t-macro_trend.sexp"
+done | sort -n | awk '{ a[NR] = $1 } END { print NR % 2 ? a[(NR + 1) / 2] : (a[NR / 2] + a[NR / 2 + 1]) / 2 }')
+
+files=
+for t in $tags; do files="$files $t-capture.csv"; done
+cd "$ART"
+# shellcheck disable=SC2086
+awk -F, -v bear="$bear" -v mode="$MODE" '
   FNR == 1 { m++; for (i = 1; i <= NF; i++) c[$i] = i; next }
   function add(key, num, den) { N[key, m] += num; D[key, m] += den; if (!(key in seen)) { seen[key] = 1; order[++nk] = key } }
   function miss_step(   s) {
@@ -46,6 +77,10 @@ awk -F, '
     heldn[g] += held; tot[g]++
     if (held) next
     add("catch " g, caught, 1); if (kind != "placebo") add("catch " kind, caught, 1)
+    if (kind != "placebo" && move > 0) {
+      k = caught ? $c["kept_share"] * move : 0
+      add("kept0 all", k, move); add("kept0 " g, k, move); add("kept0 " kind, k, move)
+    }
     if (caught) {
       if (kind == "placebo") next
       if ($c["kept_share"] == "") { flat++; next }
@@ -75,10 +110,14 @@ awk -F, '
     for (r = 1; r <= 10000; r++) { b[r] = 0; for (i = 1; i <= n; i++) b[r] += x[1 + int(rand() * n)]; b[r] /= n }
     sort_num(b, 10000)
     printf "%-44s %8.4f %8.4f %8.4f %4d\n", key, s / n, b[250], b[9751], n
+    mean[key] = s / n; low[key] = b[250]
   }
   END {
+    void = bear > 0.4
+    printf "void bearish_weeks median %.3f (limit 0.400) %s\n", bear, (void ? "VOID" : "ok")
     for (k in mult) {
       t = k ~ /3x$/ ? 3 : 8; a = mult[k] / cnt[k]
+      if (k ~ /^textbook/ && (a < t / 2 || a > 2 * t)) void = 1
       printf "void multiple %s mean %.2f target %d %s\n", k, a, t, (k !~ /^textbook/ ? "info" : (a < t / 2 || a > 2 * t ? "VOID" : "ok"))
     }
     for (g in tot) printf "held_at_start %s %d of %d\n", g, heldn[g], tot[g]
@@ -87,4 +126,12 @@ awk -F, '
     for (i = 2; i <= nk; i++) { key = order[i]; for (j = i; j > 1 && order[j - 1] > key; j--) order[j] = order[j - 1]; order[j] = key }
     for (i = 1; i <= nk; i++) report(order[i])
     printf "caught winners without a kept share (price did not rise): %d\n", flat
-  }' "$ART"/pw-*-capture.csv
+    tag = mode == "practice" ? "practice " : ""
+    if (void) { print tag "VOID: not a result"; exit 3 }
+    print tag "rule textbook above placebo: " (low["diff textbook-placebo"] > 0 ? "yes" : "NO, look for a defect")
+    for (key in mean) if (key ~ /^miss textbook / && mean[key] >= 0.3 && low[key] > 0.2) {
+      leak = 1; print tag "rule main leak: " substr(key, 15) }
+    if (!leak) print tag "rule main leak: none"
+    if ("kept all" in mean) print tag "rule exits the larger problem: " (mean["kept all"] < 1 / 3 ? "yes" : "no")
+    else print tag "rule exits the larger problem: no caught winner to read"
+  }' $files
