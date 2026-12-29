@@ -89,8 +89,10 @@ Sessions take 2-4 minutes to start.
 ## Pulling the snapshot warehouse (#3535)
 
 **The record moved on 2026-12-28** to warehouse `live-rule-13158` with its own corporate actions, bars and
-month-end lists (`dev/experiments/record-live-rule-2026-12-28/README.md`; `sh dev/experiments/observatory/lane.sh
-stage` pulls them). The `v12wk` commands below reproduce older runs.
+month-end lists (`dev/experiments/record-live-rule-2026-12-28/README.md`).
+`LANE_SHA=<main sha> sh dev/experiments/observatory/lane.sh stage` pulls them; it runs the lane's guards first, so it
+needs a clean checkout at that SHA, a `trading-results` checkout with push access and at least 11 GB of memory. The
+`v12wk` commands below reproduce older runs.
 
 Building the v12 PIT warehouse inside a session takes about 5.5 h and yields a
 different construction (9,181 symbols) from the local 9,236-symbol one (`v12wk`). Pull the

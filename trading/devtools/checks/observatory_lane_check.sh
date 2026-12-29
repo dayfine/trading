@@ -318,6 +318,11 @@ echo changed > "$L/live-7.sexp"; rc=0; lane lists > "$TMP/LS" 2>&1 || rc=$?
 expect "lists: a changed file is refused" "1 1" "$rc $(grep -c "ABORT: list live-7.sexp does not match" "$TMP/LS")"
 rm "$L/live-7.sexp"; rc=0; lane lists > "$TMP/LS" 2>&1 || rc=$?
 expect "lists: a missing file is refused" "1 1" "$rc $(grep -c "has 317 lists, expected 318" "$TMP/LS")"
+# The record README is the source of the data-stage pins: a pin changed in one file only is a mismatch here.
+pin() { sed -n "s/.*$1=\([0-9a-f]*\).*/\1/p" "$ROOT/$EXP/lane.sh" | head -1; }
+for v in WH_MD5 EXPECT_WH NSYM EXPECT_DIV; do
+  p=$(pin "$v"); expect "the record README has lane.sh's $v" yes "$([ -n "$p" ] && grep -qw -- "$p" "$ROOT/$REC/README.md" && echo yes)"
+done
 expect "stage runs the list check" 1 "$(awk "/^stage\\(\\)/,/^}/" "$ROOT/$EXP/lane.sh" | grep -cx "  lists_stage")"
 
 # --- years

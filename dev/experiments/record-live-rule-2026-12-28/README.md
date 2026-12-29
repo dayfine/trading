@@ -15,6 +15,10 @@ are from the `lrr-LR-kK` cells; the `rl-kK` specs themselves have not been run.
 | corporate actions | `corpact-2026-12-27` |
 | bars | `data-20261227` |
 | lists | `live-rule-lists-2026-12-27b` (318 month-end lists), md5s in `../live-rule-universe-2026-12-27/lists.md5.txt` |
+| expected counts | 13158 warehouse entries, 12208 names loaded, 0 absent, 16119 `dividends.csv` files |
+
+The image row is the one the numbers below came from. The observatory lane runs `trading-ci:latest` unless `IMG` is
+set; its tripwire (k0's `trades.csv` md5) shows whether a newer image changes the trades.
 
 The lists are vendor data, so only their md5s are committed. The specs read them from
 `.sweep-output/live-rule-ab/lists/`.
