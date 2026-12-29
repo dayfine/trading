@@ -242,7 +242,7 @@ The `694cbbc60/` backfill (#3726) adds the entry walk's stop and the "record wou
 
 `weekly.sh` loaded prices from 2024-06-01 only, while overhead resistance looks back 520 weeks. Older highs were
 invisible, so a stock trading below them was graded as if little stood overhead, and could take a top-20 place from another name.
-From 2016-01-01 on, the warehouse covers the full look-back.
+The warehouse now starts on 1 January ten years before the picks date, which covers the full look-back.
 
 Checked 2026-12-29 by building the 26 lists from 2026-07-02 to 2026-12-24 twice, with only the price history
 different. Both sides used the 2026-12-24 universe and breadth, so these are paired differences and not

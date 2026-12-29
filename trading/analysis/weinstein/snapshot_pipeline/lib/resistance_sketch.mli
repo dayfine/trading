@@ -67,7 +67,7 @@ val compute :
     basis (#2133) must pass adjusted bars, or use {!compute_windowed}, which
     rescales for them. Only tests call [compute] directly today; the production
     from-bars caller ({!Weinstein_snapshot_gen.Live_resistance_sketch}) goes
-    through {!compute_windowed}. *)
+    through {!compute_last_day}. *)
 
 val compute_windowed :
   deep_bars:Types.Daily_price.t array -> bars_arr:Types.Daily_price.t array -> t
