@@ -70,6 +70,30 @@ the sign of the return.
 split into entries and stop exits, which locates a kind fill; the spread across markets, which shows how much of a
 10-year result can be luck alone.
 
+## Amendment 1 (2026-12-28, before any test market was generated or read)
+
+Building the generator (#3934) showed four places where the text above would misjudge an honest engine. The reading rule for `G` is
+unchanged. One development backtest had run by then, on market seed 1000 over 2013-2014, to check the plumbing. Its
+result sets nothing here, and that seed is not in the test.
+
+1. **Continuous highs and lows.** The run uses `-continuous-extremes`: each bar's high and low are drawn from the
+   continuous path between the simulated steps. With 78 discrete steps the path jumps past a stop level, so a fill
+   exactly at the stop gains about 0.18 % by itself (0.0016 %, not significant, with the switch). That gain would come
+   from the generator, not from the simulator under test.
+2. **Self-check errors allow for shared moves.** Stocks share the market's and their sector's moves, so an error that
+   treats them as independent rejected 31 of 60 fair markets. The check uses an error that allows for this, plus a
+   second drift check with the index's move removed.
+3. **Signs are measured around the fair-game mean.** Log returns of a fair game average slightly below zero, so the raw
+   sign is biased.
+4. **When a self-check failure voids the test.** Five checks at 3 standard errors fail about one fair market in 75 by chance,
+   or 0.5 of 40. So no market is dropped or replaced, since that would select markets, and the test is void only if
+   **4 or more of the 40** (6 or more of 80) fail. A failed market is named in the result, and `G` is also given without it.
+   Trend markets are expected to fail the drift or autocorrelation check. One that passes means the trend switch did
+   nothing.
+
+The generator also writes sector ETFs, foreign indices and breadth files, built from the same fair process, so the
+sector and market gates have input.
+
 ## Order of work
 
 1. Generator, self-checks and tests (`feat-data`), PR with full review.
