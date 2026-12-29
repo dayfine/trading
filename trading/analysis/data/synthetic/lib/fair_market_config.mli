@@ -86,6 +86,9 @@ type t = {
   index_annual_drift : float;
       (** Log drift a year of the market factor, any sign. Every series gets its
           beta's share. *)
+  winners : Fair_winners.config;
+      (** Stocks with a planted advance. Not together with [trend], whose
+          regimes would give a base a drift. *)
 }
 [@@deriving sexp, eq, show]
 (** A field added after the first markets were made is left out of the sexp at
@@ -94,7 +97,8 @@ type t = {
 
 val default : t
 (** The market of [dev/plans/no-trend-market-test-2026-12-28.md]: 500 stocks, 13
-    years from 2010-01-01, 78 intraday steps, trends off, no index drift. *)
+    years from 2010-01-01, 78 intraday steps, trends off, no index drift, no
+    winners. *)
 
 val with_trend : t -> t
 (** The same market with the trend switch on. The default regimes are those of
@@ -103,6 +107,13 @@ val with_trend : t -> t
 val with_index_drift : t -> float -> t
 (** The same market with this [index_annual_drift]. *)
 
+val with_winners : t -> t
+(** The same market with the planted winners on. *)
+
+val last_date : calendar -> Date.t
+(** The last calendar day covered. *)
+
 val validate : t -> (unit, Status.t) Result.t
 (** Every range is ordered and positive, counts are at least 1, and the variance
-    recursion is stationary. All problems are reported together. *)
+    recursion is stationary, and the winners, if on, fit in the calendar. All
+    problems are reported together. *)

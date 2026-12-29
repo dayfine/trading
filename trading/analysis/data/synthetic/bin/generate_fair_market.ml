@@ -3,7 +3,7 @@
     {v
       generate_fair_market.exe -seed 1000 -output-dir <dir>
       generate_fair_market.exe -seed 1000 -trend -output-dir <dir>
-      generate_fair_market.exe -seed 1000 -index-drift 0.08 -output-dir <dir>
+      generate_fair_market.exe -seed 1000 -index-drift 0.08 -winners -output-dir <dir>
     v}
 
     Market seeds 0-79 belong to the pre-registered no-trend test and 100-119 to
@@ -21,13 +21,16 @@ let _load_config = function
       Sexp.load_sexp_conv_exn path Synthetic.Fair_market_config.t_of_sexp
 
 let _apply_flags (config : Synthetic.Fair_market_config.t) ~trend ~index_drift
-    ~continuous_extremes =
+    ~winners ~continuous_extremes =
   let config =
     if trend then Synthetic.Fair_market_config.with_trend config else config
   in
   let config =
     Option.fold index_drift ~init:config
       ~f:Synthetic.Fair_market_config.with_index_drift
+  in
+  let config =
+    if winners then Synthetic.Fair_market_config.with_winners config else config
   in
   let calendar =
     {
@@ -45,10 +48,11 @@ let _generate config ~seed ~output_dir =
       eprintf "Error: %s\n%!" (Status.show status);
       exit 1
 
-let _run ~config ~trend ~index_drift ~continuous_extremes ~print_config ~seed
-    ~output_dir =
+let _run ~config ~trend ~index_drift ~winners ~continuous_extremes ~print_config
+    ~seed ~output_dir =
   let config =
-    _apply_flags (_load_config config) ~trend ~index_drift ~continuous_extremes
+    _apply_flags (_load_config config) ~trend ~index_drift ~winners
+      ~continuous_extremes
   in
   match output_dir with
   | _ when print_config ->
@@ -74,6 +78,8 @@ let command =
      and index_drift =
        flag "index-drift" (optional float)
          ~doc:"X Log drift a year of the market factor (default: the config's)"
+     and winners =
+       flag "winners" no_arg ~doc:" Plant big winners and write planted.csv"
      and continuous_extremes =
        flag "continuous-extremes" no_arg
          ~doc:" Highs and lows of a continuous path, not only of its points"
@@ -81,7 +87,7 @@ let command =
        flag "print-config" no_arg ~doc:" Print the config and stop"
      in
      fun () ->
-       _run ~config ~trend ~index_drift ~continuous_extremes ~print_config ~seed
-         ~output_dir)
+       _run ~config ~trend ~index_drift ~winners ~continuous_extremes
+         ~print_config ~seed ~output_dir)
 
 let () = Command_unix.run command

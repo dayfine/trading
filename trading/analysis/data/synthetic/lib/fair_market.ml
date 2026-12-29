@@ -7,7 +7,12 @@ type role =
   | Global_index
 [@@deriving show, eq]
 
-type series = { symbol : string; role : role; bars : Types.Daily_price.t list }
+type series = {
+  symbol : string;
+  role : role;
+  bars : Types.Daily_price.t list;
+  window : Fair_winners.window option;
+}
 
 (* What makes one series different from another. *)
 type instrument = {
@@ -20,11 +25,21 @@ type instrument = {
   own_annual : float;
   start_price : float;
   start_dollars : float;
+  window : Fair_winners.window option;
 }
 
 (* Separate random streams, so that switching one part of the model on or off
-   leaves the draws of the others unchanged. *)
-type stream = Market | Sector | Traits | Own | Volume | Regime | Extremes
+   leaves the draws of the others unchanged. A stream's place in the list seeds
+   it: add new ones at the end. *)
+type stream =
+  | Market
+  | Sector
+  | Traits
+  | Own
+  | Volume
+  | Regime
+  | Extremes
+  | Winners
 [@@deriving enumerate, eq]
 
 let _stream_id stream =
@@ -34,10 +49,8 @@ let _rng ~seed stream index =
   Stdlib.Random.State.make [| seed; _stream_id stream; index |]
 
 let weekdays (calendar : Fair_market_config.calendar) =
-  let last =
-    Date.add_days (Date.add_years calendar.start_date calendar.years) (-1)
-  in
-  Date.dates_between ~min:calendar.start_date ~max:last
+  Date.dates_between ~min:calendar.start_date
+    ~max:(Fair_market_config.last_date calendar)
   |> List.filter ~f:Date.is_weekday
 
 let _regime_drifts (config : Fair_market_config.t) ~seed ~days instrument =
@@ -98,6 +111,15 @@ let _long_run_sd grid instrument =
     (_daily_variance grid instrument.own_annual
     +. List.sum (module Float) instrument.loadings ~f:factor_variance)
 
+(* Scales the own shocks, alone in [shocks] so far, and returns their variance.
+   The variance recursion runs on the unscaled ones, so it is not disturbed. *)
+let _scale_own ~shocks ~by variance =
+  Array.map_inplace shocks ~f:(fun shock -> shock *. by);
+  variance *. by *. by
+
+let _scale_volume volume ~by =
+  Int.max 1 (Float.iround_nearest_exn (Float.of_int volume *. by))
+
 let _simulate grid instrument =
   let index = instrument.stream_index in
   let days = List.length grid.dates in
@@ -116,17 +138,24 @@ let _simulate grid instrument =
   let shocks = Array.create ~len:(Array.length grid.shares) 0.0 in
   let log_price = ref (Float.log instrument.start_price) in
   List.mapi grid.dates ~f:(fun day date ->
-      let own_variance = Fair_shock.next_day own ~into:shocks ~pos:0 in
+      let change = Fair_winners.change instrument.window date in
+      let own_variance =
+        Fair_shock.next_day own ~into:shocks ~pos:0
+        |> _scale_own ~shocks ~by:change.own_volatility
+      in
       let variance =
         List.fold instrument.loadings ~init:own_variance
           ~f:(_add_factor ~day ~shocks)
       in
-      let today : Fair_day.t = { shocks; variance; drift = drifts.(day) } in
+      let today : Fair_day.t =
+        { shocks; variance; drift = drifts.(day) +. change.drift }
+      in
       let log_bar : Fair_day.log_bar =
         Fair_day.walk ~shares:grid.shares ~extremes ~from:!log_price today
       in
       log_price := log_bar.close;
-      Fair_day.bar ~date ~volume:(volume today) log_bar)
+      let volume = _scale_volume (volume today) ~by:change.volume in
+      Fair_day.bar ~date ~volume log_bar)
 
 (* --- The market ----------------------------------------------------------- *)
 
@@ -136,7 +165,7 @@ let _uniform rng low high =
 let _log_uniform rng low high =
   Float.exp (_uniform rng (Float.log low) (Float.log high))
 
-let _stock grid ~market ~sectors number =
+let _stock grid ~market ~sectors ~window number =
   let { Fair_market_config.stocks; volatility; volume; _ } = grid.config in
   let rng = _rng ~seed:grid.seed Traits number in
   let sector, factor =
@@ -159,6 +188,7 @@ let _stock grid ~market ~sectors number =
     start_price;
     start_dollars =
       _log_uniform rng volume.start_dollars_min volume.start_dollars_max;
+    window;
   }
 
 (* An index or fund: same start price, and the top of the volume range. *)
@@ -173,6 +203,7 @@ let _context_instrument grid ~stream_index ~symbol ~role ~market_beta ~loadings
     own_annual;
     start_price = grid.config.context.index_start_price;
     start_dollars = grid.config.volume.start_dollars_max;
+    window = None;
   }
 
 let _context_instruments grid ~market ~sectors =
@@ -203,6 +234,15 @@ let _context_instruments grid ~market ~sectors =
     @ List.mapi context.global_indices ~f:global
   else [ index ]
 
+(* The window of each stock, in stock order. *)
+let _windows grid =
+  let { Fair_market_config.winners; stocks; _ } = grid.config in
+  if winners.enabled then
+    let rng = _rng ~seed:grid.seed Winners 0 in
+    Fair_winners.draw winners ~rng ~stock_count:stocks.count
+    |> Array.map ~f:Option.some
+  else Array.create ~len:stocks.count None
+
 let _instruments grid =
   let days = List.length grid.dates in
   let factor stream index ~annual =
@@ -215,7 +255,10 @@ let _instruments grid =
       ~f:(fun index (_, sector) ->
         (sector, factor Sector index ~annual:volatility.sector_annual))
   in
-  let stock number = _stock grid ~market ~sectors (number + 1) in
+  let windows = _windows grid in
+  let stock number =
+    _stock grid ~market ~sectors ~window:windows.(number) (number + 1)
+  in
   _context_instruments grid ~market ~sectors
   @ List.init grid.config.stocks.count ~f:stock
 
@@ -232,6 +275,7 @@ let _series grid (instrument : instrument) =
     symbol = instrument.symbol;
     role = instrument.role;
     bars = _simulate grid instrument;
+    window = instrument.window;
   }
 
 let generate config ~seed ~f =
