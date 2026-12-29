@@ -11,6 +11,7 @@
   test_fair_market_store
   test_fair_winners
   test_planted_market
+  test_fair_winners_spread
   test_fair_market_check)
  (modules
   test_block_bootstrap
@@ -24,6 +25,7 @@
   test_fair_market_store
   test_fair_winners
   test_planted_market
+  test_fair_winners_spread
   test_fair_market_check)
  (libraries
   core
