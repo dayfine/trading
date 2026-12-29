@@ -1,5 +1,7 @@
 # record-kseed-2026-10-27: the record as K = 5 tie-order seeds on the Seeded default
 
+> **No longer the record (2026-12-28).** The record is now `../record-live-rule-2026-12-28/` (month-end live-rule lists).
+
 > **Trade files moved (2026-11-17).** This directory's 5 `*trades*.csv` file(s) carry entry and exit prices, so they now live in the private `dayfine/trading-results` repo at the same paths (commit e0252b2), per the EODHD terms. References to them below resolve there. Index: `../TRADES-PRIVATE.md`.
 
 > **Position files moved (2026-11-17).** This directory's 5 `*open_positions.csv`, 5 `*force_liquidations.sexp` file(s) carry entry prices, so they also live in the private `dayfine/trading-results` repo now, at the same paths (commit 3ccfce9). Index: `../TRADES-PRIVATE.md`.

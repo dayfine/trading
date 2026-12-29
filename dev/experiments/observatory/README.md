@@ -179,8 +179,8 @@ LANE_SHA=<LANE_SHA> setsid nohup sh dev/experiments/observatory/lane.sh run > .s
 - `sh lane.sh run --dry-run` prints the arm, every cell's reuse decision, the batches, the checks and the publish
   lists. It runs nothing and needs no container, network or credentials.
 - `sh lane.sh drift` runs S at HEAD and the drift read only (plan §2.1).
-- `sh lane.sh read [LABEL]` repeats the checks and reads on finished cells. `stage`, `docker`, `collect` and `publish`
-  repeat one step, under the same lock as a run.
+- `sh lane.sh read [LABEL]` repeats the checks and reads on finished cells. `stage`, `lists`, `docker`, `collect` and
+  `publish` repeat one step, under the same lock as a run.
 - A relaunch reuses every finished cell, replaces its own surface row and commits only what changed.
 
 ### What one run does
@@ -191,22 +191,24 @@ LANE_SHA=<LANE_SHA> setsid nohup sh dev/experiments/observatory/lane.sh run > .s
 2. **The arm.** The first `pending` row of `queue.tsv`. The lane reads HEAD's queue but takes each arm's status from
    the `observatory/lane-results` branch when that branch has one, so an arm finished there is not run again before
    the branch merges. With no pending arm it runs the drift mode.
-3. **Stage, SPY years, docker, build.** The record's data stage (warehouse v12wk-9236, corpact-2026-10-27, bars
-   data-20261102). If `docker info` fails, the lane starts `dockerd` and logs why it had to.
-4. **Specs.** `obs-S-kK` is `rk-kK` below the header. `obs-<label>-kK` is `obs-S-kK` with the arm's overrides added
+3. **Stage, SPY years, docker, build.** The record's data stage (`../record-live-rule-2026-12-28/README.md`): warehouse
+   live-rule-13158 (manifest md5 checked), corpact-2026-12-27, bars data-20261227, and the 318 month-end lists
+   live-rule-lists-2026-12-27b, pulled to `.sweep-output/live-rule-ab/lists/`, where the specs read them, and checked
+   against `../live-rule-universe-2026-12-27/lists.md5.txt`. The lists are vendor data and stay out of git. If `docker info` fails, the lane starts `dockerd` and logs why it had to.
+4. **Specs.** `obs-S-kK` is `rl-kK` below the header. `obs-<label>-kK` is `obs-S-kK` with the arm's overrides added
    after the `tiebreak_seed` line.
    - An override of a field the record config already sets replaces it, scalar or not (`hysteresis_weeks 3` over the
      record's 2, `stale_exit_after_days (10)` over `(5)`). The record's line for the same field path is dropped, so the
      arm's value is the only one in the spec, and the lane logs `OVERRIDE <field>: <record> -> <arm>`.
    - The field path is the full chain of single-field records down to the value, one override form per spec line, as
-     `rk-kK` writes them. Only that exact path is replaced: a sibling under the same parent, or a field that shares
+     `rl-kK` writes them. Only that exact path is replaced: a sibling under the same parent, or a field that shares
      only the leaf name, stays.
    - Refused: a form that sets more than one field at once (write one form per field), and `tiebreak_seed`, which
      the lane sets per seed.
 5. **Cells.** For S and for the arm, each of k0–k4 is reused when this HEAD's cell is finished in the out dir, else in
    trading-results (`runs/<head>/<arm>/`), and run otherwise. S therefore runs once per HEAD. The cells to run go
    `PAR` at a time, after a three-month preflight of the arm's k0: the spec parses, the overrides reach
-   `params.sexp`, and the cache line is the record's (`n_symbols=9200`, one absent).
+   `params.sexp`, and the cache line is the record's (`n_symbols=12208`, none absent).
    - **Validator gate.** V12 compares each stop with `gate_max_stop_distance_pct`, which defaults to 0.15, the record's
      `stops_config.max_stop_distance_pct`. An arm that sets `stops_config.max_stop_distance_pct` X is validated with
      `-config` carrying `((gate_max_stop_distance_pct X))`, so **V12 follows the arm's gate**; without it msd-18 showed
@@ -216,14 +218,17 @@ LANE_SHA=<LANE_SHA> setsid nohup sh dev/experiments/observatory/lane.sh run > .s
      run the validator's defaults with no `-config`. V6, the paired gate, is unaffected.
 6. **Validity, before any read.**
    - **Tripwire.** S k0's `trades.csv` md5 is compared with the S k0 of the last HEAD published to trading-results, or
-     with the record's `3ee10dca319e54a85f5e0a7842d8c537` (S k0 on the One_basis default since #3677; `0928cfe4…` before it) when there is none. A mismatch is a `baseline-drift`
+     with the record's `b4dc7ba46f4b8279df1f1f199de03ead` (`lrr-LR-k0` of the live-rule rerun, build 59cbe3c51) when
+     there is none. A HEAD without the `rl-kK` specs ran S as the old record (`record-kseed-2026-10-27`), so its S is
+     never used here or in the drift read, and rows already in `surface.tsv` and `drift.tsv` from that record are not
+     comparable with new ones. A mismatch is a `baseline-drift`
      event in `events.tsv`. The pair is still read, since S and the arm share the build.
    - **V6** on every seed, arm against S. A failure marks the arm `invalid@<head>`.
    - **Liveness.** The arm's `trades.csv` must differ from S's on at least one seed. Otherwise the dial is dead: the
      lane logs DEAD, marks `dead@<head>`, writes a `dead` event and reads nothing.
    - Equal starting cash and paired curves: `obs_read.sh` checks both.
 7. **Read.** `obs_read.sh` writes the arm's row to `surface.tsv`, and the arm becomes `done@<head>`.
-8. **Drift read** (plan §2.1). S at HEAD is read against S at the last HEAD whose S is in trading-results: the same
+8. **Drift read** (plan §2.1). S at HEAD is read against S at the last HEAD on this record whose S is in trading-results: the same
    read with A = the new S, labelled `drift@<prev>`, into `drift.tsv`. If the trades are identical on every seed, the
    lane writes a `drift-none` event instead; if `obs_read.sh` refuses the pair, a `drift-read-failed` event.
 9. **Collect and publish.**
@@ -261,24 +266,27 @@ LANE_SHA=<LANE_SHA> setsid nohup sh dev/experiments/observatory/lane.sh run > .s
 
 ### Cost
 
-- **Parallelism.** `PAR = (MemTotal − MEM_RESERVE_GB 3) / CELL_GB 6`, which is two cells at a time on the 15 GB VM.
-  A record cell peaked at 5.7–5.9 GB and ran 7,161–8,058 s (#3595).
-- **Wall time.** At a new HEAD an arm is 10 cells in five batches, about 12 h. At a HEAD whose S is published, it is
-  5 cells in three batches, about 7 h.
-- **Timeout.** `CELL_TIMEOUT` is 20,000 s, 2.5 times the slowest cell, since two cells share the host.
+- **Parallelism.** `PAR = (MemTotal − MEM_RESERVE_GB 3) / CELL_GB 8`, which is one cell at a time on the 15 GB VM.
+  A record cell peaked at 7.5–7.6 GB and ran 7,031–8,938 s (`live-rule-rerun-2026-12-28`, five cells).
+- **Wall time.** At a new HEAD an arm is 10 cells, one after another, about 23 h. At a HEAD whose S is published, it
+  is 5 cells, about 11.5 h. Stage, build and preflight come on top.
+- **Timeout.** `CELL_TIMEOUT` is 28,000 s a cell, about 3 times the slowest one.
 - **Tokens.** The plan asks for the first lane's token cost (launch, heartbeats, finish) to go in the perf ledger
   before more lanes are added.
 
 ### Check
 
 `trading/devtools/checks/observatory_lane_check.sh` runs under `dune runtest`, with no container and no network. It
-builds a two-commit git repo in a temp dir from the lane, the reader, the record specs and a fixture queue
-(`fixtures/observatory_lane/queue.tsv`), plus a made-up trading-results dir.
+builds a three-commit git repo in a temp dir from the lane, the reader, a fixture queue
+(`fixtures/observatory_lane/queue.tsv`) and, from the second commit, the record specs, plus a made-up trading-results
+dir.
 
 - **Dry runs.**
   - Arm choice: the first pending arm, and a branch status overrides HEAD's.
   - Each cell's reuse decision: run, trading-results, or finished in the out dir.
-  - The batches at 15 GB and at 14 GB, where the reserve leaves one cell at a time.
+  - The batches at 19 GB (two cells) and at 15 GB, where the reserve leaves one cell at a time.
+  - The data stage and the month-end list staging.
+  - An S published at a HEAD without the record specs is neither the tripwire nor the drift base.
   - The tripwire's md5 and source, and the drift pair.
   - The publish lists, and that a dry run copies nothing.
 - **Specs.** The arm is the record plus exactly its overrides. An override of a field the record sets (a scalar,
@@ -307,6 +315,7 @@ builds a two-commit git repo in a temp dir from the lane, the reader, the record
     with no drift row;
   - a failing drift V6 log gives a `drift-invalid` event and no drift row.
   - a drift pair that `obs_read.sh` refuses (unequal starting cash) gives a `drift-read-failed` event and no drift row.
+- **`lists`.** Matching files pass with no pull; a changed or missing file aborts; `stage` runs the same check.
 - **`years`.** The label rule on a made-up bar file: a fall, a tie, a gap, the run-end cut and a bad header, and
   that `years` writes nothing under the out dir.
 - **The lock** (where `flock` exists). `run`, `read`, `stage`, `docker`, `collect` and `publish` refuse to run beside
