@@ -1,7 +1,7 @@
 # live-rule-rerun-2026-12-28: run notes
 
 Five cloud sessions, one per seed, each running one 26-year cell: the month-end live-rule lists on main's current defaults.
-Pre-registration: `PREREG.md`. Nothing here has run yet.
+Pre-registration: `PREREG.md`. All five ran on 2026-12-28 and are valid; the reading is `RESULT.md`. The `card` step calls docker; on a Mac without it, run the same command through `dev/lib/run-in-env.sh`.
 
 | file | what it is |
 |---|---|
