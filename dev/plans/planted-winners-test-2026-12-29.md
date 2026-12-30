@@ -34,7 +34,7 @@ The multiple is the planted drift alone; each stock's own noise comes on top. Af
 Textbook winners have what the book asks for: a base, a breakout and volume. Plain ones rise just as far without them. The gap between
 the two is what the book's entry pattern costs or saves when it is absent.
 
-The generator writes `planted.csv` (symbol, kind, start, end, and the closes on both dates). Nothing in the backtest reads it.
+The generator writes `planted.csv` (symbol, kind, window kind, the start, half-way and end dates, and the closes on the eve of the start, the half-way date and the end date). Nothing in the backtest reads it.
 
 **Placebo.** Each of the 420 ordinary stocks gets one fake window, drawn the same way. The rate at which the strategy holds those is
 what chance alone would catch.
