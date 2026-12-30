@@ -24,9 +24,9 @@
 #   sh chain.sh dry-run [K]     print the cells of seed K (all five without K) after the tool, list and spec checks. No
 #                               guards, container or network. Needs the lists under .sweep-output/live-rule-ab/lists.
 #   sh chain.sh run K           lock -> image pull (first launch) -> guards -> tool checks -> build -> IMAGE_PIN -> stage
-#                               -> list, spec and volume-file checks -> both preflights + LISTWIRED -> both cells ->
+#                               -> list, spec and volume-file checks -> both preflights + LISTWIRED -> the VOL cell ->
 #                               extracts, LISTWIRED, V6COUNT, MACROSERIES -> V6 and LIVE per pair -> review-pack inputs
-#                               -> collect
+#                               -> collect -> private push -> the same for REN, up to collect
 #   sh chain.sh check K         tool, list and spec checks of seed K (needs the lists, as dry-run)
 #   sh chain.sh tools           the tool checks alone; sh chain.sh flags = the build guard's code lines alone
 #   sh chain.sh livelists       the md5, twin and renamed-symbol checks of the lists
@@ -233,6 +233,11 @@ stage() { # $1 v13: the data stage, parametrised by use_stage (unchanged from th
   use_stage "$1"; cd "$REPO" || exit 1; R2="sh dev/scripts/r2_bars.sh"
   if [ ! -f "$WH.done" ] || [ ! -f "$CA/.done" ] || [ ! -f "$TD/.done" ]; then
     disk_ok "$DISK_STAGE_GB" || die "disk < ${DISK_STAGE_GB}G before an unfinished $STAGE stage"; fi
+  if [ ! -f "$TD/.done" ]; then   # before any pull
+    # git-ignored test bars (dev/scripts/fetch_test_bars.sh) would replace full files here and spoil the volume correction
+    tb=$(find "$REPO/trading/test_data" -name data.csv | head -3)
+    [ -z "$tb" ] || die "test bar files under trading/test_data would overwrite the bar store (e.g. $tb): remove them"
+  fi
   if [ -f "$WH.done" ]; then $R2 verify-dir --dir "$WH" --name "$WH_NAME" >> "$WORK/r2.log" 2>&1 || die "warehouse $WH_NAME verify failed"
   else rm -rf "$WH"; mkdir -p "$SD"
     log "PULL warehouse $WH_NAME"; r2_retry "warehouse $WH_NAME" "$WH" pull-dir --dest "$WH" --name "$WH_NAME" || die "pull-dir $WH_NAME ($R2_TRIES attempts)"
@@ -252,9 +257,6 @@ stage() { # $1 v13: the data stage, parametrised by use_stage (unchanged from th
     low=$(find "$root" -mindepth 2 -maxdepth 2 -type d -name '[a-z]' | head -3)
     [ -z "$low" ] || die "lower-case shard dirs in the bar store (e.g. $low): pre-#3510 layout"
     mv "$root" "$TD"; rm -rf "$BARS"
-    # git-ignored test bars (dev/scripts/fetch_test_bars.sh) would replace full files here and spoil the volume correction
-    tb=$(find "$REPO/trading/test_data" -name data.csv | head -3)
-    [ -z "$tb" ] || die "test bar files under trading/test_data would overwrite the bar store (e.g. $tb): remove them"
     (cd "$REPO/trading/test_data" && tar cf - .) | (cd "$TD" && tar xf -) || die "test_data overlay"
     # dividends and splits = exactly $CA_NAME: overwrite, then drop any file not in its list
     tar -xzf "$CA/corpact.tar.gz" -C "$TD" || die "corpact unpack"
@@ -632,6 +634,7 @@ collect() { # $1 seed
   for f in "$pub"/*; do b=${f##*/}; [ "$b" = private-manifest.md5 ] && continue
     n=$(wc -l < "$f" | tr -d ' '); [ "$n" -ge "$LONG_LINES" ] || continue
     printf '%s  %s  %s\n' "$(md5_of "$f")" "$n" "$EXP/results/k$k/$b" >> "$man"; rm -f "$f"; done
+  cp "$LOG" "$prv/chain-k$k.log"   # so the early save carries its own record of commit, image and checks
   cp "$LOG" "$pub/chain-k$k.log"; cp "$WORK"/td-ca-extra-*.txt "$pub/" 2>/dev/null
   log "COLLECT k$k: public $(find "$pub" -type f | wc -l | tr -d ' ') files ($(( $(wc -l < "$man") - 1 )) long files in the manifest), private $(find "$prv" -type f | wc -l | tr -d ' ') files ($OUT/results/k$k)"
 }
@@ -643,8 +646,9 @@ publish_private() { # $1 seed; safe to repeat: a later call adds a commit with w
   k=$1; src=$OUT/results/k$k/private; pubsrc=$OUT/results/k$k/public
   [ -d "$src/$EXP" ] && [ -d "$pubsrc/$EXP" ] || die "nothing collected for k$k (sh chain.sh collect $k)"
   [ -d "$TR/.git" ] && git -C "$TR" remote get-url origin 2>/dev/null | grep -q trading-results || die "no dayfine/trading-results checkout at TR=$TR"
-  { git -C "$TR" fetch -q origin main && git -C "$TR" checkout -q main && git -C "$TR" merge -q --ff-only origin/main; } \
-    || die "trading-results at $TR does not fast-forward to origin/main"
+  # rebase, not fast-forward: an early save that was committed but not pushed leaves a local commit behind other seeds' pushes
+  { git -C "$TR" fetch -q origin main && git -C "$TR" checkout -q main && G "$TR" rebase -q --autostash origin/main; } \
+    || die "trading-results at $TR does not rebase onto origin/main"
   cp -R "$src"/. "$TR/"; git -C "$TR" add "$EXP"
   git -C "$TR" diff --cached --quiet || G "$TR" commit -q -m "symbol-change-rerun k$k: price-bearing and long files" || die "trading-results commit"
   i=0; until git -C "$TR" push -q origin HEAD:main 2>/dev/null; do i=$((i + 1))

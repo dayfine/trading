@@ -33,14 +33,20 @@ SC_SHA=<SC_SHA> setsid nohup sh dev/experiments/symbol-change-rerun-2026-12-30/c
 
 Lines to report from `.sweep-output/live-rule-ab/chain.log`: `OLD CELL OK`, `LIVE LISTS OK`, `RENAMED OK`, `SPEC CHECKS OK`,
 `VOLUME FILES OK`, `PREFLIGHT_OK` (two), `RESULT` (two), `PUBLISH` (private, after VOL), `LISTWIRED`, `V6COUNT`,
-`MACROSERIES` (a `FAIL` is reported, not acted
-on), `PAIR`, `LIVE`, `SYMBOL-CHANGE-RERUN kK DONE`, any `PACKPREP WARN`, `EARLY SAVE WARN`, `REN FAILED`, any `ABORT`. An `ABORT`
-followed by `REN FAILED` does not end the run: the seed goes on with VOL alone. A cut session is relaunched with the same
-command; finished steps are skipped. After `DONE`, run `chain.sh publish K`. Never force-push; if the branch exists already, stop
-and report.
+`MACROSERIES` (a `FAIL` is reported, not acted on), `PAIR`, `LIVE`, `SYMBOL-CHANGE-RERUN kK DONE`, any `PACKPREP WARN`,
+`EARLY SAVE WARN`, `REN FAILED`, any `ABORT`.
 
-**Session length:** about 5.5 h. The present baseline's kit took about 3 h for one cell with setup. VOL runs first, and is read, packed
-and pushed to trading-results before REN starts, so a session lost later keeps the cell that decides.
+- An `ABORT` followed by `REN FAILED` does not end the run: the seed goes on with VOL alone. `DONE` then reads `(VOL only)`.
+- An `ABORT` followed by `EARLY SAVE WARN` does not end it either: the VOL files are pushed later, by `publish`.
+- A cut session is relaunched with the same command; finished steps are skipped.
+- After `DONE (VOL only)`, relaunch once to retry REN **before** `publish`: a second `publish` stops because the branch exists.
+- After `DONE`, run `chain.sh publish K`. Never force-push; if the branch exists already, stop and report.
+- Files of a REN cell whose reads failed are still published. The log line `REN FAILED` marks them as unusable.
+- Do not run `dev/scripts/fetch_test_bars.sh` in the session: the stage aborts if it finds its files.
+
+**Session length:** about 5.5 h. The present baseline's kit took about 3 h for one cell with setup. VOL runs first,
+and is read, packed and pushed to trading-results with the log before REN starts, so a session lost later keeps the cell that
+decides.
 
 ## What differs from the live-rule-rerun kit
 

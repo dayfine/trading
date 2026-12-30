@@ -45,7 +45,7 @@ count can pass or fail this run, and none can choose between VOL and REN. No nam
      because it includes the earlier one and any new fact.
    - A trade in a renamed symbol is not the old symbol's trade. It is walked as new, and no call is carried to it.
    - **Every trade in a name the rule renamed is walked,** whatever its rank. The names and lists are in `renames.tsv`. A
-  defect found this way counts in the numerator.
+     defect found this way counts in the numerator.
 
 If a check fails, the present baseline stays. The fix is then another **rule**, followed by a new pre-registration and a rerun.
 The 5 % line is not raised, and no name is taken out by hand to get under it.
@@ -97,8 +97,8 @@ make the seed INVALID. The chain finishes, reads and saves VOL before REN starts
 
 - **V6COUNT.** The cell's own V6 count is expected to be 0. A violation is traced. A real twin pair makes the seed INVALID; any
   other violation is reported and the seed stays valid.
-- **LISTWIRED.** Every placed long is on the list governing its decision date. A miss in a preflight aborts the session. A miss
-  in a full cell makes it INVALID unless the cause is traced.
+- **LISTWIRED.** Every placed long is on the list governing its decision date. A miss in VOL's preflight aborts the
+  session; a miss in REN's drops REN. A miss in a full cell makes that cell INVALID unless the cause is traced.
 - **MACROSERIES.** `macro_trend.sexp` has md5 `9ded2c4fce8fe10ad5488bc0c47e8953`, as in every stored cell with
   `index_prior_stage_from_bars` on. The flag-off md5 is INVALID, and so is any third value.
 - **Fewer than 4 valid seeds:** INVALID. Diagnose, then rerun the affected seeds with the same specs and rules. An INVALID seed is
