@@ -29,6 +29,14 @@
  (preprocess
   (pps ppx_jane)))
 
+(library
+ (name symbol_change_detector)
+ (public_name trading.backtest.symbol_change_detector)
+ (modules symbol_change_detector)
+ (libraries core types)
+ (preprocess
+  (pps ppx_jane)))
+
 (executable
  (name build_scenario_snapshots)
  (modules build_scenario_snapshots)
