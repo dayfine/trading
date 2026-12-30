@@ -1733,3 +1733,11 @@
  (deps _check_lib.sh (universe))
  (action
   (run sh %{dep:milestones_test.sh})))
+
+; Pin the renamed-ticker rule on the month-end lists (#3957).
+
+(rule
+ (alias runtest)
+ (deps _check_lib.sh (universe))
+ (action
+  (run sh %{dep:rename_lists_check.sh})))

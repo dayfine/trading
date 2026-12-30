@@ -43,6 +43,10 @@ sh live_lists.sh <main>/.sweep-output/forward-lists <each new month-end before E
 TRACK=live-rule-afdefa549 END=<last trading day> sh run.sh all
 ```
 
+A ticker that changed is listed under its new name (`rename_lists.sh`, rule in `lists/renames.awk`), from the table
+`symbol_change_scan.exe` writes. Write that table again after every `refresh`, before `live_lists.sh`: `CHANGES` names it.
+The lists already in `lists.md5.txt` were built before this rule and stay as they are.
+
 Refresh the split records too before a build (`fetch_corporate_actions.exe`): true-dollar volume reads them.
 
 ## Frozen

@@ -508,3 +508,11 @@
  (guard ((unit ("trading/devtools/checks/weekly_picks_dry_run_check.sh"
                 "the warehouse reaches back ten years"))))
  (status fixed))
+((issue 3957) (ref "VTIQ to NKLA, live-rule baseline")
+ (finding "a ticker that changed stays listed under its old name, whose bars freeze at the change, so a held position is marked and stopped on a frozen price")
+ (guard ((unit ("trading/devtools/checks/rename_lists_check.sh"
+                "a list before the change names the new ticker"))
+         (unit ("trading/devtools/checks/rename_lists_check.sh"
+                "the frozen ticker leaves on the change date"))))
+ (reason "the lists are corrected by rule; the baseline is not re-pinned until the five-seed rerun")
+ (status open))

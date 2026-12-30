@@ -77,7 +77,9 @@ condition was also set after seeing VTIQ; it costs one pair that is on no list (
    and partial cover.
 2. **Scan command.** Reads the price store and writes one table: old ticker, change date, successor, last placeholder
    date, match, cover, class.
-3. **List rule.** `live_lists.sh` applies the table before the twin step, with a test on a small fixture. The findings
+3. **List rule.** `live_lists.sh` applies the table after the twin step, with a test on a small fixture. After, not before:
+   where both tickers are listed on the same last bar, the twin step may keep the old one, and the rename then puts the
+   new one in. The 26-year lists get the same step through `rename_lists.sh`. The findings
    registry gets its row.
 4. **Rebuild and rerun.** All month-end lists and the warehouse are rebuilt, then five seeds run under a rule written
    beforehand. The corrected run becomes the baseline whether its return is higher or lower, provided the bad-price
