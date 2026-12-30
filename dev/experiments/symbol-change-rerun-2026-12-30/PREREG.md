@@ -6,8 +6,8 @@ This file is committed with the run kit, before any cell runs. Nothing below cha
 
 The baseline (`../live-rule-rerun-2026-12-28/`) passed its data checks with one large known fault. `VTIQ` became `NKLA` on
 2020-06-04, but the lists and the position stayed on the old symbol, whose file repeats its last close at zero volume from
-that day. Every seed bought it, held it through the change, and sold it on a placeholder bar on 2020-07-13. It is the largest profit in
-every seed and holds 3.81 to 3.96 % of the summed |w| on its own (issue #3957).
+that day. Every seed bought it, held it through the change, and sold it on a placeholder bar on 2020-07-13. It is the largest
+profit in every seed and holds 3.81 to 3.96 % of the summed |w| on its own (issue #3957).
 
 The fix is a rule, not an edit of names (`../../plans/symbol-change-2026-12-30.md`; #3967, #3968, #3969). Where a symbol's file
 ends in placeholders and another file carries the same company on, the month-end lists name the successor from the start of the
@@ -44,7 +44,7 @@ count can pass or fail this run, and none can choose between VOL and REN. No nam
      `../live-rule-rerun-2026-12-28/barwalk-public.tsv`. Where they differ on the same trade, the later table's call is carried,
      because it includes the earlier one and any new fact.
    - A trade in a renamed symbol is not the old symbol's trade. It is walked as new, and no call is carried to it.
-   - **Every trade in a name the rule renamed is walked,** whatever its rank. A defect found this way counts in the numerator.
+   - **Every trade in a name the rule renamed is walked,** whatever its rank. The names and lists are in `renames.tsv`. A defect found this way counts in the numerator.
 
 If a check fails, the present baseline stays. The fix is then another **rule**, followed by a new pre-registration and a rerun.
 The 5 % line is not raised, and no name is taken out by hand to get under it.
@@ -58,8 +58,8 @@ The 5 % line is not raised, and no name is taken out by hand to get under it.
 
 2000-01-01 to 2026-06-26, `initial_cash` 100,000, `tiebreak_seed` K with `Seeded` tie order. Corporate actions
 (`corpact-2026-12-27`) and bars (`data-20261227`) are the present baseline's. The warehouse `live-rule-13161` is its warehouse
-plus `AACH`, `ELGXQ` and `HILI`; the price files of the other 13,158 names have the same md5s. 173 of the 318 lists differ. The
-comparison is the published `lrr-LR-kK` cell of the same seed.
+plus `AACH`, `ELGXQ` and `HILI`; the price files of the other 13,158 names have the same md5s. 173 of the 318 lists differ.
+The comparison is the published `lrr-LR-kK` cell of the same seed.
 
 - REN against the old cell: the effect of the lists.
 - VOL against REN: the effect of the volume correction.
@@ -76,12 +76,12 @@ against the old cell includes any effect it has. The first difference in each se
 None of this enters the decision rule.
 
 - **Defective shares in the present baseline:** 3.81 / 4.15 / 4.12 / 4.16 / 4.30 % (k0-k4). `VTIQ` is 89 to 100 % of each.
-- **Its results:** returns of 431 to 574 %. SPY with dividends returned 706 % over the same window.
-- **The `VTIQ` trade:** sold at +217 %. `NKLA` closed at 53.95 that day against the placeholder's 33.97, about +404 %.
+- **Its results:** returns of 431 to 574 %. SPY with dividends returned 701 % over the same window.
+- **The `VTIQ` trade:** sold at +217 %. At `NKLA`'s close that day it would have been about +404 %.
   Re-marking that one trade and changing nothing else would put the typical return near 657 %. The rerun need not land there:
   the stop, the exit and the size can all differ on the successor's bars.
-- **`NKLA`'s volume stays about a quarter of `VTIQ`'s even when corrected,** and so does `OPCH` against `BIOS`. The size of a
-  purchase limited by volume can be smaller for this reason. No rule here repairs it.
+- **`NKLA`'s volume stays about a quarter of `VTIQ`'s even when corrected.** The size of a purchase limited by volume can be
+  smaller for this reason. No rule here repairs it. (`OPCH` against `BIOS` looks the same as stored, but the correction closes it.)
 - **Other baseline trades in renamed names:** `ELGX` 2000-09-05 (k0-k2, -12 %) becomes `ELGXQ`.
 - **The volume correction** moved about 1 % of decisions when it was last read (#3605), on other lists.
 - **The list faults** of `../live-rule-universe-2026-12-27/RESULT.md` §7 are still there.
@@ -92,13 +92,14 @@ every seed. No direction is expected for the median return beyond the `NKLA` tra
 ## Validity (per seed)
 
 A seed is valid if its VOL cell is. A REN cell that fails a check is reported and left out of its two comparisons; it does not
-make the seed INVALID.
+make the seed INVALID. The chain finishes, reads and saves VOL before REN starts, and a REN failure does not stop it.
 
-- **V6COUNT.** The cell's own V6 count is expected to be 0. A violation is traced; a real twin pair makes the seed INVALID.
+- **V6COUNT.** The cell's own V6 count is expected to be 0. A violation is traced. A real twin pair makes the seed INVALID; any
+  other violation is reported and the seed stays valid.
 - **LISTWIRED.** Every placed long is on the list governing its decision date. A miss in a preflight aborts the session. A miss
   in a full cell makes it INVALID unless the cause is traced.
 - **MACROSERIES.** `macro_trend.sexp` has md5 `9ded2c4fce8fe10ad5488bc0c47e8953`, as in every stored cell with
-  `index_prior_stage_from_bars` on. The flag-off md5 is INVALID. Any third value is traced before the read.
+  `index_prior_stage_from_bars` on. The flag-off md5 is INVALID, and so is any third value.
 - **Fewer than 4 valid seeds:** INVALID. Diagnose, then rerun the affected seeds with the same specs and rules. An INVALID seed is
   walked and reported, but cannot fail the check.
 

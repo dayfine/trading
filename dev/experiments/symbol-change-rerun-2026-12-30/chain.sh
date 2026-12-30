@@ -75,7 +75,7 @@ CELL_TIMEOUT=${CELL_TIMEOUT:-28000}
 CELL_GB=8; MEM_RESERVE_GB=3
 DISK_MIN_GB=${DISK_MIN_GB:-8}
 # The commits the cells rest on: the bar store and snapshot fixes (#3510, #3547), the live-size lines (#3695, #3697), card
-# section G (#3814), the momentum_period 40 default (#3874), the true-dollar list builder (#3910) the index
+# section G (#3814), the momentum_period 40 default (#3874), the true-dollar list builder (#3910), the index
 # previous-stage default (#3917) and the rename rule of the lists (#3969).
 NEED="20824663d 8ee1ed797 e8e047ff9 c649c6dbf 091d7d215 80cb50863 197493956 e2778c7cf 356342d7c"
 # macro_trend.sexp reads the index and breadth files, not the lists or the seed. With index_prior_stage_from_bars on it was
@@ -252,6 +252,9 @@ stage() { # $1 v13: the data stage, parametrised by use_stage (unchanged from th
     low=$(find "$root" -mindepth 2 -maxdepth 2 -type d -name '[a-z]' | head -3)
     [ -z "$low" ] || die "lower-case shard dirs in the bar store (e.g. $low): pre-#3510 layout"
     mv "$root" "$TD"; rm -rf "$BARS"
+    # git-ignored test bars (dev/scripts/fetch_test_bars.sh) would replace full files here and spoil the volume correction
+    tb=$(find "$REPO/trading/test_data" -name data.csv | head -3)
+    [ -z "$tb" ] || die "test bar files under trading/test_data would overwrite the bar store (e.g. $tb): remove them"
     (cd "$REPO/trading/test_data" && tar cf - .) | (cd "$TD" && tar xf -) || die "test_data overlay"
     # dividends and splits = exactly $CA_NAME: overwrite, then drop any file not in its list
     tar -xzf "$CA/corpact.tar.gz" -C "$TD" || die "corpact unpack"
@@ -357,7 +360,7 @@ absent_syms() { sed -n 's/.*(symbol *\([^) ]*\)).*/\1/p' "$WH/manifest.sexp" | L
 # splits". So: every scheduled name has its data.csv here, and NKLA's covers 2020-03 and carries its later 1:30 split.
 volume_files() { # $1 seed
   vm=$WORK/volume-missing.txt; list_syms "$(spec_of VOL "$1")" | tr -d '"' | LC_ALL=C sort -u \
-    | awk -v d="$TD" '{ n = length($0); print d "/" substr($0, 1, 1) "/" substr($0, n, 1) "/" $0 }' > "$WORK/volume-dirs.txt"
+    | awk -v d="$TD" '{ n = length($0); print d "/" toupper(substr($0, 1, 1)) "/" toupper(substr($0, n, 1)) "/" $0 }' > "$WORK/volume-dirs.txt"
   : > "$vm"; ns=0; nt=0
   while read -r p; do nt=$((nt + 1)); [ -s "$p/data.csv" ] || echo "${p##*/}" >> "$vm"; [ -f "$p/splits.csv" ] || ns=$((ns + 1)); done < "$WORK/volume-dirs.txt"
   [ "$nt" = "$UNION_N" ] || die "VOLUME FILES: read $nt names, expected $UNION_N"
@@ -544,14 +547,14 @@ pair_reads() { # $1 seed, $2 base label, $3 base validator report, $4 base file 
   dl=$(diff_longs "$4-entries.tsv" "$6-entries.tsv"); so=${dl% *}; fo=${dl#* }
   log "LIVE k$1 $5 vs $2: $(( so + fo )) placed long entries differ ($so $2-only, $fo $5-only; description only)"
 }
-reads() { # $1 seed: extracts, LISTWIRED, V6COUNT, MACROSERIES per arm, then V6 and LIVE per pair; files are written once
-  for arm in $ARMS; do cell_reads "$arm" "$1"; done
+reads() { # $1 seed, $2 arm just finished: its extracts, LISTWIRED, V6COUNT, MACROSERIES, then V6 and LIVE per pair; files are written once
+  cell_reads "$2" "$1"
   op=$(old_of "$1"); vol=$ART/scr-VOL-k$1-s0; ren=$ART/scr-REN-k$1-s0
   # the old report is copied under $OUT: the container sees only the checkout
   cp "$op-validator.sexp.sexp" "$WORK/old-validator.sexp" || die "V6 k$1: no old validator report"
+  if [ "$2" = VOL ]; then pair_reads "$1" OLD "$WORK/old-validator.sexp" "$op" VOL "$vol"; return; fi
   pair_reads "$1" OLD "$WORK/old-validator.sexp" "$op" REN "$ren"
   pair_reads "$1" REN "$ren-validator.sexp.sexp" "$ren" VOL "$vol"
-  pair_reads "$1" OLD "$WORK/old-validator.sexp" "$op" VOL "$vol"
 }
 
 # ------------------------------------------------------------------------------------------------ review-pack inputs
@@ -573,11 +576,11 @@ packprep_cell() { # $1 tag; packprep set nobin
   rm -rf "$pd"; touch "$ART/$t.packprep.ok"
   log "PACKPREP $t: report $([ -s "$ART/$t-trade_audit_report.md" ] && echo yes || echo no), audit.gz $([ -s "$ART/$t-trade_audit.sexp.gz" ] && echo "${mb} MB" || echo no)"
 }
-packprep() { # $1 seed
-  log "PACKPREP k$1: build trade_audit_report_bin"; nobin=
+packprep() { # $1 seed, $2 arm
+  log "PACKPREP k$1 $2: build trade_audit_report_bin"; nobin=
   dk "dune build trading/backtest/reports/trade_audit/report/bin/trade_audit_report_bin.exe > $(cpath "$WORK")/build-pack.log 2>&1" \
     || { log "PACKPREP WARN k$1: trade_audit_report_bin build failed (work/build-pack.log); no reports"; nobin=1; }
-  for arm in $ARMS; do packprep_cell "scr-$arm-k$1-s0"; done
+  packprep_cell "scr-$2-k$1-s0"
 }
 
 # On the dispatcher's machine, after the five publishes: one pack over k0..k4 from the trading-results checkout
@@ -636,7 +639,7 @@ collect() { # $1 seed
 # The private half into trading-results main (as in the wave), then the public half as one commit on top of HEAD,
 # pushed to the branch results/symbol-change-rerun-kK (the wave's results/<kit>-kK convention). The dispatcher
 # opens the results PR from that branch.
-publish() { # $1 seed
+publish_private() { # $1 seed; safe to repeat: a later call adds a commit with what is new
   k=$1; src=$OUT/results/k$k/private; pubsrc=$OUT/results/k$k/public
   [ -d "$src/$EXP" ] && [ -d "$pubsrc/$EXP" ] || die "nothing collected for k$k (sh chain.sh collect $k)"
   [ -d "$TR/.git" ] && git -C "$TR" remote get-url origin 2>/dev/null | grep -q trading-results || die "no dayfine/trading-results checkout at TR=$TR"
@@ -648,6 +651,9 @@ publish() { # $1 seed
     [ "$i" -le 3 ] && G "$TR" pull -q --rebase origin main || die "push trading-results main"; done
   trh=$(git -C "$TR" rev-parse --short=9 HEAD)
   log "PUBLISH k$k private: dayfine/trading-results main at $trh"
+}
+publish() { # $1 seed
+  publish_private "$1"
   br=results/symbol-change-rerun-k$k; wt=$OUT/pubwt-k$k
   git -C "$REPO" worktree remove --force "$wt" 2>/dev/null; rm -rf "$wt"; git -C "$REPO" worktree prune
   git -C "$REPO" worktree add -q --detach "$wt" HEAD || die "git worktree add $wt"
@@ -677,6 +683,9 @@ dry_run() { # [$1 seed]
   done
 }
 
+ren_failed() { REN_OK=0; log "REN FAILED k$1 at $2 (ABORT line above): the seed goes on with VOL alone; report it, a relaunch retries REN"; }
+# VOL decides the seed, so it is finished, read, packed and saved to trading-results before REN starts, and a REN failure (run
+# in a subshell, where die ends only that step) never stops it.
 cmd_run() { # $1 seed
   seed_ok "${1:-}" || { echo "usage: sh $0 run K   (K in 0..4)" >&2; exit 2; }
   exec 9>"$OUT/chain.lock"; flock -n 9 || die "another chain.sh run holds $OUT/chain.lock"
@@ -691,12 +700,14 @@ cmd_run() { # $1 seed
   pull_lists
   spec_checks "$1"
   volume_files "$1"
-  for arm in $ARMS; do preflight "$arm" "$1"; done
-  for arm in $ARMS; do cell "$arm" "$1"; done
-  reads "$1"
-  packprep "$1"
-  collect "$1"
-  log "SYMBOL-CHANGE-RERUN k$1 DONE. Next: sh $EXP/chain.sh publish $1 (trading-results main + branch results/symbol-change-rerun-k$1)."
+  REN_OK=1
+  preflight VOL "$1"
+  (preflight REN "$1") || ren_failed "$1" preflight
+  cell VOL "$1"; reads "$1" VOL; packprep "$1" VOL; collect "$1"
+  (publish_private "$1") || log "EARLY SAVE WARN k$1: VOL not pushed to trading-results yet; publish retries it"
+  if [ "$REN_OK" = 1 ]; then (cell REN "$1" && reads "$1" REN && packprep "$1" REN) || ren_failed "$1" "cell or reads"; collect "$1"; fi
+  with="VOL and REN"; [ "$REN_OK" = 1 ] || with="VOL only"
+  log "SYMBOL-CHANGE-RERUN k$1 DONE ($with). Next: sh $EXP/chain.sh publish $1 (trading-results main + branch results/symbol-change-rerun-k$1)."
 }
 
 case "$CMD" in

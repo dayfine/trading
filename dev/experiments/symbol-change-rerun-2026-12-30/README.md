@@ -11,6 +11,7 @@ Issue #3957. Not run yet.
 | `make_specs.sh` | writes `specs/` and `specs.md5.txt` from the present baseline's specs |
 | `specs/scr-REN-kK.sexp`, `specs/scr-VOL-kK.sexp` | the ten cells |
 | `specs.md5.txt` | md5s of the five source specs |
+| `renames.tsv` | which symbol the rule replaced or dropped, on which list (no prices) |
 | `lists.md5.txt` | md5s of the 318 lists, which are private |
 
 The twin table is read from `../live-rule-universe-2026-12-27/`, the comparison cells from `../live-rule-rerun-2026-12-28/` and
@@ -31,12 +32,14 @@ SC_SHA=<SC_SHA> setsid nohup sh dev/experiments/symbol-change-rerun-2026-12-30/c
 ```
 
 Lines to report from `.sweep-output/live-rule-ab/chain.log`: `OLD CELL OK`, `LIVE LISTS OK`, `RENAMED OK`, `SPEC CHECKS OK`,
-`VOLUME FILES OK`, `PREFLIGHT_OK` (two), `RESULT` (two), `LISTWIRED`, `V6COUNT`, `MACROSERIES` (a `FAIL` is reported, not acted
-on), `PAIR`, `LIVE`, `SYMBOL-CHANGE-RERUN kK DONE`, any `PACKPREP WARN`, any `ABORT`. A cut session is relaunched with the same
+`VOLUME FILES OK`, `PREFLIGHT_OK` (two), `RESULT` (two), `PUBLISH` (private, after VOL), `LISTWIRED`, `V6COUNT`, `MACROSERIES` (a `FAIL` is reported, not acted
+on), `PAIR`, `LIVE`, `SYMBOL-CHANGE-RERUN kK DONE`, any `PACKPREP WARN`, `EARLY SAVE WARN`, `REN FAILED`, any `ABORT`. An `ABORT`
+followed by `REN FAILED` does not end the run: the seed goes on with VOL alone. A cut session is relaunched with the same
 command; finished steps are skipped. After `DONE`, run `chain.sh publish K`. Never force-push; if the branch exists already, stop
 and report.
 
-**Session length:** about 5.5 h. The present baseline's kit took about 3 h for one cell with setup. VOL runs first.
+**Session length:** about 5.5 h. The present baseline's kit took about 3 h for one cell with setup. VOL runs first, and is read, packed
+and pushed to trading-results before REN starts, so a session lost later keeps the cell that decides.
 
 ## What differs from the live-rule-rerun kit
 
@@ -45,7 +48,8 @@ and report.
 - **RENAMED** checks that the renamed symbols are on the lists the rule gives them.
 - **VOLUME FILES** checks the files behind the volume correction, because a missing one is read as "no split" without a message.
 - **Build guard:** NEED adds 356342d7c (#3969), and the wiring of `true_dollar_volume` must be in the source.
-- **Three comparisons** per seed in place of one.
+- **Three comparisons** per seed in place of one, and a REN failure leaves VOL's intact.
+- **Test bars:** the stage aborts if any `data.csv` sits under `trading/test_data`, where it would replace a full file.
 - **Kept:** lock, image pin, R2 retry, preflight, `run_cell`, extracts, LISTWIRED, packprep, collect, publish.
 
 ## Checked by the kit's author, and not
@@ -54,11 +58,15 @@ and report.
 - `check K` passes for K = 0..4 with the 318 lists in place. It aborts on other cash in VOL, on a volume line in REN, and on
   `true_dollar_volume false` in VOL.
 - `volume_files` was run on the local bar store: 12,188 names, none without `data.csv`, 26 without `splits.csv`.
+  macOS ignores case in paths, so its paths were also compared with a case-exact listing of the store: 0 of 12,188 missing.
 - The warehouse was built from a verified copy of `live-rule-13158`. All its price files are unchanged; besides the manifest,
   only the builder's own `progress.sexp` and `terminal_runs.csv` differ.
 - The reads after a cell, the three comparisons and `collect` were run on the old k0 cell renamed as both new ones, with the V6
   step stubbed. Trades read as identical in all three, no trades or equity file reached the public half, and LISTWIRED reported
   exactly the two placed names the rule renames, `ELGX` and `VTIQ`.
+- The run order was exercised on that cell with the cells, the build and the pulls stubbed: no failure, REN failing in its
+  preflight, REN failing in its cell, and VOL failing. VOL was read, collected and pushed (to a scratch repo) in the first
+  three, and the run aborted in the last.
 - **Not exercised:** the R2 pulls, Linux build, preflights, cells, V6, packprep and publish as edited here, `pack`, `card`, and
   `flock` (not on macOS).
 - Run `check` for one seed at a time: the checks share a temporary file.
