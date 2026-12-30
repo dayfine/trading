@@ -1,11 +1,14 @@
 open Core
 module Sc = Symbol_change_detector
 
+let _default_key_days = 12
+let _default_min_key_matches = 6
+
 module Config = struct
   type t = {
     detector : Sc.Config.t; [@sexp.default Sc.Config.default]
-    key_days : int; [@sexp.default 12]
-    min_key_matches : int; [@sexp.default 6]
+    key_days : int; [@sexp.default _default_key_days]
+    min_key_matches : int; [@sexp.default _default_min_key_matches]
   }
   [@@deriving sexp, equal]
 
@@ -27,22 +30,19 @@ let _key_closes (config : Config.t) traded (change : Sc.change) =
   in
   List.drop history (List.length history - config.key_days)
 
+let _traded_closes (series : Sc.series) =
+  let date_and_close (b : Types.Daily_price.t) = (b.date, b.close_price) in
+  Array.to_list series.bars
+  |> List.filter ~f:Sc.is_traded
+  |> List.map ~f:date_and_close
+
 let keyed_changes (config : Config.t) (series : Sc.series) =
-  match Sc.find_changes config.detector series with
-  | [] -> []
-  | changes ->
-      let traded =
-        Array.to_list series.bars
-        |> List.filter ~f:Sc.is_traded
-        |> List.map ~f:(fun (b : Types.Daily_price.t) ->
-            (b.date, b.close_price))
-      in
-      List.mapi changes ~f:(fun i change ->
-          {
-            change;
-            key_closes = _key_closes config traded change;
-            is_later_change = i > 0;
-          })
+  let traded = lazy (_traded_closes series) in
+  let keyed i change =
+    let key_closes = _key_closes config (force traded) change in
+    { change; key_closes; is_later_change = i > 0 }
+  in
+  Sc.find_changes config.detector series |> List.mapi ~f:keyed
 
 (* ---- candidates --------------------------------------------------------- *)
 
@@ -62,11 +62,14 @@ let index keyed =
 
 let _count_matches (config : Config.t) index (series : Sc.series) =
   let counts = Hashtbl.create (module Int) in
-  Array.iter series.bars ~f:(fun b ->
-      Hashtbl.find_multi index.by_date b.date
-      |> List.iter ~f:(fun (i, old) ->
-          if Sc.same_close config.detector ~old b.close_price then
-            Hashtbl.incr counts i));
+  let count_match close (i, old) =
+    if Sc.same_close config.detector ~old close then Hashtbl.incr counts i
+  in
+  let count_bar (b : Types.Daily_price.t) =
+    Hashtbl.find_multi index.by_date b.date
+    |> List.iter ~f:(count_match b.close_price)
+  in
+  Array.iter series.bars ~f:count_bar;
   counts
 
 let matches (config : Config.t) index (series : Sc.series) =

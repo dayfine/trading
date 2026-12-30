@@ -110,22 +110,26 @@ let _load_batch ~data_dir symbols =
       _load ~data_dir symbol |> Option.map ~f:(fun series -> (symbol, series)))
   |> Map.of_alist_exn (module String)
 
-(* Judges every pair whose old ticker is in [olds]. *)
-let _judge_batch (config : Candidates.Config.t) ~data_dir candidates olds =
-  let olds = _load_batch ~data_dir olds in
-  let judge candidate (change : Sc.change) =
-    Map.find olds change.symbol
-    |> Option.map ~f:(fun old ->
-        Sc.judge config.detector ~old ~change ~candidate)
+(* Judges one candidate against those of its changes whose old ticker is in
+   [olds]. The candidate's file is read only when there is one. *)
+let _judge_candidate (config : Candidates.Config.t) ~data_dir olds
+    (symbol, changes) =
+  let with_old (change : Sc.change) =
+    Map.find olds change.symbol |> Option.map ~f:(fun old -> (old, change))
   in
-  let in_batch (change : Sc.change) = Map.mem olds change.symbol in
-  List.concat_map candidates ~f:(fun (symbol, changes) ->
-      match List.filter changes ~f:in_batch with
-      | [] -> []
-      | changes ->
-          _load ~data_dir symbol
-          |> Option.value_map ~default:[] ~f:(fun candidate ->
-              List.filter_map changes ~f:(judge candidate)))
+  let judge candidate (old, change) =
+    Sc.judge config.detector ~old ~change ~candidate
+  in
+  match List.filter_map changes ~f:with_old with
+  | [] -> []
+  | pairs ->
+      let candidate = _load ~data_dir symbol |> Option.to_list in
+      List.concat_map candidate ~f:(fun c -> List.map pairs ~f:(judge c))
+
+(* Judges every pair whose old ticker is in [olds]. *)
+let _judge_batch config ~data_dir candidates olds =
+  let olds = _load_batch ~data_dir olds in
+  List.concat_map candidates ~f:(_judge_candidate config ~data_dir olds)
 
 let _judge_all config ~data_dir candidates =
   List.concat_map candidates ~f:snd
