@@ -67,7 +67,16 @@ with a raw close within 1 %:
 - a list dated inside the placeholder run drops the old ticker;
 - a list dated after the old ticker trades again keeps it, since that is another company.
 
-A position is then opened in the successor's file and simply carries on, with its stop and its share count untouched.
+A renamed entry takes the successor's own sector: a run uses the sector of the first list that names a ticker, so the old
+ticker's label (usually blank) would otherwise stay with the successor for the whole run.
+
+A position is then opened in the successor's file, and at the change nothing has to move: not the position, its stop or
+its share count. **Volume is the open point.** The successor's file has the old closes but not the old volumes. NKLA's
+carries under 1 % of VTIQ's, mostly because of a later 1-for-30 reverse split, and the baseline does not use true-dollar
+volume. A held NKLA position would fall below the 50,000-dollar hold floor on 2020-04-17 and be sold seven weeks before
+the change, and the 10 % participation cap could block its entry. The rerun's pre-registration must settle this first
+(true-dollar volume on, or another answer).
+
 The strategy cannot hold the same company twice under two names. The simulator, the snapshot builder and the stop code
 do not change.
 
@@ -100,9 +109,13 @@ The 1 % close condition was also set after seeing VTIQ. In the rough scan it cos
    placeholder date, match, cover, class. A ticker is judged as a successor when it has the same close on at least 6 of
    the last 12 traded days of the history. The first value, 10, lost three
    changes that the rule accepts, two of them listed (ABY, GLF).
-3. **List rule.** `live_lists.sh` applies the table before the twin step, with a test on a small fixture. The findings
+3. **List rule.** `live_lists.sh` applies the table after the twin step, with a test on a small fixture. After, not before:
+   where both tickers are listed on the same last bar, the twin step may keep the old one, and the rename then puts the
+   new one in. The 26-year lists get the same step through `rename_lists.sh`. Their refused file is the junk, foreign and
+   standing drops; the pair drops stay out of it, or GLF would be dropped instead of renamed. A list dated inside any frozen run
+   drops the old ticker, even when a later run shares the same history (SBSA). The findings
    registry gets its row.
-4. **Rebuild and rerun.** All month-end lists and the warehouse are rebuilt, then five seeds run under a rule written
+4. **Rebuild and rerun.** The volume point above is settled and written down first. All month-end lists and the warehouse are rebuilt, then five seeds run under a rule written
    beforehand. The corrected run becomes the baseline whether its return is higher or lower, provided the bad-price
    check passes at the same 5 % line.
 

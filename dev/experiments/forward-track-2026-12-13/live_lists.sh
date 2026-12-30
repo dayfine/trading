@@ -11,6 +11,8 @@
 #   rules    foreign-calendar, placeholder-price, scale-flicker, test and gold-future tickers, plus the standing drops
 #   twins    two tickers carrying one price series: candidates by shared return / volume fingerprints over the last
 #            year, plus every pair the baseline lists were judged on; confirmed and resolved by lists/decide.awk
+#   renames  a ticker that changed is listed under its new name before the change and dropped while its bars are
+#            frozen after it: apply_lists.sh on CHANGES, the table symbol_change_scan writes on the refreshed bars
 #
 # HIST is the private work directory of the baseline lists: the rules look at a name's whole list history, so it
 # supplies the earlier members, gap segments, foreign years and pair judgements. Lists are vendor-derived: they stay in
@@ -24,12 +26,14 @@ HIST=${HIST:-$MAIN/.sweep-output/live-rule-universe}
 DATA=${DATA:-$MAIN/data}
 ELIGIBLE=${ELIGIBLE:-$HIST/bin/eligible-6b55d93d9.exe}
 FP_FROM=${FP_FROM:-2025-06-01}
+CHANGES=${CHANGES:-$MAIN/.sweep-output/symbol-change/changes.csv}
 A=$HERE/lists; X=$KIT/dev/experiments/v12-twin-scan-2026-10-22/exclude-pairs.txt
 LC_ALL=C; export LC_ALL
 mkdir -p "$OUT/raw" "$OUT/work"; OUT=$(cd "$OUT" && pwd); T=$OUT/work
 for f in members-td.txt segments2.txt fy.txt drops-standing.txt twin2/js.txt twin2/pairs-all.txt; do
   [ -s "$HIST/$f" ] || { echo "live_lists: $HIST/$f missing" >&2; exit 2; }
 done
+[ -s "$CHANGES" ] || { echo "live_lists: no rename table $CHANGES (run symbol_change_scan)" >&2; exit 2; }
 for d in "$@"; do
   ! grep -qs "live-$d\.sexp$" "$HERE/lists.md5.txt" || { echo "live_lists: $d is already in lists.md5.txt" >&2; exit 2; }
 done
@@ -60,7 +64,8 @@ awk -v MEM="$T/new.txt" -f "$A/barcheck.awk" "$T/files.txt" > "$T/barcheck-all.t
 cp "$HIST/fy.txt" "$T/fy.txt"
 awk -f "$A/clean-rules.awk" "$T/segments2.txt" "$T/fy.txt" "$T/barcheck-all.txt" "$T/members.txt" \
   | awk 'NR == FNR { n[$1] = 1; next } $1 in n' "$T/new.txt" - > "$T/drops-rule.txt"
-cut -d' ' -f2 "$HIST/drops-standing.txt" | sort -u | awk 'NR == FNR { s[$1] = 1; next } $2 in s { print $1, $2, "standing" }' - "$T/new.txt" > "$T/drops-standing.txt"
+cut -d' ' -f2 "$HIST/drops-standing.txt" | sort -u > "$T/standing.txt"
+awk 'NR == FNR { s[$1] = 1; next } $2 in s { print $1, $2, "standing" }' "$T/standing.txt" "$T/new.txt" > "$T/drops-standing.txt"
 awk 'NR == FNR { d[$1, $2] = 1; next } !(($1, $2) in d)' "$T/drops-rule.txt" "$T/new.txt" \
   | awk 'NR == FNR { d[$1, $2] = 1; next } !(($1, $2) in d)' "$T/drops-standing.txt" - > "$T/kept.txt"
 
@@ -88,14 +93,12 @@ awk '{ print $2; print $3 }' "$T/js.txt" | sort -u | paths | while IFS="$(printf
 awk -f "$A/decide.awk" "$X" "$T/lastbar.txt" "$T/js.txt" "$T/js.txt" | sort \
   | awk 'NR == FNR { n[$1] = 1; next } $1 in n' "$T/new.txt" - > "$T/drops-twin.txt"
 
-# apply
-mkdir -p "$OUT/clean"
-cat "$T/drops-rule.txt" "$T/drops-standing.txt" "$T/drops-twin.txt" | cut -d' ' -f1,2 > "$T/drops.txt"
-awk -v OUT="$OUT/clean" -f "$A/apply-clean.awk" "$T/drops.txt" $raws
+# apply, then renames
+sh "$HERE/apply_lists.sh" "$T" "$CHANGES" "$DATA/sectors.csv" "$OUT/clean" $raws
 members $(for d in "$@"; do echo "$OUT/clean/live-$d.sexp"; done) > "$T/members-clean.txt"
 for d in "$@"; do
   c() { awk -v l="live-$d" '$1 == l { n++ } END { print n + 0 }' "$T/$1"; }
-  echo "LIST $d raw $(c new.txt) rules -$(c drops-rule.txt) standing -$(c drops-standing.txt) twins -$(c drops-twin.txt) clean $(c members-clean.txt)"
+  echo "LIST $d raw $(c new.txt) rules -$(c drops-rule.txt) standing -$(c drops-standing.txt) twins -$(c drops-twin.txt) renames $(c renames.txt) clean $(c members-clean.txt)"
 done
 for d in "$@"; do
   f=live-$d.sexp
