@@ -5,7 +5,8 @@ exit 0, all on commit f2c04672e.
 
 **Settings.** The live-rule record's (`dev/experiments/record-live-rule-2026-12-28/`), not main's defaults; the full set is
 in `results/pw-*-params.sexp`. The difference matters here: the record skips a stock with no usable chart stop
-(`require_structural_stop` on, off by default), and that setting is why the stop check can be the largest leak.
+(`require_structural_stop` on, off by default), and that setting is why the stop check can be the largest leak. Two settings differ from the record: interest on cash and
+dividend crediting are off, because these markets have neither.
 
 **Rules.** Fixed before the run in `dev/plans/planted-winners-test-2026-12-29.md` (#3952), as amended before the run by
 `dev/experiments/planted-winners-2026-12-29/README.md` (#3961). They are applied here as written.
@@ -26,7 +27,7 @@ in `results/pw-*-params.sexp`. The difference matters here: the record skips a s
 
 ## In short
 
-Items 1 to 3 and the kept shares behind item 7 apply the rules fixed before the run. The 57 % in item 4, items 5 and 6, and the rest of
+Items 1 to 3 and the kept shares behind item 7 apply the rules fixed before the run. Items 4, 5 and 6 and the rest of
 item 7 are follow-up analysis that was not planned in advance.
 
 1. **The entry rules find the pattern they were built for.** The strategy bought 67 of 798 textbook winners before
@@ -558,7 +559,7 @@ this test shows too. The cut to 20, the largest leak of real winners, does not t
 ### 4.5 Two tensions to note
 
 1. **The July age test and this result.** July said to keep four weeks. Six weeks earned more on average (21.6 against
-   19.9 % per two-year window), but it won only 6 of 13 windows on risk-adjusted return and lost more in bad markets. The
+   19.9 % per two-year window), but it won only 6 of 13 windows on Sharpe (8 of 13 on Calmar) and lost more in bad markets. The
    reason given: names five to eight weeks into Stage 2 are "later, more-extended entries with worse stop structure".
    Today's rule, which skips a stock without a proper stop, came only in late September (#2966). It deals with the very
    weakness July blamed. So July does not fully answer for today's settings. It is a reason to look, not to widen: the
