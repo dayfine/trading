@@ -1,0 +1,23 @@
+== trades only A had, missed by C for cash: 388 (77.6 a seed)
+   does not fit even then                                 4.0 a seed  log +0.000
+   fits if the money in off-list names were cash         51.6 a seed  log -0.270
+   cash alone looked enough (other tickets went first)   22.0 a seed  log -0.124
+   for scale: fits if the money in the arm's own both-list picks were cash   46.6 a seed  log -0.240
+   fits ONLY through the off-list names (not through the both-list picks)       9.0 a seed  log -0.029
+== trades only C had, missed by A for cash: 301 (60.2 a seed)
+   does not fit even then                                19.2 a seed  log +0.029
+   fits if the money in off-list names were cash         25.6 a seed  log +0.028
+   cash alone looked enough (other tickets went first)   15.4 a seed  log +0.028
+   for scale: fits if the money in the arm's own both-list picks were cash   41.2 a seed  log +0.057
+   fits ONLY through the off-list names (not through the both-list picks)       3.6 a seed  log +0.001
+
+== one-sided A-C total with the N largest distinct trades of each sign out; SE by distinct trade of what is left; and win rates by distinct trade
+   without  0 of each sign: -0.353  SE 0.533  t -0.66  (906 distinct trades left)
+   without  1 of each sign: -0.341  SE 0.373  t -0.91  (904 distinct trades left)
+   without  3 of each sign: -0.389  SE 0.288  t -1.35  (900 distinct trades left)
+   without  5 of each sign: -0.395  SE 0.242  t -1.63  (896 distinct trades left)
+   without 10 of each sign: -0.319  SE 0.199  t -1.60  (886 distinct trades left)
+   without 20 of each sign: -0.229  SE 0.165  t -1.39  (866 distinct trades left)
+   without 40 of each sign: -0.200  SE 0.131  t -1.52  (826 distinct trades left)
+   win rate by distinct trade: A-only 40.0 % of 422, C-only 37.4 % of 484, gap -2.7 points, SE 3.2, t -0.82
+   pooled over seeds: A-only 40.7 % of 927 rows, C-only 35.1 % of 1138 rows

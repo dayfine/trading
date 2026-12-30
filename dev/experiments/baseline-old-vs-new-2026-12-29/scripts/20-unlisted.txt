@@ -1,0 +1,67 @@
+    2326
+  78 A-B	v12
+ 168 A-B	v13
+ 239 A-C	live
+ 640 A-C	v12
+ 234 B-C	live
+ 723 B-C	v13
+  85 P100k-U13	v12
+ 159 P100k-U13	v13
+     355
+     355
+== A-C
+X off live: close under $5                                         a seed  18.6 distinct  21  log points a seed -0.256  doublers a seed 2.0
+      ADMA 2023-08-18 -0.275 n5 (+300%); BGO 2003-07-11 -0.066 n5 (+103%); CPE 2010-02-19 -0.038 n5 (+42%); SIRI 2023-07-21 +0.017 n5 (-14%); KSL 2007-07-27 -0.017 n4 (+28%); FNMA 2019-09-13 +0.016 n5 (-14%); 
+X off live: on no live list ever (type, exchange or name rule)     a seed   9.4 distinct  17  log points a seed -0.052  doublers a seed 1.0
+      SK 2010-05-28 -0.076 n5 (+105%); UN 2017-03-10 -0.014 n5 (+17%); UA 2021-11-19 +0.012 n5 (-12%); KSL 2011-08-12 +0.012 n5 (-8%); NKRSF 2003-10-03 +0.008 n4 (-9%); GC 2020-04-03 -0.006 n5 (+9%); 
+X off live: other (on live lists at other dates)                   a seed   2.6 distinct   4  log points a seed -0.016  doublers a seed 0.0
+      STEC_old1 2010-07-02 -0.028 n3 (+76%); DPM 2004-03-05 +0.009 n5 (-6%); GOOG 2024-12-27 +0.004 n2 (-7%); BRK-A 2017-06-30 -0.001 n3 (+3%); 
+X off live: real-estate label                                      a seed   9.4 distinct  13  log points a seed -0.023  doublers a seed 0.0
+      TRNO 2017-03-31 -0.015 n4 (+26%); KIM 2002-07-12 -0.012 n5 (+13%); JOE 2022-03-18 +0.010 n5 (-11%); WPC 2012-10-05 -0.006 n5 (+5%); EGP 2005-05-13 -0.004 n5 (+3%); EGP 2025-03-21 -0.003 n3 (+6%); 
+X off live: under $1M a day                                        a seed   7.8 distinct  11  log points a seed -0.035  doublers a seed 0.0
+      NJDCY 2017-05-26 -0.024 n3 (+58%); ENB 2004-03-26 -0.021 n5 (+27%); BKI_old 2000-02-04 -0.012 n4 (+20%); ROAD1 2001-01-12 +0.010 n5 (-14%); AVD 2005-03-11 +0.008 n4 (-10%); ENLK 2003-09-12 -0.006 n4 (+6%); 
+Y off v12: below the size cut                                      a seed 110.4 distinct 177  log points a seed +0.420  doublers a seed 4.0
+      VTIQ 2020-03-13 +0.263 n5 (+217%); TRGT 2009-07-31 +0.134 n5 (+100%); OGZPY 2004-09-17 +0.124 n5 (+197%); LQDT 2020-08-28 +0.086 n5 (+117%); HOV 2019-09-27 +0.072 n5 (+53%); AAON 2012-12-07 +0.029 n3 (+71%); 
+Y off v12: clears the cut, not listed                              a seed  13.2 distinct  22  log points a seed +0.018  doublers a seed 0.0
+      HNGR 2010-10-29 +0.017 n5 (+26%); MFGLQ 2010-03-26 -0.016 n5 (-18%); TTDKY 2009-10-30 +0.011 n5 (+9%); UUGRY 2006-07-28 +0.011 n4 (+16%); DSGR 2001-01-12 -0.010 n5 (-8%); EMWP 2015-06-12 +0.009 n1 (+49%); 
+Y off v12: no bars 60 days before the list date                    a seed   1.8 distinct   3  log points a seed +0.014  doublers a seed 0.0
+      GSHD 2019-05-24 +0.010 n5 (+12%); VRSK 2010-05-28 +0.002 n3 (+4%); WBI 2026-05-01 +0.001 n1 (+9%); 
+Y off v12: within 25% above the cut                                a seed   2.6 distinct   3  log points a seed -0.016  doublers a seed 0.0
+      RJETQ 2006-05-12 -0.007 n5 (-9%); PGSVY 2007-10-05 -0.006 n3 (-12%); TGOPY 2025-10-24 -0.002 n5 (-2%); 
+== A-B
+X off v13: below the size cut                                      a seed  29.2 distinct  47  log points a seed -0.163  doublers a seed 0.2
+      MOV 2011-12-23 -0.026 n5 (+23%); NJDCY 2017-05-26 -0.024 n3 (+58%); IPHI 2015-01-02 -0.024 n2 (+44%); HCI 2013-04-12 -0.021 n5 (+18%); ENB 2004-03-26 -0.021 n5 (+27%); HURN 2006-02-24 -0.019 n1 (+131%); 
+X off v13: clears the cut, not listed                              a seed   4.4 distinct  10  log points a seed -0.010  doublers a seed 0.0
+      UN 2017-03-10 -0.014 n5 (+17%); EPRS 2011-01-14 +0.010 n4 (-12%); HC 2007-02-23 -0.008 n5 (+5%); PSLV 2024-04-26 -0.003 n2 (+4%); IAC 2019-08-23 +0.003 n1 (-10%); FIHL 2024-11-22 +0.002 n1 (-10%); 
+Y off v12: clears the cut, not listed                              a seed  14.6 distinct  22  log points a seed +0.037  doublers a seed 0.0
+      NAVBQ 2011-01-14 +0.053 n4 (+47%); MFGLQ 2010-03-26 -0.018 n5 (-18%); HNGR 2010-10-29 +0.017 n5 (+26%); TTDKY 2009-10-30 +0.011 n5 (+9%); SUPR_old2 2014-10-24 +0.010 n3 (+15%); CGLD1 2009-10-23 -0.009 n5 (-6%); 
+Y off v12: within 25% above the cut                                a seed   1.0 distinct   1  log points a seed -0.019  doublers a seed 0.0
+      TGOPY 2025-10-24 -0.019 n5 (-22%); 
+== B-C
+X off live: close under $5                                         a seed  17.0 distinct  19  log points a seed -0.280  doublers a seed 2.0
+      ADMA 2023-08-18 -0.244 n5 (+300%); BGO 2003-07-11 -0.066 n5 (+103%); NAVBQ 2011-01-14 -0.053 n4 (+47%); CPE 2010-02-19 -0.037 n5 (+42%); SIRI 2023-07-21 +0.017 n5 (-14%); FNMA 2019-09-13 +0.016 n5 (-14%); 
+X off live: on no live list ever (type, exchange or name rule)     a seed   7.2 distinct   9  log points a seed -0.031  doublers a seed 0.8
+      SK 2010-05-28 -0.063 n4 (+105%); UA 2021-11-19 +0.012 n5 (-12%); KSL 2011-08-12 +0.009 n4 (-8%); ALTN 2009-10-09 +0.008 n5 (-6%); NKRSF 2003-10-03 +0.007 n4 (-9%); GC 2020-04-03 -0.006 n5 (+9%); 
+X off live: other (on live lists at other dates)                   a seed   2.4 distinct   4  log points a seed +0.009  doublers a seed 0.0
+      STEC_old1 2010-07-02 -0.009 n1 (+76%); DPM 2004-03-05 +0.009 n5 (-6%); AROC 2007-02-23 +0.007 n5 (-5%); GOOG 2024-12-27 +0.002 n1 (-7%); 
+X off live: real-estate label                                      a seed  11.4 distinct  16  log points a seed -0.034  doublers a seed 0.0
+      TRNO 2017-03-31 -0.019 n5 (+26%); KIM 2002-07-12 -0.012 n5 (+13%); JOE 2022-03-18 +0.010 n5 (-11%); WPC 2012-10-05 -0.006 n5 (+5%); EGP 2005-05-13 -0.004 n5 (+3%); ZG 2013-02-15 -0.004 n2 (+13%); 
+X off live: under $1M a day                                        a seed   8.8 distinct  11  log points a seed +0.004  doublers a seed 0.0
+      BKI_old 2000-02-04 -0.012 n4 (+20%); AVD 2005-03-11 +0.010 n5 (-10%); ROAD1 2001-01-12 +0.010 n5 (-14%); SUPR_old2 2014-10-24 -0.010 n3 (+15%); LENXQ 2004-03-12 +0.008 n5 (-10%); ENLK 2003-09-12 -0.006 n3 (+9%); 
+Y off v13: below the size cut                                      a seed 135.0 distinct 214  log points a seed +0.574  doublers a seed 4.4
+      VTIQ 2020-03-13 +0.263 n5 (+217%); TRGT 2009-07-31 +0.134 n5 (+100%); OGZPY 2004-09-17 +0.124 n5 (+197%); LQDT 2020-08-28 +0.086 n5 (+117%); HOV 2019-09-27 +0.072 n5 (+53%); HURN 2006-03-10 +0.037 n2 (+131%); 
+Y off v13: clears the cut, not listed                              a seed   7.0 distinct  13  log points a seed +0.003  doublers a seed 0.0
+      TE 2026-06-05 -0.012 n5 (-13%); DSGR 2001-01-12 -0.010 n5 (-8%); EMWP 2015-06-12 +0.009 n1 (+49%); HC 2007-02-23 +0.008 n5 (+5%); SNH 2012-07-27 +0.008 n4 (+10%); EPRS 2011-01-14 -0.007 n3 (-12%); 
+Y off v13: no bars 60 days before the list date                    a seed   1.8 distinct   3  log points a seed +0.014  doublers a seed 0.0
+      GSHD 2019-05-24 +0.010 n5 (+12%); VRSK 2010-05-28 +0.002 n3 (+4%); WBI 2026-05-01 +0.001 n1 (+9%); 
+Y off v13: within 25% above the cut                                a seed   0.8 distinct   1  log points a seed +0.011  doublers a seed 0.0
+      UUGRY 2006-07-28 +0.011 n4 (+16%); 
+== P100k-U13
+X off v13: below the size cut                                      a seed  29.0 distinct  50  log points a seed -0.160  doublers a seed 0.4
+      MOV 2011-12-23 -0.026 n5 (+23%); IPHI 2015-01-02 -0.024 n2 (+44%); NJDCY 2017-05-26 -0.023 n3 (+58%); HCI 2013-04-12 -0.021 n5 (+18%); ENB 2004-03-26 -0.020 n5 (+27%); HURN 2006-02-24 -0.019 n1 (+131%); 
+X off v13: clears the cut, not listed                              a seed   2.8 distinct   4  log points a seed -0.008  doublers a seed 0.0
+      UN 2017-03-10 -0.014 n5 (+17%); EPRS 2011-01-14 +0.010 n4 (-12%); HC 2007-02-23 -0.006 n4 (+5%); IAC 2019-08-23 +0.003 n1 (-10%); 
+Y off v12: clears the cut, not listed                              a seed  16.0 distinct  24  log points a seed +0.013  doublers a seed 0.0
+      NAVBQ 2011-01-14 +0.053 n4 (+47%); MFGLQ 2010-03-26 -0.018 n5 (-18%); HNGR 2010-10-29 +0.017 n5 (+26%); SCMWY 2000-03-17 -0.012 n5 (-10%); TTDKY 2009-10-30 +0.011 n5 (+9%); CGLD1 2009-10-23 -0.009 n5 (-6%); 
+Y off v12: within 25% above the cut                                a seed   1.0 distinct   1  log points a seed -0.019  doublers a seed 0.0
+      TGOPY 2025-10-24 -0.019 n5 (-22%); 

@@ -1,0 +1,114 @@
+== A-C path part: net -0.407 (older only -0.562, newer only +0.156)
+   without APPS 2020-06-12: -0.283
+   without LAD 2012-08-10: -0.320
+   without FOSL 2010-08-13: -0.330
+   without MSTR 2020-09-18: -0.354
+   without SKX 2014-03-07: -0.363
+   without NFLX: -0.456
+   without TNXP: -0.443
+   without ATI: -0.435
+   without TGI: -0.430
+   without CCJ: -0.428
+   without the 1 largest of each sign: -0.332
+   without the 3 largest of each sign: -0.234
+   without the 5 largest of each sign: -0.182
+   without the 10 largest of each sign: -0.092
+   without only the 5 largest losses: -0.024
+   without only the 10 largest losses: +0.160
+== A-C list part: net +0.053 (older only -0.382, newer only +0.436)
+   without ADMA 2023-08-18: +0.329
+   without SK 2010-05-28: +0.130
+   without BGO 2003-07-11: +0.120
+   without CPE 2010-02-19: +0.091
+   without STEC_old1 2010-07-02: +0.082
+   without VTIQ: -0.210
+   without TRGT: -0.081
+   without OGZPY: -0.070
+   without LQDT: -0.033
+   without HOV: -0.019
+   without the 1 largest of each sign: +0.065
+   without the 3 largest of each sign: -0.050
+   without the 5 largest of each sign: -0.143
+   without the 10 largest of each sign: -0.167
+   without only the 5 largest losses: +0.538
+   without only the 10 largest losses: +0.629
+   path trades a seed: older 137.6 at +0.00409 each, newer 99.6 at +0.00156 each, pooled +0.00303
+   net path -0.407 = fewer trades -0.115 + quality -0.292
+   per seed (older each / newer each): +0.0030/-0.0005 +0.0062/+0.0027 +0.0043/+0.0014 +0.0038/+0.0045 +0.0034/+0.0006
+   list trades a seed: older 47.8 at +0.00800 each, newer 128.0 at +0.00341 each
+== B-C path part: net -0.486 (older only -0.657, newer only +0.171)
+   without CLS 2023-06-30: -0.312
+   without APPS 2020-06-12: -0.366
+   without MSTR 2020-09-18: -0.383
+   without FOSL 2010-08-13: -0.429
+   without LAD 2012-08-10: -0.429
+   without NFLX: -0.633
+   without LAD: -0.515
+   without TGI: -0.509
+   without CCJ: -0.508
+   without NVDA: -0.506
+   without the 1 largest of each sign: -0.459
+   without the 3 largest of each sign: -0.287
+   without the 5 largest of each sign: -0.213
+   without the 10 largest of each sign: -0.128
+   without only the 5 largest losses: +0.026
+   without only the 10 largest losses: +0.194
+== B-C list part: net +0.269 (older only -0.333, newer only +0.602)
+   without ADMA 2023-08-18: +0.513
+   without BGO 2003-07-11: +0.335
+   without SK 2010-05-28: +0.332
+   without NAVBQ 2011-01-14: +0.322
+   without CPE 2010-02-19: +0.306
+   without VTIQ: +0.005
+   without TRGT: +0.135
+   without OGZPY: +0.145
+   without LQDT: +0.182
+   without HOV: +0.196
+   without the 1 largest of each sign: +0.250
+   without the 3 largest of each sign: +0.121
+   without the 5 largest of each sign: +0.053
+   without the 10 largest of each sign: -0.020
+   without only the 5 largest losses: +0.733
+   without only the 10 largest losses: +0.805
+   path trades a seed: older 163.2 at +0.00403 each, newer 88.4 at +0.00194 each, pooled +0.00329
+   net path -0.486 = fewer trades -0.246 + quality -0.240
+   per seed (older each / newer each): +0.0054/-0.0006 +0.0054/+0.0008 +0.0031/+0.0029 +0.0032/+0.0047 +0.0031/+0.0023
+   list trades a seed: older 46.8 at +0.00712 each, newer 144.6 at +0.00416 each
+== A-B list part: net -0.156 (older only -0.173, newer only +0.018)
+   without MOV 2011-12-23: -0.129
+   without NJDCY 2017-05-26: -0.132
+   without IPHI 2015-01-02: -0.132
+   without HCI 2013-04-12: -0.134
+   without ENB 2004-03-26: -0.135
+   without NAVBQ: -0.209
+   without HNGR: -0.172
+   without VGR: -0.170
+   without UIC: -0.166
+   without TTDKY: -0.166
+   without the 1 largest of each sign: -0.183
+   without the 3 largest of each sign: -0.166
+   without the 5 largest of each sign: -0.146
+   without the 10 largest of each sign: -0.106
+   without only the 5 largest losses: -0.040
+   without only the 10 largest losses: +0.050
+== A-B path part: net +0.024 (older only -0.326, newer only +0.350)
+   without NFLX 2010-02-12: +0.110
+   without APPS 2020-06-12: +0.086
+   without LAD 2012-08-10: +0.082
+   without GDI1 2005-08-12: +0.057
+   without SKX 2014-03-07: +0.057
+   without CLS: -0.150
+   without APPS: -0.034
+   without MSTR: -0.030
+   without TNXP: -0.012
+   without TIBX: -0.010
+   without the 1 largest of each sign: -0.064
+   without the 3 largest of each sign: -0.057
+   without the 5 largest of each sign: -0.061
+   without the 10 largest of each sign: -0.059
+   without only the 5 largest losses: +0.295
+   without only the 10 largest losses: +0.385
+   path trades a seed: older 72.0 at +0.00453 each, newer 108.8 at +0.00322 each, pooled +0.00374
+   net path +0.024 = fewer trades +0.138 + quality -0.114
+   per seed (older each / newer each): +0.0019/+0.0056 +0.0064/+0.0050 +0.0045/-0.0000 +0.0037/+0.0021 +0.0071/+0.0029
+   list trades a seed: older 33.6 at +0.00516 each, newer 15.6 at +0.00115 each

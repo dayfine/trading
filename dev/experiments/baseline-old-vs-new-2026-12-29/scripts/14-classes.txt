@@ -1,0 +1,35 @@
+== A-C  class | trades a seed | distinct | win % | median ret % | mean ret % | mean w % | log points (mean of 5) | after dropping the top 1 / 3 / 5 distinct trades | top names
+new only, off the other list     | 128.0 |  196 | 33.6 |  -5.2 |  +3.5 | 10.0 | +0.436 | +0.172 -0.086 -0.244 | VTIQ 2020 +0.263; TRGT 2009 +0.134; OGZPY 2005 +0.124; LQDT 2020 +0.086; HOV 2019 +0.072;
+new only, on both lists          |  99.6 |  274 | 36.9 |  -2.9 |  +1.6 |  9.8 | +0.156 | +0.106 +0.055 +0.012 | NFLX 2010 +0.049; ATI 2024 +0.028; TGI 2024 +0.023; CCJ 2021 +0.022; REGN 2010 +0.021;
+old only, off the other list     |  47.8 |   64 | 40.2 |  -3.1 | +10.9 |  9.2 | +0.382 | +0.107 -0.036 -0.102 | ADMA 2023 +0.275; SK 2010 +0.076; BGO 2003 +0.066; CPE 2010 +0.038; STEC_old1 2010 +0.028;
+old only, on both lists          | 137.6 |  349 | 40.8 |  -3.1 |  +4.9 |  9.7 | +0.562 | +0.438 +0.276 +0.179 | APPS 2020 +0.124; LAD 2012 +0.086; FOSL 2010 +0.076; MSTR 2020 +0.053; SKX 2014 +0.044;
+shared, new side                 | 389.8 |  591 | 40.4 |  -3.6 |  +3.2 |  9.7 | +1.014 | +0.867 +0.646 +0.462 | NFLX 2010 +0.147; ODSY 2009 +0.117; DXCM 2019 +0.104; PEGA 2016 +0.103; AN 2020 +0.081;
+shared, old side                 | 389.8 |  591 | 40.2 |  -3.6 |  +3.1 |  9.7 | +0.979 | +0.850 +0.621 +0.444 | NFLX 2010 +0.130; ODSY 2009 +0.120; DXCM 2019 +0.108; PEGA 2016 +0.102; GPN 2014 +0.075;
+== A-B  class | trades a seed | distinct | win % | median ret % | mean ret % | mean w % | log points (mean of 5) | after dropping the top 1 / 3 / 5 distinct trades | top names
+new only, off the other list     |  15.6 |   23 | 37.2 |  -6.0 |  +0.6 |  9.4 | +0.018 | -0.035 -0.063 -0.082 | NAVBQ 2011 +0.053; HNGR 2010 +0.017; TTDKY 2009 +0.011; SUPR_old2 2015 +0.010; TXCP 2012 +0.009;
+new only, on both lists          | 108.8 |  333 | 41.7 |  -2.2 |  +4.2 |  9.4 | +0.350 | +0.176 +0.064 +0.007 | CLS 2023 +0.174; APPS 2020 +0.058; MSTR 2020 +0.054; TIBX 2010 +0.034; OPSW 2007 +0.023;
+old only, off the other list     |  33.6 |   54 | 53.0 |  +4.0 |  +5.8 | 10.5 | +0.173 | +0.147 +0.100 +0.058 | MOV 2011 +0.026; NJDCY 2017 +0.024; IPHI 2015 +0.024; HCI 2013 +0.021; ENB 2004 +0.021;
+old only, on both lists          |  72.0 |  242 | 43.1 |  -2.4 |  +5.9 |  9.7 | +0.326 | +0.240 +0.121 +0.055 | NFLX 2010 +0.086; APPS 2020 +0.062; LAD 2012 +0.058; GDI1 2005 +0.033; SKX 2014 +0.033;
+shared, new side                 | 469.6 |  698 | 39.2 |  -3.9 |  +3.9 |  9.6 | +1.424 | +1.180 +0.950 +0.754 | ADMA 2023 +0.244; ODSY 2009 +0.120; DXCM 2019 +0.109; PEGA 2016 +0.100; LGND 2012 +0.096;
+shared, old side                 | 469.6 |  698 | 39.2 |  -3.8 |  +3.9 |  9.6 | +1.449 | +1.173 +0.945 +0.750 | ADMA 2023 +0.275; ODSY 2009 +0.120; DXCM 2019 +0.108; PEGA 2016 +0.102; LGND 2012 +0.094;
+== B-C  class | trades a seed | distinct | win % | median ret % | mean ret % | mean w % | log points (mean of 5) | after dropping the top 1 / 3 / 5 distinct trades | top names
+new only, off the other list     | 144.6 |  220 | 37.5 |  -4.4 |  +4.2 | 10.2 | +0.602 | +0.338 +0.081 -0.078 | VTIQ 2020 +0.263; TRGT 2009 +0.134; OGZPY 2005 +0.124; LQDT 2020 +0.086; HOV 2019 +0.072;
+new only, on both lists          |  88.4 |  252 | 34.8 |  -3.4 |  +1.8 |  9.8 | +0.171 | +0.024 -0.027 -0.068 | NFLX 2010 +0.147; LAD 2012 +0.028; TGI 2024 +0.023; CCJ 2021 +0.022; NVDA 2021 +0.020;
+old only, off the other list     |  46.8 |   59 | 40.6 |  -2.6 |  +9.6 |  9.3 | +0.333 | +0.089 -0.041 -0.131 | ADMA 2023 +0.244; BGO 2003 +0.066; SK 2010 +0.063; NAVBQ 2011 +0.053; CPE 2010 +0.037;
+old only, on both lists          | 163.2 |  412 | 40.0 |  -3.3 |  +4.9 |  9.6 | +0.657 | +0.483 +0.260 +0.145 | CLS 2023 +0.174; APPS 2020 +0.120; MSTR 2020 +0.103; FOSL 2010 +0.057; LAD 2012 +0.057;
+shared, new side                 | 386.2 |  580 | 39.5 |  -3.7 |  +2.8 |  9.6 | +0.841 | +0.724 +0.517 +0.363 | ODSY 2009 +0.117; DXCM 2019 +0.104; PEGA 2016 +0.103; AN 2020 +0.081; GPN 2014 +0.073;
+shared, old side                 | 386.2 |  579 | 39.0 |  -3.9 |  +2.7 |  9.6 | +0.792 | +0.672 +0.463 +0.317 | ODSY 2009 +0.120; DXCM 2019 +0.109; PEGA 2016 +0.100; GPN 2014 +0.074; LGND 2012 +0.071;
+== P100k-U13  class | trades a seed | distinct | win % | median ret % | mean ret % | mean w % | log points (mean of 5) | after dropping the top 1 / 3 / 5 distinct trades | top names
+new only, off the other list     |  17.0 |   24 | 31.8 |  -6.1 |  -0.8 |  9.6 | -0.006 | -0.060 -0.087 -0.103 | NAVBQ 2011 +0.053; HNGR 2010 +0.017; TTDKY 2009 +0.011; TXCP 2012 +0.009; SUPR_old2 2015 +0.006;
+new only, on both lists          | 104.2 |  333 | 39.3 |  -2.8 |  +3.9 |  9.6 | +0.286 | +0.121 +0.009 -0.055 | CLS 2023 +0.166; APPS 2020 +0.058; MSTR 2020 +0.054; TIBX 2010 +0.034; OPSW 2007 +0.030;
+old only, off the other list     |  31.8 |   50 | 50.3 |  +3.3 |  +6.1 | 10.3 | +0.168 | +0.131 +0.081 +0.036 | HURN 2006 +0.038; MOV 2011 +0.026; IPHI 2015 +0.024; NJDCY 2017 +0.023; HCI 2013 +0.021;
+old only, on both lists          |  70.4 |  236 | 40.6 |  -2.8 |  +6.3 |  9.5 | +0.332 | +0.246 +0.127 +0.046 | NFLX 2010 +0.086; APPS 2020 +0.062; LAD 2012 +0.058; ADMA 2023 +0.048; SKX 2014 +0.033;
+shared, new side                 | 453.4 |  668 | 40.7 |  -3.5 |  +4.5 |  9.6 | +1.662 | +1.490 +1.204 +0.995 | ADMA 2023 +0.172; MMYT 2023 +0.166; ODSY 2009 +0.120; DXCM 2019 +0.109; PEGA 2016 +0.100;
+shared, old side                 | 453.4 |  669 | 40.6 |  -3.3 |  +4.5 |  9.6 | +1.679 | +1.489 +1.196 +0.987 | ADMA 2023 +0.190; MMYT 2023 +0.172; ODSY 2009 +0.120; DXCM 2019 +0.108; PEGA 2016 +0.102;
+== LRR-LRL  class | trades a seed | distinct | win % | median ret % | mean ret % | mean w % | log points (mean of 5) | after dropping the top 1 / 3 / 5 distinct trades | top names
+new only, off the other list     | 144.0 |  214 | 36.7 |  -4.5 |  +4.0 | 10.2 | +0.564 | +0.300 +0.042 -0.116 | VTIQ 2020 +0.263; TRGT 2009 +0.134; OGZPY 2005 +0.124; LQDT 2020 +0.086; HOV 2019 +0.072;
+new only, on both lists          |  85.2 |  250 | 33.3 |  -3.2 |  +1.5 |  9.8 | +0.138 | -0.008 -0.058 -0.095 | NFLX 2010 +0.147; LAD 2012 +0.028; CCJ 2021 +0.022; NVDA 2021 +0.020; BOBE 2001 +0.017;
+old only, off the other list     |  46.6 |   60 | 39.9 |  -4.6 |  +9.7 |  9.3 | +0.312 | +0.098 -0.030 -0.121 | ADMA 2023 +0.214; BGO 2003 +0.066; SK 2010 +0.062; NAVBQ 2011 +0.053; CPE 2010 +0.037;
+old only, on both lists          | 165.0 |  410 | 38.7 |  -3.3 |  +3.9 |  9.6 | +0.572 | +0.407 +0.238 +0.124 | CLS 2023 +0.165; MSTR 2020 +0.107; APPS 2020 +0.062; LAD 2012 +0.057; FOSL 2010 +0.057;
+shared, new side                 | 386.2 |  580 | 39.3 |  -3.8 |  +3.2 |  9.6 | +1.019 | +0.826 +0.604 +0.421 | MMYT 2023 +0.193; ODSY 2009 +0.117; DXCM 2019 +0.104; PEGA 2016 +0.103; AN 2020 +0.081;
+shared, old side                 | 386.2 |  580 | 38.9 |  -3.9 |  +3.1 |  9.7 | +0.965 | +0.802 +0.574 +0.399 | MMYT 2023 +0.163; ODSY 2009 +0.120; DXCM 2019 +0.108; PEGA 2016 +0.100; AN 2020 +0.074;

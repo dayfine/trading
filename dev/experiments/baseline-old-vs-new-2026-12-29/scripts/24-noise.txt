@@ -1,0 +1,53 @@
+== 1. by calendar year: sum of the 27 seed-average yearly gaps, their sd, SE of the sum = sd*sqrt(27), t; year bootstrap (20,000 draws); seed sd
+A-C        sum -0.331  yearly sd 0.081  SE 0.419  t -0.79  years negative 15/27 | bootstrap 5..95% -1.02..+0.33, share below zero 0.79 | seed sd 0.150, seeds negative 5/5
+A-B        sum -0.148  yearly sd 0.040  SE 0.209  t -0.71  years negative 15/27 | bootstrap 5..95% -0.48..+0.19, share below zero 0.76 | seed sd 0.202, seeds negative 4/5
+B-C        sum -0.183  yearly sd 0.082  SE 0.425  t -0.43  years negative 15/27 | bootstrap 5..95% -0.88..+0.49, share below zero 0.66 | seed sd 0.292, seeds negative 4/5
+F1M-A      sum -0.243  yearly sd 0.038  SE 0.195  t -1.25  years negative 11/27 | bootstrap 5..95% -0.58..+0.04, share below zero 0.91 | seed sd 0.025, seeds negative 5/5
+F1M-P100k  sum -0.012  yearly sd 0.007  SE 0.035  t -0.34  years negative 18/27 | bootstrap 5..95% -0.07..+0.04, share below zero 0.64 | seed sd 0.041, seeds negative 3/5
+P100k-U13  sum -0.226  yearly sd 0.039  SE 0.203  t -1.12  years negative 16/27 | bootstrap 5..95% -0.55..+0.10, share below zero 0.87 | seed sd 0.175, seeds negative 4/5
+U13-SA     sum +0.034  yearly sd 0.004  SE 0.022  t +1.53  years negative  6/27 | bootstrap 5..95% +0.00..+0.07, share below zero 0.02 | seed sd 0.032, seeds negative 0/5
+SA-M40     sum -0.091  yearly sd 0.019  SE 0.101  t -0.91  years negative 12/27 | bootstrap 5..95% -0.27..+0.06, share below zero 0.82 | seed sd 0.056, seeds negative 4/5
+M40-B      sum -0.096  yearly sd 0.028  SE 0.145  t -0.66  years negative 14/27 | bootstrap 5..95% -0.36..+0.11, share below zero 0.73 | seed sd 0.039, seeds negative 5/5
+M40-LRR    sum -0.036  yearly sd 0.016  SE 0.083  t -0.44  years negative 13/27 | bootstrap 5..95% -0.18..+0.09, share below zero 0.65 | seed sd 0.082, seeds negative 3/5
+LRR-LRL    sum -0.143  yearly sd 0.083  SE 0.433  t -0.33  years negative 14/27 | bootstrap 5..95% -0.84..+0.56, share below zero 0.63 | seed sd 0.216, seeds negative 4/5
+LRL-C      sum -0.099  yearly sd 0.035  SE 0.184  t -0.54  years negative 12/27 | bootstrap 5..95% -0.44..+0.14, share below zero 0.67 | seed sd 0.067, seeds negative 5/5
+== 2. by distinct trade: each one-sided trade counted once with its five-seed mean effect on the gap; SE of the sum = sqrt(sum of squares)
+A-C Y both  distinct  279  sum +0.156  SE 0.109  t +1.43  winners 38.0% (SE 2.9)
+A-C X both  distinct  356  sum -0.562  SE 0.228  t -2.47  winners 40.2% (SE 2.6)
+A-C X list  distinct   66  sum -0.382  SE 0.305  t -1.25  winners 39.4% (SE 6.0)
+A-C Y list  distinct  205  sum +0.436  SE 0.357  t +1.22  winners 36.6% (SE 3.4)
+A-C all one-sided distinct 906  sum -0.353  SE 0.533  t -0.66
+A-C one-sided sum after taking out the largest trades one by one: -ADMA -0.078; -VTIQ -0.341; -TRGT -0.475; -APPS -0.351; -OGZPY -0.475; -LQDT -0.561; -LAD -0.475; -FOSL -0.399; -SK -0.323; -HOV -0.395;
+A-B Y both  distinct  337  sum +0.350  SE 0.210  t +1.66  winners 44.2% (SE 2.7)
+A-B X both  distinct  245  sum -0.326  SE 0.151  t -2.16  winners 42.4% (SE 3.2)
+A-B X list  distinct   57  sum -0.173  SE 0.076  t -2.29  winners 52.6% (SE 6.6)
+A-B Y list  distinct   23  sum +0.018  SE 0.067  t +0.27  winners 39.1% (SE 10.2)
+A-B all one-sided distinct 662  sum -0.132  SE 0.278  t -0.47
+A-B one-sided sum after taking out the largest trades one by one: -CLS -0.306; -NFLX -0.220; -APPS -0.158; -LAD -0.100; -APPS -0.158; -MSTR -0.212; -NAVBQ -0.266; -TNXP -0.302; -TIBX -0.336; -GDI1 -0.303;
+B-C Y both  distinct  257  sum +0.171  SE 0.170  t +1.01  winners 34.6% (SE 3.0)
+B-C X both  distinct  426  sum -0.657  SE 0.282  t -2.33  winners 42.0% (SE 2.4)
+B-C X list  distinct   59  sum -0.333  SE 0.276  t -1.21  winners 44.1% (SE 6.5)
+B-C Y list  distinct  231  sum +0.602  SE 0.363  t +1.66  winners 39.8% (SE 3.2)
+B-C all one-sided distinct 973  sum -0.218  SE 0.562  t -0.39
+B-C one-sided sum after taking out the largest trades one by one: -VTIQ -0.481; -ADMA -0.237; -CLS -0.062; -NFLX -0.209; -TRGT -0.343; -OGZPY -0.467; -APPS -0.347; -MSTR -0.244; -LQDT -0.330; -HOV -0.403;
+== 3. join tolerance: split with entry dates at most 5, 10 (used), 20 days apart (renames left in): shared | shifted | only old | only new, mean of five seeds; n a seed
+A-C tol  5  shared +0.021 (382.0)  shifted +0.014 (7.8)  only old -0.982 (189.4)  only new +0.627 (231.2)
+A-C tol 10  shared +0.022 (386.0)  shifted +0.013 (3.8)  only old -0.982 (189.4)  only new +0.627 (231.2)
+A-C tol 20  shared +0.026 (388.4)  shifted +0.008 (1.8)  only old -0.986 (189.0)  only new +0.631 (230.8)
+A-B tol  5  shared -0.024 (465.4)  shifted -0.001 (4.2)  only old -0.513 (109.6)  only new +0.386 (128.2)
+A-B tol 10  shared -0.028 (468.4)  shifted +0.004 (1.2)  only old -0.513 (109.6)  only new +0.386 (128.2)
+A-B tol 20  shared -0.027 (470.0)  shifted +0.001 (0.2)  only old -0.517 (109.0)  only new +0.392 (127.6)
+B-C tol  5  shared -0.000 (377.0)  shifted +0.049 (9.2)  only old -1.018 (211.6)  only new +0.799 (234.8)
+B-C tol 10  shared +0.026 (381.8)  shifted +0.023 (4.4)  only old -1.018 (211.6)  only new +0.799 (234.8)
+B-C tol 20  shared +0.047 (385.8)  shifted +0.006 (1.0)  only old -1.024 (211.0)  only new +0.801 (234.2)
+== 4. seed-to-seed spread inside one arm: sd of ln(end/start) over the five seeds, range
+A      mean 2.149 sd 0.203 range 1.807..2.295
+B      mean 2.000 sd 0.295 range 1.707..2.393
+C      mean 1.817 sd 0.087 range 1.675..1.901
+F1M    mean 2.392 sd 0.199 range 2.070..2.546
+LRL    mean 1.916 sd 0.110 range 1.750..2.024
+LRR    mean 2.060 sd 0.265 range 1.806..2.383
+M40    mean 2.096 sd 0.301 range 1.783..2.531
+P100k  mean 2.380 sd 0.196 range 2.074..2.574
+SA     mean 2.187 sd 0.286 range 1.896..2.642
+U13    mean 2.154 sd 0.311 range 1.852..2.642

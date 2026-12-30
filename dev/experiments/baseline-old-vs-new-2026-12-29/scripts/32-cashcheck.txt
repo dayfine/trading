@@ -1,0 +1,17 @@
+A Fridays with a filled ticket 2162 (with a stop sale that Friday 105) | largest ticket over Friday close cash 8, over screen cash 8 (of the stop-sale Fridays 0) | all tickets together over close cash 12, over screen cash 12
+B Fridays with a filled ticket 2274 (with a stop sale that Friday 108) | largest ticket over Friday close cash 0, over screen cash 0 (of the stop-sale Fridays 0) | all tickets together over close cash 3, over screen cash 3
+C Fridays with a filled ticket 2328 (with a stop sale that Friday 121) | largest ticket over Friday close cash 4, over screen cash 4 (of the stop-sale Fridays 0) | all tickets together over close cash 5, over screen cash 5
+-- the rows the logic still cannot explain (class 7, in): did the arm trade or hold the name shortly before?
+A-C.tsv: A-C 3 X CRMT 2002-06-21 w 0.12141 ret -10.26 log 0.012553 screen cash 0.540
+A-C.tsv: A-C 3 X MMS 2013-08-30 w 0.07563 ret -1.99 log 0.001446 screen cash 0.329
+A-C.tsv: A-C 4 X MMS 2013-08-30 w 0.07604 ret -1.99 log 0.00148 screen cash 0.275
+A-B.tsv: A-B 1 X ONTO 2010-08-27 w 0.07623 ret -13.88 log 0.009774 screen cash 0.303
+A-B.tsv: A-B 3 X CRMT 2002-06-21 w 0.12141 ret -10.26 log 0.012553 screen cash 0.597
+A-B.tsv: A-B 3 X ONTO 2010-08-27 w 0.07558 ret -13.88 log 0.01022 screen cash 0.576
+A-B.tsv: A-B 4 X MMS 2013-08-30 w 0.07604 ret -1.99 log 0.00148 screen cash 0.284
+B-C.tsv: B-C 0 Y FWONA 2023-03-17 w 0.09153 ret -0.64 log -0.000558 screen cash 1.000
+B-C.tsv: B-C 0 Y ON 2014-12-19 w 0.08126 ret 21.30 log 0.016354 screen cash 0.104
+B-C.tsv: B-C 0 X QLYS 2021-01-08 w 0.06410 ret -15.13 log 0.006969 screen cash 0.065
+B-C.tsv: B-C 1 Y ON 2014-12-19 w 0.08128 ret 21.30 log 0.016729 screen cash 0.095
+B-C.tsv: B-C 2 Y FWONA 2023-03-17 w 0.09157 ret -0.64 log -0.000558 screen cash 1.000
+B-C.tsv: B-C 4 Y FWONA 2023-03-17 w 0.09152 ret -0.64 log -0.000558 screen cash 1.000

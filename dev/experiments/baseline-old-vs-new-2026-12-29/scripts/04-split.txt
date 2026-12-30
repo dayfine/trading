@@ -1,0 +1,72 @@
+== A -> B
+k0 gap +0.099 = shared -0.078 (n 458) shifted +0.000 (n 0) | only old -0.565 (n 133, doublers 1) only new +0.739 (n 142, doublers 3) | interest +0.001 costs +0.002 | check +0.0000
+k1 gap -0.032 = shared -0.030 (n 455) shifted +0.006 (n 2) | only old -0.582 (n 111, doublers 2) only new +0.573 (n 125, doublers 2) | interest -0.003 costs +0.003 | check +0.0000
+k2 gap -0.317 = shared +0.046 (n 474) shifted +0.002 (n 1) | only old -0.435 (n 96, doublers 2) only new +0.059 (n 120, doublers 0) | interest +0.011 costs +0.001 | check +0.0000
+k3 gap -0.100 = shared -0.057 (n 475) shifted +0.011 (n 2) | only old -0.323 (n 108, doublers 1) only new +0.267 (n 129, doublers 1) | interest +0.004 costs -0.002 | check +0.0000
+k4 gap -0.391 = shared -0.022 (n 480) shifted -0.000 (n 1) | only old -0.660 (n 100, doublers 1) only new +0.291 (n 125, doublers 2) | interest -0.000 costs +0.000 | check +0.0000
+== B -> C
+k0 gap -0.589 = shared +0.043 (n 372) shifted +0.029 (n 4) | only old -1.309 (n 224, doublers 7) only new +0.663 (n 256, doublers 5) | interest -0.008 costs -0.007 | check -0.0000
+k1 gap -0.388 = shared +0.056 (n 385) shifted +0.017 (n 6) | only old -1.059 (n 191, doublers 5) only new +0.613 (n 223, doublers 5) | interest -0.009 costs -0.005 | check -0.0001
+k2 gap +0.101 = shared +0.010 (n 388) shifted +0.033 (n 5) | only old -0.919 (n 202, doublers 4) only new +0.991 (n 221, doublers 5) | interest -0.010 costs -0.004 | check -0.0001
+k3 gap -0.032 = shared +0.030 (n 384) shifted +0.022 (n 3) | only old -0.964 (n 219, doublers 5) only new +0.894 (n 231, doublers 6) | interest -0.013 costs -0.002 | check -0.0000
+k4 gap -0.007 = shared -0.009 (n 380) shifted +0.015 (n 4) | only old -0.839 (n 222, doublers 6) only new +0.835 (n 243, doublers 6) | interest -0.005 costs -0.003 | check +0.0000
+== A -> C
+k0 gap -0.490 = shared +0.014 (n 390) shifted +0.006 (n 2) | only old -0.885 (n 199, doublers 4) only new +0.387 (n 240, doublers 4) | interest -0.006 costs -0.006 | check +0.0000
+k1 gap -0.420 = shared +0.048 (n 384) shifted +0.019 (n 5) | only old -1.155 (n 179, doublers 5) only new +0.682 (n 225, doublers 5) | interest -0.012 costs -0.003 | check -0.0000
+k2 gap -0.216 = shared +0.018 (n 380) shifted +0.015 (n 6) | only old -1.022 (n 185, doublers 5) only new +0.776 (n 228, doublers 4) | interest +0.001 costs -0.004 | check -0.0000
+k3 gap -0.132 = shared +0.003 (n 395) shifted +0.004 (n 2) | only old -0.927 (n 188, doublers 4) only new +0.801 (n 221, doublers 5) | interest -0.010 costs -0.004 | check -0.0000
+k4 gap -0.398 = shared +0.027 (n 381) shifted +0.018 (n 4) | only old -0.923 (n 196, doublers 4) only new +0.487 (n 242, doublers 5) | interest -0.005 costs -0.003 | check +0.0000
+== F1M -> P100k
+k0 gap +0.028 = shared -0.009 (n 549) shifted +0.000 (n 0) | only old +0.013 (n 15, doublers 0) only new +0.027 (n 18, doublers 0) | interest -0.001 costs -0.001 | check -0.0000
+k1 gap -0.012 = shared -0.013 (n 518) shifted +0.000 (n 0) | only old -0.097 (n 23, doublers 0) only new +0.101 (n 29, doublers 1) | interest -0.003 costs -0.001 | check +0.0000
+k2 gap -0.000 = shared -0.001 (n 537) shifted +0.000 (n 0) | only old +0.003 (n 8, doublers 0) only new -0.000 (n 12, doublers 0) | interest -0.002 costs -0.000 | check -0.0000
+k3 gap +0.004 = shared -0.000 (n 560) shifted +0.000 (n 0) | only old +0.017 (n 2, doublers 0) only new -0.009 (n 10, doublers 0) | interest -0.002 costs -0.001 | check -0.0000
+k4 gap -0.080 = shared -0.002 (n 549) shifted +0.002 (n 1) | only old -0.032 (n 10, doublers 0) only new -0.044 (n 15, doublers 0) | interest -0.002 costs -0.001 | check -0.0001
+== P100k -> U13
+k0 gap +0.068 = shared -0.073 (n 438) shifted +0.002 (n 1) | only old -0.518 (n 128, doublers 1) only new +0.650 (n 137, doublers 3) | interest +0.005 costs +0.002 | check +0.0000
+k1 gap -0.260 = shared +0.017 (n 432) shifted +0.006 (n 2) | only old -0.773 (n 113, doublers 4) only new +0.482 (n 127, doublers 2) | interest +0.006 costs +0.002 | check -0.0000
+k2 gap -0.365 = shared +0.047 (n 462) shifted -0.001 (n 3) | only old -0.440 (n 84, doublers 2) only new +0.020 (n 109, doublers 0) | interest +0.010 costs -0.001 | check -0.0001
+k3 gap -0.222 = shared -0.058 (n 461) shifted +0.008 (n 1) | only old -0.297 (n 108, doublers 1) only new +0.120 (n 129, doublers 1) | interest +0.006 costs -0.002 | check +0.0000
+k4 gap -0.352 = shared -0.028 (n 464) shifted -0.005 (n 3) | only old -0.541 (n 98, doublers 1) only new +0.219 (n 123, doublers 2) | interest +0.002 costs +0.000 | check +0.0001
+== U13 -> SA
+k0 gap +0.000 = shared +0.000 (n 576) shifted +0.000 (n 0) | only old +0.000 (n 0, doublers 0) only new +0.000 (n 0, doublers 0) | interest +0.000 costs +0.000 | check +0.0000
+k1 gap +0.000 = shared +0.000 (n 561) shifted +0.000 (n 0) | only old +0.000 (n 0, doublers 0) only new +0.000 (n 0, doublers 0) | interest +0.000 costs +0.000 | check +0.0000
+k2 gap +0.062 = shared -0.002 (n 571) shifted +0.000 (n 0) | only old +0.029 (n 3, doublers 0) only new +0.034 (n 3, doublers 0) | interest -0.000 costs +0.001 | check +0.0001
+k3 gap +0.044 = shared -0.002 (n 590) shifted +0.000 (n 0) | only old +0.053 (n 1, doublers 0) only new -0.007 (n 1, doublers 0) | interest +0.000 costs +0.000 | check -0.0000
+k4 gap +0.063 = shared -0.004 (n 583) shifted +0.000 (n 0) | only old +0.076 (n 7, doublers 0) only new -0.009 (n 5, doublers 0) | interest +0.001 costs -0.000 | check +0.0000
+== F1M -> A
+k0 gap -0.251 = shared +0.037 (n 550) shifted +0.000 (n 0) | only old -0.147 (n 14, doublers 1) only new -0.139 (n 41, doublers 0) | interest +0.002 costs -0.003 | check -0.0001
+k1 gap -0.270 = shared +0.032 (n 524) shifted +0.000 (n 0) | only old -0.142 (n 17, doublers 1) only new -0.156 (n 44, doublers 0) | interest +0.001 costs -0.004 | check +0.0000
+k2 gap -0.215 = shared +0.040 (n 529) shifted +0.000 (n 0) | only old -0.150 (n 16, doublers 1) only new -0.098 (n 42, doublers 0) | interest -0.002 costs -0.005 | check -0.0000
+k3 gap -0.263 = shared +0.037 (n 542) shifted -0.004 (n 1) | only old -0.151 (n 19, doublers 1) only new -0.144 (n 42, doublers 0) | interest +0.002 costs -0.002 | check -0.0001
+k4 gap -0.218 = shared +0.028 (n 543) shifted -0.004 (n 1) | only old -0.113 (n 16, doublers 1) only new -0.126 (n 37, doublers 0) | interest +0.001 costs -0.004 | check +0.0000
+== SA -> M40
+k0 gap -0.111 = shared +0.005 (n 565) shifted +0.000 (n 0) | only old +0.047 (n 11, doublers 0) only new -0.154 (n 37, doublers 0) | interest -0.006 costs -0.003 | check -0.0001
+k1 gap +0.008 = shared -0.012 (n 550) shifted +0.000 (n 0) | only old -0.013 (n 11, doublers 0) only new +0.043 (n 34, doublers 1) | interest -0.008 costs -0.003 | check -0.0000
+k2 gap -0.123 = shared -0.004 (n 570) shifted +0.000 (n 0) | only old +0.010 (n 4, doublers 0) only new -0.119 (n 21, doublers 0) | interest -0.006 costs -0.003 | check +0.0000
+k3 gap -0.113 = shared -0.001 (n 586) shifted +0.000 (n 0) | only old +0.027 (n 5, doublers 0) only new -0.132 (n 22, doublers 0) | interest -0.004 costs -0.002 | check -0.0001
+k4 gap -0.118 = shared -0.004 (n 578) shifted +0.000 (n 0) | only old -0.039 (n 10, doublers 1) only new -0.066 (n 31, doublers 0) | interest -0.005 costs -0.004 | check -0.0000
+== M40 -> B
+k0 gap -0.138 = shared +0.034 (n 578) shifted +0.000 (n 0) | only old -0.154 (n 24, doublers 1) only new -0.022 (n 22, doublers 0) | interest +0.005 costs -0.000 | check +0.0000
+k1 gap -0.038 = shared +0.036 (n 566) shifted +0.000 (n 0) | only old -0.069 (n 18, doublers 1) only new -0.009 (n 16, doublers 0) | interest +0.003 costs +0.000 | check +0.0001
+k2 gap -0.105 = shared +0.045 (n 573) shifted +0.002 (n 1) | only old -0.132 (n 17, doublers 1) only new -0.025 (n 21, doublers 0) | interest +0.007 costs -0.001 | check +0.0000
+k3 gap -0.076 = shared +0.031 (n 592) shifted +0.000 (n 0) | only old -0.132 (n 16, doublers 1) only new +0.020 (n 14, doublers 0) | interest +0.006 costs -0.000 | check +0.0000
+k4 gap -0.122 = shared +0.041 (n 589) shifted +0.000 (n 0) | only old -0.216 (n 20, doublers 1) only new +0.049 (n 17, doublers 1) | interest +0.005 costs +0.001 | check -0.0000
+== M40 -> LRR
+k0 gap -0.148 = shared +0.060 (n 576) shifted +0.000 (n 0) | only old -0.271 (n 26, doublers 1) only new +0.064 (n 23, doublers 0) | interest -0.000 costs -0.000 | check +0.0001
+k1 gap +0.040 = shared +0.017 (n 579) shifted +0.000 (n 0) | only old +0.011 (n 5, doublers 0) only new +0.015 (n 8, doublers 0) | interest -0.002 costs -0.001 | check -0.0000
+k2 gap +0.000 = shared +0.035 (n 554) shifted +0.002 (n 3) | only old -0.078 (n 34, doublers 0) only new +0.041 (n 38, doublers 0) | interest -0.001 costs +0.000 | check +0.0000
+k3 gap +0.023 = shared +0.019 (n 593) shifted +0.000 (n 0) | only old -0.017 (n 15, doublers 0) only new +0.020 (n 16, doublers 0) | interest +0.001 costs -0.001 | check +0.0000
+k4 gap -0.097 = shared +0.010 (n 586) shifted +0.000 (n 0) | only old -0.130 (n 23, doublers 0) only new +0.019 (n 21, doublers 1) | interest +0.003 costs +0.001 | check +0.0001
+== LRR -> LRL
+k0 gap -0.444 = shared +0.025 (n 379) shifted +0.025 (n 2) | only old -0.991 (n 218, doublers 6) only new +0.509 (n 242, doublers 5) | interest -0.006 costs -0.005 | check -0.0001
+k1 gap -0.283 = shared +0.071 (n 386) shifted +0.017 (n 6) | only old -0.960 (n 195, doublers 5) only new +0.603 (n 217, doublers 5) | interest -0.010 costs -0.004 | check +0.0001
+k2 gap +0.093 = shared +0.006 (n 376) shifted +0.025 (n 6) | only old -0.876 (n 213, doublers 4) only new +0.951 (n 230, doublers 5) | interest -0.008 costs -0.004 | check -0.0001
+k3 gap -0.056 = shared +0.053 (n 388) shifted +0.022 (n 3) | only old -0.949 (n 218, doublers 5) only new +0.830 (n 224, doublers 6) | interest -0.012 costs -0.000 | check +0.0000
+k4 gap -0.027 = shared +0.012 (n 381) shifted +0.015 (n 4) | only old -0.771 (n 222, doublers 6) only new +0.728 (n 241, doublers 6) | interest -0.005 costs -0.004 | check -0.0001
+== LRL -> C
+k0 gap -0.134 = shared -0.000 (n 609) shifted +0.004 (n 1) | only old -0.135 (n 13, doublers 1) only new -0.005 (n 22, doublers 0) | interest +0.003 costs -0.002 | check +0.0000
+k1 gap -0.183 = shared -0.007 (n 595) shifted +0.000 (n 0) | only old -0.155 (n 14, doublers 1) only new -0.027 (n 19, doublers 0) | interest +0.007 costs -0.001 | check -0.0001
+k2 gap -0.098 = shared -0.003 (n 598) shifted +0.000 (n 0) | only old -0.148 (n 14, doublers 1) only new +0.049 (n 16, doublers 0) | interest +0.006 costs -0.001 | check -0.0000
+k3 gap -0.075 = shared -0.004 (n 599) shifted +0.000 (n 0) | only old -0.118 (n 16, doublers 1) only new +0.044 (n 19, doublers 0) | interest +0.003 costs -0.001 | check -0.0001
+k4 gap -0.005 = shared +0.004 (n 609) shifted +0.000 (n 0) | only old -0.079 (n 17, doublers 1) only new +0.068 (n 18, doublers 0) | interest +0.003 costs +0.000 | check +0.0000

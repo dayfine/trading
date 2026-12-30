@@ -367,8 +367,8 @@ part is +.010 / +.001 / −.016 / −.222 / +.003.
 | `VTIQ` 2020-03-13 | LR | list: under $1M a day the May before | all | +.26 to +.27 |
 | `NFLX` 2010-02-12 | LR | tie draw for the 20 places | k2 k3 k4 | +.24 to +.25 |
 | `LAD` 2012-08-17 | LR | a week after REF's ticket | k3 | +.14 |
-| `TRGT` 2009-07-31 | LR | list: under $5 the May before | all | +.13 |
-| `OGZPY` 2004-09-17 | LR | list: under $1M a day the May before | all | +.12 to +.13 |
+| `TRGT` 2009-07-31 | LR | list: under $1M a day the May before | all | +.13 |
+| `OGZPY` 2004-09-17 | LR | list: outside the 3,000 on the May list | all | +.12 to +.13 |
 | `HURN` 2006-03-10 | LR | list: below the yearly 3,000-name cut | k0 k4 | +.09 |
 | `LQDT` 2020-08-28 | LR | list: under $1M a day the May before | all | +.09 |
 | `HOFF` 2000-03-31 | LR | not in REF's 20 | k1 | +.08 |
@@ -412,6 +412,10 @@ rather than attribute.
 | on no LR list at any date | 8 | +.03 | not trading yet | 2 | +.01 |
 | cleaned, too new or stale that month | 6 | +.02 | | | |
 
+- **Corrected 2026-12-29.** The "under $5" row on the LR-only side says what those 14 tickets looked like on May 31, not why
+  REF lacked them: the yearly lists have no $5 rule (`ADMA`, `BGO` and `CPE` were under $5 on the list date and were on
+  them). `TRGT` 2009, in that row, was absent because it was too thin: under a tenth of the dollar volume of the last name on that list. Item 1's table is
+  corrected too. See `dev/experiments/baseline-old-vs-new-2026-12-29/READ.md` §8.
 - Stocks under $5 made nearly all of REF-only's money. `ADMA` alone is +.28 of the +.31.
 - Most LR-only tickets are the depth the yearly cut leaves out. That cut works as a rising volume floor: about $0.8M a
   day in 1999, $2M to $4M in the 2010s, $4M to $8M in 2020-22. The live floor stays at $1M, so LR reaches deeper each

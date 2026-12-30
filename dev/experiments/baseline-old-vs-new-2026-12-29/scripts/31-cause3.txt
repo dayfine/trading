@@ -1,0 +1,140 @@
+== A-C (log points; X = the older arm had it, Y = the newer arm had it)
+X 1 off the list                                                                                         a seed  47.8 doublers 3.0  -0.422 -0.314 -0.420 -0.370 -0.386 | mean -0.382
+X 2 cash at the fill (log line)                                                                          a seed  14.2 doublers 0.0  -0.038 -0.028 -0.090 +0.038 -0.019 | mean -0.027
+X 3 cash on the Friday (recorded)                                                                        a seed  23.8 doublers 0.4  +0.033 -0.335 -0.067 -0.348 -0.038 | mean -0.151
+X 4 no cash on the Friday (screen cash below the ticket) | draw                                          a seed   7.8 doublers 0.4  -0.069 -0.243 -0.114 -0.031 -0.033 | mean -0.098
+X 4 no cash on the Friday (screen cash below the ticket) | in                                            a seed  14.2 doublers 0.0  -0.082 +0.030 +0.016 +0.025 -0.002 | mean -0.003
+X 4 no cash on the Friday (screen cash below the ticket) | no record                                     a seed  16.8 doublers 0.0  -0.158 -0.105 -0.082 -0.107 -0.117 | mean -0.114
+X 4 no cash on the Friday (screen cash below the ticket) | out                                           a seed   0.8 doublers 0.0  +0.003 +0.000 -0.031 +0.011 +0.012 | mean -0.001
+X 5a held or resting: same name, other entry date                                                        a seed   1.0 doublers 0.0  -0.002 +0.009 +0.009 +0.010 +0.000 | mean +0.005
+X 5b older ticket in the name, never filled                                                              a seed   1.4 doublers 0.0  +0.009 -0.000 -0.033 -0.061 -0.032 | mean -0.024
+X 6 not in the 20 (recorded)                                                                             a seed  37.8 doublers 0.0  +0.060 -0.090 -0.047 +0.006 -0.109 | mean -0.036
+X 7 had cash, placed nothing | draw                                                                      a seed   8.2 doublers 0.4  +0.027 +0.017 -0.099 -0.029 -0.129 | mean -0.043
+X 7 had cash, placed nothing | in                                                                        a seed   0.6 doublers 0.0  +0.000 +0.000 +0.000 +0.014 +0.001 | mean +0.003
+X 7 had cash, placed nothing | no record                                                                 a seed   9.8 doublers 0.2  -0.208 -0.061 -0.037 -0.057 -0.045 | mean -0.082
+X 7 had cash, placed nothing | out                                                                       a seed   0.6 doublers 0.0  +0.000 +0.000 +0.010 +0.009 +0.010 | mean +0.006
+X 8 no stop, size or share class                                                                         a seed   0.6 doublers 0.0  +0.002 +0.002 +0.000 +0.000 +0.002 | mean +0.001
+Y 1 off the list                                                                                         a seed 128.0 doublers 4.0  +0.410 +0.391 +0.601 +0.372 +0.405 | mean +0.436
+Y 2 cash at the fill (log line)                                                                          a seed  12.8 doublers 0.0  -0.052 +0.037 +0.012 +0.074 +0.024 | mean +0.019
+Y 3 cash on the Friday (recorded)                                                                        a seed  16.6 doublers 0.2  -0.120 +0.015 -0.001 +0.110 -0.028 | mean -0.005
+Y 4 no cash on the Friday (screen cash below the ticket) | draw                                          a seed   2.8 doublers 0.0  +0.011 -0.013 -0.017 -0.027 -0.025 | mean -0.014
+Y 4 no cash on the Friday (screen cash below the ticket) | in on every v12 cell that recorded it         a seed  22.6 doublers 0.0  +0.136 +0.010 +0.110 +0.028 +0.130 | mean +0.083
+Y 4 no cash on the Friday (screen cash below the ticket) | in on no v12 cell that recorded it            a seed   0.8 doublers 0.0  +0.000 +0.000 -0.004 +0.004 +0.003 | mean +0.001
+Y 4 no cash on the Friday (screen cash below the ticket) | no record                                     a seed   4.6 doublers 0.0  +0.007 +0.010 -0.002 -0.001 -0.007 | mean +0.002
+Y 5b older ticket in the name, never filled                                                              a seed   2.2 doublers 0.0  +0.018 +0.016 +0.027 +0.028 +0.006 | mean +0.019
+Y 5c had the ticket, no fill, no cash line                                                               a seed   1.0 doublers 0.0  +0.000 +0.001 +0.000 -0.014 -0.001 | mean -0.003
+Y 6 not in the 20 (recorded)                                                                             a seed  13.4 doublers 0.4  -0.006 +0.124 +0.028 +0.245 -0.057 | mean +0.067
+Y 7 had cash, placed nothing | draw                                                                      a seed   1.4 doublers 0.0  +0.000 +0.013 -0.012 -0.008 -0.002 | mean -0.002
+Y 7 had cash, placed nothing | in on every v12 cell that recorded it                                     a seed   8.0 doublers 0.0  -0.012 +0.048 -0.012 -0.044 +0.058 | mean +0.008
+Y 7 had cash, placed nothing | in on no v12 cell that recorded it                                        a seed   1.6 doublers 0.0  +0.007 -0.020 -0.018 +0.005 -0.008 | mean -0.007
+Y 7 had cash, placed nothing | no record                                                                 a seed  11.4 doublers 0.0  -0.049 +0.015 +0.001 -0.026 -0.030 | mean -0.018
+Y 8 no stop, size or share class                                                                         a seed   0.4 doublers 0.0  +0.000 +0.000 +0.016 +0.017 +0.000 | mean +0.007
+   --
+X 1                                                                                                      a seed  47.8 doublers 3.0  -0.422 -0.314 -0.420 -0.370 -0.386 | mean -0.382
+X 2                                                                                                      a seed  14.2 doublers 0.0  -0.038 -0.028 -0.090 +0.038 -0.019 | mean -0.027
+X 3                                                                                                      a seed  23.8 doublers 0.4  +0.033 -0.335 -0.067 -0.348 -0.038 | mean -0.151
+X 4                                                                                                      a seed  39.6 doublers 0.4  -0.307 -0.318 -0.211 -0.101 -0.140 | mean -0.215
+X 5                                                                                                      a seed   2.4 doublers 0.0  +0.007 +0.009 -0.024 -0.052 -0.032 | mean -0.018
+X 6                                                                                                      a seed  37.8 doublers 0.0  +0.060 -0.090 -0.047 +0.006 -0.109 | mean -0.036
+X 7                                                                                                      a seed  19.2 doublers 0.6  -0.182 -0.044 -0.126 -0.062 -0.162 | mean -0.115
+X 8                                                                                                      a seed   0.6 doublers 0.0  +0.002 +0.002 +0.000 +0.000 +0.002 | mean +0.001
+Y 1                                                                                                      a seed 128.0 doublers 4.0  +0.410 +0.391 +0.601 +0.372 +0.405 | mean +0.436
+Y 2                                                                                                      a seed  12.8 doublers 0.0  -0.052 +0.037 +0.012 +0.074 +0.024 | mean +0.019
+Y 3                                                                                                      a seed  16.6 doublers 0.2  -0.120 +0.015 -0.001 +0.110 -0.028 | mean -0.005
+Y 4                                                                                                      a seed  30.8 doublers 0.0  +0.154 +0.008 +0.087 +0.005 +0.101 | mean +0.071
+Y 5                                                                                                      a seed   3.2 doublers 0.0  +0.018 +0.017 +0.027 +0.014 +0.005 | mean +0.016
+Y 6                                                                                                      a seed  13.4 doublers 0.4  -0.006 +0.124 +0.028 +0.245 -0.057 | mean +0.067
+Y 7                                                                                                      a seed  22.4 doublers 0.0  -0.054 +0.055 -0.041 -0.073 +0.017 | mean -0.019
+Y 8                                                                                                      a seed   0.4 doublers 0.0  +0.000 +0.000 +0.016 +0.017 +0.000 | mean +0.007
+== A-B (log points; X = the older arm had it, Y = the newer arm had it)
+X 1 off the list                                                                                         a seed  33.6 doublers 0.2  -0.383 -0.104 -0.153 -0.036 -0.192 | mean -0.173
+X 2 cash at the fill (log line)                                                                          a seed  12.8 doublers 0.0  -0.072 -0.036 +0.010 +0.024 -0.056 | mean -0.026
+X 3 cash on the Friday (recorded)                                                                        a seed  20.6 doublers 0.4  +0.024 -0.385 +0.006 -0.076 -0.158 | mean -0.118
+X 4 no cash on the Friday (screen cash below the ticket) | draw                                          a seed   4.8 doublers 0.4  -0.113 -0.009 -0.135 -0.140 -0.011 | mean -0.081
+X 4 no cash on the Friday (screen cash below the ticket) | in                                            a seed  14.8 doublers 0.0  -0.063 -0.010 -0.012 -0.187 -0.028 | mean -0.060
+X 4 no cash on the Friday (screen cash below the ticket) | no record                                     a seed   2.8 doublers 0.0  +0.029 +0.016 -0.018 +0.012 -0.020 | mean +0.004
+X 4 no cash on the Friday (screen cash below the ticket) | out                                           a seed   0.8 doublers 0.0  -0.031 +0.000 -0.010 -0.031 -0.025 | mean -0.019
+X 5a held or resting: same name, other entry date                                                        a seed   1.2 doublers 0.0  -0.004 +0.009 +0.009 +0.010 +0.000 | mean +0.005
+X 5b older ticket in the name, never filled                                                              a seed   0.4 doublers 0.0  +0.000 +0.003 +0.000 +0.008 +0.000 | mean +0.002
+X 6 not in the 20 (recorded)                                                                             a seed   7.6 doublers 0.4  +0.025 -0.049 -0.152 +0.059 -0.194 | mean -0.062
+X 7 had cash, placed nothing | draw                                                                      a seed   1.6 doublers 0.0  +0.012 -0.041 +0.006 -0.007 +0.022 | mean -0.002
+X 7 had cash, placed nothing | in                                                                        a seed   0.8 doublers 0.0  +0.000 +0.010 +0.000 +0.023 +0.001 | mean +0.007
+X 7 had cash, placed nothing | no record                                                                 a seed   3.0 doublers 0.0  +0.027 +0.026 +0.027 +0.031 +0.015 | mean +0.025
+X 8 no stop, size or share class                                                                         a seed   0.8 doublers 0.0  -0.000 +0.002 +0.000 +0.002 +0.000 | mean +0.001
+Y 1 off the list                                                                                         a seed  15.6 doublers 0.0  +0.043 +0.021 +0.035 +0.029 -0.039 | mean +0.018
+Y 2 cash at the fill (log line)                                                                          a seed  12.6 doublers 0.0  -0.026 +0.009 -0.021 +0.012 -0.021 | mean -0.009
+Y 3 cash on the Friday (recorded)                                                                        a seed  17.6 doublers 0.2  +0.314 +0.051 -0.025 +0.061 -0.034 | mean +0.073
+Y 4 no cash on the Friday (screen cash below the ticket) | draw                                          a seed   2.4 doublers 0.0  -0.002 +0.000 -0.008 -0.016 -0.013 | mean -0.008
+Y 4 no cash on the Friday (screen cash below the ticket) | in on every v12 cell that recorded it         a seed  23.8 doublers 0.0  +0.109 -0.024 +0.061 -0.036 +0.077 | mean +0.038
+Y 4 no cash on the Friday (screen cash below the ticket) | in on no v12 cell that recorded it            a seed   0.6 doublers 0.0  +0.004 +0.000 +0.000 +0.001 +0.000 | mean +0.001
+Y 4 no cash on the Friday (screen cash below the ticket) | no record                                     a seed   3.8 doublers 0.0  -0.015 -0.041 +0.034 -0.046 -0.004 | mean -0.014
+Y 5b older ticket in the name, never filled                                                              a seed   0.4 doublers 0.0  +0.000 +0.000 -0.010 +0.029 +0.000 | mean +0.004
+Y 5c had the ticket, no fill, no cash line                                                               a seed   1.2 doublers 0.0  -0.020 +0.013 +0.000 -0.004 +0.001 | mean -0.002
+Y 6 not in the 20 (recorded)                                                                             a seed  20.8 doublers 1.2  +0.315 +0.262 -0.074 +0.204 +0.309 | mean +0.203
+Y 7 had cash, placed nothing | draw                                                                      a seed   1.2 doublers 0.0  +0.000 +0.000 +0.008 +0.016 +0.013 | mean +0.007
+Y 7 had cash, placed nothing | in on every v12 cell that recorded it                                     a seed  13.6 doublers 0.2  +0.012 +0.271 +0.049 +0.001 -0.019 | mean +0.063
+Y 7 had cash, placed nothing | in on no v12 cell that recorded it                                        a seed   2.2 doublers 0.0  +0.008 -0.013 +0.000 +0.005 -0.008 | mean -0.001
+Y 7 had cash, placed nothing | no record                                                                 a seed   8.4 doublers 0.0  -0.014 +0.010 -0.016 -0.003 +0.011 | mean -0.002
+Y 8 no stop, size or share class                                                                         a seed   0.2 doublers 0.0  -0.007 +0.000 +0.000 +0.000 +0.000 | mean -0.001
+   --
+X 1                                                                                                      a seed  33.6 doublers 0.2  -0.383 -0.104 -0.153 -0.036 -0.192 | mean -0.173
+X 2                                                                                                      a seed  12.8 doublers 0.0  -0.072 -0.036 +0.010 +0.024 -0.056 | mean -0.026
+X 3                                                                                                      a seed  20.6 doublers 0.4  +0.024 -0.385 +0.006 -0.076 -0.158 | mean -0.118
+X 4                                                                                                      a seed  23.2 doublers 0.4  -0.178 -0.003 -0.176 -0.346 -0.084 | mean -0.157
+X 5                                                                                                      a seed   1.6 doublers 0.0  -0.004 +0.012 +0.009 +0.018 +0.000 | mean +0.007
+X 6                                                                                                      a seed   7.6 doublers 0.4  +0.025 -0.049 -0.152 +0.059 -0.194 | mean -0.062
+X 7                                                                                                      a seed   5.4 doublers 0.0  +0.038 -0.005 +0.033 +0.046 +0.038 | mean +0.030
+X 8                                                                                                      a seed   0.8 doublers 0.0  -0.000 +0.002 +0.000 +0.002 +0.000 | mean +0.001
+Y 1                                                                                                      a seed  15.6 doublers 0.0  +0.043 +0.021 +0.035 +0.029 -0.039 | mean +0.018
+Y 2                                                                                                      a seed  12.6 doublers 0.0  -0.026 +0.009 -0.021 +0.012 -0.021 | mean -0.009
+Y 3                                                                                                      a seed  17.6 doublers 0.2  +0.314 +0.051 -0.025 +0.061 -0.034 | mean +0.073
+Y 4                                                                                                      a seed  30.6 doublers 0.0  +0.096 -0.065 +0.087 -0.097 +0.061 | mean +0.016
+Y 5                                                                                                      a seed   1.6 doublers 0.0  -0.020 +0.013 -0.010 +0.025 +0.001 | mean +0.002
+Y 6                                                                                                      a seed  20.8 doublers 1.2  +0.315 +0.262 -0.074 +0.204 +0.309 | mean +0.203
+Y 7                                                                                                      a seed  25.4 doublers 0.2  +0.006 +0.269 +0.041 +0.019 -0.003 | mean +0.066
+Y 8                                                                                                      a seed   0.2 doublers 0.0  -0.007 +0.000 +0.000 +0.000 +0.000 | mean -0.001
+== B-C (log points; X = the older arm had it, Y = the newer arm had it)
+X 1 off the list                                                                                         a seed  46.8 doublers 2.8  -0.359 -0.234 -0.404 -0.398 -0.271 | mean -0.333
+X 2 cash at the fill (log line)                                                                          a seed  14.0 doublers 0.0  +0.024 -0.043 -0.078 +0.050 +0.029 | mean -0.004
+X 3 cash on the Friday (recorded)                                                                        a seed  24.6 doublers 0.4  -0.278 +0.034 -0.107 -0.292 +0.013 | mean -0.126
+X 4 no cash on the Friday (screen cash below the ticket) | draw                                          a seed   8.4 doublers 0.2  -0.008 -0.229 +0.010 -0.026 -0.017 | mean -0.054
+X 4 no cash on the Friday (screen cash below the ticket) | in                                            a seed  19.6 doublers 0.0  -0.073 +0.042 +0.065 +0.102 +0.114 | mean +0.050
+X 4 no cash on the Friday (screen cash below the ticket) | no record                                     a seed  16.2 doublers 0.0  -0.099 -0.016 -0.099 -0.058 -0.018 | mean -0.058
+X 4 no cash on the Friday (screen cash below the ticket) | out                                           a seed   1.4 doublers 0.0  +0.003 +0.010 -0.032 +0.011 +0.033 | mean +0.005
+X 5b older ticket in the name, never filled                                                              a seed   0.8 doublers 0.0  +0.000 +0.000 -0.001 -0.061 +0.000 | mean -0.012
+X 6 not in the 20 (recorded)                                                                             a seed  51.2 doublers 0.8  -0.153 -0.304 -0.014 -0.246 -0.413 | mean -0.226
+X 7 had cash, placed nothing | draw                                                                      a seed  13.0 doublers 0.4  -0.056 +0.037 -0.158 -0.073 -0.161 | mean -0.082
+X 7 had cash, placed nothing | in                                                                        a seed   0.2 doublers 0.0  +0.007 +0.000 +0.000 +0.000 +0.000 | mean +0.001
+X 7 had cash, placed nothing | no record                                                                 a seed  12.4 doublers 0.8  -0.297 -0.347 -0.091 +0.049 -0.131 | mean -0.163
+X 7 had cash, placed nothing | out                                                                       a seed   1.0 doublers 0.0  +0.012 +0.012 +0.011 +0.009 +0.012 | mean +0.011
+X 8 no stop, size or share class                                                                         a seed   0.4 doublers 0.0  +0.002 +0.000 +0.000 +0.000 +0.002 | mean +0.001
+Y 1 off the list                                                                                         a seed 144.6 doublers 4.4  +0.694 +0.522 +0.745 +0.445 +0.603 | mean +0.602
+Y 2 cash at the fill (log line)                                                                          a seed  14.6 doublers 0.0  -0.005 +0.088 +0.038 +0.007 +0.032 | mean +0.032
+Y 3 cash on the Friday (recorded)                                                                        a seed  23.6 doublers 0.0  -0.072 -0.090 -0.020 -0.009 -0.041 | mean -0.046
+Y 4 no cash on the Friday (screen cash below the ticket) | draw                                          a seed   3.4 doublers 0.0  +0.011 -0.030 -0.004 +0.056 +0.032 | mean +0.013
+Y 4 no cash on the Friday (screen cash below the ticket) | in                                            a seed  15.2 doublers 0.0  -0.011 +0.028 -0.013 -0.006 -0.042 | mean -0.009
+Y 4 no cash on the Friday (screen cash below the ticket) | no record                                     a seed   5.8 doublers 0.2  +0.019 +0.025 -0.031 +0.146 -0.023 | mean +0.027
+Y 4 no cash on the Friday (screen cash below the ticket) | out                                           a seed   0.8 doublers 0.0  +0.032 +0.000 +0.011 +0.032 +0.025 | mean +0.020
+Y 5b older ticket in the name, never filled                                                              a seed   1.4 doublers 0.0  +0.000 -0.024 +0.031 -0.010 +0.000 | mean -0.001
+Y 6 not in the 20 (recorded)                                                                             a seed   8.4 doublers 0.8  +0.007 +0.113 +0.251 +0.250 +0.221 | mean +0.168
+Y 7 had cash, placed nothing | draw                                                                      a seed   4.8 doublers 0.0  +0.012 -0.011 -0.020 -0.028 +0.019 | mean -0.005
+Y 7 had cash, placed nothing | in                                                                        a seed   1.0 doublers 0.0  +0.016 +0.017 -0.001 +0.000 -0.001 | mean +0.006
+Y 7 had cash, placed nothing | no record                                                                 a seed   8.6 doublers 0.0  -0.069 -0.044 -0.045 -0.037 -0.017 | mean -0.042
+Y 8 no stop, size or share class                                                                         a seed   0.8 doublers 0.0  +0.000 -0.012 +0.016 +0.017 +0.017 | mean +0.007
+   --
+X 1                                                                                                      a seed  46.8 doublers 2.8  -0.359 -0.234 -0.404 -0.398 -0.271 | mean -0.333
+X 2                                                                                                      a seed  14.0 doublers 0.0  +0.024 -0.043 -0.078 +0.050 +0.029 | mean -0.004
+X 3                                                                                                      a seed  24.6 doublers 0.4  -0.278 +0.034 -0.107 -0.292 +0.013 | mean -0.126
+X 4                                                                                                      a seed  45.6 doublers 0.2  -0.178 -0.193 -0.056 +0.030 +0.113 | mean -0.057
+X 5                                                                                                      a seed   0.8 doublers 0.0  +0.000 +0.000 -0.001 -0.061 +0.000 | mean -0.012
+X 6                                                                                                      a seed  51.2 doublers 0.8  -0.153 -0.304 -0.014 -0.246 -0.413 | mean -0.226
+X 7                                                                                                      a seed  26.6 doublers 1.2  -0.334 -0.299 -0.238 -0.015 -0.280 | mean -0.233
+X 8                                                                                                      a seed   0.4 doublers 0.0  +0.002 +0.000 +0.000 +0.000 +0.002 | mean +0.001
+Y 1                                                                                                      a seed 144.6 doublers 4.4  +0.694 +0.522 +0.745 +0.445 +0.603 | mean +0.602
+Y 2                                                                                                      a seed  14.6 doublers 0.0  -0.005 +0.088 +0.038 +0.007 +0.032 | mean +0.032
+Y 3                                                                                                      a seed  23.6 doublers 0.0  -0.072 -0.090 -0.020 -0.009 -0.041 | mean -0.046
+Y 4                                                                                                      a seed  25.2 doublers 0.2  +0.051 +0.024 -0.036 +0.229 -0.008 | mean +0.052
+Y 5                                                                                                      a seed   1.4 doublers 0.0  +0.000 -0.024 +0.031 -0.010 +0.000 | mean -0.001
+Y 6                                                                                                      a seed   8.4 doublers 0.8  +0.007 +0.113 +0.251 +0.250 +0.221 | mean +0.168
+Y 7                                                                                                      a seed  14.4 doublers 0.0  -0.041 -0.037 -0.065 -0.064 +0.001 | mean -0.042
+Y 8                                                                                                      a seed   0.8 doublers 0.0  +0.000 -0.012 +0.016 +0.017 +0.017 | mean +0.007

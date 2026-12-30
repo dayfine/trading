@@ -1,0 +1,14 @@
+== (a) A-C: hold days and exits by class; own = off = off the other arm's list
+A both    closed a seed  137.0  open  0.6 | hold  86.0 days | win 40.6 % | laggard_rotation 51.2 delisted 2.3 stop_loss 46.4
+A off     closed a seed   47.8  open  0.0 | hold  87.8 days | win 40.2 % | laggard_rotation 43.1 liquidity_exit 1.7 stop_loss 55.2
+A shared  closed a seed  389.4  open  4.4 | hold  87.2 days | win 39.9 % | laggard_rotation 43.0 delisted 1.9 stale_force_exit 0.3 stop_loss 54.9
+C both    closed a seed   98.6  open  1.0 | hold  83.2 days | win 37.1 % | laggard_rotation 47.7 delisted 0.4 stop_loss 51.9
+C off     closed a seed  126.2  open  1.8 | hold  66.2 days | win 33.4 % | laggard_rotation 47.5 liquidity_exit 1.3 stale_force_exit 0.2 stop_loss 51.0
+C shared  closed a seed  389.0  open  4.4 | hold  87.1 days | win 40.2 % | laggard_rotation 43.0 delisted 1.9 stale_force_exit 0.3 stop_loss 54.8
+== (b) A-only trades in names both lists hold: bought by at least one other-arm seed within 10 days of the same decision date?
+side X (against all five seeds of C): 137.6 trades a seed, effect on the gap -0.562 | reached by some seed 63.2, -0.220 | by none 74.4, -0.342
+side Y (against all five seeds of A): 99.6 trades a seed, effect on the gap +0.156 | reached by some seed 52.8, +0.177 | by none 46.8, -0.022
+== (c) B-only trades by the true dollar volume before the decision (feat.tsv col 6)
+under $1M      4.2 a seed, +0.004
+$1M or more  120.2 a seed, +0.364
+under $1M per seed: 4 (+0.006) 4 (+0.006) 4 (+0.006) 4 (+0.006) 5 (-0.004) doublers 0; cause classes: 1:10 3:1 6:5 7:5
