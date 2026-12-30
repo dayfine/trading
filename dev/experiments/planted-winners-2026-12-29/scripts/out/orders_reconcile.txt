@@ -1,0 +1,11 @@
+   65  order filled                           stock caught  step 
+   19  order entry_ticket_ttl_expired         stock missed  step order_placed
+    1  order filled                           stock missed  step order_placed
+    1  order filled                           stock held    step 
+    1  order entry_ticket_ttl_expired         stock caught  step 
+    1  order entry_fill_rejected_by_portfolio stock missed  step order_placed
+caught winners by where the filled order was placed:
+101 NT0117 order 2020-07-17 entry 2020-09-16 start 2020-09-14 BEFORE-START
+106 NT0465 order 2018-01-12 entry 2018-05-18 start 2018-05-14 BEFORE-START
+in-window 65
+BEFORE-START 2

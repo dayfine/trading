@@ -1,0 +1,26 @@
+A. missed winners by furthest step, with when they reached the entry checks
+group      step                 n  wk0-7only      both   late    never first in wk0    wks 0-7   wks 8+
+plain      breakout_check     562          0         0      0      562            0          0        0
+plain      cash_or_limits      25          3         4     18        0            1         17       94
+plain      grade                3          0         0      0        3            0          0        0
+plain      not_in_log          37          0         0      0       37            0          0        0
+plain      not_reached          1          0         0      1        0            0          0        2
+plain      order_placed         6          1         1      4        0            0          2        8
+plain      stop_check         142         26        18     98        0           11         91      397
+textbook   breakout_check     247          0         0      0      247            0          0        0
+textbook   cash_or_limits      67         31        27      9        0           33        235      103
+textbook   grade                1          0         0      0        1            0          0        0
+textbook   not_in_log          37          0         0      0       37            0          0        0
+textbook   order_placed        21         15         1      5        0            9         37       18
+textbook   stop_check         358        256        60     42        0          138       1025      321
+
+B. caught and missed textbook winners: number of the first eight Fridays that were bearish
+bearish Fridays 0    stocks  416 caught  44 (10.6%)
+bearish Fridays 1-7  stocks  265 caught  20 (7.5%)
+bearish Fridays 8    stocks  119 caught   3 (2.5%)
+
+C. unlogged weeks (0-7) by the strategy's own stage
+placebo-plain  weeks   8482  Stage1 13.2%  Stage2 25.9%  Stage3 15.5%  Stage4 45.4%
+placebo-text   weeks   8753  Stage1 13.9%  Stage2 22.8%  Stage3 15.7%  Stage4 47.6%
+plain          weeks   1467  Stage1 19.8%  Stage2 39.2%  Stage3 9.1%  Stage4 31.8%
+textbook       weeks   1268  Stage1 16.1%  Stage2 65.1%  Stage3 8.0%  Stage4 10.8%

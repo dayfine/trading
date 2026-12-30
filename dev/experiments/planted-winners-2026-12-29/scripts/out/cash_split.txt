@@ -1,0 +1,10 @@
+textbook: 731 missed, 67 labelled cash_or_limits
+   stop at or above entry level + volume-share cap    1
+   stop at or above entry level                    61
+   stop at or above entry level + cash              2
+   cash                                             3
+   stop_check 358; plus the ones that met only a stop at or above the entry level: 419 = 57.3% of misses; plus every one that ever did: 422 = 57.7%
+plain: 776 missed, 25 labelled cash_or_limits
+   stop at or above entry level                    22
+   cash                                             3
+   stop_check 142; plus the ones that met only a stop at or above the entry level: 164 = 21.1% of misses; plus every one that ever did: 164 = 21.1%

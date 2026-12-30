@@ -1,0 +1,20 @@
+group      price at placement    orders   filled        %  expired rejected weeks to fill
+other      1 price below E         1516     1344    88.7%       98       20          3.5
+other      2 0-2% above E           394      377    95.7%        7        2          0.3
+other      3 2-5% above             519      478    92.1%       18        8          1.5
+other      4 5-10% above            703      584    83.1%       75       18          3.8
+other      5 over 10% above         571      421    73.7%      112       21          7.2
+plain      1 price below E            4        4   100.0%        0        0          0.2
+plain      2 0-2% above E             1        1   100.0%        0        0          0.0
+plain      3 2-5% above               1        1   100.0%        0        0          0.0
+plain      4 5-10% above              6        4    66.7%        2        0          2.0
+plain      5 over 10% above          10        5    50.0%        4        0          1.0
+textbook   1 price below E           27       27   100.0%        0        0          0.6
+textbook   2 0-2% above E             8        8   100.0%        0        0          0.0
+textbook   3 2-5% above               9        9   100.0%        0        0          0.4
+textbook   4 5-10% above             25       14    56.0%       10        1          0.9
+textbook   5 over 10% above          19        9    47.4%       10        0          1.7
+  70 entry_fill_rejected_by_portfolio
+ 336 entry_ticket_ttl_expired
+3286 filled
+ 121 open/none

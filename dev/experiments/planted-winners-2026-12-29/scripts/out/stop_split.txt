@@ -1,0 +1,51 @@
+A. all refused long rows, whole markets, 20 seeds
+  dip_under_8         13696  23.2 %
+  high_today          22239  37.6 %
+  low_too_far_above    1332  2.3 %
+  low_too_far_below   21826  36.9 %
+  total 59093
+B. refused rows of planted stocks inside start..half-way, by group
+  group             rows         high_today        dip_under_8  low_too_far_below  low_too_far_above
+  textbook          1735       1040  59.9 %        497  28.6 %        122   7.0 %         76   4.4 %
+  placebo-text      1420        533  37.5 %        330  23.2 %        528  37.2 %         29   2.0 %
+  plain              595        330  55.5 %        179  30.1 %         60  10.1 %         26   4.4 %
+  placebo-plain     1597        576  36.1 %        336  21.0 %        650  40.7 %         35   2.2 %
+C. textbook stocks: refused rows by week from the start
+  week 0       199         high_today  83.9 %        dip_under_8  10.6 %  low_too_far_below   5.5 %  low_too_far_above   0.0 %
+  week 1       161         high_today  57.8 %        dip_under_8  31.7 %  low_too_far_below   9.9 %  low_too_far_above   0.6 %
+  week 2       146         high_today  58.2 %        dip_under_8  33.6 %  low_too_far_below   4.8 %  low_too_far_above   3.4 %
+  week 3       172         high_today  54.1 %        dip_under_8  31.4 %  low_too_far_below  11.0 %  low_too_far_above   3.5 %
+  week 4       165         high_today  50.3 %        dip_under_8  36.4 %  low_too_far_below   9.7 %  low_too_far_above   3.6 %
+  week 5       164         high_today  52.4 %        dip_under_8  35.4 %  low_too_far_below   5.5 %  low_too_far_above   6.7 %
+  week 6       152         high_today  57.9 %        dip_under_8  29.6 %  low_too_far_below   6.6 %  low_too_far_above   5.9 %
+  week 7       147         high_today  63.3 %        dip_under_8  27.2 %  low_too_far_below   5.4 %  low_too_far_above   4.1 %
+  week 8-11     40         high_today  57.5 %        dip_under_8  30.0 %  low_too_far_below   0.0 %  low_too_far_above  12.5 %
+  week 12+     389         high_today  58.9 %        dip_under_8  27.5 %  low_too_far_below   6.7 %  low_too_far_above   6.9 %
+D. one row per missed stock that ended at stop_check: reasons seen across its refused weeks
+  textbook  stocks  358, refused weeks per stock 3.8
+      only high_today          89  24.9 %
+      only dip_under_8         24   6.7 %
+      only low_too_far         25   7.0 %
+      more than one reason    220  61.5 %
+      ever high_today      302  84.4 %   most frequent  259  72.3 %
+      ever dip_under_8     210  58.7 %   most frequent   61  17.0 %
+      ever low_too_far     102  28.5 %   most frequent   38  10.6 %
+      never a low to use (only the first two reasons) 256 71.5 %
+  plain     stocks  142, refused weeks per stock 3.4
+      only high_today          28  19.7 %
+      only dip_under_8         10   7.0 %
+      only low_too_far         19  13.4 %
+      more than one reason     85  59.9 %
+      ever high_today      110  77.5 %   most frequent   97  68.3 %
+      ever dip_under_8      81  57.0 %   most frequent   22  15.5 %
+      ever low_too_far      52  36.6 %   most frequent   23  16.2 %
+      never a low to use (only the first two reasons) 90 63.4 %
+  placebo   stocks 1052, refused weeks per stock 2.5
+      only high_today         201  19.1 %
+      only dip_under_8        105  10.0 %
+      only low_too_far        352  33.5 %
+      more than one reason    394  37.5 %
+      ever high_today      562  53.4 %   most frequent  431  41.0 %
+      ever dip_under_8     375  35.6 %   most frequent  177  16.8 %
+      ever low_too_far     574  54.6 %   most frequent  444  42.2 %
+      never a low to use (only the first two reasons) 478 45.4 %

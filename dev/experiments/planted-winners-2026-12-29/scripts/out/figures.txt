@@ -1,0 +1,90 @@
+catch placebo_plain_len(210)       n=20       95.0 /    4169.0  mean 0.0228  (0.0184 .. 0.0272)  pooled 0.0228
+catch placebo_all(420)             n=20      153.0 /    8348.0  mean 0.0183  (0.0158 .. 0.0207)  pooled 0.0183
+catch placebo_textbook_len(210)    n=20       58.0 /    4179.0  mean 0.0139  (0.0103 .. 0.0178)  pooled 0.0139
+catch plain                        n=20       17.0 /     793.0  mean 0.0214  (0.0137 .. 0.0303)  pooled 0.0214
+catch plain-3x                     n=20        8.0 /     397.0  mean 0.0203  (0.0075 .. 0.0379)  pooled 0.0202
+catch textbook                     n=20       67.0 /     798.0  mean 0.0840  (0.0687 .. 0.1001)  pooled 0.0840
+catch textbook-8x                  n=20       32.0 /     399.0  mean 0.0801  (0.0550 .. 0.1050)  pooled 0.0802
+catch textbook-3x                  n=20       35.0 /     399.0  mean 0.0876  (0.0601 .. 0.1153)  pooled 0.0877
+catch plain-8x                     n=20        9.0 /     396.0  mean 0.0226  (0.0125 .. 0.0330)  pooled 0.0227
+kept textbook                      n=20       49.0 /     107.9  mean 0.4413  (0.3131 .. 0.5732)  pooled 0.4542
+kept textbook-3x                   n=16       14.6 /      37.2  mean 0.3534  (0.1724 .. 0.5377)  pooled 0.3929
+kept all winners                   n=20       56.9 /     133.5  mean 0.4141  (0.3211 .. 0.5072)  pooled 0.4261
+kept plain                         n=13        7.9 /      25.6  mean 0.3189  (0.0867 .. 0.5666)  pooled 0.3073
+kept plain-3x                      n= 6        2.5 /       7.7  mean 0.1219  (-0.2510 .. 0.5544)  pooled 0.3302
+kept textbook-8x                   n=15       34.4 /      70.8  mean 0.4412  (0.2736 .. 0.6146)  pooled 0.4865
+kept plain-8x                      n= 9        5.3 /      17.9  mean 0.3254  (0.0576 .. 0.6117)  pooled 0.2973
+diff textbook - catch placebo_textbook_len(210) 0.0701 (0.0548 .. 0.0856), above in 20 of 20 markets
+diff textbook - catch placebo_all(420)       0.0657 (0.0497 .. 0.0817), above in 20 of 20 markets
+diff plain - catch placebo_plain_len(210)    -0.0014 (-0.0103 .. 0.0084), above in 9 of 20 markets
+diff plain - catch placebo_all(420)          0.0030 (-0.0057 .. 0.0130), above in 11 of 20 markets
+diff textbook - plain                          0.0626 (0.0439 .. 0.0826), above in 17 of 20 markets
+
+miss textbook @ grade              n=20        1.0 /     731.0  mean 0.0014  (0.0000 .. 0.0043)  pooled 0.0014
+miss textbook @ stop_check         n=20      358.0 /     731.0  mean 0.4917  (0.4485 .. 0.5361)  pooled 0.4897
+miss textbook @ not_in_log         n=20       16.0 /     731.0  mean 0.0219  (0.0106 .. 0.0345)  pooled 0.0219
+miss textbook @   gate stage_setup n=20       75.0 /     731.0  mean 0.1013  (0.0742 .. 0.1305)  pooled 0.1026
+miss textbook @ order_placed       n=20       21.0 /     731.0  mean 0.0286  (0.0165 .. 0.0419)  pooled 0.0287
+miss textbook @ market_filter      n=20       21.0 /     731.0  mean 0.0280  (0.0133 .. 0.0452)  pooled 0.0287
+miss textbook @ cash_or_limits     n=20       67.0 /     731.0  mean 0.0923  (0.0674 .. 0.1187)  pooled 0.0917
+miss textbook @ breakout_check     n=20      247.0 /     731.0  mean 0.3361  (0.2985 .. 0.3762)  pooled 0.3379
+miss textbook @   gate breakout_volume n=20      172.0 /     731.0  mean 0.2347  (0.2096 .. 0.2612)  pooled 0.2353
+miss plain @ grade                 n=20        3.0 /     776.0  mean 0.0039  (0.0000 .. 0.0078)  pooled 0.0039
+miss plain @ stop_check            n=20      142.0 /     776.0  mean 0.1827  (0.1527 .. 0.2130)  pooled 0.1830
+miss plain @ not_in_log            n=20       18.0 /     776.0  mean 0.0233  (0.0142 .. 0.0325)  pooled 0.0232
+miss plain @   gate rs_declining   n=20        3.0 /     776.0  mean 0.0039  (0.0000 .. 0.0080)  pooled 0.0039
+miss plain @   gate stage_setup    n=20       89.0 /     776.0  mean 0.1146  (0.0920 .. 0.1368)  pooled 0.1147
+miss plain @ not_reached           n=20        1.0 /     776.0  mean 0.0013  (0.0000 .. 0.0038)  pooled 0.0013
+miss plain @ order_placed          n=20        6.0 /     776.0  mean 0.0078  (0.0026 .. 0.0131)  pooled 0.0077
+miss plain @ market_filter         n=20       19.0 /     776.0  mean 0.0251  (0.0076 .. 0.0479)  pooled 0.0245
+miss plain @ cash_or_limits        n=20       25.0 /     776.0  mean 0.0321  (0.0193 .. 0.0460)  pooled 0.0322
+miss plain @ breakout_check        n=20      562.0 /     776.0  mean 0.7239  (0.6964 .. 0.7537)  pooled 0.7242
+miss plain @   gate breakout_volume n=20      470.0 /     776.0  mean 0.6053  (0.5712 .. 0.6458)  pooled 0.6057
+miss placebo_plain_len(210) @ grade n=20       31.0 /    4074.0  mean 0.0076  (0.0052 .. 0.0101)  pooled 0.0076
+miss placebo_plain_len(210) @ stop_check n=20      553.0 /    4074.0  mean 0.1356  (0.1191 .. 0.1532)  pooled 0.1357
+miss placebo_plain_len(210) @ top_n_cut n=20        7.0 /    4074.0  mean 0.0017  (0.0005 .. 0.0030)  pooled 0.0017
+miss placebo_plain_len(210) @ not_in_log n=20      126.0 /    4074.0  mean 0.0310  (0.0237 .. 0.0391)  pooled 0.0309
+miss placebo_plain_len(210) @   gate rs_declining n=20       19.0 /    4074.0  mean 0.0047  (0.0027 .. 0.0066)  pooled 0.0047
+miss placebo_plain_len(210) @   gate stage_setup n=20     1122.0 /    4074.0  mean 0.2754  (0.2540 .. 0.2977)  pooled 0.2754
+miss placebo_plain_len(210) @ not_reached n=20        5.0 /    4074.0  mean 0.0012  (0.0002 .. 0.0025)  pooled 0.0012
+miss placebo_plain_len(210) @ order_placed n=20       20.0 /    4074.0  mean 0.0049  (0.0029 .. 0.0071)  pooled 0.0049
+miss placebo_plain_len(210) @ market_filter n=20      167.0 /    4074.0  mean 0.0410  (0.0235 .. 0.0598)  pooled 0.0410
+miss placebo_plain_len(210) @ cash_or_limits n=20       33.0 /    4074.0  mean 0.0081  (0.0051 .. 0.0115)  pooled 0.0081
+miss placebo_plain_len(210) @ breakout_check n=20     3132.0 /    4074.0  mean 0.7688  (0.7502 .. 0.7888)  pooled 0.7688
+miss placebo_plain_len(210) @   gate breakout_volume n=20     1991.0 /    4074.0  mean 0.4888  (0.4631 .. 0.5148)  pooled 0.4887
+miss placebo_all(420) @ grade      n=20       61.0 /    8195.0  mean 0.0074  (0.0060 .. 0.0090)  pooled 0.0074
+miss placebo_all(420) @ stop_check n=20     1052.0 /    8195.0  mean 0.1284  (0.1151 .. 0.1424)  pooled 0.1284
+miss placebo_all(420) @ top_n_cut  n=20       14.0 /    8195.0  mean 0.0017  (0.0007 .. 0.0028)  pooled 0.0017
+miss placebo_all(420) @ not_in_log n=20      251.0 /    8195.0  mean 0.0306  (0.0249 .. 0.0368)  pooled 0.0306
+miss placebo_all(420) @   gate rs_declining n=20       41.0 /    8195.0  mean 0.0050  (0.0035 .. 0.0066)  pooled 0.0050
+miss placebo_all(420) @   gate stage_setup n=20     2352.0 /    8195.0  mean 0.2869  (0.2644 .. 0.3099)  pooled 0.2870
+miss placebo_all(420) @ not_reached n=20        5.0 /    8195.0  mean 0.0006  (0.0001 .. 0.0012)  pooled 0.0006
+miss placebo_all(420) @ order_placed n=20       45.0 /    8195.0  mean 0.0055  (0.0038 .. 0.0074)  pooled 0.0055
+miss placebo_all(420) @ market_filter n=20      327.0 /    8195.0  mean 0.0399  (0.0237 .. 0.0584)  pooled 0.0399
+miss placebo_all(420) @ cash_or_limits n=20       80.0 /    8195.0  mean 0.0098  (0.0068 .. 0.0129)  pooled 0.0098
+miss placebo_all(420) @ breakout_check n=20     6360.0 /    8195.0  mean 0.7761  (0.7602 .. 0.7921)  pooled 0.7761
+miss placebo_all(420) @   gate breakout_volume n=20     3967.0 /    8195.0  mean 0.4842  (0.4626 .. 0.5053)  pooled 0.4841
+miss placebo_textbook_len(210) @ grade n=20       30.0 /    4121.0  mean 0.0073  (0.0053 .. 0.0092)  pooled 0.0073
+miss placebo_textbook_len(210) @ stop_check n=20      499.0 /    4121.0  mean 0.1212  (0.1076 .. 0.1360)  pooled 0.1211
+miss placebo_textbook_len(210) @ top_n_cut n=20        7.0 /    4121.0  mean 0.0017  (0.0005 .. 0.0032)  pooled 0.0017
+miss placebo_textbook_len(210) @ not_in_log n=20      125.0 /    4121.0  mean 0.0303  (0.0245 .. 0.0365)  pooled 0.0303
+miss placebo_textbook_len(210) @   gate rs_declining n=20       22.0 /    4121.0  mean 0.0053  (0.0034 .. 0.0073)  pooled 0.0053
+miss placebo_textbook_len(210) @   gate stage_setup n=20     1230.0 /    4121.0  mean 0.2982  (0.2713 .. 0.3234)  pooled 0.2985
+miss placebo_textbook_len(210) @ order_placed n=20       25.0 /    4121.0  mean 0.0060  (0.0036 .. 0.0087)  pooled 0.0061
+miss placebo_textbook_len(210) @ market_filter n=20      160.0 /    4121.0  mean 0.0387  (0.0223 .. 0.0577)  pooled 0.0388
+miss placebo_textbook_len(210) @ cash_or_limits n=20       47.0 /    4121.0  mean 0.0114  (0.0072 .. 0.0160)  pooled 0.0114
+miss placebo_textbook_len(210) @ breakout_check n=20     3228.0 /    4121.0  mean 0.7834  (0.7669 .. 0.7999)  pooled 0.7833
+miss placebo_textbook_len(210) @   gate breakout_volume n=20     1976.0 /    4121.0  mean 0.4799  (0.4540 .. 0.5069)  pooled 0.4795
+
+held at start plain-8x 4
+held at start textbook 2
+held at start plain 7
+held at start placebo_plain_len(210) 31
+held at start placebo_all(420) 52
+held at start textbook-3x 1
+held at start textbook-8x 1
+held at start placebo_textbook_len(210) 21
+held at start plain-3x 3
+caught, no kept share textbook-3x 1
+caught, no kept share textbook-8x 1
+caught, no kept share placebo 52

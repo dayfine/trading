@@ -1,0 +1,8 @@
+start week closes above its own 40-week high
+             n  caught    mean       95% interval |  market  St1/3/4  weaksec  St2gate  other  stopgeom order/held
+  above    375      30    7.7%   (  5.4 -  10.1) |      27        2       16       69      0       221         10
+  below    423      37    8.6%   (  6.3 -  11.0) |      89       47       48       38      3       154          7
+start week closes above the entry level E (highest high 8-51 weeks back + 0.5 %)
+             n  caught    mean       95% interval |  market  St1/3/4  weaksec  St2gate  other  stopgeom order/held
+  above    331      28    8.0%   (  5.5 -  10.8) |      19        2       10       54      0       205         13
+  below    467      39    8.3%   (  5.9 -  10.8) |      97       47       54       53      3       170          4

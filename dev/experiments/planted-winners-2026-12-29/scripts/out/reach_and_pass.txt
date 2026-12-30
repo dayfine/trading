@@ -1,0 +1,12 @@
+start to half-way
+group           stocks     weeks  reached    per stock   no stop        %   money  orders
+textbook           800     24000     1926        2.408      1829    95.0%       9      88
+plain              800     25200      650        0.812       623    95.8%       5      22
+placebo-text      4200    126000     1570        0.374      1472    93.8%      15      83
+placebo-plain     4199    132262     1748        0.416      1628    93.1%      22      98
+weeks 0-7
+group           stocks     weeks  reached    per stock   no stop        %   money  orders
+textbook           800      6400     1441        1.801      1369    95.0%       6      66
+plain              800      6400      132        0.165       121    91.7%       1      10
+placebo-text      4200     33600      432        0.103       413    95.6%       4      15
+placebo-plain     4199     33592      405        0.096       378    93.3%       4      23

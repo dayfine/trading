@@ -1,0 +1,12 @@
+Stage 1 in the last week before the start        9 of   47 =  19.1 %   others  58 of  751 =  7.7 %
+Stage 1 two weeks before                        10 of   49 =  20.4 %   others  57 of  749 =  7.6 %
+Stage 1 four weeks before                        5 of   47 =  10.6 %   others  62 of  751 =  8.3 %
+Stage 1 in any of the last 12 weeks             27 of  216 =  12.5 %   others  40 of  582 =  6.9 %
+Stage 1 in at least 6 of the last 12 weeks       3 of   26 =  11.5 %   others  64 of  772 =  8.3 %
+Stage 1 in at least 13 of the last 26 weeks      1 of    6 =  16.7 %   others  66 of  792 =  8.3 %
+Stage 1 in the last week before the start      gap +0.1143, reached in 154 of 10000 shuffles
+Stage 1 two weeks before                       gap +0.1280, reached in 45 of 10000 shuffles
+Stage 1 four weeks before                      gap +0.0238, reached in 3503 of 10000 shuffles
+Stage 1 in any of the last 12 weeks            gap +0.0563, reached in 63 of 10000 shuffles
+Stage 1 in at least 6 of the last 12 weeks     gap +0.0325, reached in 3552 of 10000 shuffles
+Stage 1 in at least 13 of the last 26 weeks    gap +0.0833, reached in 3301 of 10000 shuffles
