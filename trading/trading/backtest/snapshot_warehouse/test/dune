@@ -55,3 +55,24 @@
   splice_plan)
  (preprocess
   (pps ppx_jane)))
+
+(test
+ (name test_symbol_change_detector)
+ (modules test_symbol_change_detector)
+ (libraries core ounit2 matchers types symbol_change_detector)
+ (preprocess
+  (pps ppx_jane)))
+
+(test
+ (name test_symbol_change_rules)
+ (modules test_symbol_change_rules)
+ (libraries core ounit2 matchers types symbol_change_detector)
+ (preprocess
+  (pps ppx_jane)))
+
+(test
+ (name test_symbol_change_history)
+ (modules test_symbol_change_history)
+ (libraries core ounit2 matchers types symbol_change_detector)
+ (preprocess
+  (pps ppx_jane)))
