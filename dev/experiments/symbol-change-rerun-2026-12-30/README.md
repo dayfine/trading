@@ -2,7 +2,7 @@
 
 Five cloud sessions, one per seed, each running two 26-year cells: the baseline on month-end lists that follow a symbol change
 (REN), and the same with dollar volume corrected for later splits (VOL, the baseline candidate). Pre-registration: `PREREG.md`.
-Issue #3957. Not run yet.
+Issue #3957. Run on 2026-12-30: all five seeds finished, both arms valid. The reading is `RESULT.md`.
 
 | file | what it is |
 |---|---|
@@ -13,6 +13,14 @@ Issue #3957. Not run yet.
 | `specs.md5.txt` | md5s of the five source specs |
 | `renames.tsv` | which symbol the rule replaced or dropped, on which list (no prices) |
 | `lists.md5.txt` | md5s of the 318 lists, which are private |
+| `RESULT.md` | the reading |
+| `results/kK/` | what each session published |
+| `barwalk-public.tsv`, `barwalk-second-read.tsv` | the bad-price calls: the first read, and the blind second read (no prices) |
+| `card/` | the profile card, without its list of stock episodes |
+| `evidence-manifest.md5` | md5s of the private files the reading cites |
+
+The profile card and the review pack were built on a Mac with a scratch copy of `chain.sh` that runs the native toolchain instead of
+docker; only the way commands are started differs.
 
 The twin table is read from `../live-rule-universe-2026-12-27/`, the comparison cells from `../live-rule-rerun-2026-12-28/` and
 trading-results.
