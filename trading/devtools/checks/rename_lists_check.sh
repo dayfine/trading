@@ -30,7 +30,9 @@ H=old_symbol,history_from,change_date,last_placeholder_date,placeholder_rows,suc
   echo OLD,2018-06-11,2020-06-04,2021-03-02,187,NEW,substitute
   echo PART,2015-01-02,2020-06-04,2021-03-02,187,PNEW,partial_cover
   echo TWO,2015-01-02,2020-06-04,2021-03-02,187,TNEW,same_company_two_lines
-  echo BADQ,2015-01-02,2020-06-04,2021-03-02,187,FOREIGN,substitute; } > "$W/changes.csv"
+  echo BADQ,2015-01-02,2020-06-04,2021-03-02,187,FOREIGN,substitute
+  echo SB,2015-01-02,2019-03-01,2019-04-15,30,SBNEW,substitute   # two frozen runs that share one history
+  echo SB,2015-01-02,2019-06-03,2019-09-30,80,SBNEW,substitute; } > "$W/changes.csv"
 list 2018-05-31 OLD AAA          # an earlier company under the same ticker
 list 2020-01-31 AAA OLD          # before the change
 list 2020-05-29 OLD NEW AAA      # both tickers listed
@@ -38,6 +40,9 @@ list 2020-06-04 OLD AAA PART TWO # the change date itself
 list 2021-03-02 AAA OLD          # last frozen date
 list 2022-09-30 OLD PART AAA     # another company trades under the ticker
 list 2019-01-31 PART TWO BADQ AAA
+list 2019-02-28 SB AAA
+list 2019-03-31 SB AAA           # inside the first run, before the second change
+list 2019-05-31 SB AAA
 echo "live-2019-01-31 FOREIGN placeholder" > "$W/refused.txt"
 run() { sh "$KIT/rename_lists.sh" "$@"; }
 run "$W/changes.csv" "$W/refused.txt" "$W/out" "$W"/in/live-*.sexp
@@ -48,6 +53,9 @@ expect_eq "the frozen ticker leaves on the change date" "AAA TWO" "$(names 2020-
 expect_eq "the frozen ticker stays off to its last frozen date" "AAA" "$(names 2021-03-02)"
 expect_eq "a later company keeps the ticker" "OLD PART AAA" "$(names 2022-09-30)"
 expect_eq "partial cover and duplicate lines are not renamed, a refused new ticker does not return" "PART TWO AAA" "$(names 2019-01-31)"
+expect_eq "a list before both of two runs names the new ticker" "SBNEW AAA" "$(names 2019-02-28)"
+expect_eq "a list inside the first of two runs drops the old ticker" "AAA" "$(names 2019-03-31)"
+expect_eq "a list between two runs names the new ticker" "SBNEW AAA" "$(names 2019-05-31)"
 expect_eq "size follows the entries" "(size 2)" "$(grep -o '(size [0-9]*)' "$W/out/live-2020-05-29.sexp")"
 expect_eq "changes are recorded" "live-2020-01-31 OLD NEW" "$(grep 2020-01-31 "$W/out/renames.txt")"
 echo "$H" > "$W/none.csv"; run "$W/none.csv" - "$W/out2" "$W/in/live-2020-01-31.sexp"

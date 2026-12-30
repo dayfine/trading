@@ -79,7 +79,8 @@ condition was also set after seeing VTIQ; it costs one pair that is on no list (
    date, match, cover, class.
 3. **List rule.** `live_lists.sh` applies the table after the twin step, with a test on a small fixture. After, not before:
    where both tickers are listed on the same last bar, the twin step may keep the old one, and the rename then puts the
-   new one in. The 26-year lists get the same step through `rename_lists.sh`. The findings
+   new one in. The 26-year lists get the same step through `rename_lists.sh`. A list dated inside any frozen run
+   drops the old ticker, even when a later run shares the same history (SBSA). The findings
    registry gets its row.
 4. **Rebuild and rerun.** All month-end lists and the warehouse are rebuilt, then five seeds run under a rule written
    beforehand. The corrected run becomes the baseline whether its return is higher or lower, provided the bad-price
