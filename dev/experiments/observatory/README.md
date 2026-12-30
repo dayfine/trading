@@ -191,10 +191,10 @@ LANE_SHA=<LANE_SHA> setsid nohup sh dev/experiments/observatory/lane.sh run > .s
 2. **The arm.** The first `pending` row of `queue.tsv`. The lane reads HEAD's queue but takes each arm's status from
    the `observatory/lane-results` branch when that branch has one, so an arm finished there is not run again before
    the branch merges. With no pending arm it runs the drift mode.
-3. **Stage, SPY years, docker, build.** The record's data stage (`../record-live-rule-2026-12-28/README.md`): warehouse
-   live-rule-13158 (manifest md5 checked), corpact-2026-12-27, bars data-20261227, and the 318 month-end lists
-   live-rule-lists-2026-12-27b, pulled to `.sweep-output/live-rule-ab/lists/`, where the specs read them, and checked
-   against `../live-rule-universe-2026-12-27/lists.md5.txt`. The lists are vendor data and stay out of git. If `docker info` fails, the lane starts `dockerd` and logs why it had to.
+3. **Stage, SPY years, docker, build.** The record's data stage (`../record-live-rule-2026-12-30/README.md`): warehouse
+   live-rule-13161 (manifest md5 checked), corpact-2026-12-27, bars data-20261227, and the 318 month-end lists
+   live-rule-lists-2026-12-30, pulled to `.sweep-output/live-rule-ab/lists/`, where the specs read them, and checked
+   against `../symbol-change-rerun-2026-12-30/lists.md5.txt`. The lists are vendor data and stay out of git. The stage stops if test bars (`fetch_test_bars.sh`) are left under `trading/test_data`, since they would overwrite the bar store the record reads its volume from. If `docker info` fails, the lane starts `dockerd` and logs why it had to.
 4. **Specs.** `obs-S-kK` is `rl-kK` below the header. `obs-<label>-kK` is `obs-S-kK` with the arm's overrides added
    after the `tiebreak_seed` line.
    - An override of a field the record config already sets replaces it, scalar or not (`hysteresis_weeks 3` over the
@@ -208,7 +208,7 @@ LANE_SHA=<LANE_SHA> setsid nohup sh dev/experiments/observatory/lane.sh run > .s
 5. **Cells.** For S and for the arm, each of k0–k4 is reused when this HEAD's cell is finished in the out dir, else in
    trading-results (`runs/<head>/<arm>/`), and run otherwise. S therefore runs once per HEAD. The cells to run go
    `PAR` at a time, after a three-month preflight of the arm's k0: the spec parses, the overrides reach
-   `params.sexp`, and the cache line is the record's (`n_symbols=12208`, none absent).
+   `params.sexp`, and the cache line is the record's (`n_symbols=12203`, none absent).
    - **Validator gate.** V12 compares each stop with `gate_max_stop_distance_pct`, which defaults to 0.15, the record's
      `stops_config.max_stop_distance_pct`. An arm that sets `stops_config.max_stop_distance_pct` X is validated with
      `-config` carrying `((gate_max_stop_distance_pct X))`, so **V12 follows the arm's gate**; without it msd-18 showed
@@ -218,9 +218,9 @@ LANE_SHA=<LANE_SHA> setsid nohup sh dev/experiments/observatory/lane.sh run > .s
      run the validator's defaults with no `-config`. V6, the paired gate, is unaffected.
 6. **Validity, before any read.**
    - **Tripwire.** S k0's `trades.csv` md5 is compared with the S k0 of the last HEAD published to trading-results, or
-     with the record's `b4dc7ba46f4b8279df1f1f199de03ead` (`lrr-LR-k0` of the live-rule rerun, build 59cbe3c51) when
-     there is none. A HEAD without the `rl-kK` specs ran S as the old record (`record-kseed-2026-10-27`), so its S is
-     never used here or in the drift read, and rows already in `surface.tsv` and `drift.tsv` from that record are not
+     with the record's `235a7dd226b5262d44f322fa2a0b9929` (`scr-VOL-k0` of the symbol-change rerun, build 1c9369011) when
+     there is none. A HEAD without these `rl-kK` specs ran S as an older record (`record-kseed-2026-10-27` or `record-live-rule-2026-12-28`), so its S is
+     never used here or in the drift read, and rows already in `surface.tsv` and `drift.tsv` from those records are not
      comparable with new ones. A mismatch is a `baseline-drift`
      event in `events.tsv`. The pair is still read, since S and the arm share the build.
    - **V6** on every seed, arm against S. A failure marks the arm `invalid@<head>`.

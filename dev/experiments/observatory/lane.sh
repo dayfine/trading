@@ -1,7 +1,7 @@
 #!/bin/sh
 # lane.sh -- the axis observatory lane (dev/plans/axis-observatory-2026-11-14.md §2.1, §2.2, §4). A Claude cloud session
 # takes the first pending arm of queue.tsv, runs it as K=5 seeds paired with the baseline S (the record config,
-# ../record-live-rule-2026-12-28/specs/rl-kK.sexp) on one build, checks the pair, reads it with obs_read.sh and publishes the
+# ../record-live-rule-2026-12-30/specs/rl-kK.sexp) on one build, checks the pair, reads it with obs_read.sh and publishes the
 # split: mark-free files to the observatory/lane-results branch of dayfine/trading, price-bearing ones to
 # dayfine/trading-results. README.md beside this file, §Lane, has the rules; the pattern is
 # ../gate-funnel-2026-11-15/chain.sh (dev/rules/sweep-hygiene.md §"Chains that publish").
@@ -32,7 +32,7 @@ CMD=${1:-}; [ $# -gt 0 ] && shift
 DRY=0; [ "${1:-}" = --dry-run ] && { DRY=1; shift; }
 REPO=${REPO:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}
 EXP=dev/experiments/observatory
-REC=dev/experiments/record-live-rule-2026-12-28/specs
+REC=dev/experiments/record-live-rule-2026-12-30/specs
 OUT=${OUT:-$REPO/.sweep-output/observatory-lane}
 TR=${TR:-$REPO/../trading-results}                    # the session's checkout of dayfine/trading-results
 QUEUE=$REPO/$EXP/queue.tsv
@@ -42,16 +42,16 @@ IMG=${IMG:-ghcr.io/dayfine/trading-ci:latest}
 RUNNER=${RUNNER:-run}                                 # run: docker run $IMG, checkout at /w. exec: docker exec $CTR
 CTR=${CTR:-trading-1-dev}
 if [ "$RUNNER" = exec ]; then CROOT=${CROOT:?RUNNER=exec needs CROOT, the checkout path inside $CTR}; else CROOT=/w; fi
-# The record's data stage (../record-live-rule-2026-12-28/README.md): one stage, pinned.
-BARS_NAME=${BARS_NAME:-data-20261227}; WH_NAME="live-rule-13158"; CA_NAME="corpact-2026-12-27"
-WH_MD5=d855e1235722f6b3d89545fc302b1ab8               # the warehouse manifest.sexp
-WH=${WH:-$OUT/warehouse/snap_live_rule_13158}; CA=$OUT/warehouse/$CA_NAME; BARS=$OUT/bars; TD=${TD:-$OUT/td-$BARS_NAME-$CA_NAME}
-EXPECT_WH=13158; EXPECT_DIV=16119; NSYM=12208; NABSENT=0; MMAP_HANDLES=16000
+# The record's data stage (../record-live-rule-2026-12-30/README.md): one stage, pinned.
+BARS_NAME=${BARS_NAME:-data-20261227}; WH_NAME="live-rule-13161"; CA_NAME="corpact-2026-12-27"
+WH_MD5=ad9dd0d85d0354ff08da66ef183964e3               # the warehouse manifest.sexp
+WH=${WH:-$OUT/warehouse/snap_live_rule_13161}; CA=$OUT/warehouse/$CA_NAME; BARS=$OUT/bars; TD=${TD:-$OUT/td-$BARS_NAME-$CA_NAME}
+EXPECT_WH=13161; EXPECT_DIV=16119; NSYM=12203; NABSENT=0; MMAP_HANDLES=16000
 # The month-end lists the specs name: vendor data, so only their md5s are committed. The path is fixed by the specs.
-LISTS=$REPO/.sweep-output/live-rule-ab/lists; LISTS_NAME="live-rule-lists-2026-12-27b"; LISTS_N=318
-LISTS_MD5=dev/experiments/live-rule-universe-2026-12-27/lists.md5.txt
+LISTS=$REPO/.sweep-output/live-rule-ab/lists; LISTS_NAME="live-rule-lists-2026-12-30"; LISTS_N=318
+LISTS_MD5=dev/experiments/symbol-change-rerun-2026-12-30/lists.md5.txt
 RUN_START=2000-01-01; RUN_END=2026-06-26; SEEDS="0 1 2 3 4"; NSEEDS=5
-TRIP_MD5=b4dc7ba46f4b8279df1f1f199de03ead             # S k0 trades.csv = lrr-LR-k0 of the live-rule rerun, build 59cbe3c51
+TRIP_MD5=235a7dd226b5262d44f322fa2a0b9929             # S k0 trades.csv = scr-VOL-k0 of the symbol-change rerun, build 1c9369011
 CELL_TIMEOUT=${CELL_TIMEOUT:-28000}
 CELL_GB=${CELL_GB:-8}; MEM_RESERVE_GB=${MEM_RESERVE_GB:-3}
 DISK_MIN_GB=${DISK_MIN_GB:-8}; DISK_STAGE_GB=${DISK_STAGE_GB:-17}
@@ -148,7 +148,7 @@ select_arm() { # run mode: the first pending arm; none pending -> the drift mode
 write_specs() { # $1 S or a label, $2 overrides ("" for S), $3 dir
   mkdir -p "$3"; : > "$3/obs-$1.replaced"; : > "$3/obs-$1.set"
   for ks in $SEEDS; do
-    { echo ";; observatory lane obs-$1-k$ks: ../record-live-rule-2026-12-28/specs/rl-k$ks.sexp below this header${2:+, plus $2}."
+    { echo ";; observatory lane obs-$1-k$ks: ../record-live-rule-2026-12-30/specs/rl-k$ks.sexp below this header${2:+, plus $2}."
       echo ";; Staging scenario, NOT a golden. Written by dev/experiments/observatory/lane.sh."
       OVRX=$2 awk -v name="obs-$1-k$ks" -v desc="observatory $1 = record config${2:+ + queue overrides}, Seeded tie order seed $ks, 26y, month-end live-rule lists" \
         -v rep="$3/obs-$1.replaced" -v setf="$3/obs-$1.set" -v first="$([ "$ks" = 0 ] && echo 1)" '
@@ -230,7 +230,7 @@ decide() { # $1 arm, $2 seed -> local | trading-results | run
   elif cell_ok "$THD/$1" "obs-$1-k$2-s0"; then echo trading-results
   else echo run; fi
 }
-# A HEAD that has no rl-k0 spec ran S as the old record (other lists, data stage and account size): its S is never a
+# A HEAD that has no rl-k0 spec ran S as an older record (other lists or data stage): its S is never a
 # tripwire or drift base.
 prev_head() { # the newest ancestor of HEAD, not HEAD, on this record, whose S k0-k4 is finished in trading-results ("" if none)
   ph=; pn=-1
@@ -261,7 +261,7 @@ batches() { # the cells to run, PAR at a time, in the order run_cells starts the
 }
 trip_expect() { # the md5 S k0's trades.csv must have when HEAD's trades are unchanged, and its source
   if [ -n "$PREV" ]; then echo "$(md5_of "$TR/$EXP/runs/$PREV/S/obs-S-k0-s0-trades.csv") S@$PREV in trading-results"
-  else echo "$TRIP_MD5 the record (S k0 = lrr-LR-k0 of the live-rule rerun at 59cbe3c51)"; fi
+  else echo "$TRIP_MD5 the record (S k0 = scr-VOL-k0 of the symbol-change rerun at 1c9369011)"; fi
 }
 
 # ------------------------------------------------------------------------------------------------- guards and stage
@@ -300,7 +300,7 @@ docker_ok() { # sweep-hygiene §"Chains that publish": a cloud session's dockerd
   i=0; while [ "$i" -lt 30 ]; do docker info > /dev/null 2>&1 && { log "DOCKER dockerd started"; return 0; }; sleep 2; i=$((i + 1)); done
   die "docker daemon down and dockerd did not start in 60 s: $(tail -3 "$WORK/dockerd.log" 2> /dev/null | tr '\n' ' ')"
 }
-# The record's 318 month-end lists (../live-rule-rerun-2026-12-28/chain.sh pull_lists): pulled when not marked done,
+# The record's 318 month-end lists (../symbol-change-rerun-2026-12-30/chain.sh pull_lists): pulled when not marked done,
 # md5-checked on every call.
 lists_stage() {
   cd "$REPO" || exit 1
@@ -313,10 +313,17 @@ lists_stage() {
   while read -r h f; do [ "$(md5_of "$LISTS/$f")" = "$h" ] || die "list $f does not match $LISTS_MD5 (remove $LISTS.done to re-pull)"; done < "$LISTS_MD5"
   log "LISTS OK: $nf month-end lists match $LISTS_MD5"
 }
-stage() { # the record's data stage (../live-rule-rerun-2026-12-28/chain.sh), plus the archive's SPY bars for the years
+# The committed test_data goes over the bar store in stage. Its git-ignored test bars (dev/scripts/fetch_test_bars.sh)
+# would replace full files there, and true_dollar_volume reads its volume from them: trades would change silently.
+no_test_bars() { # $1 the test_data dir
+  tb=$(find "$1" -name data.csv | head -3)
+  [ -z "$tb" ] || die "test bar files under $1 would overwrite the bar store (e.g. $tb): remove them"
+}
+stage() { # the record's data stage (../symbol-change-rerun-2026-12-30/chain.sh), plus the archive's SPY bars for the years
   cd "$REPO" || exit 1; R2="sh dev/scripts/r2_bars.sh"
   if [ ! -f "$WH.done" ] || [ ! -f "$CA/.done" ] || [ ! -f "$TD/.done" ]; then
     disk_ok "$DISK_STAGE_GB" || die "disk < ${DISK_STAGE_GB}G before an unfinished stage"; fi
+  [ -f "$TD/.done" ] || no_test_bars "$REPO/trading/test_data"   # before any pull
   if [ -f "$WH.done" ]; then $R2 verify-dir --dir "$WH" --name "$WH_NAME" >> "$WORK/r2.log" 2>&1 || die "warehouse verify failed (work/r2.log)"
   else rm -rf "$WH"; mkdir -p "$(dirname "$WH")"
     log "PULL warehouse $WH_NAME"; $R2 pull-dir --dest "$WH" --name "$WH_NAME" >> "$WORK/r2.log" 2>&1 || die "pull-dir $WH_NAME"

@@ -1,5 +1,8 @@
 # record-live-rule-2026-12-28: the record on the month-end live-rule lists
 
+> **No longer the record (2026-12-30).** The record is now `../record-live-rule-2026-12-30/` (renamed companies followed,
+> dollar volume corrected).
+
 The record moved here from `../record-kseed-2026-10-27/` on 2026-12-28 (user decision, after the data checks of
 `../live-rule-rerun-2026-12-28/` passed). The five specs are that run's `lrr-LR-kK` with a new header, name and
 description, plus `index_prior_stage_from_bars` written out (`params.sexp` does not show defaults). The numbers below
