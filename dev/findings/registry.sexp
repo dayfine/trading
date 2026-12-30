@@ -514,5 +514,5 @@
                 "a list before the change names the new ticker"))
          (unit ("trading/devtools/checks/rename_lists_check.sh"
                 "the frozen ticker leaves on the change date"))))
- (reason "the lists are corrected by rule; the baseline is not re-pinned until the five-seed rerun")
- (status open))
+ (reason "the lists are corrected by rule; the record moved to them on 2026-12-30 (dev/experiments/record-live-rule-2026-12-30)")
+ (status fixed))

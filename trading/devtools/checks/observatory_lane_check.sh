@@ -53,7 +53,7 @@ if $psh -n "$ROOT/$EXP/lane.sh"; then ok "lane.sh parses under $psh -n"; else ba
 
 # The repo: the lane, the reader, the fixture queue and then the record specs, in three commits: C0 has no record specs
 # (a HEAD on the old record), C1 adds them, C2 is HEAD.
-REC=dev/experiments/record-live-rule-2026-12-28
+REC=dev/experiments/record-live-rule-2026-12-30
 R=$TMP/repo; mkdir -p "$R/$EXP"
 cp -R "$ROOT/$EXP"/. "$R/$EXP/"; cp "$LFIX/queue.tsv" "$R/$EXP/queue.tsv"
 # Merged lane results (surface rows, events, drift rows, cells, lane logs) are data, not the code under test: start
@@ -84,15 +84,15 @@ has "A: S k0 runs" "CELL obs-S-k0-s0 run" A
 has "A: the arm's k4 runs" "CELL obs-dead-arm-k4-s0 run" A
 expect "A: ten cells run" 10 "$(grep -c '^CELL obs-.* run$' "$TMP/A")"
 has "A: two cells at a time on 19 GB" "PARALLEL 2 cells at a time (MemTotal 19 GB, reserve 3 GB, 8 GB per cell)" A
-has "A: the data stage" "STAGE warehouse live-rule-13158, corpact corpact-2026-12-27, bars data-20261227" A
-has "A: the month-end lists are staged" "LISTS live-rule-lists-2026-12-27b -> .sweep-output/live-rule-ab/lists (318 files, md5-checked against dev/experiments/live-rule-universe-2026-12-27/lists.md5.txt)" A
+has "A: the data stage" "STAGE warehouse live-rule-13161, corpact corpact-2026-12-27, bars data-20261227" A
+has "A: the month-end lists are staged" "LISTS live-rule-lists-2026-12-30 -> .sweep-output/live-rule-ab/lists (318 files, md5-checked against dev/experiments/symbol-change-rerun-2026-12-30/lists.md5.txt)" A
 has "A: batch 3 straddles S and the arm" "BATCH 3: obs-S-k4-s0 obs-dead-arm-k0-s0" A
 expect "A: five batches" 5 "$(grep -c '^BATCH ' "$TMP/A")"
 (MEMGB=15 lane run --dry-run) > "$TMP/A14" 2>&1 || bad "dry run A14 exited non-zero: $(tail -1 "$TMP/A14")"
 has "A14: one cell at a time on the 15 GB VM: the 3 GB reserve counts" "PARALLEL 1 cells at a time (MemTotal 15 GB, reserve 3 GB, 8 GB per cell)" A14
 expect "A14: ten batches of one" 10 "$(grep -c "^BATCH [0-9]*: obs-[^ ]*$" "$TMP/A14")"
 has "A: the preflight runs the arm" "PREFLIGHT obs-dead-arm-k0 to 2000-03-31 before the cells" A
-has "A: the tripwire is the record's" "TRIPWIRE S k0 trades.csv md5 must be b4dc7ba46f4b8279df1f1f199de03ead the record (S k0 = lrr-LR-k0 of the live-rule rerun at 59cbe3c51); otherwise a baseline-drift event" A
+has "A: the tripwire is the record's" "TRIPWIRE S k0 trades.csv md5 must be 235a7dd226b5262d44f322fa2a0b9929 the record (S k0 = scr-VOL-k0 of the symbol-change rerun at 1c9369011); otherwise a baseline-drift event" A
 has "A: no drift pair" "DRIFT none: no earlier HEAD has a finished S in trading-results" A
 P=$EXP/runs/$C2/dead-arm/obs-dead-arm-k*-s0
 for f in -trades.csv -equity_curve.csv -open_positions.csv -splits.csv -validator.sexp.sexp .log .ok; do
@@ -118,7 +118,7 @@ $(awk '/^run_cell\(\)/,/^}/' "$ROOT/$EXP/lane.sh" | grep -cF 'cp "$SPECS/obs-$1.
 # --- dry run A0: the only published S is from before the record specs, so it is neither the tripwire nor the drift base
 cell "$TMP/run" H "$TMP/tr0/$EXP/runs/$C0/S" S
 (TRX=$TMP/tr0; lane run --dry-run) > "$TMP/A0" 2>&1 || bad "dry run A0 exited non-zero: $(tail -1 "$TMP/A0")"
-has "A0: an old-record S is not the tripwire" "TRIPWIRE S k0 trades.csv md5 must be b4dc7ba46f4b8279df1f1f199de03ead the record (S k0 = lrr-LR-k0 of the live-rule rerun at 59cbe3c51); otherwise a baseline-drift event" A0
+has "A0: an old-record S is not the tripwire" "TRIPWIRE S k0 trades.csv md5 must be 235a7dd226b5262d44f322fa2a0b9929 the record (S k0 = scr-VOL-k0 of the symbol-change rerun at 1c9369011); otherwise a baseline-drift event" A0
 has "A0: an old-record S is not the drift base" "DRIFT none: no earlier HEAD has a finished S in trading-results" A0
 
 # --- dry run B: trading-results has the parent's S and this HEAD's S for k0-k2
@@ -309,7 +309,7 @@ expect "the drift-read-failed event carries obs_read's exit 2 (unequal cash)" 1 
   "$(awk -F'\t' '$3 == "drift-read-failed"' "$TMP/out3/state/events.tsv" | grep -c '(exit 2;')"
 
 # --- the month-end lists: md5-checked on every call, no pull when marked done (318 made-up files)
-L=$R/.sweep-output/live-rule-ab/lists; LM=$R/dev/experiments/live-rule-universe-2026-12-27/lists.md5.txt
+L=$R/.sweep-output/live-rule-ab/lists; LM=$R/dev/experiments/symbol-change-rerun-2026-12-30/lists.md5.txt
 mkdir -p "$L" "${LM%/*}"; : > "$L.done"; : > "$LM"
 i=0; while [ "$i" -lt 318 ]; do i=$((i + 1)); echo "list $i" > "$L/live-$i.sexp"; echo "$(md5_of "$L/live-$i.sexp")  live-$i.sexp" >> "$LM"; done
 rc=0; lane lists > "$TMP/LS" 2>&1 || rc=$?
@@ -324,6 +324,15 @@ for v in WH_MD5 EXPECT_WH NSYM EXPECT_DIV; do
   p=$(pin "$v"); expect "the record README has lane.sh's $v" yes "$([ -n "$p" ] && grep -qw -- "$p" "$ROOT/$REC/README.md" && echo yes)"
 done
 expect "stage runs the list check" 1 "$(awk "/^stage\\(\\)/,/^}/" "$ROOT/$EXP/lane.sh" | grep -cx "  lists_stage")"
+# Test bars left under test_data would be copied over the bar store: stage stops before its first pull. The function is
+# lifted out of lane.sh, since stage itself needs the network.
+awk '/^no_test_bars\(\)/,/^}/' "$ROOT/$EXP/lane.sh" > "$TMP/ntb.sh"; mkdir -p "$TMP/bars/A/A/AA"
+ntb() { sh -c 'die() { echo "ABORT: $*"; exit 1; }; . "$1"; no_test_bars "$2"' _ "$TMP/ntb.sh" "$TMP/bars"; }
+rc=0; ntb > "$TMP/NB" 2>&1 || rc=$?; expect "test bars: a clean test_data passes" "0 " "$rc $(cat "$TMP/NB")"
+echo x > "$TMP/bars/A/A/AA/data.csv"; rc=0; ntb > "$TMP/NB" 2>&1 || rc=$?
+expect "test bars: a leftover bar file is refused" "1 1" "$rc $(grep -c "ABORT: test bar files under .*A/A/AA/data.csv" "$TMP/NB")"
+expect "stage checks for test bars before its first pull" "yes" "$(awk '/^stage\(\)/,/^}/' "$ROOT/$EXP/lane.sh" \
+  | awk '/no_test_bars "/ && !p { g = 1 } /pull/ { p = 1 } END { print g ? "yes" : "no" }')"
 
 # --- years
 printf '%s\n' date,open,high,low,close,adjusted_close,volume 1999-12-31,1,1,1,100,1,1 2000-06-30,1,1,1,120,1,1 \
