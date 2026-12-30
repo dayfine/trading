@@ -113,6 +113,13 @@ type finding = {
 }
 [@@deriving sexp_of, equal]
 
+val is_traded : Types.Daily_price.t -> bool
+(** Volume above zero and a close above zero. *)
+
+val same_close : Config.t -> old:float -> float -> bool
+(** [same_close config ~old other] is the raw-close test behind
+    {!finding.cover}: [other] is within [close_tolerance] of [old]. *)
+
 val find_changes : Config.t -> series -> change list
 (** [find_changes config series] returns every placeholder run, oldest first: at
     least [min_placeholder_rows] consecutive rows with zero volume and one
@@ -135,11 +142,20 @@ val judge :
 
     Raises when [candidate] has two rows with a price on one date. *)
 
+val compare_preference : finding -> finding -> int
+(** The order {!choose} uses, best first. It does not look at the class. *)
+
 val choose : finding list -> finding option
 (** [choose findings] picks the successor for one change among the candidates
     judged against it. Only [Substitute] and [Partial_cover] findings qualify.
     The best [before.match_fraction] wins, then the latest
     [successor_last_traded], then the first [successor] by name. *)
+
+val csv_header : string
+(** The header line of {!to_csv}, without a newline. *)
+
+val csv_row : finding -> string
+(** One row of {!to_csv}, without a newline. *)
 
 val to_csv : finding list -> string
 (** [to_csv findings] renders one row per finding, in the given order, under the

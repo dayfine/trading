@@ -1,0 +1,13 @@
+(library
+ (name symbol_change_scan_lib)
+ (wrapped false)
+ (libraries
+  core
+  core_unix.sys_unix
+  fpath
+  status
+  types
+  csv
+  symbol_change_detector)
+ (preprocess
+  (pps ppx_jane)))

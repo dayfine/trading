@@ -1,0 +1,18 @@
+(tests
+ (names
+  test_symbol_change_candidates
+  test_symbol_change_rows
+  test_symbol_change_store_scan)
+ (libraries
+  core
+  core_unix
+  core_unix.filename_unix
+  core_unix.sys_unix
+  csv
+  fpath
+  matchers
+  ounit2
+  status
+  symbol_change_detector
+  symbol_change_scan_lib
+  types))
