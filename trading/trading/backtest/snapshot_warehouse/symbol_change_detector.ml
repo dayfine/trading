@@ -58,7 +58,7 @@ let _float_slack = 1e-9
 let _at_least x limit = Float.( >= ) x (limit -. _float_slack)
 let _at_most x limit = Float.( <= ) x (limit +. _float_slack)
 let _has_price (b : Types.Daily_price.t) = Float.( > ) b.close_price 0.0
-let _is_traded (b : Types.Daily_price.t) = _has_price b && b.volume > 0
+let is_traded (b : Types.Daily_price.t) = _has_price b && b.volume > 0
 
 let _share ~part ~whole =
   if whole = 0 then 0.0 else Float.of_int part /. Float.of_int whole
@@ -91,12 +91,12 @@ let _scan_bar symbol scan (b : Types.Daily_price.t) =
   let repeats_last =
     Option.exists scan.last_traded_close ~f:(Float.equal b.close_price)
   in
-  if (not (_is_traded b)) && repeats_last then
+  if (not (is_traded b)) && repeats_last then
     { scan with run = Some (_extend_run symbol scan.run b.date) }
   else
     {
       last_traded_close =
-        (if _is_traded b then Some b.close_price else scan.last_traded_close);
+        (if is_traded b then Some b.close_price else scan.last_traded_close);
       run = None;
       closed = Option.to_list scan.run @ scan.closed;
     }
@@ -122,7 +122,7 @@ let _by_date bars =
 let _shared_closes old_bars candidate_by_date =
   List.filter_map old_bars ~f:(fun (b : Types.Daily_price.t) ->
       match Hashtbl.find candidate_by_date b.date with
-      | Some c when _is_traded b && _is_traded c ->
+      | Some c when is_traded b && is_traded c ->
           Some (b.close_price, c.close_price)
       | _ -> None)
 
@@ -146,19 +146,21 @@ let _agreement (c : Config.t) closes =
   let moving_days = List.length moving in
   { moving_days; match_fraction = _share ~part:agreeing ~whole:moving_days }
 
+let same_close (c : Config.t) ~old other =
+  _at_most (Float.abs (other -. old) /. old) c.close_tolerance
+
 let _cover (c : Config.t) before candidate_by_date =
-  let traded = List.filter before ~f:_is_traded in
-  let same_close (b : Types.Daily_price.t) =
+  let traded = List.filter before ~f:is_traded in
+  let covered (b : Types.Daily_price.t) =
     Hashtbl.find candidate_by_date b.date
     |> Option.exists ~f:(fun (other : Types.Daily_price.t) ->
-        let gap = Float.abs (other.close_price -. b.close_price) in
-        _at_most (gap /. b.close_price) c.close_tolerance)
+        same_close c ~old:b.close_price other.close_price)
   in
-  _share ~part:(List.count traded ~f:same_close) ~whole:(List.length traded)
+  _share ~part:(List.count traded ~f:covered) ~whole:(List.length traded)
 
 let _successor_traded run candidate_by_date =
   let traded (b : Types.Daily_price.t) =
-    Hashtbl.find candidate_by_date b.date |> Option.exists ~f:_is_traded
+    Hashtbl.find candidate_by_date b.date |> Option.exists ~f:is_traded
   in
   _share ~part:(List.count run ~f:traded) ~whole:(List.length run)
 
@@ -174,7 +176,7 @@ let _classify (c : Config.t) ~successor_traded ~before ~later ~cover =
   else Substitute
 
 let _last_traded bars =
-  Array.to_list bars |> List.filter ~f:_is_traded |> List.last
+  Array.to_list bars |> List.filter ~f:is_traded |> List.last
   |> Option.map ~f:(fun (b : Types.Daily_price.t) -> b.date)
 
 (* The old ticker's priced rows before, inside and after the placeholder run. *)
@@ -217,7 +219,7 @@ let _qualifies f =
       false
 
 (* Best first. *)
-let _preference =
+let compare_preference =
   Comparable.lexicographic
     [
       (fun a b -> Float.compare b.before.match_fraction a.before.match_fraction);
@@ -228,15 +230,15 @@ let _preference =
     ]
 
 let choose findings =
-  List.filter findings ~f:_qualifies |> List.min_elt ~compare:_preference
+  List.filter findings ~f:_qualifies |> List.min_elt ~compare:compare_preference
 
-let _csv_header =
+let csv_header =
   "old_symbol,change_date,last_placeholder_date,placeholder_rows,successor,class,successor_traded,moving_days,match,later_moving_days,later_match,cover,successor_last_traded"
 
 let _class_name c =
   sexp_of_classification c |> Sexp.to_string |> String.lowercase
 
-let _csv_row f =
+let csv_row f =
   sprintf "%s,%s,%s,%d,%s,%s,%.4f,%d,%.4f,%d,%.4f,%.4f,%s" f.change.symbol
     (Date.to_string f.change.change_date)
     (Date.to_string f.change.last_placeholder_date)
@@ -247,4 +249,4 @@ let _csv_row f =
     (Option.value_map f.successor_last_traded ~default:"" ~f:Date.to_string)
 
 let to_csv findings =
-  String.concat ~sep:"\n" (_csv_header :: List.map findings ~f:_csv_row) ^ "\n"
+  String.concat ~sep:"\n" (csv_header :: List.map findings ~f:csv_row) ^ "\n"

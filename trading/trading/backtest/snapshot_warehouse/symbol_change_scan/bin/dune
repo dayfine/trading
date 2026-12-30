@@ -1,0 +1,5 @@
+(executable
+ (name symbol_change_scan)
+ (libraries core core_unix.command_unix fpath symbol_change_scan_lib)
+ (preprocess
+  (pps ppx_jane)))
