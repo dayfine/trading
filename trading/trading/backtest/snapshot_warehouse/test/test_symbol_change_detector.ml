@@ -96,8 +96,8 @@ let test_all_zero_rows_are_ignored _ =
       [
         old_bars;
         frozen ~from:60 ~n:6 old_last;
-        [ bar 66 0.0 0 ];
-        frozen ~from:67 ~n:6 old_last;
+        [ bar 66 0.0 0; bar 67 0.0 1_000 ];
+        frozen ~from:68 ~n:6 old_last;
       ]
   in
   assert_that
@@ -106,8 +106,14 @@ let test_all_zero_rows_are_ignored _ =
        [
          elements_are [ equal_to old_change ];
          is_empty;
-         elements_are [ equal_to (change_of ~first:60 ~last:72 12) ];
-       ])
+         elements_are [ equal_to (change_of ~first:60 ~last:73 12) ];
+       ]);
+  (* The successor trades on 6 of the 12 placeholder dates. *)
+  assert_that
+    (judge ~old:zero_inside
+       ~change:(change_of ~first:60 ~last:73 12)
+       (series "NEW" [ traded (slice (company 0) ~from:0 ~n:66) ]))
+    (successor_traded (float_equal 0.5))
 
 (* The ticker goes to company 1 on day 75, which freezes in turn on day 115. *)
 let twice_frozen =

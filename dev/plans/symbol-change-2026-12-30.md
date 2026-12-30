@@ -109,7 +109,7 @@ The 1 % close condition was also set after seeing VTIQ. In the rough scan it cos
 ## Not covered
 
 - A trading halt that freezes both files is not a ticker change (LK and LKNCY, WCRX1 and WCRX, IBA and IBAAY). The second
-  ticker has no real volume during the run, so the class is `successor_not_trading` and nothing is substituted.
+  ticker trades on few or none of the run's dates, so the class is `successor_not_trading` and nothing is substituted.
 - A stock whose file freezes with no successor, such as a cash takeover, still sits at its last price until the
   existing delisting guards close it.
 - Changes with fewer than ten placeholder rows are not detected.

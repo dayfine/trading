@@ -12,9 +12,10 @@ let config = Sc.Config.default
 
 let day i = Date.add_days (Date.of_string "2020-01-01") i
 
+(* The adjusted close never changes: only raw closes may end a run. *)
 let bar i close volume =
   Types.Daily_price.make ~date:(day i) ~open_price:close ~high_price:close
-    ~low_price:close ~close_price:close ~volume ~adjusted_close:close ()
+    ~low_price:close ~close_price:close ~volume ~adjusted_close:7.0 ()
 
 (* A 2 % move every day. *)
 let price i = if i % 2 = 0 then 100.0 else 102.0
@@ -141,6 +142,32 @@ let test_adjoining_runs_share_a_history _ =
     (elements_are
        [ finding Sc.Substitute 19 1.0; finding Sc.Substitute 19 1.0 ])
 
+(* Three histories. Between the first two there are quiet rows at another close
+   and then two days without a row; before the third there are three such days. *)
+let test_every_freeze_restarts_the_history _ =
+  let file =
+    old
+      [
+        traded ~from:0 20;
+        frozen ~from:20 12 102.0;
+        frozen ~from:32 3 40.0;
+        traded ~from:37 20;
+        frozen ~from:57 10 100.0;
+        traded ~from:70 20;
+        frozen ~from:90 10 102.0;
+      ]
+  in
+  assert_that
+    (Sc.find_changes config file)
+    (has_changes
+       [
+         change ~first:20 12;
+         change ~from:37 ~first:57 10;
+         change ~from:70 ~first:90 10;
+       ])
+
+(* The nine quiet rows are not traded days: they count neither as cover nor in a
+   return. Days 19 and 29 have the same close, so 38 of the 39 returns move. *)
 let test_a_short_pause_does_not_restart_the_history _ =
   let file =
     old
@@ -153,7 +180,8 @@ let test_a_short_pause_does_not_restart_the_history _ =
   in
   assert_that
     (Sc.find_changes config file)
-    (has_changes [ change ~first:49 12 ])
+    (has_changes [ change ~first:49 12 ]);
+  assert_that (judged file) (elements_are [ finding Sc.Substitute 38 1.0 ])
 
 let suite =
   "symbol_change_history"
@@ -167,6 +195,8 @@ let suite =
          >:: test_one_traded_day_between_runs_is_too_little;
          "adjoining runs share a history"
          >:: test_adjoining_runs_share_a_history;
+         "every freeze restarts the history"
+         >:: test_every_freeze_restarts_the_history;
          "a short pause does not restart the history"
          >:: test_a_short_pause_does_not_restart_the_history;
        ]
