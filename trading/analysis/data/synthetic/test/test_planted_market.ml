@@ -32,10 +32,10 @@ let small : Config.t =
     winners = { base.winners with kinds = List.map base.winners.kinds ~f:two };
   }
 
-let generate_exn config =
+let generate_exn ?(seed = 7) config =
   let all = ref [] in
   assert_that
-    (Market.generate config ~seed:7 ~f:(fun s -> all := s :: !all))
+    (Market.generate config ~seed ~f:(fun s -> all := s :: !all))
     is_ok;
   List.rev !all
 
@@ -135,9 +135,8 @@ let test_half_date_is_the_first_past_half _ =
     (List.map (paired_winners small) ~f:past_half)
     (each (equal_to (false, true)))
 
-(* Own shocks alone, of constant variance: a plain return is [s - v / 2], so one
-   in a base of factor f must be [f s - f^2 v / 2]. *)
-let test_base_halves_own_volatility _ =
+(* Own shocks alone, of constant variance: a plain return is [s - v / 2]. *)
+let own_shocks_only =
   let volatility : Config.volatility =
     {
       market_annual = 1e-9;
@@ -148,21 +147,34 @@ let test_base_halves_own_volatility _ =
       garch_beta = 0.0;
     }
   in
-  let config = { small with volatility; index_annual_drift = 0.0 } in
-  let variance = 0.4 *. 0.4 /. config.calendar.days_per_year in
-  let error day =
-    let shock = day.plain_return +. (variance /. 2.0) in
-    day.return -. ((0.5 *. shock) -. (0.25 *. variance /. 2.0))
-  in
+  { small with volatility; index_annual_drift = 0.0 }
+
+let own_variance = 0.4 *. 0.4 /. own_shocks_only.calendar.days_per_year
+let own_shock day = day.plain_return +. (own_variance /. 2.0)
+
+(* [error] is zero on every base day: four textbook winners, 200 days each. *)
+let assert_base_days ~epsilon error =
   let base_errors (w, days) =
     List.filter days ~f:(in_base w) |> List.map ~f:error
   in
   assert_that
-    (List.concat_map (paired_winners config) ~f:base_errors)
-    (* Four textbook winners, 200 days each. *)
-    (all_of [ size_is 800; each (float_equal ~epsilon:1e-6 0.0) ])
+    (List.concat_map (paired_winners own_shocks_only) ~f:base_errors)
+    (all_of [ size_is 800; each (float_equal ~epsilon 0.0) ])
 
-(* In a base volume follows the smaller moves, so it is left out here. *)
+(* A return in a base of factor f must be [f s - f^2 v / 2]. *)
+let test_base_halves_own_volatility _ =
+  assert_base_days ~epsilon:1e-6 (fun day ->
+      day.return -. ((0.5 *. own_shock day) -. (0.25 *. own_variance /. 2.0)))
+
+(* Log volume rises with the size of the shock, which a base halves. *)
+let test_base_volume_follows_the_halved_shock _ =
+  let sensitivity = own_shocks_only.volume.move_sensitivity in
+  assert_base_days ~epsilon:1e-5 (fun day ->
+      let ratio = Float.of_int day.volume /. Float.of_int day.plain_volume in
+      let size = Float.abs (own_shock day) /. Float.sqrt own_variance in
+      Float.log ratio +. (sensitivity *. 0.5 *. size))
+
+(* Base days have their own test above. *)
 let test_volume_rises_only_in_the_start_week _ =
   let wrong ((w : Winners.window), days) =
     List.filter days ~f:(fun day ->
@@ -176,20 +188,44 @@ let test_volume_rises_only_in_the_start_week _ =
   in
   assert_that (List.concat_map (paired_winners small) ~f:wrong) is_empty
 
+(* With funds and foreign indices written, and the extremes the run kit uses. *)
 let test_other_series_are_unchanged _ =
+  let full =
+    {
+      small with
+      calendar = { small.calendar with continuous_extremes = true };
+      context = { small.context with write_context_series = true };
+    }
+  in
   let bars config =
     generate_exn config |> List.map ~f:(fun (s : Market.series) -> s.bars)
   in
-  let planted = generate_exn (Config.with_winners small) in
+  let planted = generate_exn (Config.with_winners full) in
   let others =
-    List.zip_exn planted (bars small)
+    List.zip_exn planted (bars full)
     |> List.filter ~f:(fun (s, _) -> not (is_winner s))
   in
   assert_that
     (List.map others ~f:(fun (s, plain) ->
          List.equal Types.Daily_price.equal s.bars plain))
-    (* The index and six placebo stocks. *)
-    (all_of [ size_is 7; each (equal_to true) ])
+    (* The index, 11 funds, 3 foreign indices and six placebo stocks. *)
+    (all_of [ size_is 21; each (equal_to true) ])
+
+(* The seed decides which stocks win and when, so markets are independent. *)
+let test_seed_moves_the_winners _ =
+  let winners seed =
+    generate_exn ~seed (Config.with_winners small) |> List.filter ~f:is_winner
+  in
+  let symbols = List.map ~f:(fun (s : Market.series) -> s.symbol) in
+  let starts all =
+    List.filter_map all ~f:(fun (s : Market.series) ->
+        Option.map s.window ~f:(fun w -> w.start_date))
+    |> List.sort ~compare:Date.compare
+  in
+  let a = winners 7 and b = winners 8 in
+  assert_that [ a; b ] (each (size_is 8));
+  assert_that (List.equal String.equal (symbols a) (symbols b)) (equal_to false);
+  assert_that (List.equal Date.equal (starts a) (starts b)) (equal_to false)
 
 (* --- Truth file ----------------------------------------------------------- *)
 
@@ -212,6 +248,9 @@ let test_truth_file_is_apart _ =
   assert_that
     (In_channel.read_lines (Filename.concat planted "planted.csv"))
     (equal_to (Winners.truth_header :: rows));
+  assert_that
+    (Sexp.load_sexp (Filename.concat planted "market_config.sexp"))
+    (equal_to [%sexp { seed = (7 : int); config : Config.t }]);
   assert_that
     (Sys_unix.file_exists_exn (Filename.concat plain "planted.csv"))
     (equal_to false);
@@ -241,6 +280,15 @@ let test_validation_covers_the_winners _ =
          Config.with_trend on;
          { on with stocks = { on.stocks with count = 7 } };
          { on with calendar = { on.calendar with years = 12 } };
+         {
+           on with
+           calendar =
+             {
+               on.calendar with
+               start_date = Date.of_string "2013-01-01";
+               years = 10;
+             };
+         };
        ])
     (each is_error)
 
@@ -253,9 +301,12 @@ let suite =
          "half date is the first past half"
          >:: test_half_date_is_the_first_past_half;
          "base halves own volatility" >:: test_base_halves_own_volatility;
+         "base volume follows the halved shock"
+         >:: test_base_volume_follows_the_halved_shock;
          "volume rises only in the start week"
          >:: test_volume_rises_only_in_the_start_week;
          "other series are unchanged" >:: test_other_series_are_unchanged;
+         "seed moves the winners" >:: test_seed_moves_the_winners;
          "truth file is apart" >:: test_truth_file_is_apart;
          "config sexp" >:: test_config_sexp;
          "validation covers the winners" >:: test_validation_covers_the_winners;
