@@ -32,7 +32,8 @@ SC_SHA=<SC_SHA> setsid nohup sh dev/experiments/symbol-change-rerun-2026-12-30/c
 ```
 
 Lines to report from `.sweep-output/live-rule-ab/chain.log`: `OLD CELL OK`, `LIVE LISTS OK`, `RENAMED OK`, `SPEC CHECKS OK`,
-`VOLUME FILES OK`, `PREFLIGHT_OK` (two), `RESULT` (two), `PUBLISH` (private, after VOL), `LISTWIRED`, `V6COUNT`, `MACROSERIES` (a `FAIL` is reported, not acted
+`VOLUME FILES OK`, `PREFLIGHT_OK` (two), `RESULT` (two), `PUBLISH` (private, after VOL), `LISTWIRED`, `V6COUNT`,
+`MACROSERIES` (a `FAIL` is reported, not acted
 on), `PAIR`, `LIVE`, `SYMBOL-CHANGE-RERUN kK DONE`, any `PACKPREP WARN`, `EARLY SAVE WARN`, `REN FAILED`, any `ABORT`. An `ABORT`
 followed by `REN FAILED` does not end the run: the seed goes on with VOL alone. A cut session is relaunched with the same
 command; finished steps are skipped. After `DONE`, run `chain.sh publish K`. Never force-push; if the branch exists already, stop

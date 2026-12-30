@@ -44,7 +44,8 @@ count can pass or fail this run, and none can choose between VOL and REN. No nam
      `../live-rule-rerun-2026-12-28/barwalk-public.tsv`. Where they differ on the same trade, the later table's call is carried,
      because it includes the earlier one and any new fact.
    - A trade in a renamed symbol is not the old symbol's trade. It is walked as new, and no call is carried to it.
-   - **Every trade in a name the rule renamed is walked,** whatever its rank. The names and lists are in `renames.tsv`. A defect found this way counts in the numerator.
+   - **Every trade in a name the rule renamed is walked,** whatever its rank. The names and lists are in `renames.tsv`. A
+  defect found this way counts in the numerator.
 
 If a check fails, the present baseline stays. The fix is then another **rule**, followed by a new pre-registration and a rerun.
 The 5 % line is not raised, and no name is taken out by hand to get under it.
