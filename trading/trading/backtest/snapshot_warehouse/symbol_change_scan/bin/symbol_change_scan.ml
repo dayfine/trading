@@ -1,5 +1,5 @@
 (* Writes the symbol-change table of a CSV price store (#3957) and prints a
-   count per class. See [Symbol_change_scan]. *)
+   count per class. See [Symbol_change_store_scan]. *)
 
 open Core
 module Candidates = Symbol_change_candidates

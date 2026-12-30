@@ -3,7 +3,7 @@
 
     A candidate successor is found by price. The last few traded days of a
     change's history are that change's {e key days}; a ticker whose file has the
-    same raw close on at least half of them is a candidate.
+    same raw close on at least [min_key_matches] of them is a candidate.
     {!Symbol_change_detector.judge} then decides. *)
 
 open Core

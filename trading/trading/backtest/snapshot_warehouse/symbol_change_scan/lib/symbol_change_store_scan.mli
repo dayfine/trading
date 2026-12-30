@@ -25,4 +25,5 @@ val run :
   symbols:string list ->
   result
 (** [run config ~data_dir ~symbols] scans [symbols]: both the old tickers and
-    their successors are looked for among them. *)
+    their successors are looked for among them. A ticker given twice is scanned
+    once. *)

@@ -69,15 +69,6 @@ let test_key_days_are_the_last_traded_days _ =
              : C.keyed_change);
        ])
 
-let reused_ticker =
-  series "OLD"
-    [
-      traded ~days:(List.range 0 20) price;
-      frozen ~days:(List.range 20 32) (price 19);
-      traded ~days:(List.range 32 50) other_price;
-      frozen ~days:(List.range 50 62) (other_price 49);
-    ]
-
 (* Eleven traded days since the first change: the twelfth key day would be the
    first company's. *)
 let test_key_days_stay_in_the_change_history _ =
@@ -94,14 +85,47 @@ let test_key_days_stay_in_the_change_history _ =
   assert_that (List.last_exn (C.keyed_changes config file)).key_closes
     (equal_to (List.map own_days ~f:(fun i -> (day i, other_price i))))
 
-let test_second_change_of_a_ticker_is_marked _ =
+(* The first company until day 20, another until day 50, a third until day 80;
+   twelve placeholders after each. *)
+let test_each_change_has_its_own_key_days _ =
+  let reused_ticker =
+    series "OLD"
+      [
+        traded ~days:(List.range 0 20) price;
+        frozen ~days:(List.range 20 32) (price 19);
+        traded ~days:(List.range 32 50) other_price;
+        frozen ~days:(List.range 50 62) (other_price 49);
+        traded ~days:(List.range 62 80) price;
+        frozen ~days:(List.range 80 92) (price 79);
+      ]
+  in
+  let key_closes first price =
+    List.map (List.range first (first + 12)) ~f:(fun i -> (day i, price i))
+  in
   assert_that
-    (C.keyed_changes config reused_ticker)
+    (List.map (C.keyed_changes config reused_ticker) ~f:(fun k ->
+         (k.key_closes, k.is_later_change)))
     (elements_are
        [
-         field (fun (k : C.keyed_change) -> k.is_later_change) (equal_to false);
-         field (fun (k : C.keyed_change) -> k.is_later_change) (equal_to true);
+         equal_to (key_closes 8 price, false);
+         equal_to (key_closes 38 other_price, true);
+         equal_to (key_closes 68 price, true);
        ])
+
+let test_key_days_setting _ =
+  assert_that
+    (C.keyed_changes { config with key_days = 5 } (old ())
+    |> List.map ~f:(fun (k : C.keyed_change) -> List.map k.key_closes ~f:fst))
+    (elements_are [ equal_to (List.map (List.range 15 20) ~f:day) ])
+
+let test_min_placeholder_rows_setting _ =
+  let count rows =
+    let detector = { config.detector with min_placeholder_rows = rows } in
+    List.length (C.keyed_changes { config with detector } (old ()))
+  in
+  assert_that
+    (List.map [ 12; 13 ] ~f:count)
+    (elements_are [ equal_to 1; equal_to 0 ])
 
 (* ---- candidates --------------------------------------------------------- *)
 
@@ -112,24 +136,57 @@ let test_candidate_is_found _ =
 
 (* The candidate has the old close on the key days from [first] on only. Days
    before the key days agree too and must not count. *)
+let agreeing_from first =
+  let price i = if i < 8 || i >= first then price i else other_price i in
+  series "NEW" [ traded ~days:(List.range 0 60) price ]
+
 let test_one_key_day_short _ =
-  let agreeing_from first =
-    let price i = if i < 8 || i >= first then price i else other_price i in
-    series "NEW" [ traded ~days:(List.range 0 60) price ]
-  in
   assert_that
     (List.map [ 14; 15 ] ~f:(fun first ->
          matches [ old () ] (agreeing_from first)))
     (elements_are [ elements_are [ equal_to (change ()) ]; is_empty ])
 
-let test_close_within_the_tolerance_counts _ =
-  let scaled factor =
-    series "NEW" [ traded ~days:(List.range 0 60) (fun i -> price i *. factor) ]
+let test_min_key_matches_setting _ =
+  let count min_key_matches =
+    C.matches
+      { config with min_key_matches }
+      (index_of [ old () ])
+      (agreeing_from 15)
+    |> List.length
   in
   assert_that
-    (List.map [ 1.009; 1.011 ] ~f:(fun factor ->
-         List.length (matches [ old () ] (scaled factor))))
+    (List.map [ 5; 6 ] ~f:count)
     (elements_are [ equal_to 1; equal_to 0 ])
+
+let scaled factor =
+  series "NEW" [ traded ~days:(List.range 0 60) (fun i -> price i *. factor) ]
+
+(* The gap is a share of the old close: 0.99005 is 0.995 % off it, but 1.005 % off
+   the new one. *)
+let test_close_within_the_tolerance_counts _ =
+  assert_that
+    (List.map [ 0.989; 0.99005; 1.009; 1.011 ] ~f:(fun factor ->
+         List.length (matches [ old () ] (scaled factor))))
+    (elements_are [ equal_to 0; equal_to 1; equal_to 1; equal_to 0 ])
+
+let test_close_tolerance_setting _ =
+  let count close_tolerance =
+    let detector = { config.detector with close_tolerance } in
+    C.matches { config with detector } (index_of [ old () ]) (scaled 1.011)
+    |> List.length
+  in
+  assert_that
+    (List.map [ 0.01; 0.02 ] ~f:count)
+    (elements_are [ equal_to 0; equal_to 1 ])
+
+let test_every_match_in_index_order _ =
+  let symbols = [ "ZED"; "OLD"; "MID"; "ABC" ] in
+  assert_that
+    (matches
+       (List.map symbols ~f:(fun symbol -> old ~symbol ()))
+       (series "NEW" [ traded ~days:(List.range 0 60) price ]))
+    (elements_are
+       (List.map symbols ~f:(fun symbol -> equal_to (change ~symbol ()))))
 
 let test_candidate_needs_no_volume_on_key_days _ =
   let quiet =
@@ -171,107 +228,6 @@ let test_too_few_traded_days_have_no_candidate _ =
          List.length (matches [ short days ] candidate)))
     (elements_are [ equal_to 0; equal_to 1 ])
 
-(* ---- selection ---------------------------------------------------------- *)
-
-let keyed ?(is_later_change = false) change : C.keyed_change =
-  { change; key_closes = []; is_later_change }
-
-let finding ?(change = change ()) successor classification match_fraction :
-    Sc.finding =
-  {
-    change;
-    successor;
-    classification;
-    successor_traded = 1.0;
-    before = { moving_days = 50; match_fraction };
-    later = { moving_days = 0; match_fraction = 0.0 };
-    cover = 1.0;
-    successor_last_traded = Some (day 90);
-  }
-
-let successor (row : C.row) = Option.map row.finding ~f:(fun f -> f.successor)
-
-let test_selection_order _ =
-  let line = finding "LINE" Same_company_two_lines 1.0 in
-  let weak = finding "WEAK" No_match 0.2 in
-  let good = finding "GOOD" Substitute 0.8 in
-  assert_that
-    (List.map
-       [ [ line; weak; good ]; [ weak; line ]; [] ]
-       ~f:(fun findings -> successor (C.select (keyed (change ())) findings)))
-    (elements_are
-       [ is_some_and (equal_to "GOOD"); is_some_and (equal_to "LINE"); is_none ])
-
-let test_rows_are_sorted_and_keep_their_own_findings _ =
-  let first = change ~symbol:"AAA" () in
-  let second = change ~symbol:"AAA" ~first:50 () in
-  let b = change ~symbol:"BBB" () in
-  let rows =
-    C.select_all
-      [ keyed b; keyed ~is_later_change:true second; keyed first ]
-      [
-        finding ~change:second "S2" Substitute 0.9;
-        finding ~change:b "SB" Substitute 0.9;
-      ]
-  in
-  assert_that
-    (List.map rows ~f:(fun r -> (r.change, r.is_later_change, successor r)))
-    (elements_are
-       [
-         equal_to (first, false, (None : string option));
-         equal_to (second, true, Some "S2");
-         equal_to (b, false, Some "SB");
-       ])
-
-(* ---- output ------------------------------------------------------------- *)
-
-let rows =
-  C.select_all
-    [
-      keyed (change ());
-      keyed ~is_later_change:true (change ~first:50 ());
-      keyed ~is_later_change:true (change ~first:80 ());
-      keyed (change ~symbol:"ZZZ" ());
-    ]
-    [
-      finding "NEW" Substitute 0.9;
-      finding ~change:(change ~first:50 ()) "BAD" No_match 0.1;
-      finding ~change:(change ~symbol:"ZZZ" ()) "BAD" No_match 0.1;
-    ]
-
-let test_csv_with_a_no_candidate_row _ =
-  assert_that
-    (C.to_csv [ List.nth_exn rows 0; List.nth_exn rows 2 ])
-    (equal_to
-       (Sc.to_csv [ finding "NEW" Substitute 0.9 ]
-       ^ "OLD,2020-01-01,2020-03-21,2020-04-01,12,,no_candidate,,,,,,,\n"))
-
-let test_no_candidate_row_has_every_column _ =
-  assert_that
-    (String.split_lines (C.to_csv rows)
-    |> List.map ~f:(fun line -> String.count line ~f:(Char.equal ',')))
-    (each (equal_to 13))
-
-let test_summary _ =
-  assert_that (C.summary rows)
-    (equal_to
-       "substitute,1\n\
-        partial_cover,0\n\
-        same_company_two_lines,0\n\
-        short_history,0\n\
-        no_match,2\n\
-        successor_not_trading,0\n\
-        no_candidate,1\n\
-        later_changes,2\n\
-        later_changes_no_match,1\n")
-
-let test_config_fields_may_be_left_out _ =
-  assert_that
-    (C.Config.t_of_sexp (Sexp.of_string "((key_days 20))"))
-    (equal_to
-       ({ detector = Sc.Config.default; key_days = 20; min_key_matches = 6 }
-         : C.Config.t))
-
 let suite =
   "symbol_change_candidates"
   >::: [
@@ -279,8 +235,13 @@ let suite =
          >:: test_key_days_are_the_last_traded_days;
          "key days stay in the change history"
          >:: test_key_days_stay_in_the_change_history;
-         "second change of a ticker is marked"
-         >:: test_second_change_of_a_ticker_is_marked;
+         "each change has its own key days"
+         >:: test_each_change_has_its_own_key_days;
+         "key days setting" >:: test_key_days_setting;
+         "min placeholder rows setting" >:: test_min_placeholder_rows_setting;
+         "min key matches setting" >:: test_min_key_matches_setting;
+         "close tolerance setting" >:: test_close_tolerance_setting;
+         "every match in index order" >:: test_every_match_in_index_order;
          "candidate is found" >:: test_candidate_is_found;
          "one key day short" >:: test_one_key_day_short;
          "close within the tolerance counts"
@@ -292,14 +253,6 @@ let suite =
          "two changes on the same dates" >:: test_two_changes_on_the_same_dates;
          "too few traded days have no candidate"
          >:: test_too_few_traded_days_have_no_candidate;
-         "selection order" >:: test_selection_order;
-         "rows are sorted and keep their own findings"
-         >:: test_rows_are_sorted_and_keep_their_own_findings;
-         "csv with a no-candidate row" >:: test_csv_with_a_no_candidate_row;
-         "no-candidate row has every column"
-         >:: test_no_candidate_row_has_every_column;
-         "summary" >:: test_summary;
-         "config fields may be left out" >:: test_config_fields_may_be_left_out;
        ]
 
 let () = run_test_tt_main suite

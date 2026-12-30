@@ -1,5 +1,8 @@
 (tests
- (names test_symbol_change_candidates test_symbol_change_store_scan)
+ (names
+  test_symbol_change_candidates
+  test_symbol_change_rows
+  test_symbol_change_store_scan)
  (libraries
   core
   core_unix

@@ -152,9 +152,10 @@ val choose : finding list -> finding option
     [successor_last_traded], then the first [successor] by name. *)
 
 val csv_header : string
+(** The header line of {!to_csv}, without a newline. *)
 
 val csv_row : finding -> string
-(** The header and one row of {!to_csv}, without a newline. *)
+(** One row of {!to_csv}, without a newline. *)
 
 val to_csv : finding list -> string
 (** [to_csv findings] renders one row per finding, in the given order, under the
