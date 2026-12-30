@@ -43,9 +43,10 @@ let frozen_bars = frozen ~from:60 ~n:15 old_last
 let old_ticker = series "OLD" [ old_bars; frozen_bars ]
 let new_ticker = series "NEW" [ traded (company 0) ]
 
-let change_of ?(symbol = "OLD") ~first ~last rows : Sc.change =
+let change_of ?(symbol = "OLD") ?(from = 0) ~first ~last rows : Sc.change =
   {
     symbol;
+    history_from = day from;
     change_date = day first;
     last_placeholder_date = day last;
     placeholder_rows = rows;
@@ -81,12 +82,10 @@ let test_nine_rows_is_not_a_change _ =
          List.length (Sc.find_changes config (with_rows n))))
     (elements_are [ equal_to 0; equal_to 1 ])
 
-let test_other_quiet_rows_are_not_placeholders _ =
+let test_quiet_rows_before_trading_are_not_placeholders _ =
   let before_trading = frozen ~from:(-12) ~n:12 5.0 in
-  let other_close = frozen ~from:60 ~n:12 (old_last +. 0.01) in
   assert_that
-    (Sc.find_changes config
-       (series "OLD" [ before_trading; old_bars; other_close ]))
+    (Sc.find_changes config (series "OLD" [ before_trading; old_bars ]))
     is_empty
 
 let test_all_zero_rows_are_ignored _ =
@@ -125,23 +124,26 @@ let test_two_runs_in_one_series _ =
   assert_that
     (Sc.find_changes config twice_frozen)
     (elements_are
-       [ equal_to old_change; equal_to (change_of ~first:115 ~last:126 12) ])
+       [
+         equal_to old_change;
+         equal_to (change_of ~from:75 ~first:115 ~last:126 12);
+       ])
 
-(* The second change is measured on everything before it, the first company's
-   days included, so a file that holds only the second company is partial. *)
-let test_second_run_successor_lacks_the_first_company _ =
+(* The first company's days do not count, so a file that holds only the second
+   company covers the second change in full. *)
+let test_second_change_is_judged_on_its_own_days _ =
   let second_company =
     traded ~from:75 (slice (company ~n:130 1) ~from:75 ~n:55)
   in
   assert_that
     (judge ~old:twice_frozen
-       ~change:(change_of ~first:115 ~last:126 12)
+       ~change:(change_of ~from:75 ~first:115 ~last:126 12)
        (series "NEW2" [ second_company ]))
     (all_of
        [
-         has_class Sc.Partial_cover;
+         has_class Sc.Substitute;
          before (agreement 39 1.0);
-         cover (float_equal 0.4);
+         cover (float_equal 1.0);
        ])
 
 (* ---- one candidate ------------------------------------------------------ *)
@@ -374,20 +376,21 @@ let test_csv _ =
   assert_that
     (Sc.to_csv [ judge new_ticker; no_date ])
     (equal_to
-       "old_symbol,change_date,last_placeholder_date,placeholder_rows,successor,class,successor_traded,moving_days,match,later_moving_days,later_match,cover,successor_last_traded\n\
-        OLD,2020-03-01,2020-03-15,15,NEW,substitute,1.0000,59,1.0000,0,0.0000,1.0000,2020-04-29\n\
-        OLD,2020-03-01,2020-03-15,15,P,partial_cover,1.0000,50,0.5000,0,0.0000,1.0000,\n")
+       "old_symbol,history_from,change_date,last_placeholder_date,placeholder_rows,successor,class,successor_traded,moving_days,match,later_moving_days,later_match,cover,successor_last_traded\n\
+        OLD,2020-01-01,2020-03-01,2020-03-15,15,NEW,substitute,1.0000,59,1.0000,0,0.0000,1.0000,2020-04-29\n\
+        OLD,2020-01-01,2020-03-01,2020-03-15,15,P,partial_cover,1.0000,50,0.5000,0,0.0000,1.0000,\n")
 
 let suite =
   "symbol_change_detector"
   >::: [
          "run dates" >:: test_run_dates;
          "nine rows is not a change" >:: test_nine_rows_is_not_a_change;
-         "other quiet rows" >:: test_other_quiet_rows_are_not_placeholders;
+         "quiet rows before trading"
+         >:: test_quiet_rows_before_trading_are_not_placeholders;
          "all-zero rows are ignored" >:: test_all_zero_rows_are_ignored;
          "two runs in one series" >:: test_two_runs_in_one_series;
-         "second run, first company missing"
-         >:: test_second_run_successor_lacks_the_first_company;
+         "second change is judged on its own days"
+         >:: test_second_change_is_judged_on_its_own_days;
          "plain change" >:: test_plain_change;
          "reused ticker" >:: test_reused_ticker;
          "two lines of one company" >:: test_two_lines_of_one_company;

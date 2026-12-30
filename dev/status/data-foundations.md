@@ -9,7 +9,7 @@ IN_PROGRESS
 - [x] **2026-12-30 — symbol-change detector (#3957, plan step 1).** `symbol_change_detector` in
   `trading/backtest/snapshot_warehouse/` finds a frozen ticker, judges a candidate successor and picks one among
   several. No caller yet: the scan command, the list rule and the rerun are the next steps.
-  Verify: `test_symbol_change_detector` and `test_symbol_change_rules` in CI.
+  Verify: `test_symbol_change_detector`, `test_symbol_change_rules` and `test_symbol_change_history` in CI.
 - [x] **2026-12-29 — planted winners and a rising index for the test market (plan #3952, step 1).**
   `fair_winners` draws the winners and placebo windows; `generate_fair_market.exe -index-drift 0.12 -winners`
   makes the market and writes `planted.csv` with every stock's window. With both off a seed's output is unchanged

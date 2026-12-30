@@ -1,16 +1,17 @@
 (** Pure detection of {b symbol changes}: a ticker whose file freezes because
     the company now trades under another ticker (#3957).
 
-    After a change, the vendor's file for the old ticker repeats the last close
-    at zero volume. A backtest reads those rows as trading, so a held position
+    After a change, the vendor's file for the old ticker repeats one close at
+    zero volume. A backtest reads those rows as trading, so a held position
     freezes and is later sold at the stale price. This module finds the frozen
     rows ({!find_changes}), judges whether a given other ticker is the successor
     ({!judge}), and picks one successor among several ({!choose}).
 
     {b Relationship to {!Twin_detector}.} That module compares whole series.
     Here the old file may later carry an unrelated company, which pulls the
-    whole-series match down, so this module compares only the days before the
-    change and looks at the later days separately.
+    whole-series match down, so this module compares only the days the change's
+    own company traded before it (its {e history}, see {!change.history_from})
+    and looks at the later days separately.
 
     {b Rows.} A row is {e traded} when it has volume above zero and a close
     above zero. Rows with a close of zero (some files end with one) are ignored
@@ -32,11 +33,11 @@ module Config : sig
         (** Two returns agree when they differ by at most this. Default
             [0.0025]. *)
     min_moving_days : int;
-        (** Fewest moving days before the change that allow a judgement. Default
-            10. *)
+        (** Fewest moving days in the change's history that allow a judgement.
+            Default 10. *)
     min_match : float;
-        (** Smallest share of moving days before the change on which the returns
-            must agree. Default [0.50]. *)
+        (** Smallest share of those moving days on which the returns must agree.
+            Default [0.50]. *)
     min_successor_traded : float;
         (** Smallest share of the placeholder dates on which the successor must
             have traded. Default [0.50]. *)
@@ -65,6 +66,11 @@ type series = {
 
 type change = {
   symbol : string;  (** The ticker that froze. *)
+  history_from : Date.t;
+      (** First traded row of the change's {e history}: the traded rows between
+          the previous change and this one, or from the start of the file. Days
+          before it may belong to another company. Changes with no traded row
+          between them share the history before the first of them. *)
   change_date : Date.t;  (** First placeholder row. *)
   last_placeholder_date : Date.t;
   placeholder_rows : int;
@@ -75,7 +81,7 @@ type classification =
   | Substitute  (** A successor that can replace the old ticker. *)
   | Partial_cover
       (** A successor whose file lacks too much of the old ticker's history. *)
-  | Short_history  (** Too few moving days before the change to judge. *)
+  | Short_history  (** Too few moving days in the change's history. *)
   | No_match  (** The two did not move together before the change. *)
   | Same_company_two_lines
       (** Both trade on after the run and still move together. *)
@@ -97,21 +103,22 @@ type finding = {
   classification : classification;
   successor_traded : float;
       (** Share of the placeholder dates on which the successor traded. *)
-  before : agreement;  (** Days before the change date. *)
+  before : agreement;  (** Days of the change's history. *)
   later : agreement;  (** Days after the last placeholder date. *)
   cover : float;
-      (** Share of the old ticker's traded days before the change on which the
+      (** Share of the traded days in the change's history on which the
           successor's file has the same raw close. The successor need not have
-          volume that day. [0.] when the old ticker had no traded day. *)
+          volume that day. *)
   successor_last_traded : Date.t option;
 }
 [@@deriving sexp_of, equal]
 
 val find_changes : Config.t -> series -> change list
 (** [find_changes config series] returns every placeholder run, oldest first: at
-    least [min_placeholder_rows] consecutive rows with zero volume and a close
-    equal to the last traded close. Rows before the first traded row are never
-    placeholders. *)
+    least [min_placeholder_rows] consecutive rows with zero volume and one
+    constant close. That close need not be the last traded one: some files
+    freeze at a new price. A different close ends the run and may start another.
+    Rows before the first traded row are never placeholders. *)
 
 val judge :
   Config.t -> old:series -> change:change -> candidate:series -> finding
@@ -137,6 +144,6 @@ val choose : finding list -> finding option
 val to_csv : finding list -> string
 (** [to_csv findings] renders one row per finding, in the given order, under the
     header
-    [old_symbol,change_date,last_placeholder_date,placeholder_rows,successor,class,successor_traded,moving_days,match,later_moving_days,later_match,cover,successor_last_traded].
+    [old_symbol,history_from,change_date,last_placeholder_date,placeholder_rows,successor,class,successor_traded,moving_days,match,later_moving_days,later_match,cover,successor_last_traded].
     The class is in lower case ([partial_cover]); a missing last date is empty.
     Ends with a newline. *)

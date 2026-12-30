@@ -22,6 +22,7 @@ type series = { symbol : string; bars : Types.Daily_price.t array }
 
 type change = {
   symbol : string;
+  history_from : Date.t;
   change_date : Date.t;
   last_placeholder_date : Date.t;
   placeholder_rows : int;
@@ -65,51 +66,66 @@ let _share ~part ~whole =
 
 (* ---- placeholder runs --------------------------------------------------- *)
 
+type _run = { close : float; dates : Date.t list  (** Newest first. *) }
+
 type _scan = {
-  last_traded_close : float option;
-  run : change option;  (** The run being read, of any length. *)
-  closed : change list;  (** Finished runs, newest first. *)
+  history_from : Date.t option;
+      (** First traded row after the last qualifying run that a traded row
+          follows. *)
+  frozen : bool;  (** A qualifying run has ended since the last traded row. *)
+  run : _run option;  (** The run being read, of any length. *)
+  changes : change list;  (** Newest first. *)
 }
 
-let _extend_run symbol run date =
-  match run with
-  | Some r ->
-      {
-        r with
-        last_placeholder_date = date;
-        placeholder_rows = r.placeholder_rows + 1;
-      }
-  | None ->
-      {
-        symbol;
-        change_date = date;
-        last_placeholder_date = date;
-        placeholder_rows = 1;
-      }
+let _qualifies_as_change (config : Config.t) run =
+  List.length run.dates >= config.min_placeholder_rows
 
-let _scan_bar symbol scan (b : Types.Daily_price.t) =
-  let repeats_last =
-    Option.exists scan.last_traded_close ~f:(Float.equal b.close_price)
+let _end_run config symbol scan =
+  match (scan.run, scan.history_from) with
+  | Some run, Some history_from when _qualifies_as_change config run ->
+      let change =
+        {
+          symbol;
+          history_from;
+          change_date = List.last_exn run.dates;
+          last_placeholder_date = List.hd_exn run.dates;
+          placeholder_rows = List.length run.dates;
+        }
+      in
+      { scan with run = None; frozen = true; changes = change :: scan.changes }
+  | _ -> { scan with run = None }
+
+let _scan_traded config symbol scan (b : Types.Daily_price.t) =
+  let scan = _end_run config symbol scan in
+  let starts_history = scan.frozen || Option.is_none scan.history_from in
+  {
+    scan with
+    frozen = false;
+    history_from = (if starts_history then Some b.date else scan.history_from);
+  }
+
+let _scan_quiet config symbol scan (b : Types.Daily_price.t) =
+  match scan.run with
+  | Some run when Float.equal run.close b.close_price ->
+      { scan with run = Some { run with dates = b.date :: run.dates } }
+  | _ ->
+      let scan = _end_run config symbol scan in
+      { scan with run = Some { close = b.close_price; dates = [ b.date ] } }
+
+let find_changes config (s : series) =
+  let start =
+    { history_from = None; frozen = false; run = None; changes = [] }
   in
-  if (not (_is_traded b)) && repeats_last then
-    { scan with run = Some (_extend_run symbol scan.run b.date) }
-  else
-    {
-      last_traded_close =
-        (if _is_traded b then Some b.close_price else scan.last_traded_close);
-      run = None;
-      closed = Option.to_list scan.run @ scan.closed;
-    }
-
-let find_changes (config : Config.t) (s : series) =
-  let start = { last_traded_close = None; run = None; closed = [] } in
+  let scan_bar scan b =
+    if _is_traded b then _scan_traded config s.symbol scan b
+    else _scan_quiet config s.symbol scan b
+  in
   let scan =
     Array.filter s.bars ~f:_has_price
-    |> Array.fold ~init:start ~f:(_scan_bar s.symbol)
+    |> Array.fold ~init:start ~f:scan_bar
+    |> _end_run config s.symbol
   in
-  Option.to_list scan.run @ scan.closed
-  |> List.filter ~f:(fun r -> r.placeholder_rows >= config.min_placeholder_rows)
-  |> List.rev
+  List.rev scan.changes
 
 (* ---- judging one candidate ---------------------------------------------- *)
 
@@ -177,7 +193,8 @@ let _last_traded bars =
   Array.to_list bars |> List.filter ~f:_is_traded |> List.last
   |> Option.map ~f:(fun (b : Types.Daily_price.t) -> b.date)
 
-(* The old ticker's priced rows before, inside and after the placeholder run. *)
+(* The old ticker's priced rows in the change's history, inside the placeholder
+   run and after it. *)
 let _split_at_run change bars =
   let priced = Array.to_list bars |> List.filter ~f:_has_price in
   let before, rest =
@@ -188,7 +205,10 @@ let _split_at_run change bars =
     List.split_while rest ~f:(fun (b : Types.Daily_price.t) ->
         Date.( <= ) b.date change.last_placeholder_date)
   in
-  (before, run, later)
+  let in_history (b : Types.Daily_price.t) =
+    Date.( >= ) b.date change.history_from
+  in
+  (List.filter before ~f:in_history, run, later)
 
 let judge config ~(old : series) ~change ~(candidate : series) =
   let by_date = _by_date candidate.bars in
@@ -231,13 +251,14 @@ let choose findings =
   List.filter findings ~f:_qualifies |> List.min_elt ~compare:_preference
 
 let _csv_header =
-  "old_symbol,change_date,last_placeholder_date,placeholder_rows,successor,class,successor_traded,moving_days,match,later_moving_days,later_match,cover,successor_last_traded"
+  "old_symbol,history_from,change_date,last_placeholder_date,placeholder_rows,successor,class,successor_traded,moving_days,match,later_moving_days,later_match,cover,successor_last_traded"
 
 let _class_name c =
   sexp_of_classification c |> Sexp.to_string |> String.lowercase
 
 let _csv_row f =
-  sprintf "%s,%s,%s,%d,%s,%s,%.4f,%d,%.4f,%d,%.4f,%.4f,%s" f.change.symbol
+  sprintf "%s,%s,%s,%s,%d,%s,%s,%.4f,%d,%.4f,%d,%.4f,%.4f,%s" f.change.symbol
+    (Date.to_string f.change.history_from)
     (Date.to_string f.change.change_date)
     (Date.to_string f.change.last_placeholder_date)
     f.change.placeholder_rows f.successor
