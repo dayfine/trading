@@ -1,0 +1,5 @@
+                stocks too early | 40-week move (log) p10 p50 p90   | 40-week range (log) p10 p50 p90  | start week above 40w high  above entry level
+textbook           800         0 |     -0.259      0.079      0.426 |      0.250      0.408      0.649 |      376   47.0%                332   41.5%
+plain              800         0 |     -0.506      0.027      0.569 |      0.357      0.617      1.050 |       76    9.5%                129   16.1%
+placebo-text      4200         0 |     -0.567      0.030      0.556 |      0.370      0.637      1.096 |      224    5.3%                555   13.2%
+placebo-plain     4200         0 |     -0.560      0.034      0.575 |      0.365      0.636      1.093 |      245    5.8%                596   14.2%

@@ -1,0 +1,20 @@
+== first eight Fridays
+                       stocks   Stage 2 ever     usable stop ever     both on one Friday | usable-stop stocks by what stood in front (a stock can count under several)
+textbook      all         800     738  92.2%         290  36.2%           285  35.6%    | B 93 . 91 S 131 V 0 R 1 O 1 A 1 M 4 P 65
+plain         all         800     631  78.9%         198  24.8%           196  24.5%    | B 56 . 47 S 114 V 38 R 0 O 0 A 0 M 1 P 10
+placebo-text  all        4200    2564  61.0%         995  23.7%           987  23.5%    | B 229 . 216 S 670 V 164 R 0 O 2 A 0 M 4 P 15
+placebo-plain all        4199    2568  61.2%        1024  24.4%          1017  24.2%    | B 209 . 223 S 699 V 164 R 3 O 1 A 0 M 4 P 23
+textbook      missed      731     670  91.7%         236  32.3%           231  31.6%    | B 88 . 57 S 118 V 0 R 1 O 1 A 1 M 4 P 15
+plain         missed      776     608  78.4%         178  22.9%           176  22.7%    | B 53 . 34 S 106 V 37 R 0 O 0 A 0 M 1 P 1
+placebo-text  missed     4121    2495  60.5%         955  23.2%           947  23.0%    | B 225 . 194 S 653 V 159 R 0 O 2 A 0 M 4 P 3
+placebo-plain missed     4073    2460  60.4%         951  23.3%           944  23.2%    | B 192 . 176 S 674 V 160 R 3 O 1 A 0 M 2 P 3
+== start to half-way
+                       stocks   Stage 2 ever     usable stop ever     both on one Friday | usable-stop stocks by what stood in front (a stock can count under several)
+textbook      all         800     798  99.8%         668  83.5%           666  83.2%    | B 314 . 293 S 411 V 105 R 1 O 1 A 1 M 6 P 87
+plain         all         800     792  99.0%         599  74.9%           593  74.1%    | B 269 . 227 S 403 V 154 R 0 O 0 A 0 M 3 P 21
+placebo-text  all        4200    3558  84.7%        2019  48.1%          2011  47.9%    | B 587 . 620 S 1556 V 475 R 1 O 10 A 0 M 14 P 78
+placebo-plain all        4199    3630  86.4%        2132  50.8%          2123  50.6%    | B 618 . 653 S 1660 V 574 R 3 O 9 A 2 M 11 P 97
+textbook      missed      731     729  99.7%         599  81.9%           597  81.7%    | B 291 . 234 S 387 V 99 R 1 O 1 A 1 M 5 P 21
+plain         missed      776     768  99.0%         575  74.1%           569  73.3%    | B 256 . 206 S 391 V 151 R 0 O 0 A 0 M 3 P 6
+placebo-text  missed     4121    3479  84.4%        1943  47.1%          1935  47.0%    | B 569 . 560 S 1517 V 464 R 1 O 9 A 0 M 14 P 25
+placebo-plain missed     4073    3506  86.1%        2011  49.4%          2002  49.2%    | B 582 . 562 S 1598 V 553 R 3 O 8 A 2 M 9 P 20

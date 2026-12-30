@@ -1,0 +1,199 @@
+REFUSED, OR AN ORDER THAT NEVER FILLED
+== seed 101 NT0335 textbook-8x: start 2016-12-19 at 394.4611 (close the day before), half-way 2017-09-04 at 1283.6766, window end 2018-06-15 at 5531.9705
+   week  0 2016-12-23 close 460.80, entry level 444.88 | refused, no usable stop | no low since the 90-day high, set today (high 0 days ago, dip 0.0%) | stage 2 week 10, volume ratio 3.18
+   week  1 2016-12-30 close 453.96, entry level 435.36 | refused, no usable stop | dip since the 90-day high too small (high 5 days ago, dip 5.3%) | stage 2 week 11, volume ratio 3.18
+   week  2 2017-01-06 close 455.74, entry level 428.76 | refused, no usable stop | dip since the 90-day high too small (high 10 days ago, dip 6.5%) | stage 2 week 12, volume ratio 3.18
+   week  3 2017-01-13 close 481.45, entry level 428.76 | refused, no usable stop | dip since the 90-day high too small (high 1 days ago, dip 2.3%) | stage 2 week 13, volume ratio 3.18
+   week  4 2017-01-20 close 512.44, entry level 428.76 | refused, no usable stop | no low since the 90-day high, set today (high 0 days ago, dip 0.0%) | stage 2 week 14, volume ratio 3.18
+   week  5 2017-01-27 close 531.44, entry level 428.76 | refused, no usable stop | dip since the 90-day high too small (high 1 days ago, dip 4.7%) | stage 2 week 15, volume ratio 3.18
+   week  6 2017-02-03 close 539.38, entry level 428.76 | refused, no usable stop | dip since the 90-day high too small (high 6 days ago, dip 6.0%) | stage 2 week 16, volume ratio 3.18
+   week  7 2017-02-10 close 562.22, entry level 428.76 | refused, no usable stop | no low since the 90-day high, set today (high 0 days ago, dip 0.0%) | stage 2 week 17, volume ratio 3.18
+   week  8 2017-02-17 close 585.98, entry level 465.42 | not on the log, or held, or an order waiting | dip since the 90-day high too small (high 1 days ago, dip 2.1%)
+   week  9 2017-02-24 close 610.65, entry level 465.42 | not on the log, or held, or an order waiting | dip since the 90-day high too small (high 1 days ago, dip 2.5%)
+   week 10 2017-03-03 close 601.27, entry level 465.42 | not on the log, or held, or an order waiting | dip since the 90-day high too small (high 4 days ago, dip 4.9%)
+   week 11 2017-03-10 close 632.11, entry level 488.35 | not on the log, or held, or an order waiting | no low since the 90-day high, set today (high 0 days ago, dip 0.0%)
+   week 12 2017-03-17 close 643.78, entry level 520.27 | not on the log, or held, or an order waiting | no low since the 90-day high, set today (high 0 days ago, dip 0.0%)
+   week 13 2017-03-24 close 695.37, entry level 555.55 | not on the log, or held, or an order waiting | no low since the 90-day high, set today (high 0 days ago, dip 0.0%)
+   week 14 2017-03-31 close 746.74, entry level 555.55 | not on the log, or held, or an order waiting | no low since the 90-day high, set today (high 0 days ago, dip 0.0%)
+   week 15 2017-04-07 close 767.73, entry level 576.61 | refused on volume | no low since the 90-day high, set today (high 0 days ago, dip 0.0%) | stage 2 week 25, volume ratio 1.17
+   week 16 2017-04-14 close 773.60, entry level 596.50 | refused on volume | dip since the 90-day high too small (high 5 days ago, dip 5.0%) | stage 2 week 26, volume ratio 1.17
+   week 17 2017-04-21 close 772.79, entry level 616.76 | not on the log, or held, or an order waiting | dip since the 90-day high too small (high 10 days ago, dip 5.4%)
+   week 18 2017-04-28 close 825.48, entry level 625.83 | not on the log, or held, or an order waiting | no low since the 90-day high, set today (high 0 days ago, dip 0.0%)
+   week 19 2017-05-05 close 808.48, entry level 641.16 | not on the log, or held, or an order waiting | dip since the 90-day high too small (high 4 days ago, dip 5.2%)
+   week 20 2017-05-12 close 789.31, entry level 649.96 | not on the log, or held, or an order waiting | dip since the 90-day high too small (high 9 days ago, dip 7.5%)
+   week 21 2017-05-19 close 833.50, entry level 702.80 | not on the log, or held, or an order waiting | no low since the 90-day high, set today (high 0 days ago, dip 0.0%)
+   week 22 2017-05-26 close 898.74, entry level 753.44 | not on the log, or held, or an order waiting | no low since the 90-day high, set today (high 0 days ago, dip 0.0%)
+   week 23 2017-06-02 close 957.83, entry level 791.81 | not on the log, or held, or an order waiting | no low since the 90-day high, set today (high 0 days ago, dip 0.0%)
+   week 24 2017-06-09 close 990.74, entry level 791.81 | not on the log, or held, or an order waiting | dip since the 90-day high too small (high 1 days ago, dip 2.1%)
+   week 25 2017-06-16 close 1102.17, entry level 791.81 | not on the log, or held, or an order waiting | no low since the 90-day high, set today (high 0 days ago, dip 0.0%)
+   week 26 2017-06-23 close 1082.40, entry level 831.37 | refused at the stage gate | dip since the 90-day high too small (high 4 days ago, dip 5.9%) | stage 2 week 36, volume ratio 1.26
+   week 27 2017-06-30 close 1162.11, entry level 847.94 | refused on volume | no low since the 90-day high, set today (high 0 days ago, dip 0.0%) | stage 2 week 37, volume ratio 1.26
+   week 28 2017-07-07 close 1263.74, entry level 847.94 | refused on volume | no low since the 90-day high, set today (high 0 days ago, dip 0.0%) | stage 2 week 38, volume ratio 1.26
+   week 29 2017-07-14 close 1218.70, entry level 849.77 | refused at the stage gate | dip since the 90-day high too small (high 4 days ago, dip 6.2%) | stage 2 week 39, volume ratio 1.24
+   week 30 2017-07-21 close 1263.88, entry level 920.49 | refused on volume | dip since the 90-day high too small (high 9 days ago, dip 7.5%) | stage 2 week 40, volume ratio 1.24
+   no trade in the whole run
+
+== seed 104 NT0182 textbook-8x: start 2018-10-08 at 91.6941 (close the day before), half-way 2019-06-24 at 315.7941, window end 2020-04-03 at 994.4151
+   week  0 2018-10-12 close 108.35, entry level 85.46 | refused, no usable stop | no low since the 90-day high, set today (high 0 days ago, dip 0.0%) | stage 2 week 62, volume ratio 2.75
+   week  1 2018-10-19 close 117.54, entry level 85.46 | refused, no usable stop | no low since the 90-day high, set today (high 0 days ago, dip 0.0%) | stage 2 week 63, volume ratio 2.75
+   week  2 2018-10-26 close 126.76, entry level 87.23 | refused, no usable stop | no low since the 90-day high, set today (high 0 days ago, dip 0.0%) | stage 2 week 64, volume ratio 2.75
+   week  3 2018-11-02 close 126.46, entry level 87.32 | refused, no usable stop | dip since the 90-day high too small (high 4 days ago, dip 5.6%) | stage 2 week 65, volume ratio 2.75
+   week  4 2018-11-09 close 131.41, entry level 87.32 | refused, no usable stop | dip since the 90-day high too small (high 1 days ago, dip 2.9%) | stage 2 week 66, volume ratio 2.75
+   week  5 2018-11-16 close 130.40, entry level 88.48 | refused at the stage gate | dip since the 90-day high too small (high 4 days ago, dip 5.1%) | stage 2 week 67, volume ratio 2.75
+   week  6 2018-11-23 close 134.25, entry level 90.57 | refused, no usable stop | dip since the 90-day high too small (high 9 days ago, dip 7.4%) | stage 2 week 68, volume ratio 2.75
+   week  7 2018-11-30 close 142.75, entry level 92.43 | refused, no usable stop | no low since the 90-day high, set today (high 0 days ago, dip 0.0%) | stage 2 week 69, volume ratio 2.75
+   week  8 2018-12-07 close 153.05, entry level 109.02 | refused on volume | dip since the 90-day high too small (high 2 days ago, dip 3.4%) | stage 2 week 70, volume ratio 1.25
+   week  9 2018-12-14 close 150.68, entry level 118.19 | refused at the stage gate | dip since the 90-day high too small (high 4 days ago, dip 6.8%) | stage 2 week 71, volume ratio 1.25
+   week 10 2018-12-21 close 159.28, entry level 127.46 | refused on volume | no low since the 90-day high, set today (high 0 days ago, dip 0.0%) | stage 2 week 72, volume ratio 1.25
+   week 11 2018-12-28 close 166.29, entry level 129.15 | refused on volume | no low since the 90-day high, set today (high 0 days ago, dip 0.0%) | stage 2 week 73, volume ratio 1.25
+   week 12 2019-01-04 close 174.61, entry level 133.46 | refused on volume | no low since the 90-day high, set today (high 0 days ago, dip 0.0%) | stage 2 week 74, volume ratio 1.25
+   week 13 2019-01-11 close 185.87, entry level 135.74 | refused on volume | dip since the 90-day high too small (high 1 days ago, dip 2.3%) | stage 2 week 75, volume ratio 1.25
+   week 14 2019-01-18 close 182.92, entry level 135.74 | refused at the stage gate | dip since the 90-day high too small (high 3 days ago, dip 5.3%) | stage 2 week 76, volume ratio 1.29
+   no trade in the whole run
+
+== seed 100 NT0251 textbook-8x: start 2014-06-02 at 236.7441 (close the day before), half-way 2015-02-16 at 580.1341, window end 2015-11-27 at 721.4832
+   week  0 2014-06-06 close 260.18, entry level 217.51 | refused at the stage gate | stop 14.4% ABOVE the entry level (high 1 days ago, dip 9.1%) | stage 2 week 30, volume ratio 2.71
+   week  1 2014-06-13 close 270.91, entry level 237.78 | refused, stop at or above the entry level | stop 0.8% ABOVE the entry level (high 6 days ago, dip 12.5%) | stage 2 week 31, volume ratio 2.71
+   week  2 2014-06-20 close 275.43, entry level 258.41 | refused at the stage gate | stop 2.0% ABOVE the entry level (high 1 days ago, dip 8.8%) | stage 2 week 32, volume ratio 2.71
+   week  3 2014-06-27 close 259.79, entry level 269.57 | refused at the stage gate | stop 11.6% below the entry level (high 6 days ago, dip 17.5%) | stage 2 week 33, volume ratio 2.71
+   week  4 2014-07-04 close 264.78, entry level 269.57 | refused at the stage gate | stop 11.6% below the entry level (high 11 days ago, dip 17.5%) | stage 2 week 34, volume ratio 2.71
+   week  5 2014-07-11 close 296.03, entry level 269.57 | refused, no usable stop | dip since the 90-day high too small (high 1 days ago, dip 5.5%) | stage 2 week 35, volume ratio 2.71
+   week  6 2014-07-18 close 294.10, entry level 269.57 | order placed | stop 6.2% below the entry level (high 6 days ago, dip 15.7%) | stage 2 week 36, volume ratio 2.71
+   week  7 2014-07-25 close 303.51, entry level 269.57 | not on the log, or held, or an order waiting | stop 6.2% below the entry level (high 11 days ago, dip 15.7%)
+   week  8 2014-08-01 close 323.33, entry level 286.77 | not on the log, or held, or an order waiting | no low since the 90-day high, set today (high 0 days ago, dip 0.0%)
+   no trade in the whole run
+
+the sector of 101 NT0335 while it was missing from the log
+   sector Financials on 2017-02-10: 28 Stage 2 stocks, 28 of them on the log
+   sector Financials on 2017-02-17: 26 Stage 2 stocks, 0 of them on the log
+   sector Financials on 2017-02-24: 24 Stage 2 stocks, 0 of them on the log
+   sector Financials on 2017-03-03: 24 Stage 2 stocks, 0 of them on the log
+   sector Financials on 2017-03-10: 20 Stage 2 stocks, 0 of them on the log
+   sector Financials on 2017-03-17: 20 Stage 2 stocks, 0 of them on the log
+   sector Financials on 2017-03-24: 21 Stage 2 stocks, 0 of them on the log
+   sector Financials on 2017-03-31: 23 Stage 2 stocks, 0 of them on the log
+   sector Financials on 2017-04-07: 23 Stage 2 stocks, 23 of them on the log
+   sector Financials on 2017-04-14: 22 Stage 2 stocks, 22 of them on the log
+   sector Financials on 2017-04-21: 20 Stage 2 stocks, 0 of them on the log
+   sector Financials on 2017-04-28: 19 Stage 2 stocks, 0 of them on the log
+
+CAUGHT
+== seed 102 NT0160 textbook-8x: start 2015-11-23 at 141.5400 (close the day before), half-way 2016-08-08 at 229.8702, window end 2017-05-19 at 989.0419
+   week  0 2015-11-27 close 145.45, entry level 151.09 | not on the log, or held, or an order waiting | stop 10.4% below the entry level (high 2 days ago, dip 10.8%)
+   week  1 2015-12-04 close 148.62, entry level 151.09 | order placed | stop 11.1% below the entry level (high 7 days ago, dip 11.3%) | stage 2 week 1, volume ratio 3.06
+   week  2 2015-12-11 close 142.64, entry level 151.09 | refused at the stage gate | stop 16.7% below the entry level (high 12 days ago, dip 17.1%) | stage 2 week 5, volume ratio 3.06
+   week  3 2015-12-18 close 147.33, entry level 151.09 | refused at the stage gate | stop 16.7% below the entry level (high 17 days ago, dip 17.1%) | stage 2 week 6, volume ratio 3.06
+   trade 2015-12-08 to 2015-12-10, 2 days, bought 152.45 sold 133.58, first stop 134.38, last stop 134.38, sold by stop_loss, -12.38%, stop raised 0 times
+   in its window: 2015-12-08 to 2015-12-10, log gain -0.132 = -7% of the advance; from the sale to the window end +2.002 log (7.40 times the sale price)
+
+== seed 113 NT0496 textbook-8x: start 2019-04-22 at 4.0500 (close the day before), half-way 2020-01-06 at 14.4773, window end 2020-10-16 at 68.9693
+   week  0 2019-04-26 close 4.70, entry level 5.13 | not on the log, or held, or an order waiting | stop 28.6% below the entry level (high 80 days ago, dip 21.9%)
+   week  1 2019-05-03 close 4.72, entry level 5.06 | not on the log, or held, or an order waiting | stop 27.6% below the entry level (high 85 days ago, dip 21.9%)
+   week  2 2019-05-10 close 4.44, entry level 5.06 | not on the log, or held, or an order waiting | stop 16.7% below the entry level (high 2 days ago, dip 11.5%)
+   week  3 2019-05-17 close 4.69, entry level 5.06 | refused, no usable stop | stop 23.4% below the entry level (high 7 days ago, dip 15.7%) | stage 2 week 1, volume ratio 2.80
+   week  4 2019-05-24 close 4.72, entry level 5.06 | order placed | stop 13.8% below the entry level (high 4 days ago, dip 8.7%) | stage 2 week 2, volume ratio 2.80
+   week  5 2019-05-31 close 4.74, entry level 5.06 | not on the log, or held, or an order waiting | stop 13.8% below the entry level (high 9 days ago, dip 8.7%)
+   week  6 2019-06-07 close 5.29, entry level 5.06 | not on the log, or held, or an order waiting | dip since the 90-day high too small (high 1 days ago, dip 5.4%)
+   week  7 2019-06-14 close 5.23, entry level 5.06 | not on the log, or held, or an order waiting | stop 8.3% below the entry level (high 6 days ago, dip 13.2%)
+   trade 2019-06-03 to 2019-10-21, 140 days, bought 5.07 sold 5.61, first stop 4.36, last stop 4.39, sold by laggard_rotation, 10.79%, stop raised 1 times
+   in its window: 2019-06-03 to 2019-10-21, log gain +0.101 = +4% of the advance; from the sale to the window end +2.509 log (12.29 times the sale price)
+   laggard test 2019-09-13: stock +44.1%, index +18.1% over 13 weeks, not lagging
+   laggard test 2019-09-20: stock +31.7%, index +8.8% over 13 weeks, not lagging
+   laggard test 2019-09-27: stock +39.9%, index +7.5% over 13 weeks, not lagging
+   laggard test 2019-10-04: stock +36.6%, index +7.0% over 13 weeks, not lagging
+   laggard test 2019-10-11: stock +2.9%, index +3.0% over 13 weeks, lagging
+   laggard test 2019-10-18: stock -14.9%, index -2.1% over 13 weeks, lagging
+
+== seed 110 NT0054 textbook-8x: start 2013-06-10 at 659.8391 (close the day before), half-way 2014-02-24 at 2682.1311, window end 2014-12-05 at 17576.0486
+   week  0 2013-06-14 close 728.20, entry level 687.80 | order placed | stop 10.1% below the entry level (high 9 days ago, dip 16.0%) | stage 2 week 76, volume ratio 2.35
+   week  1 2013-06-21 close 736.93, entry level 687.80 | not on the log, or held, or an order waiting | stop 10.1% below the entry level (high 14 days ago, dip 16.0%)
+   trade 2013-06-24 to 2013-08-05, 42 days, bought 701.56 sold 783.59, first stop 618.38, last stop 692.14, sold by laggard_rotation, 11.69%, stop raised 2 times
+   in its window: 2013-06-24 to 2013-08-05, log gain +0.111 = +3% of the advance; from the sale to the window end +3.110 log (22.43 times the sale price)
+   laggard test 2013-06-28: stock +19.2%, index +7.4% over 13 weeks, not lagging
+   laggard test 2013-07-05: stock +21.9%, index +9.4% over 13 weeks, not lagging
+   laggard test 2013-07-12: stock +18.0%, index +7.1% over 13 weeks, not lagging
+   laggard test 2013-07-19: stock +23.0%, index +14.6% over 13 weeks, not lagging
+   laggard test 2013-07-26: stock +9.2%, index +12.5% over 13 weeks, lagging
+   laggard test 2013-08-02: stock +12.4%, index +13.3% over 13 weeks, lagging
+
+== seed 108 NT0384 textbook-8x: start 2017-10-23 at 71.8002 (close the day before), half-way 2018-07-09 at 289.8698, window end 2019-04-19 at 1573.4358
+   week  0 2017-10-27 close 91.87, entry level 113.05 | refused, no usable stop | no low since the 90-day high, set today (high 0 days ago, dip 0.0%) | stage 2 week 1, volume ratio 2.51
+   week  1 2017-11-03 close 98.81, entry level 113.05 | refused, no usable stop | no low since the 90-day high, set today (high 0 days ago, dip 0.0%) | stage 2 week 2, volume ratio 2.51
+   trade 2018-06-25 to 2018-07-09, 14 days, bought 290.26 sold 291.39, first stop 251.29, last stop 251.29, sold by laggard_rotation, 0.39%, stop raised 0 times
+   in its window: 2018-06-25 to 2018-07-09, log gain +0.004 = +0% of the advance; from the sale to the window end +1.686 log (5.40 times the sale price)
+   laggard test 2018-06-01: stock +14.1%, index +9.2% over 13 weeks, not lagging
+   laggard test 2018-06-08: stock +21.4%, index +8.6% over 13 weeks, not lagging
+   laggard test 2018-06-15: stock -3.8%, index +4.9% over 13 weeks, lagging
+   laggard test 2018-06-22: stock +19.1%, index +8.3% over 13 weeks, not lagging
+   laggard test 2018-06-29: stock +0.4%, index +8.0% over 13 weeks, lagging
+   laggard test 2018-07-06: stock +2.0%, index +10.4% over 13 weeks, lagging
+
+== seed 117 NT0355 textbook-8x: start 2019-07-01 at 0.3977 (close the day before), half-way 2020-03-16 at 0.6097, window end 2020-12-25 at 0.9792
+   week  0 2019-07-05 close 0.46, entry level 0.41 | refused, no usable stop | no low since the 90-day high, set today (high 0 days ago, dip 0.0%) | stage 2 week 4, volume ratio 3.54
+   week  1 2019-07-12 close 0.43, entry level 0.41 | refused at the stage gate | stop 0.8% below the entry level (high 2 days ago, dip 10.2%) | stage 2 week 5, volume ratio 3.54
+   week  2 2019-07-19 close 0.43, entry level 0.41 | refused at the stage gate | stop 5.3% below the entry level (high 7 days ago, dip 14.2%) | stage 2 week 6, volume ratio 3.54
+   week  3 2019-07-26 close 0.43, entry level 0.41 | refused at the stage gate | stop 5.3% below the entry level (high 12 days ago, dip 14.2%) | stage 2 week 7, volume ratio 3.54
+   week  4 2019-08-02 close 0.47, entry level 0.41 | order placed | stop 5.3% below the entry level (high 17 days ago, dip 14.2%) | stage 2 week 8, volume ratio 3.54
+   week  5 2019-08-09 close 0.45, entry level 0.41 | not on the log, or held, or an order waiting | stop 5.3% below the entry level (high 22 days ago, dip 14.2%)
+   week  6 2019-08-16 close 0.49, entry level 0.41 | not on the log, or held, or an order waiting | no low since the 90-day high, set today (high 0 days ago, dip 0.0%)
+   week  7 2019-08-23 close 0.47, entry level 0.41 | not on the log, or held, or an order waiting | stop 4.0% ABOVE the entry level (high 4 days ago, dip 12.3%)
+   week  8 2019-08-30 close 0.41, entry level 0.46 | not on the log, or held, or an order waiting | stop 14.9% below the entry level (high 9 days ago, dip 19.4%)
+   trade 2019-08-30 to 2019-10-14, 45 days, bought 0.42 sold 0.46, first stop 0.39, last stop 0.40, sold by laggard_rotation, 8.94%, stop raised 1 times
+   in its window: 2019-08-30 to 2019-10-14, log gain +0.091 = +10% of the advance; from the sale to the window end +0.756 log (2.13 times the sale price)
+   laggard test 2019-09-06: stock +16.8%, index -4.7% over 13 weeks, not lagging
+   laggard test 2019-09-13: stock +16.6%, index -0.3% over 13 weeks, not lagging
+   laggard test 2019-09-20: stock +17.4%, index -0.1% over 13 weeks, not lagging
+   laggard test 2019-09-27: stock +27.6%, index +1.9% over 13 weeks, not lagging
+   laggard test 2019-10-04: stock -3.1%, index +4.6% over 13 weeks, lagging
+   laggard test 2019-10-11: stock +5.9%, index +6.4% over 13 weeks, lagging
+
+== seed 111 NT0273 textbook-8x: start 2013-05-06 at 14.4181 (close the day before), half-way 2014-01-20 at 138.0324, window end 2014-10-31 at 781.3812
+   week  0 2013-05-10 close 18.41, entry level 22.54 | market bearish | no low since the 90-day high, set today (high 0 days ago, dip 0.0%)
+   week  1 2013-05-17 close 20.98, entry level 22.54 | market bearish | no low since the 90-day high, set today (high 0 days ago, dip 0.0%)
+   week  2 2013-05-24 close 22.64, entry level 22.54 | refused, no usable stop | no low since the 90-day high, set today (high 0 days ago, dip 0.0%) | stage 2 week 1, volume ratio 2.96
+   week  3 2013-05-31 close 24.46, entry level 22.54 | refused, no usable stop | no low since the 90-day high, set today (high 0 days ago, dip 0.0%) | stage 2 week 2, volume ratio 2.96
+   week  4 2013-06-07 close 23.70, entry level 22.54 | order placed | stop 5.5% below the entry level (high 5 days ago, dip 12.3%) | stage 2 week 3, volume ratio 2.96
+   week  5 2013-06-14 close 24.91, entry level 22.54 | not on the log, or held, or an order waiting | stop 7.1% below the entry level (high 10 days ago, dip 13.8%)
+   trade 2013-06-10 to 2015-01-19, 588 days, bought 22.99 sold 749.42, first stop 21.31, last stop 29.77, sold by laggard_rotation, 3159.64%, stop raised 5 times
+   trade 2015-10-12 to 2015-10-19, 7 days, bought 1437.89 sold 1435.12, first stop 1229.88, last stop 1229.88, sold by laggard_rotation, -0.19%, stop raised 0 times
+   trade 2021-09-03 to 2021-09-06, 3 days, bought 1920.91 sold 1901.25, first stop 1607.45, last stop 1607.45, sold by laggard_rotation, -1.02%, stop raised 0 times
+   in its window: 2013-06-10 to 2015-01-19, log gain +3.526 = +88% of the advance; from the sale to the window end +0.000 log (1.00 times the sale price)
+   laggard test 2014-12-12: stock +32.6%, index +10.7% over 13 weeks, not lagging
+   laggard test 2014-12-19: stock +17.0%, index +3.1% over 13 weeks, not lagging
+   laggard test 2014-12-26: stock +5.1%, index +1.9% over 13 weeks, not lagging
+   laggard test 2015-01-02: stock +9.5%, index +3.5% over 13 weeks, not lagging
+   laggard test 2015-01-09: stock -8.9%, index +4.1% over 13 weeks, lagging
+   laggard test 2015-01-16: stock -0.2%, index +4.8% over 13 weeks, lagging
+
+== seed 116 NT0300 textbook-8x: start 2020-08-17 at 786.2736 (close the day before), half-way 2021-05-03 at 2345.8712, window end 2022-02-11 at 9276.6162
+   week  0 2020-08-21 close 723.03, entry level 960.07 | refused at the stage gate | stop 35.0% below the entry level (high 40 days ago, dip 25.3%) | stage 4 week 3, volume ratio 3.46
+   week  1 2020-08-28 close 777.04, entry level 960.07 | refused at the stage gate | stop 35.0% below the entry level (high 45 days ago, dip 25.3%) | stage 4 week 4, volume ratio 3.46
+   week  2 2020-09-04 close 789.43, entry level 960.07 | refused at the stage gate | stop 35.0% below the entry level (high 50 days ago, dip 25.3%) | stage 4 week 5, volume ratio 3.46
+   week  3 2020-09-11 close 948.31, entry level 960.07 | refused at the stage gate | no low since the 90-day high, set today (high 0 days ago, dip 0.0%) | stage 4 week 6, volume ratio 3.46
+   week  4 2020-09-18 close 924.97, entry level 960.07 | refused, no usable stop | dip since the 90-day high too small (high 2 days ago, dip 8.0%) | stage 2 week 1, volume ratio 3.46
+   week  5 2020-09-25 close 925.40, entry level 960.07 | order placed | stop 14.5% below the entry level (high 2 days ago, dip 15.1%) | stage 2 week 2, volume ratio 3.46
+   week  6 2020-10-02 close 914.06, entry level 960.07 | not on the log, or held, or an order waiting | stop 9.3% below the entry level (high 2 days ago, dip 11.0%)
+   week  7 2020-10-09 close 915.19, entry level 960.07 | not on the log, or held, or an order waiting | stop 10.6% below the entry level (high 7 days ago, dip 12.3%)
+   trade 2020-09-28 to 2020-11-11, 44 days, bought 960.67 sold 823.39, first stop 820.65, last stop 824.27, sold by stop_loss, -14.29%, stop raised 1 times
+   trade 2021-11-15 to 2021-11-16, 1 days, bought 10402.92 sold 9780.28, first stop 9939.88, last stop 9939.88, sold by stop_loss, -5.99%, stop raised 0 times
+   in its window: 2020-09-28 to 2020-11-11, log gain -0.154 = -6% of the advance; from the sale to the window end +2.422 log (11.27 times the sale price)
+   in its window: 2021-11-15 to 2021-11-16, log gain -0.062 = -3% of the advance; from the sale to the window end -0.053 log (0.95 times the sale price)
+
+DEFECT SPECIMENS
+stop at or above the entry level, logged as Sized_to_zero:
+   seed 100 NT0022 2014-08-01: Sized_to_zero, entry level 347.62, close 431.74, 90-day high 448.84 set 5 days earlier, low after it 398.68, stop 382.73 = 10.1% above the entry level
+stop far above the entry level, logged as No_structural_stop:
+   seed 100 NT0070 2013-06-28: No_structural_stop, entry level 7.59, close 12.16, 90-day high 12.72, low after it 11.19, stop 10.74 = 41.6% above the entry level
+stage age counted in trading days while held (seed 100 NT0355):
+   trade 2013-01-14 to 2013-01-15, 1 days, bought 8.03 sold 7.42, first stop 7.42, last stop 7.42, sold by stop_loss, -7.64%, stop raised 0 times
+   2013-01-04: logged stage 2 week 3, recomputed week 3, volume ratio 1.45, Dropped_at_breakout Breakout_volume
+   2013-01-11: logged stage 2 week 4, recomputed week 4, volume ratio 1.61, Admitted Funded
+   2013-01-18: logged stage 2 week 7, recomputed week 5, volume ratio 1.61, Dropped_at_breakout Stage_setup
+   2013-02-01: logged stage 2 week 9, recomputed week 7, volume ratio 1.38, Dropped_at_breakout Stage_setup
+   2013-02-08: logged stage 2 week 10, recomputed week 8, volume ratio 1.38, Dropped_at_breakout Stage_setup
+   2013-02-15: logged stage 2 week 11, recomputed week 9, volume ratio 1.38, Dropped_at_breakout Stage_setup
+laggard count carried over from an earlier holding (seed 108 NT0132):
+   trade 2013-03-01 to 2013-03-04, 3 days, bought 9.58 sold 9.36, first stop 9.37, last stop 9.37, sold by stop_loss, -2.33%, stop raised 0 times
+   trade 2013-11-29 to 2013-12-02, 3 days, bought 13.13 sold 13.11, first stop 12.75, last stop 12.75, sold by laggard_rotation, -0.12%, stop raised 0 times
+a stock frozen at the price floor (seed 100 NT0444, counted as a placebo):
+   first close 13.4184, at 0.0001 from 2017-10-20, 1235 of 3391 days

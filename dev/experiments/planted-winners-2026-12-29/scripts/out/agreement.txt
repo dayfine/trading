@@ -1,0 +1,20 @@
+1. capture.csv against the recount
+  rows in capture.csv 10000, recounted 10000, different 0; rows with fewer weeks than bearish weeks 0
+2. stop search and entry level, every row that reached the stop check
+    Adv_participation_cap    ok                       31
+    Funded                   ok                     3813
+    Insufficient_cash        ok                      679
+    No_structural_stop       dip_under_8           13696
+    No_structural_stop       low_too_far_below     21826
+    No_structural_stop       high_today            22239
+    No_structural_stop       low_too_far_above      1332
+    Sized_to_zero            above_entry            2090
+    Sized_to_zero            ok                        5
+  Sized_to_zero 2095, of which my stop is at or above the entry level 2090
+  entry level recorded 62906, equal 62906
+  installed stop recorded 3813, equal 3813
+  refused for the stop: 59093 rows, my search also refuses 59093; not refused: 6618 rows, my search also accepts 6618
+  stop distance recorded 6618, equal 6617
+  verdict agreement 65711 of 65711
+3. weekly stage and age against the candidate log
+  logged long rows 2252735, same stage 2252734, same stage and age 2223955, not derived 0

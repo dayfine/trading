@@ -1,0 +1,9 @@
+window volatility, halves           26/399=6.5% held 14  41/399=10.3% held 8
+thirds                              14/266=5.3% held 10  19/266=7.1% held 6  34/266=12.8% held 6
+quarters                            9/200=4.5% held 7  17/199=8.5% held 7  11/200=5.5% held 2  30/199=15.1% held 6
+fifths                              5/160=3.1% held 4  15/160=9.4% held 9  10/159=6.3% held 2  14/160=8.8% held 4  23/159=14.5% held 3
+textbook-3x, thirds                 7/133=5.3% held 4  10/133=7.5% held 2  18/133=13.5% held 3
+textbook-8x, thirds                 7/133=5.3% held 6  9/133=6.8% held 4  16/133=12.0% held 3
+base volatility, thirds             15/266=5.6% held 8  20/266=7.5% held 9  32/266=12.0% held 5
+catch, top third minus bottom third 0.0752, shuffles at least as large 12 of 10000
+held to the end among caught, bottom minus top third 0.5378, shuffles at least as large 2 of 10000

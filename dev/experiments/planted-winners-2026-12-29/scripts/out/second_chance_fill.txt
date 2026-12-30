@@ -1,0 +1,5 @@
+missed stocks  orders    close > 2 % above E    mean stop width   filled before half-way    of these from above   then never stopped
+textbook           58             53  91.4%             10.6%               19  32.8%                     14           15 of 19
+plain               2              1  50.0%             10.9%                2 100.0%                      1            2 of 2
+placebo-text       26             17  65.4%             11.6%               23  88.5%                     14            8 of 23
+placebo-plain      27             13  48.1%             11.3%               25  92.6%                     11           13 of 25

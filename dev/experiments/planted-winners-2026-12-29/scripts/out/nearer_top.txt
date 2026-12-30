@@ -1,0 +1,11 @@
+missed stocks        n | first eight Fridays                | start to half-way                 
+                       | reach stop usable stop of these old | reach stop usable stop of these old
+textbook           731 |  479 65.5%   101 13.8%          42 |  525 71.8%   126 17.2%          48
+plain              776 |   68  8.8%    15  1.9%           7 |  211 27.2%    52  6.7%          22
+placebo-text      4121 |  274  6.6%    47  1.1%          23 |  739 17.9%   151  3.7%          69
+placebo-plain     4073 |  247  6.1%    30  0.7%          13 |  747 18.3%   139  3.4%          58
+stock-weeks: rows already past the stage gate, then rows admitted only by the armed clock (usable stop / rows)
+textbook       weeks 0-7: 77/1282 (6.0%) and 44/604 (7.3%)   later: 30/436 and 8/118
+plain          weeks 0-7: 8/109 (7.3%) and 8/64 (12.5%)   later: 28/494 and 16/231
+placebo-text   weeks 0-7: 32/398 (8.0%) and 31/193 (16.1%)   later: 76/1011 and 56/527
+placebo-plain  weeks 0-7: 20/356 (5.6%) and 21/172 (12.2%)   later: 101/1166 and 57/443

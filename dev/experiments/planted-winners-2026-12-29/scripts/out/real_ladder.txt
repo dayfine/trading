@@ -1,0 +1,50 @@
+rows of reference symbols in the log: 808121
+all long rows in the log: 2210833
+  Dropped_at_breakout      1850060  83.7%
+  Dropped_at_grade           20229   0.9%
+  Dropped_at_top_n          318564  14.4%
+  Admitted                   21980   1.0%
+  gate Rs_declining             21903
+  gate Breakout_volume         225410
+  gate Stage_setup            1602747
+cut at the top 20: 318564, of which the log says the stop check would have refused 92.2% and passed 7.8%
+admitted: 21980; Insufficient_cash 363 (1.7%); Share_class_held 3 (0.0%); Adv_participation_cap 5 (0.0%); Funded 674 (3.1%); Not_reached 168 (0.8%); No_structural_stop 20589 (93.7%); Sized_to_zero 178 (0.8%);
+Stage 2 over 4 weeks old and refused at the stage gate: 829849 rows, volume and relative strength fine in 61.6%
+
+1405 winners on the yearly list, first eight weeks
+  furthest step reached                                    winners           share of open stock-weeks spent there
+  market bearish throughout                                     37    2.6%      0.0%
+  only Stage 4 (or bearish)                                      0    0.0%      0.2%
+  not on the log: Stage 1 or 3, or a weak sector                25    1.8%      8.3%
+  Stage 2 over four weeks old, not at new high ground          361   25.7%     56.4%
+  volume under 1.5 times                                         3    0.2%      0.6%
+  relative strength falling                                      0    0.0%      0.1%
+  grade or another entry gate                                    3    0.2%      0.3%
+  lost in the cut to the top 20                                821   58.4%     30.4%
+  not reached or no cash                                         2    0.1%      0.1%
+  refused for the stop                                         133    9.5%      2.4%
+  order placed                                                   1    0.1%      0.1%
+  held or order waiting                                         19    1.4%      1.2%
+  of the 821 lost in the cut: 184 (22.4%) had at least one week in which the log says the stop check would have passed them
+  weeks in the cut: 2954, stop check would have refused 89.8%, passed 10.2%
+  weeks that reached the entry walk: 253, refused for the stop 91.7%, ordered 5.1%
+  weeks refused for age: 5484, volume and relative strength fine in 96.9%; winners with at least one such fine week 1205 (85.8%), of whom 359 got no further than the stage gate
+
+1405 winners on the yearly list, breakout week to the peak
+  furthest step reached                                    winners           share of open stock-weeks spent there
+  market bearish throughout                                      2    0.1%      0.0%
+  only Stage 4 (or bearish)                                      0    0.0%      2.2%
+  not on the log: Stage 1 or 3, or a weak sector                 4    0.3%     12.0%
+  Stage 2 over four weeks old, not at new high ground           91    6.5%     51.4%
+  volume under 1.5 times                                        15    1.1%      7.8%
+  relative strength falling                                      0    0.0%      0.0%
+  grade or another entry gate                                    2    0.1%      0.4%
+  lost in the cut to the top 20                               1008   71.7%     23.9%
+  not reached or no cash                                         4    0.3%      0.0%
+  refused for the stop                                         251   17.9%      0.9%
+  order placed                                                   2    0.1%      0.0%
+  held or order waiting                                         26    1.9%      1.2%
+  of the 1008 lost in the cut: 538 (53.4%) had at least one week in which the log says the stop check would have passed them
+  weeks in the cut: 12245, stop check would have refused 87.8%, passed 12.2%
+  weeks that reached the entry walk: 484, refused for the stop 92.1%, ordered 4.3%
+  weeks refused for age: 26280, volume and relative strength fine in 76.6%; winners with at least one such fine week 1347 (95.9%), of whom 90 got no further than the stage gate

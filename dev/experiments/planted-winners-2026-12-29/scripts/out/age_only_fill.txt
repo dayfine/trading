@@ -1,0 +1,12 @@
+== first such Friday in weeks 0-7
+                 missed refused for age only    close > 2 % above E  mean stop width   filled before half-way share of all missed stocks   then never stopped
+textbook            731              116             62  53.4%             5.9%               94  81.0%                      12.9%             41 of 94
+plain               776               16              6  37.5%             7.9%               14  87.5%                       1.8%              8 of 14
+placebo-text       4121              100             43  43.0%             7.3%               90  90.0%                       2.2%             19 of 90
+placebo-plain      4073               90             35  38.9%             8.1%               85  94.4%                       2.1%             14 of 85
+== first such Friday anywhere from the start to half-way
+                 missed refused for age only    close > 2 % above E  mean stop width   filled before half-way share of all missed stocks   then never stopped
+textbook            731              151             81  53.6%             5.9%              122  80.8%                      16.7%             54 of 122
+plain               776               69             34  49.3%             6.9%               52  75.4%                       6.7%             25 of 52
+placebo-text       4121              306            125  40.8%             7.3%              250  81.7%                       6.1%             42 of 250
+placebo-plain      4073              307            126  41.0%             7.5%              262  85.3%                       6.4%             50 of 262

@@ -1,0 +1,12 @@
+== first eight Fridays
+                 stocks too-old wks     volume+RS ok      usable stop             both | stocks:   volume+RS ok        usable stop               both   both, missed
+textbook            800       1484    1457   98.2%      252   17.0%      244   16.4% |            413  51.6%       131  16.4%       128 16.00%      116 15.87%   reach rows ok 73/1453
+plain               800       1185     166   14.0%      219   18.5%       39    3.3% |             66   8.2%       114  14.2%        21  2.62%       16  2.06%   reach rows ok 11/143
+placebo-text       4200       6368     772   12.1%     1493   23.4%      187    2.9% |            282   6.7%       670  16.0%       103  2.45%      100  2.43%   reach rows ok 21/481
+placebo-plain      4199       6591     794   12.0%     1538   23.3%      195    3.0% |            291   6.9%       699  16.6%       102  2.43%       90  2.21%   reach rows ok 29/457
+== later, up to half-way
+                 stocks too-old wks     volume+RS ok      usable stop             both | stocks:   volume+RS ok        usable stop               both   both, missed
+textbook            800       4600     477   10.4%      923   20.1%       87    1.9% |            166  20.8%       352  44.0%        48  6.00%       41  5.61%   reach rows ok 26/492
+plain               800       5051     671   13.3%      930   18.4%      104    2.1% |            196  24.5%       360  45.0%        61  7.62%       57  7.35%   reach rows ok 14/534
+placebo-text       4200      17333    2174   12.5%     3991   23.0%      512    3.0% |            590  14.0%      1247  29.7%       243  5.79%      224  5.44%   reach rows ok 88/1276
+placebo-plain      4199      18642    2205   11.8%     4447   23.9%      558    3.0% |            633  15.1%      1382  32.9%       259  6.17%      233  5.72%   reach rows ok 95/1485

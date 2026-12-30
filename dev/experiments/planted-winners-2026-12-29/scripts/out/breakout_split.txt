@@ -1,0 +1,36 @@
+textbook: 247 stocks; volume refusal in weeks 0-7: 0; later: 172
+    1 bearish market in every week 0-7                                          74  30.0 %
+    2 never logged on a non-bearish week 0-7 (Stage 1/3 or weak sector)         41  16.6 %
+    3 Stage 2 but failed the stage gate at least once in weeks 0-7              89  36.0 %
+    4 only Stage 4 in weeks 0-7                                                 43  17.4 %
+    5 other                                                                      0   0.0 %
+    later: neither later                                                        17   6.9 %
+    later: stage gate only later                                                58  23.5 %
+    later: volume refused later                                                172  69.6 %
+plain: 562 stocks; volume refusal in weeks 0-7: 252; later: 427
+    1 bearish market in every week 0-7                                          68  12.1 %
+    2 never logged on a non-bearish week 0-7 (Stage 1/3 or weak sector)         47   8.4 %
+    3 Stage 2 but failed the stage gate at least once in weeks 0-7             217  38.6 %
+    4 only Stage 4 in weeks 0-7                                                158  28.1 %
+    5 other                                                                     72  12.8 %
+    later: neither later                                                        54   9.6 %
+    later: stage gate only later                                                81  14.4 %
+    later: volume refused later                                                427  76.0 %
+placebo-text: 3228 stocks; volume refusal in weeks 0-7: 921; later: 1662
+    1 bearish market in every week 0-7                                         414  12.8 %
+    2 never logged on a non-bearish week 0-7 (Stage 1/3 or weak sector)        375  11.6 %
+    3 Stage 2 but failed the stage gate at least once in weeks 0-7            1226  38.0 %
+    4 only Stage 4 in weeks 0-7                                               1000  31.0 %
+    5 other                                                                    213   6.6 %
+    later: neither later                                                      1070  33.1 %
+    later: stage gate only later                                               496  15.4 %
+    later: volume refused later                                               1662  51.5 %
+placebo-plain: 3132 stocks; volume refusal in weeks 0-7: 940; later: 1683
+    1 bearish market in every week 0-7                                         401  12.8 %
+    2 never logged on a non-bearish week 0-7 (Stage 1/3 or weak sector)        369  11.8 %
+    3 Stage 2 but failed the stage gate at least once in weeks 0-7            1219  38.9 %
+    4 only Stage 4 in weeks 0-7                                                917  29.3 %
+    5 other                                                                    226   7.2 %
+    later: neither later                                                       930  29.7 %
+    later: stage gate only later                                               519  16.6 %
+    later: volume refused later                                               1683  53.7 %

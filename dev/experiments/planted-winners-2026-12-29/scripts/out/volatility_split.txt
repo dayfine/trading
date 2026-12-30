@@ -1,0 +1,8 @@
+textbook  volatility        n         caught deepest fall |  stop / breakout miss | first purchase: held to end, first stop, raised stop, laggard; pooled kept
+            20% -   42%   267   14 (  5.2%)          16% |     56.3% /     29.0% |  10   1   1   2   0.67
+            42% -   56%   267   19 (  7.1%)          28% |     48.4% /     33.1% |   6   6   1   6   0.47
+            56% -  128%   266   34 ( 12.8%)          41% |     41.6% /     39.8% |   6  13   5  10   0.35
+plain     volatility        n         caught deepest fall |  stop / breakout miss | first purchase: held to end, first stop, raised stop, laggard; pooled kept
+            21% -   40%   267    5 (  1.9%)          15% |     20.3% /     73.2% |   3   1   1   0   0.54
+            40% -   54%   267    5 (  1.9%)          26% |     15.5% /     70.2% |   2   2   0   1   0.43
+            54% -   91%   266    7 (  2.6%)          39% |     19.1% /     73.9% |   0   5   1   1   0.06

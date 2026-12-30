@@ -1,0 +1,16 @@
+first purchases whose price never fell this far under the purchase price before the window ended:
+  textbook  n=67  5%:23 (34%) 8%:30 (45%) 10%:37 (55%) 12%:44 (66%) 15%:48 (72%) 20%:55 (82%) 25%:57 (85%) 30%:57 (85%) 35%:59 (88%) 40%:62 (93%)
+  plain     n=17  5%:4 (24%) 8%:10 (59%) 10%:11 (65%) 12%:13 (76%) 15%:14 (82%) 20%:15 (88%) 25%:15 (88%) 30%:15 (88%) 35%:17 (100%) 40%:17 (100%)
+of the sales on a first stop that had never been raised, how many a minimum width of this size would have avoided:
+  textbook  n=20  8%:1 10%:3 12%:5 15%:7 20%:13 25%:14 30%:14
+  plain     n=8  8%:3 10%:3 12%:4 15%:5 20%:6 25%:6 30%:6
+after the sale: mean further fall, then how many closed back at the sale price and at the purchase price (within 20 days / 65 days / ever):
+  plain first        n= 8 further fall   7.5 %  sale price 8/8/8  purchase price 6/7/8
+  plain laggard      n= 2 further fall  -2.8 %  sale price 2/2/2  purchase price 2/2/2
+  plain raised       n= 2 further fall   2.3 %  sale price 2/2/2  purchase price 1/2/2
+  textbook first     n=20 further fall   9.3 %  sale price 20/20/20  purchase price 16/18/19
+  textbook laggard   n=18 further fall   1.4 %  sale price 18/18/18  purchase price 18/18/18
+  textbook raised    n= 7 further fall   4.7 %  sale price 6/7/7  purchase price 5/7/7
+held to the end: largest fall from the running high after entry:
+  textbook  n=22 min 12 % median 20 % max 35 %
+  plain     n=5 min 16 % median 21 % max 35 %

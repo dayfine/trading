@@ -1,0 +1,21 @@
+plain stop_loss: 503 stock-weeks
+   market bearish 33.8%  not logged 20.3%  stage gate 27.6%  volume 15.3%  relative strength 0.2%  grade / top 20 0.2%  no usable stop 2.2%  stop at or above entry level 0.2%  cash or volume cap 0.0%  order placed 0.2%
+   not logged by true stage: 1 4, 2 75, 3 9, 4 14
+   stage gate with a true age of 4 weeks or less: 0 weeks in 0 stocks
+textbook stop_loss: 1312 stock-weeks
+   market bearish 35.7%  not logged 21.3%  stage gate 24.8%  volume 15.6%  relative strength 0.0%  grade / top 20 0.1%  no usable stop 1.9%  stop at or above entry level 0.2%  cash or volume cap 0.0%  order placed 0.3%
+   not logged by true stage: 1 14, 2 189, 3 21, 4 56
+   stage gate with a true age of 4 weeks or less: 11 weeks in 5 stocks 102/NT0160@2015-12-11(5vs2) 110/NT0249@2017-06-09(5vs2) 115/NT0405@2017-12-29(7vs3) 118/NT0024@2019-06-07(6vs4) 119/NT0165@2015-10-02(8vs3)
+plain laggard_rotation: 71 stock-weeks
+   market bearish 31.0%  not logged 4.2%  stage gate 33.8%  volume 28.2%  relative strength 0.0%  grade / top 20 1.4%  no usable stop 1.4%  stop at or above entry level 0.0%  cash or volume cap 0.0%  order placed 0.0%
+   not logged by true stage: 1 0, 2 3, 3 0, 4 0
+   stage gate with a true age of 4 weeks or less: 0 weeks in 0 stocks
+textbook laggard_rotation: 544 stock-weeks
+   market bearish 31.4%  not logged 9.0%  stage gate 31.4%  volume 24.4%  relative strength 0.4%  grade / top 20 1.7%  no usable stop 1.7%  stop at or above entry level 0.0%  cash or volume cap 0.0%  order placed 0.0%
+   not logged by true stage: 1 6, 2 33, 3 7, 4 3
+   stage gate with a true age of 4 weeks or less: 0 weeks in 0 stocks
+
+plain stop_loss, 10 sold winners:  order placed again 1;  stopped at volume 5;  reached the stop check, refused every time 4;
+textbook stop_loss, 27 sold winners:  never logged 1;  order placed again 4;  stopped at the stage gate 3;  stopped at volume 13;  reached the stop check, refused every time 6;
+plain laggard_rotation, 2 sold winners:  stopped at volume 1;  reached the stop check, refused every time 1;
+textbook laggard_rotation, 18 sold winners:  stopped at the stage gate 3;  stopped at volume 8;  reached the stop check, refused every time 7;

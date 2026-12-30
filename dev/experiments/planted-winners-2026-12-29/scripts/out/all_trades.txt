@@ -1,0 +1,39 @@
+textbook: 82 trades, mean log gain +0.6245, doubled or better 26
+textbook  raised stop, loss        5   6.1%  mean days    36  mean log gain -0.115
+textbook  laggard, loss            2   2.4%  mean days     8  mean log gain -0.002
+textbook  raised stop, gain        5   6.1%  mean days   230  mean log gain +0.541
+textbook  laggard, gain           43  52.4%  mean days   354  mean log gain +1.198
+textbook  first stop              27  32.9%  mean days    16  mean log gain -0.089
+plain: 32 trades, mean log gain +0.3915, doubled or better 9
+plain     raised stop, loss        1   3.1%  mean days    32  mean log gain -0.058
+plain     raised stop, gain        4  12.5%  mean days   136  mean log gain +0.291
+plain     laggard, gain           12  37.5%  mean days   371  mean log gain +1.054
+plain     first stop              15  46.9%  mean days    13  mean log gain -0.082
+other: 3170 trades, mean log gain -0.0025, doubled or better 54
+other     raised stop, loss      435  13.7%  mean days    48  mean log gain -0.066
+other     laggard, loss          289   9.1%  mean days    37  mean log gain -0.048
+other     raised stop, gain      185   5.8%  mean days   157  mean log gain +0.199
+other     laggard, gain          671  21.2%  mean days   123  mean log gain +0.223
+other     first stop            1590  50.2%  mean days    16  mean log gain -0.095
+
+By width of the first stop: trades, sold on the first stop, sold within 7 days, doubled, mean log gain
+textbook  e 11-15%     26  23.1%  19.2%   10 +0.6044
+textbook  c 5-8%       14  42.9%  14.3%    4 +0.8138
+textbook  a 0-2%        8  37.5%  37.5%    1 +0.2446
+textbook  d 8-11%      20  30.0%  15.0%    7 +0.7207
+textbook  b 2-5%       14  42.9%  35.7%    4 +0.5522
+plain     e 11-15%      9  33.3%   0.0%    1 +0.2498
+plain     c 5-8%        4  75.0%  50.0%    1 +0.1561
+plain     a 0-2%        5  80.0%  40.0%    1 +0.1669
+plain     d 8-11%       6  33.3%   0.0%    3 +0.8341
+plain     b 2-5%        8  37.5%  25.0%    3 +0.4770
+all       e 11-15%   1172  34.5%   9.7%   30 +0.0051
+all       c 5-8%      610  54.6%  31.6%   17 +0.0311
+all       a 0-2%      263  75.7%  68.4%    5 +0.0119
+all       d 8-11%     770  49.6%  19.6%   27 +0.0222
+all       b 2-5%      469  67.0%  50.1%   10 +0.0230
+other     e 11-15%   1137  34.7%   9.6%   19 -0.0105
+other     c 5-8%      592  54.7%  31.9%   12 +0.0117
+other     a 0-2%      250  76.8%  70.0%    3 +0.0014
+other     d 8-11%     744  50.3%  19.9%   17 -0.0031
+other     b 2-5%      447  68.2%  51.0%    3 -0.0017

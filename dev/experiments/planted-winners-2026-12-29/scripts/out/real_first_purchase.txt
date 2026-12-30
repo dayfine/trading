@@ -1,0 +1,19 @@
+purchase price matched the day range as: raw 137  close 10  
+first purchases 147 of 48 distinct winners; before half-way 95 of 27 distinct winners
+
+All first purchases before the peak: 147 first purchases, 48 distinct winners; at a loss 78 (53.1%; each winner counted once 52.1%); share of the advance gone before buying, mean 24%
+   0 held to the peak or later            44  29.9% (each winner once  33.3%)  mean days  192  mean log gain +0.430  winner made +0.896  best close after the sale +0.000 log, 50%+ higher 0 of 0; back at the purchase price within 91 days 43
+   1 first stop, never raised             63  42.9% (each winner once  41.7%)  mean days   10  mean log gain -0.097  winner made +1.347  best close after the sale +1.177 log, 50%+ higher 43 of 63; back at the purchase price within 91 days 63
+   2 raised stop, at a loss                1   0.7% (each winner once   2.1%)  mean days   11  mean log gain -0.098  winner made +0.837  best close after the sale +0.565 log, 50%+ higher 1 of 1; back at the purchase price within 91 days 1
+   3 raised stop, at a gain                9   6.1% (each winner once   4.2%)  mean days   91  mean log gain +0.191  winner made +0.871  best close after the sale +0.602 log, 50%+ higher 9 of 9; back at the purchase price within 91 days 9
+   4 laggard sale, at a loss               5   3.4% (each winner once   2.1%)  mean days   12  mean log gain -0.023  winner made +1.224  best close after the sale +1.355 log, 50%+ higher 5 of 5; back at the purchase price within 91 days 5
+   5 laggard sale, at a gain              25  17.0% (each winner once  16.7%)  mean days  179  mean log gain +0.500  winner made +1.018  best close after the sale +0.457 log, 50%+ higher 18 of 25; back at the purchase price within 91 days 25
+   never this far below the purchase price before the peak: 5% 69, 8% 81, 10% 90, 12% 103, 15% 118, 20% 124 of 147; of the 63 sold on the first stop: 4, 14, 19, 20, 35, 40
+
+Bought before half-way: 95 first purchases, 27 distinct winners; at a loss 39 (41.1%; each winner counted once 37.0%); share of the advance gone before buying, mean 2%
+   0 held to the peak or later            24  25.3% (each winner once  33.3%)  mean days  247  mean log gain +0.730  winner made +0.891  best close after the sale +0.000 log, 50%+ higher 0 of 0; back at the purchase price within 91 days 24
+   1 first stop, never raised             34  35.8% (each winner once  33.3%)  mean days    9  mean log gain -0.125  winner made +1.562  best close after the sale +1.789 log, 50%+ higher 34 of 34; back at the purchase price within 91 days 34
+   3 raised stop, at a gain                9   9.5% (each winner once   7.4%)  mean days   91  mean log gain +0.191  winner made +0.871  best close after the sale +0.602 log, 50%+ higher 9 of 9; back at the purchase price within 91 days 9
+   4 laggard sale, at a loss               5   5.3% (each winner once   3.7%)  mean days   12  mean log gain -0.023  winner made +1.224  best close after the sale +1.355 log, 50%+ higher 5 of 5; back at the purchase price within 91 days 5
+   5 laggard sale, at a gain              23  24.2% (each winner once  22.2%)  mean days  193  mean log gain +0.536  winner made +1.031  best close after the sale +0.438 log, 50%+ higher 16 of 23; back at the purchase price within 91 days 23
+   never this far below the purchase price before the peak: 5% 49, 8% 49, 10% 49, 12% 62, 15% 70, 20% 75 of 95; of the 34 sold on the first stop: 0, 0, 0, 1, 9, 14
