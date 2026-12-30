@@ -5,7 +5,7 @@ module Config = struct
   type t = {
     detector : Sc.Config.t; [@sexp.default Sc.Config.default]
     key_days : int; [@sexp.default 12]
-    min_key_matches : int; [@sexp.default 10]
+    min_key_matches : int; [@sexp.default 6]
   }
   [@@deriving sexp, equal]
 
@@ -20,11 +20,12 @@ type keyed_change = {
 [@@deriving sexp_of, equal]
 
 let _key_closes (config : Config.t) traded (change : Sc.change) =
-  let before =
-    List.take_while traded ~f:(fun (date, _) ->
-        Date.( < ) date change.change_date)
+  let history =
+    List.filter traded ~f:(fun (date, _) ->
+        Date.( >= ) date change.history_from
+        && Date.( < ) date change.change_date)
   in
-  List.drop before (List.length before - config.key_days)
+  List.drop history (List.length history - config.key_days)
 
 let keyed_changes (config : Config.t) (series : Sc.series) =
   match Sc.find_changes config.detector series with
@@ -116,7 +117,8 @@ let _csv_row row =
   match row.finding with
   | Some finding -> Sc.csv_row finding
   | None ->
-      sprintf "%s,%s,%s,%d,,no_candidate,,,,,,," row.change.symbol
+      sprintf "%s,%s,%s,%s,%d,,no_candidate,,,,,,," row.change.symbol
+        (Date.to_string row.change.history_from)
         (Date.to_string row.change.change_date)
         (Date.to_string row.change.last_placeholder_date)
         row.change.placeholder_rows

@@ -34,6 +34,7 @@ let old ?(symbol = "OLD") ?(price = price) () =
 let change ?(symbol = "OLD") ?(first = 20) ?(rows = 12) () : Sc.change =
   {
     symbol;
+    history_from = day 0;
     change_date = day first;
     last_placeholder_date = day (first + rows - 1);
     placeholder_rows = rows;
@@ -77,6 +78,22 @@ let reused_ticker =
       frozen ~days:(List.range 50 62) (other_price 49);
     ]
 
+(* Eleven traded days since the first change: the twelfth key day would be the
+   first company's. *)
+let test_key_days_stay_in_the_change_history _ =
+  let own_days = List.range 32 43 in
+  let file =
+    series "OLD"
+      [
+        traded ~days:(List.range 0 20) price;
+        frozen ~days:(List.range 20 32) (price 19);
+        traded ~days:own_days other_price;
+        frozen ~days:(List.range 43 55) (other_price 42);
+      ]
+  in
+  assert_that (List.last_exn (C.keyed_changes config file)).key_closes
+    (equal_to (List.map own_days ~f:(fun i -> (day i, other_price i))))
+
 let test_second_change_of_a_ticker_is_marked _ =
   assert_that
     (C.keyed_changes config reused_ticker)
@@ -101,7 +118,7 @@ let test_one_key_day_short _ =
     series "NEW" [ traded ~days:(List.range 0 60) price ]
   in
   assert_that
-    (List.map [ 10; 11 ] ~f:(fun first ->
+    (List.map [ 14; 15 ] ~f:(fun first ->
          matches [ old () ] (agreeing_from first)))
     (elements_are [ elements_are [ equal_to (change ()) ]; is_empty ])
 
@@ -150,7 +167,7 @@ let test_too_few_traded_days_have_no_candidate _ =
   in
   let candidate = series "NEW" [ traded ~days:(List.range 0 60) price ] in
   assert_that
-    (List.map [ 9; 10 ] ~f:(fun days ->
+    (List.map [ 5; 6 ] ~f:(fun days ->
          List.length (matches [ short days ] candidate)))
     (elements_are [ equal_to 0; equal_to 1 ])
 
@@ -227,13 +244,13 @@ let test_csv_with_a_no_candidate_row _ =
     (C.to_csv [ List.nth_exn rows 0; List.nth_exn rows 2 ])
     (equal_to
        (Sc.to_csv [ finding "NEW" Substitute 0.9 ]
-       ^ "OLD,2020-03-21,2020-04-01,12,,no_candidate,,,,,,,\n"))
+       ^ "OLD,2020-01-01,2020-03-21,2020-04-01,12,,no_candidate,,,,,,,\n"))
 
 let test_no_candidate_row_has_every_column _ =
   assert_that
     (String.split_lines (C.to_csv rows)
     |> List.map ~f:(fun line -> String.count line ~f:(Char.equal ',')))
-    (each (equal_to 12))
+    (each (equal_to 13))
 
 let test_summary _ =
   assert_that (C.summary rows)
@@ -252,7 +269,7 @@ let test_config_fields_may_be_left_out _ =
   assert_that
     (C.Config.t_of_sexp (Sexp.of_string "((key_days 20))"))
     (equal_to
-       ({ detector = Sc.Config.default; key_days = 20; min_key_matches = 10 }
+       ({ detector = Sc.Config.default; key_days = 20; min_key_matches = 6 }
          : C.Config.t))
 
 let suite =
@@ -260,6 +277,8 @@ let suite =
   >::: [
          "key days are the last traded days"
          >:: test_key_days_are_the_last_traded_days;
+         "key days stay in the change history"
+         >:: test_key_days_stay_in_the_change_history;
          "second change of a ticker is marked"
          >:: test_second_change_of_a_ticker_is_marked;
          "candidate is found" >:: test_candidate_is_found;

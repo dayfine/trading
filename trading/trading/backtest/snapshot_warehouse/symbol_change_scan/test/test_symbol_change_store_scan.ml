@@ -62,7 +62,7 @@ let finds_the_rename =
        [
          equal_to Symbol_change_detector.csv_header;
          equal_to
-           "OLD,2020-03-01,2020-03-12,12,NEW,substitute,1.0000,59,1.0000,0,0.0000,1.0000,2020-04-29";
+           "OLD,2020-01-01,2020-03-01,2020-03-12,12,NEW,substitute,1.0000,59,1.0000,0,0.0000,1.0000,2020-04-29";
        ])
 
 let test_finds_a_rename _ =
