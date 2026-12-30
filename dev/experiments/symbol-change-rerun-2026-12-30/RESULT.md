@@ -12,7 +12,7 @@ Rule: `PREREG.md` in this directory, merged before the run (#3970, 1c9369011) an
 
 Four things to know:
 
-- **It is not close.** Adding every uncertain call leaves at most 1.00 %. Faults that leave the return right (a wrong but constant scale, a harmless file error) would bring the total to 5.9 to 7.0 %, and the rule does not count those.
+- **It is not close.** Adding every uncertain call leaves at most 1.00 %. The rule does not count faults that leave the return right. If trades on a wrong but constant price scale counted, the check would still pass, at 4.88 % at most (§1.3). If every harmless file fault counted as well, it would fail in all five seeds, at 6.2 to 7.1 %.
 - **Returns do not decide, and they hardly moved.** The median return is 575 % against OLD's 536 %: +0.044 log, about 0.2 points a year, inside path noise. Every seed ends below SPY with dividends (701 %).
 - **One position explains most of what did move.** OLD bought `VTIQ` in March 2020 and sold it at a placeholder price. REN could not buy the successor, `NKLA`, because its stored volume is 30 times too low. VOL could, and held it through a large rise and fall.
 - **The volume correction was the kit author's choice, not the user's.** The PREREG says so, and asks that the user be told. §3.3 says what it does: it removes a look-ahead.
@@ -80,7 +80,7 @@ A second reader walked 33 trades without seeing any earlier call: the 32 above a
 | **standing call, defective (decides; the line is 5)** | **0.65** | **0.70** | **0.96** | **0.86** | **0.91** |
 | standing call + uncertain | 0.74 | 0.79 | 0.97 | 0.87 | 1.00 |
 | standing call + other faults | 2.92 | 2.85 | 2.82 | 3.13 | 3.25 |
-| standing call + either reader's wrong scales + `VHI` + `VGR` | 4.15 | 4.63 | 4.25 | 4.44 | 4.37 |
+| standing call + either reader's wrong scales + `VHI` + `VGR` | 4.40 | 4.88 | 4.32 | 4.69 | 4.61 |
 
 **Where the readers differ:**
 
@@ -277,7 +277,7 @@ Past the one position, the sign depends on which three trades are removed. There
 4. **The observatory lane:** `../observatory/lane.sh` (spec directory, warehouse, lists, counts and md5 pins, lines 4 to 56 and 151), `trading/devtools/checks/observatory_lane_check.sh`, `../observatory/README.md`, and `docs/howtos/claude_cloud_sessions.md`.
 5. **A guard the lane lacks.** `lane.sh` line 338 copies `trading/test_data` over the bar store. The flag reads its volume from those files, so a leftover test file would silently change trades. This kit stops on that (`chain.sh`, `stage`); the lane does not.
 6. **The forward track.** Its README says a promotion starts a new track and keeps the old one as control.
-7. **The records:** the registry row of #3957 (still `open`, "not re-pinned until the five-seed rerun"), a ledger row, this kit's README ("Not run yet"), and the memory note.
+7. **The records:** the registry row of #3957 (still `open`, "not re-pinned until the five-seed rerun"). The ledger row, this kit's README and the memory note are already done.
 8. **A rebuilt episode list for the profile card.** The present one comes from an older universe and counts `VTIQ` and `NKLA` as two episodes.
 
 **Main limits of the new baseline:**
