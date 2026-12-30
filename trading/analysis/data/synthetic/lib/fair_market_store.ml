@@ -33,6 +33,7 @@ type provenance = { seed : int; config : Fair_market_config.t }
 let _universe_file = "universe.sexp"
 let _warehouse_file = "warehouse_universe.sexp"
 let _config_file = "market_config.sexp"
+let _truth_file = "planted.csv"
 let _source_tag = "fair_market"
 
 (* --- Breadth -------------------------------------------------------------- *)
@@ -150,18 +151,26 @@ let _is_stock (role : Fair_market.role) =
   | Index | Sector_etf _ | Global_index -> false
 
 (* Generates the market, writing bars as they come. Returns every series' list
-   entry and the stocks' closes, both in generation order. *)
+   entry, the stocks' closes and the truth file's rows, in generation order. *)
 let _generate_bars ~dir config ~seed =
   let entries = ref [] and closes = ref [] and failures = ref [] in
+  let truth = ref [] in
   let keep (series : Fair_market.series) =
-    let { Fair_market.symbol; role; _ } = series in
+    let { Fair_market.symbol; role; bars; window } = series in
     entries := ({ symbol; sector = _sector role }, _is_stock role) :: !entries;
     if _is_stock role then closes := _closes series :: !closes;
+    Option.iter window ~f:(fun window ->
+        truth := Fair_winners.truth_row ~symbol window ~bars :: !truth);
     failures := _write_bars ~dir series :: !failures
   in
   let%bind () = Fair_market.generate config ~seed ~f:keep in
   let%map () = Status.combine_status_list !failures in
-  (List.rev !entries, List.rev !closes)
+  (List.rev !entries, List.rev !closes, List.rev !truth)
+
+let _write_truth ~dir rows =
+  Out_channel.write_lines
+    (Filename.concat dir _truth_file)
+    (Fair_winners.truth_header :: rows)
 
 let _require_new_market dir =
   if Sys_unix.file_exists_exn (Filename.concat dir _config_file) then
@@ -172,10 +181,11 @@ let write ~dir (config : Fair_market_config.t) ~seed =
   let%bind () = Fair_market_config.validate config in
   let%bind () = _require_new_market dir in
   Core_unix.mkdir_p (Filename.concat dir "breadth");
-  let%map entries, closes = _generate_bars ~dir config ~seed in
+  let%map entries, closes, truth = _generate_bars ~dir config ~seed in
   let stocks = List.filter_map entries ~f:(fun (e, s) -> Option.some_if s e) in
   _write_lists ~dir ~stocks ~all:(List.map entries ~f:fst);
   _write_breadth ~dir ~dates:(Fair_market.weekdays config.calendar) ~closes;
+  if config.winners.enabled then _write_truth ~dir truth;
   _write_sexp ~dir _config_file (sexp_of_provenance { seed; config })
 
 (* --- Reading -------------------------------------------------------------- *)

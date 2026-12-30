@@ -12,7 +12,12 @@
                                            share above the 150-day average,
                                            52-week highs and lows
     <dir>/market_config.sexp               the config and seed that made it
+    <dir>/planted.csv                      only with planted winners: each stock's
+                                           planted or placebo window
     v}
+
+    [planted.csv] is for the reader of a finished run. No other file names it,
+    and nothing the backtest loads may. See {!Fair_winners.truth_row}.
 
     The share-class file exists because the strategy's one-class-per-issuer rule
     refuses to start without a non-empty map. No generated stock is in it. *)

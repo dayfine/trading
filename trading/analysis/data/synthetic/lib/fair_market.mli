@@ -11,7 +11,7 @@
     where [variance] is the total variance of the shocks in that step, fixed
     before the day begins (see {!Fair_shock}). For a normal shock this makes the
     expected gross return of the step exactly 1 when [drift] is 0. Drift is 0
-    unless the trend switch or the index drift is on.
+    unless the trend switch, the index drift or the planted winners are on.
 
     Open, high, low and close are read from that one path. The path itself is
     never rounded; only the reported prices are, to 4 decimals, so rounding does
@@ -33,7 +33,13 @@
     When on, each stock (not the index, funds or foreign indices) moves through
     up, flat and down drift regimes of random length. The regimes have their own
     random stream, so the shocks and volumes equal those of the no-trend market
-    with the same seed. *)
+    with the same seed.
+
+    {1 Planted winners}
+
+    When on, some stocks get one advance each at a known date; see
+    {!Fair_winners}. They have their own random stream, so every other series,
+    placebo stocks included, equals that of the same market without winners. *)
 
 type role =
   | Stock of { sector : string }
@@ -46,6 +52,8 @@ type series = {
   symbol : string;
   role : role;
   bars : Types.Daily_price.t list;  (** Oldest first. *)
+  window : Fair_winners.window option;
+      (** Every stock's planted or placebo window when the winners are on. *)
 }
 
 val weekdays : Fair_market_config.calendar -> Core.Date.t list

@@ -1,11 +1,16 @@
 # Status: data-foundations
 
-## Last updated: 2026-12-28
+## Last updated: 2026-12-29
 
 ## Status
 IN_PROGRESS
 
 ## Completed
+- [x] **2026-12-29 — planted winners and a rising index for the test market (plan #3952, step 1).**
+  `fair_winners` draws the winners and placebo windows; `generate_fair_market.exe -index-drift 0.12 -winners`
+  makes the market and writes `planted.csv` with every stock's window. With both off a seed's output is unchanged
+  (digests in `test_fair_market_store`).
+  Verify: `generate_fair_market.exe -seed 1000 -continuous-extremes -index-drift 0.12 -winners -output-dir D`.
 - [x] **2026-12-28 — no-trend ("fair game") test market generator (plan #3933).**
   `analysis/data/synthetic/lib/fair_market*.ml` + `fair_day`, `fair_shock`;
   `generate_fair_market.exe` writes one market a seed as a ready

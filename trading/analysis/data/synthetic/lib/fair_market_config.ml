@@ -65,6 +65,9 @@ type t = {
   context : context;
   index_annual_drift : float;
       [@sexp.default 0.0] [@sexp_drop_default Float.equal]
+  winners : Fair_winners.config;
+      [@sexp.default Fair_winners.default]
+      [@sexp_drop_default Fair_winners.equal_config]
 }
 [@@deriving sexp, eq, show]
 
@@ -140,10 +143,15 @@ let default =
     trend = { enabled = false; annual_drift = 0.8; mean_duration_days = 500.0 };
     context = _default_context;
     index_annual_drift = 0.0;
+    winners = Fair_winners.default;
   }
 
 let with_trend t = { t with trend = { t.trend with enabled = true } }
 let with_index_drift t annual = { t with index_annual_drift = annual }
+let with_winners t = { t with winners = { t.winners with enabled = true } }
+
+let last_date (calendar : calendar) =
+  Date.add_days (Date.add_years calendar.start_date calendar.years) (-1)
 
 let _require condition message =
   if condition then Ok () else Status.error_invalid_argument message
@@ -208,8 +216,17 @@ let _validate_rest t =
       "sector_etfs must name at least one sector";
   ]
 
+let _validate_winners t =
+  [
+    _require
+      (not (t.trend.enabled && t.winners.enabled))
+      "trend and winners cannot both be on";
+    Fair_winners.validate t.winners ~calendar_start:t.calendar.start_date
+      ~calendar_end:(last_date t.calendar) ~stock_count:t.stocks.count;
+  ]
+
 let validate t =
   _validate_calendar t.calendar
   @ _validate_volatility t.volatility
-  @ _validate_stocks t.stocks @ _validate_rest t
+  @ _validate_stocks t.stocks @ _validate_rest t @ _validate_winners t
   |> Status.combine_status_list
