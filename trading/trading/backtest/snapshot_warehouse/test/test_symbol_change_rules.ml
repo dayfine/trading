@@ -127,6 +127,54 @@ let test_close_limit _ =
     ]
     (elements_are [ cover 1.0; cover 0.0 ])
 
+(* Several defaults are equal, so each limit is moved on its own: the class must
+   follow that limit and no other. Every input here is judged the other way, or
+   as a substitute, under the defaults. *)
+let test_each_limit_is_read_from_the_config _ =
+  let default = Sc.Config.default in
+  assert_that
+    [
+      judge (moving 21)
+        ~config:{ default with min_successor_traded = 0.6 }
+        ~run_traded:5;
+      judge (moving 21) ~config:{ default with min_moving_days = 21 };
+      judge (moving 21) ~config:{ default with moving_day_threshold = 0.03 };
+      judge (moving 21 ~misses:5) ~config:{ default with min_match = 0.6 };
+      judge (moving 21 ~misses:6)
+        ~config:{ default with return_tolerance = 0.01 };
+      judge (moving 21)
+        ~config:{ default with min_later_match = 0.6 }
+        ~later:(moving 21 ~misses:5);
+      judge
+        (moving 50 ~misses:2 ~peak:105.0)
+        ~config:{ default with min_cover = 0.9 };
+      judge
+        (moving 50 ~misses:2 ~peak:105.0)
+        ~config:{ default with close_tolerance = 0.05 };
+    ]
+    (classes
+       [
+         Sc.Successor_not_trading;
+         Short_history;
+         Short_history;
+         No_match;
+         Substitute;
+         Substitute;
+         Substitute;
+         Substitute;
+       ])
+
+let test_run_length_is_read_from_the_config _ =
+  let rows = bars [ 10.0; 11.0 ] @ bars ~from:2 ~volume:0 [ 11.0; 11.0 ] in
+  let changes min_placeholder_rows =
+    Sc.find_changes
+      { Sc.Config.default with min_placeholder_rows }
+      (series "OLD" rows)
+  in
+  assert_that
+    (List.map [ 2; 3 ] ~f:(fun n -> List.length (changes n)))
+    (elements_are [ equal_to 1; equal_to 0 ])
+
 (* ---- the first class that applies wins ---------------------------------- *)
 
 (* Each input meets the conditions of two neighbouring classes. *)
@@ -197,9 +245,19 @@ let test_zero_closes_of_the_successor_are_ignored _ =
            (is_some_and (equal_to (bar 25 1.0 1).date));
        ])
 
+(* The successor's last five placeholder rows, days 26 to 30, have no volume. *)
+let test_last_traded_day_needs_volume _ =
+  assert_that (judge ~run_traded:5 (moving 21)).successor_last_traded
+    (is_some_and (equal_to (bar 25 1.0 1).date))
+
 let test_repeated_successor_date_raises _ =
-  let edit i row = Some (if i = 1 then bar 0 102.0 1_000 else row) in
-  assert_that (Or_error.try_with (fun () -> judge ~edit (moving 21))) is_error
+  let repeated close =
+    let edit i row = Some (if i = 1 then bar 0 close 1_000 else row) in
+    Or_error.try_with (fun () -> judge ~edit (moving 21))
+  in
+  assert_that (repeated 102.0) is_error;
+  (* A zero close is not a price. *)
+  assert_that (Or_error.is_ok (repeated 0.0)) (equal_to true)
 
 let suite =
   "symbol_change_rules"
@@ -208,6 +266,10 @@ let suite =
          "moving day limit" >:: test_moving_day_limit;
          "return limit" >:: test_return_limit;
          "close limit" >:: test_close_limit;
+         "each limit is read from the config"
+         >:: test_each_limit_is_read_from_the_config;
+         "run length is read from the config"
+         >:: test_run_length_is_read_from_the_config;
          "class order" >:: test_class_order;
          "a move of either ticker counts"
          >:: test_a_move_of_either_ticker_counts;
@@ -215,6 +277,7 @@ let suite =
          "another close ends a run" >:: test_another_close_ends_a_run;
          "zero closes of the successor are ignored"
          >:: test_zero_closes_of_the_successor_are_ignored;
+         "last traded day needs volume" >:: test_last_traded_day_needs_volume;
          "repeated successor date raises"
          >:: test_repeated_successor_date_raises;
        ]
