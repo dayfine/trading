@@ -9,8 +9,9 @@ became NKLA on 2020-06-04, is the case found in the live-rule baseline: 27 of it
 A scan of the price store for ten or more zero-volume repeats of the last close, with a second ticker that takes over
 the same prices, gave 134 pairs, 63 of them on at least one month-end list.
 
-- **The new ticker's file usually holds the old ticker's whole history.** That is so for 114 of the 134 pairs (at
-  least 98 % of the old ticker's days, at the same raw closes). VTIQ's history is all in the NKLA file.
+- **The new ticker's file usually holds the old ticker's whole history.** For 114 of the 134 pairs it has
+  at least 98 % of the old ticker's traded days, and for 101 it also has closes within 1 % on them. The closes are not
+  always identical: NKLA has every VTIQ day, 97 % of them within 0.5 % and 99 % within 1 %.
 - **The old ticker is often reused.** VTIQ carries another company's prices from 2021-03-03.
 - **The existing twin rule removes one of two names only on months where both are listed.** VTIQ was listed alone in
   2018-09, 2018-10, 2020-01 and 2020-02, with NKLA in 2020-03 to 2020-05 (VTIQ dropped), and again in 2020-06 and
@@ -32,8 +33,8 @@ A **placeholder run** is ten or more consecutive rows with zero volume and a clo
 If several tickers qualify, the best match wins, then the one whose real trading runs latest, then the first by name.
 Fewer than 10 moving days is reported as `short_history` and nothing is changed.
 
-**Why the pass line is one half.** The first draft used 0.90, and VTIQ/NKLA scored 0.857, because one-cent rounding on
-a 10-dollar stock is a large part of a 1 % move. So the line was moved after seeing the case it has to catch. What
+**Why the pass line is one half.** The first draft used 0.90, and VTIQ/NKLA scored 0.857, because the two
+files sometimes record different closing prices for the same day. So the line was moved after seeing the case it has to catch. What
 supports the new line is the control: of 5,577 pairs built from the wrong partner, 12 scored above 0.12, and all 12 are
 really the same company. Nothing in the control lies between 0.12 and 0.83. The line sits in that gap and was not
 tuned to any result.
@@ -64,8 +65,9 @@ missing most of the history that the moving average needs. The old ticker is sti
 
 ## What it touches
 
-Of the pairs that are on a list, 21 are substituted, 3 are partial, 20 stay with the twin rule, 1 fails the match and
-36 have too little history. Some old tickers appear in more than one pair.
+Of the pairs that are on a list, 20 are substituted, 3 are partial, 21 stay with the twin rule, 1 fails the match and
+36 have too little history. Some old tickers appear in more than one pair. The 1 % close
+condition was also set after seeing VTIQ; it costs one pair that is on no list (JW-B, WLYB).
 
 ## Steps
 
