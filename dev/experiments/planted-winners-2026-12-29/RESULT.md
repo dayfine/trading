@@ -3,6 +3,10 @@
 **Status.** Reading of the finished run, 2026-12-29. 20 made-up markets (seeds 100 to 119), every run
 exit 0, all on commit f2c04672e.
 
+**Settings.** The live-rule record's (`dev/experiments/record-live-rule-2026-12-28/`), not main's defaults; the full set is
+in `results/pw-*-params.sexp`. The difference matters here: the record skips a stock with no usable chart stop
+(`require_structural_stop` on, off by default), and that setting is why the stop check can be the largest leak.
+
 **Rules.** Fixed before the run in `dev/plans/planted-winners-test-2026-12-29.md` (#3952), as amended before the run by
 `dev/experiments/planted-winners-2026-12-29/README.md` (#3961). They are applied here as written.
 
@@ -22,6 +26,9 @@ exit 0, all on commit f2c04672e.
 
 ## In short
 
+Items 1 to 3 and the kept shares behind item 7 apply the rules fixed before the run. The 57 % in item 4, items 5 and 6, and the rest of
+item 7 are follow-up analysis that was not planned in advance.
+
 1. **The entry rules find the pattern they were built for.** The strategy bought 67 of 798 textbook winners before
    half-way: 8.4 % (95 % interval 6.9 to 10.0). It bought 1.4 % of ordinary stocks over windows of the same length. The
    difference is 7.0 points (5.5 to 8.6) and is above zero in all 20 markets.
@@ -32,12 +39,12 @@ exit 0, all on commit f2c04672e.
 4. **The stop leak comes from the rule, not from our markets.** The rule wants an 8 % dip after the high. A stock that
    has just broken out has not dipped yet. The refusal rate is the same 90 % on the real baseline. Some stop refusals
    are filed under "cash"; with those added, the stop explains 57 % of the misses (section 1.5). The obvious repair,
-   buying such names on an automatic stop, was the strategy until September; the settings that replaced it did clearly
-   better (4.4).
+   buying such names on an automatic stop, was the strategy until September; the settings that replaced it did
+   better, on three seeds against one and with other settings changed too (4.4).
 5. **The "breakout" leak is not about breakout volume.** In the first eight weeks no textbook winner failed on volume.
    These stocks were too long in Stage 2, or in a bearish market or a weak sector. Part of it is our generator.
-6. **The order of the leaks does not carry over to real markets.** In the one real run that can be read this way, most big
-   winners are lost earlier, in the cut to the best 20 names. Our markets have only 500 stocks, so that cut almost never
+6. **The order of the leaks does not carry over to real markets.** In the one real run that can be read this way
+   (one seed, 7 December settings, not today's baseline), most big winners are lost earlier, in the cut to the best 20 names. Our markets have only 500 stocks, so that cut almost never
    bites here.
 7. **Caught winners end all or little.** A third are held to the end and keep 86 % of the rise. 30 % go out on the first
    stop after about two weeks and 27 % through the laggard rule. Almost none are bought back. Real winners bought as
@@ -52,7 +59,7 @@ exit 0, all on commit f2c04672e.
 
 | check | limit | result | |
 |---|---|---|---|
-| all runs finish | no crash | 20 of 20 exit 0 (`results/run.log`) | ok |
+| all runs finish | no crash | 20 of 20 exit 0 (`results/run-log.txt`) | ok |
 | size of the planted textbook rises | mean between half and double the target | 3.38 times (3x kind), 10.20 times (8x kind) | ok |
 | weeks the market filter calls Bearish, median market | at most 40 % | 33.0 % | ok |
 
@@ -61,6 +68,7 @@ Source: `results/read.txt`. The index drift was raised once before the run, from
 ### 1.2 Does the strategy find the pattern?
 
 Rates are averaged over the 20 markets. Intervals are 95 %, from resampling whole markets 10,000 times.
+`read.txt` prints the rates; the counts are in `out/figures.txt`.
 
 | group | caught / catchable | rate | interval | source |
 |---|---|---|---|---|
@@ -142,6 +150,9 @@ I recounted every stock from the planted lists, the trades and the candidate log
 `capture.csv` on all 10,000 rows (`out/agreement.txt`). My intervals (`out/figures.txt`) differ from those in `read.txt`
 by about .001 for the catch and miss shares and by up to .02 for the kept shares, because the random draws differ.
 
+Two of the 67 caught textbook winners were filled by an order placed before the start week and still waiting. The plan
+counts them as caught, because the purchase itself came after the start.
+
 The three suspected faults in the counter are **not** real. The counter is
 `trading/trading/backtest/planted_capture/lib/capture.ml`.
 
@@ -153,7 +164,8 @@ The three suspected faults in the counter are **not** real. The counter is
 **A related fault is real.** When the stop comes out at or above the entry level, no share count is possible, and the log
 says `Sized_to_zero`. The counter files that under cash (line 27). It has nothing to do with cash. Of the 67
 textbook "cash or limits" misses, 61 are only this and 3 are truly cash (`out/cash_split.txt`). With those rows moved, the
-stop explains 419 of 731 textbook misses (57 %) instead of 358 (49 %). It does not change which steps pass the rule.
+stop explains 419 of 731 textbook misses (57 %) instead of 358 (49 %). This is an after-the-run correction; the rule in
+1.3 was applied to the 49 %. It does not change which steps pass the rule.
 
 ## 2. Verdict
 
@@ -278,6 +290,10 @@ what happened when it mattered. In the first eight weeks, while the heavy week s
 | relative strength or grade | 3 (0.4 %) | 0 |
 | **breakout volume** | **0** | **0** |
 
+`out/breakout_split.txt` splits the same 247 stocks from the log alone and shows 43 in Stage 4, not 24. It counts a stock
+there if its only logged weeks were Stage 4. This table also uses the weeks the log leaves out, so
+some of those stocks count at a later step (weak sector, Stage 1 or 3).
+
 On this early view only the stop check would pass 30 %. The rule's answer in 1.3 stands; this explains it.
 
 - **Volume is our generator meeting an eight-week look-back.** We draw one heavy week. The strategy looks for the heaviest
@@ -314,7 +330,7 @@ centre of the result.
   first eight weeks. By half-way it is 668 (83.5 %), but by then the other gates have closed (`out/gates_in_series.txt`).
 - Missed winners did have usable stops in those eight weeks. What stood in front was the stage gate (118 stocks), the
   market (88) and the candidate log, mostly weak sectors (57). A stock can count more than once.
-- The same thing happens on real data. SIMO broke out in February 2011. It was refused for the stop in Stage 2 weeks 1, 2,
+- The same thing happens on real data. One real winner was refused for the stop in Stage 2 weeks 1, 2,
   3 and 4, and dropped for age in week 5 (12-07 candidate log, private).
 
 **What if only the four-week limit were lifted?** (`out/age_limit_lifted.txt`, `out/age_only_fill.txt`; counts only, no
@@ -526,7 +542,7 @@ These would be the natural fixes. None should be put forward as new.
 
 **The stop leak in particular was already known, and its cost already measured.** The rule follows the book, which tells
 investors never to use an automatic percentage (`audit_recorder.mli:87`), and the settings that skip such stocks did
-clearly better than the ones that bought them (first row above). The gate funnel then followed the refused names on real
+better than the ones that bought them (first row above; three seeds against one, other settings changed too). The gate funnel then followed the refused names on real
 data (`dev/experiments/gate-funnel-2026-11-15/README.md`, "What each gate's removed names did next"):
 
 | real names, 2000 to June 2026 | doubled | average gain |
@@ -572,7 +588,7 @@ The plan gives both leaks a follow-up on real data. Options, for the user to cho
 
 - **The stop check needs nothing new.** Its follow-up exists: the refused names were followed on real data and were no
   better than what we bought. The ways of loosening the rule have answers too (4.4). Buying these names on an automatic
-  stop is what the strategy did until September; the settings that replaced it did clearly better, and switching the
+  stop is what the strategy did until September; the settings that replaced it did better, and switching the
   rule off alone lost in 5 of 5 seeds (a formally invalid run, 4.4). Nearer entry levels,
   other stop limits and other places for the stop were worse or showed nothing. Two ways are still open: the
   second-chance buy with its own stop (D), and a smaller minimum dip, which this test gives no reason to try (3.2).
@@ -651,6 +667,10 @@ sh real_first_purchase.sh $SC/real <bars>                            > out/real_
 AWK=gawk sh real_ladder.sh $TR <pit-v13/composition> $SC/real        > out/real_ladder.txt
 sh wick_check.sh $SC $SC/wick $TR <bars> 100 101 ... 119             > out/wick_check.txt
 ```
+
+**Not committed from the run**, because of size or because nothing here cites them: the candidate logs (148 MB, used in 1.5
+and section 3), the trade audits (5 MB, used in section 3), the equity curves, summaries and per-market console logs.
+`run.sh` on f2c04672e recreates them. Peak memory per market is in `results/peak-memory.txt`.
 
 **Private inputs** (repo `trading-results`; only counts are quoted here):
 
