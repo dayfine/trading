@@ -52,8 +52,8 @@ type finding = {
 }
 [@@deriving sexp_of, equal]
 
-(* Keeps the inclusive limits inclusive: 10.00 -> 10.10 is a 1 % move although
-   the float quotient can land a hair below 0.01. *)
+(* Keeps the inclusive limits inclusive: 3.00 -> 2.97 is a 1 % move although
+   the float quotient lands a hair below 0.01. *)
 let _float_slack = 1e-9
 let _at_least x limit = Float.( >= ) x (limit -. _float_slack)
 let _at_most x limit = Float.( <= ) x (limit +. _float_slack)

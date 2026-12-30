@@ -1,0 +1,15 @@
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: Start test symbol_change_rules:1:moving day limit.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: Test symbol_change_rules:1:moving day limit is successful.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: End test symbol_change_rules:1:moving day limit.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: Start test symbol_change_rules:3:close limit.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: Test symbol_change_rules:3:close limit is successful.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: End test symbol_change_rules:3:close limit.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: Start test symbol_change_rules:5:a move of either ticker counts.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: Test symbol_change_rules:5:a move of either ticker counts is successful.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: End test symbol_change_rules:5:a move of either ticker counts.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: Start test symbol_change_rules:7:another close ends a run.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: Test symbol_change_rules:7:another close ends a run is successful.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: End test symbol_change_rules:7:another close ends a run.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: Start test symbol_change_rules:9:repeated successor date raises.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: Test symbol_change_rules:9:repeated successor date raises is successful.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: End test symbol_change_rules:9:repeated successor date raises.

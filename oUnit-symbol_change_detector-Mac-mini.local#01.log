@@ -1,0 +1,36 @@
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: Start test symbol_change_detector:0:run dates.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: Test symbol_change_detector:0:run dates is successful.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: End test symbol_change_detector:0:run dates.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: Start test symbol_change_detector:2:other quiet rows.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: Test symbol_change_detector:2:other quiet rows is successful.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: End test symbol_change_detector:2:other quiet rows.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: Start test symbol_change_detector:3:all-zero rows are ignored.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: Test symbol_change_detector:3:all-zero rows are ignored is successful.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: End test symbol_change_detector:3:all-zero rows are ignored.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: Start test symbol_change_detector:5:second run, first company missing.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: Test symbol_change_detector:5:second run, first company missing is successful.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: End test symbol_change_detector:5:second run, first company missing.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: Start test symbol_change_detector:7:reused ticker.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: Test symbol_change_detector:7:reused ticker is successful.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: End test symbol_change_detector:7:reused ticker.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: Start test symbol_change_detector:9:wrong partner.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: Test symbol_change_detector:9:wrong partner is successful.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: End test symbol_change_detector:9:wrong partner.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: Start test symbol_change_detector:11:partial cover.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: Test symbol_change_detector:11:partial cover is successful.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: End test symbol_change_detector:11:partial cover.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: Start test symbol_change_detector:13:cover counts quiet successor days.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: Test symbol_change_detector:13:cover counts quiet successor days is successful.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: End test symbol_change_detector:13:cover counts quiet successor days.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: Start test symbol_change_detector:14:successor must trade through the run.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: Test symbol_change_detector:14:successor must trade through the run is successful.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: End test symbol_change_detector:14:successor must trade through the run.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: Start test symbol_change_detector:17:choose order.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: Test symbol_change_detector:17:choose order is successful.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: End test symbol_change_detector:17:choose order.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: Start test symbol_change_detector:18:choose only qualifying.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: Test symbol_change_detector:18:choose only qualifying is successful.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: End test symbol_change_detector:18:choose only qualifying.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: Start test symbol_change_detector:20:default config.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: Test symbol_change_detector:20:default config is successful.
+2026-12-30T09:52:42+00:00 Mac-mini.local#01 I: End test symbol_change_detector:20:default config.

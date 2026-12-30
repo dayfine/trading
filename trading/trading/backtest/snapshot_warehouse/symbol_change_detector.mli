@@ -59,7 +59,8 @@ end
 
 type series = {
   symbol : string;
-  bars : Types.Daily_price.t array;  (** {b Sorted ascending by date.} *)
+  bars : Types.Daily_price.t array;
+      (** {b Strictly ascending by date}: one row per date. *)
 }
 
 type change = {
@@ -123,7 +124,9 @@ val judge :
 
     The first of these that applies is the class: [Successor_not_trading],
     [Short_history], [No_match], [Same_company_two_lines], [Partial_cover],
-    [Substitute]. All limits are inclusive. *)
+    [Substitute]. All limits are inclusive.
+
+    Raises when [candidate] has two rows with a price on one date. *)
 
 val choose : finding list -> finding option
 (** [choose findings] picks the successor for one change among the candidates

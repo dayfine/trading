@@ -1,0 +1,30 @@
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: Start test symbol_change_detector:1:nine rows is not a change.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: Test symbol_change_detector:1:nine rows is not a change is successful.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: End test symbol_change_detector:1:nine rows is not a change.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: Start test symbol_change_detector:4:two runs in one series.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: Test symbol_change_detector:4:two runs in one series is successful.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: End test symbol_change_detector:4:two runs in one series.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: Start test symbol_change_detector:6:plain change.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: Test symbol_change_detector:6:plain change is successful.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: End test symbol_change_detector:6:plain change.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: Start test symbol_change_detector:8:two lines of one company.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: Test symbol_change_detector:8:two lines of one company is successful.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: End test symbol_change_detector:8:two lines of one company.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: Start test symbol_change_detector:10:short history.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: Test symbol_change_detector:10:short history is successful.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: End test symbol_change_detector:10:short history.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: Start test symbol_change_detector:12:cover needs the same raw close.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: Test symbol_change_detector:12:cover needs the same raw close is successful.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: End test symbol_change_detector:12:cover needs the same raw close.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: Start test symbol_change_detector:15:reversed pair.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: Test symbol_change_detector:15:reversed pair is successful.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: End test symbol_change_detector:15:reversed pair.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: Start test symbol_change_detector:16:real shape.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: Test symbol_change_detector:16:real shape is successful.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: End test symbol_change_detector:16:real shape.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: Start test symbol_change_detector:19:two candidate successors.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: Test symbol_change_detector:19:two candidate successors is successful.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: End test symbol_change_detector:19:two candidate successors.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: Start test symbol_change_detector:21:csv.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: Test symbol_change_detector:21:csv is successful.
+2026-12-30T09:52:42+00:00 Mac-mini.local#02 I: End test symbol_change_detector:21:csv.
