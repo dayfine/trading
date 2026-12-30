@@ -1,0 +1,58 @@
+[12-30 18:31:40Z] symbol-change-rerun k4; SC_SHA=1c9369011a48d48ad634ce65d4510e015b17abcb CELL_TIMEOUT=28000s
+[12-30 18:31:40Z] PULL image ghcr.io/dayfine/trading-ci:latest
+[12-30 18:31:49Z] OLD CELL OK k4: lrr-LR-k4-s0 trades.csv md5 bdaa71e641468a022e19879ea4e7031d
+[12-30 18:31:49Z] HEAD=1c9369011 image=ghcr.io/dayfine/trading-ci:latest sha256:55ebf7f781b2 mem=15G par=1; build guard OK 
+[12-30 18:31:49Z] disk free 49G
+[12-30 18:31:49Z] TOOLS OK: 10 exe references resolve to sources; 8 scripts and data files present
+[12-30 18:31:49Z] BUILD
+[12-30 18:32:26Z] BUILD_DONE
+[12-30 18:32:26Z] IMAGE_PIN ghcr.io/dayfine/trading-ci:latest ghcr.io/dayfine/trading-ci@sha256:55ebf7f781b24c44bdad7e4ea119c5b1a77824eded2a77d1ee72b18e21870463 sha256:55ebf7f781b2
+[12-30 18:32:27Z] disk free 48G
+[12-30 18:32:27Z] PULL warehouse live-rule-13161
+[12-30 18:43:20Z] WAREHOUSE live-rule-13161 manifest.sexp md5 ad9dd0d85d0354ff08da66ef183964e3
+[12-30 18:43:20Z] PULL corpact corpact-2026-12-27
+[12-30 18:43:21Z] PULL bars data-20261227
+[12-30 18:43:52Z] TD v13: removed 0 dividends/splits files not in corpact-2026-12-27
+[12-30 18:43:52Z] STAGE OK v13: warehouse live-rule-13161 13161 entries, corpact corpact-2026-12-27, bars data-20261227, TD 16119 dividends.csv
+[12-30 18:43:52Z] PULL lists live-rule-lists-2026-12-30
+[12-30 18:43:58Z] LIVE LISTS OK: 318 month-end lists match lists.md5.txt
+[12-30 18:44:03Z] TWINS OK: 3967 twin-pairs.txt rows, 86972 pair-lists checked, none shares a list
+[12-30 18:44:03Z] RENAMED OK: VTIQ on no list of 2018-2021, NKLA on 5 lists before 2020-06
+[12-30 18:44:23Z] SPEC CHECKS OK k4: scr-REN-k4 = dev/experiments/live-rule-rerun-2026-12-28/specs/lrr-LR-k4.sexp below name and description, scr-VOL-k4 = that plus true_dollar_volume; 318 lists, union/loads 12188/12203
+[12-30 18:44:29Z] VOLUME FILES OK: 12188 scheduled names have data.csv, 26 have no splits.csv (read as no splits)
+[12-30 18:44:29Z] PREFLIGHT scr-VOL-k4 (to 2000-03-31)
+[12-30 18:47:33Z] ABSENT scr-VOL-k4: 0 of 12203 loadable names not in the live-rule-13161 manifest (art/scr-VOL-k4-absent.txt)
+[12-30 18:47:33Z] LISTWIRED preflight scr-VOL-k4: OK, all 3 placed names are on their governing list
+[12-30 18:47:33Z] PREFLIGHT_OK scr-VOL-k4 (184s, initial_cash=100000.00, universe_size=12188, n_symbols=12203 absent=0)
+[12-30 18:47:33Z] PREFLIGHT scr-REN-k4 (to 2000-03-31)
+[12-30 18:50:51Z] ABSENT scr-REN-k4: 0 of 12203 loadable names not in the live-rule-13161 manifest (art/scr-REN-k4-absent.txt)
+[12-30 18:50:51Z] LISTWIRED preflight scr-REN-k4: OK, all 3 placed names are on their governing list
+[12-30 18:50:51Z] PREFLIGHT_OK scr-REN-k4 (198s, initial_cash=100000.00, universe_size=12188, n_symbols=12203 absent=0)
+[12-30 18:50:51Z] RUN scr-VOL-k4-s0 (stage v13)
+[12-30 20:22:43Z] RESULT scr-VOL-k4-s0 => log_nav_ratio 1.9101 total_return_pct 575.35728146202678 max_drawdown_pct 33.496242623149726 peak_rss_kb=7550876 (wall 5512s)
+[12-30 20:22:43Z] disk free 41G
+[12-30 20:22:45Z] EXTRACT scr-VOL-k4-s0: placed 752 (long 752) placed_Buffer_fallback 0 (0.0%) skipped 9669 | No_structural_stop skips 20936 | cascade 1335 Fridays, long_grade_admitted < 20 on 219, = 0 on 219
+[12-30 20:22:45Z] LISTWIRED scr-VOL-k4-s0: OK, 0 placed names not on their governing list (art/scr-VOL-k4-s0-listwired.tsv)
+[12-30 20:22:45Z] VALIDATOR scr-VOL-k4-s0: wrote /w/.sweep-output/live-rule-ab/art/scr-VOL-k4-s0-validator.sexp.sexp + /w/.sweep-output/live-rule-ab/art/scr-VOL-k4-s0-validator.sexp.md exit=0 
+[12-30 20:22:45Z] V6COUNT scr-VOL-k4-s0: OK, 0 violations (PREREG expects 0)
+[12-30 20:22:45Z] MACROSERIES scr-VOL-k4-s0: OK, macro_trend.sexp md5 9ded2c4fce8fe10ad5488bc0c47e8953, expected the flag-on series 9ded2c4fce8fe10ad5488bc0c47e8953
+[12-30 20:22:46Z] PAIR k4 VOL vs OLD: trades.csv differ; V6 exit=0
+[12-30 20:22:46Z] LIVE k4 VOL vs OLD: 40 placed long entries differ (22 OLD-only, 18 VOL-only; description only)
+[12-30 20:22:46Z] PACKPREP k4 VOL: build trade_audit_report_bin
+[12-30 20:22:50Z] PACKPREP scr-VOL-k4-s0: report yes, audit.gz 1 MB
+[12-30 20:22:50Z] COLLECT k4: public 14 files (3 long files in the manifest), private 27 files (/home/user/trading/.sweep-output/live-rule-ab/results/k4)
+[12-30 20:22:54Z] PUBLISH k4 private: dayfine/trading-results main at 297245230
+[12-30 20:22:54Z] RUN scr-REN-k4-s0 (stage v13)
+[12-30 21:54:47Z] RESULT scr-REN-k4-s0 => log_nav_ratio 1.6733 total_return_pct 432.97301088522539 max_drawdown_pct 31.025708409586443 peak_rss_kb=7501696 (wall 5513s)
+[12-30 21:54:47Z] disk free 41G
+[12-30 21:54:49Z] EXTRACT scr-REN-k4-s0: placed 755 (long 755) placed_Buffer_fallback 0 (0.0%) skipped 9657 | No_structural_stop skips 20852 | cascade 1335 Fridays, long_grade_admitted < 20 on 219, = 0 on 219
+[12-30 21:54:49Z] LISTWIRED scr-REN-k4-s0: OK, 0 placed names not on their governing list (art/scr-REN-k4-s0-listwired.tsv)
+[12-30 21:54:49Z] VALIDATOR scr-REN-k4-s0: wrote /w/.sweep-output/live-rule-ab/art/scr-REN-k4-s0-validator.sexp.sexp + /w/.sweep-output/live-rule-ab/art/scr-REN-k4-s0-validator.sexp.md exit=0 
+[12-30 21:54:49Z] V6COUNT scr-REN-k4-s0: OK, 0 violations (PREREG expects 0)
+[12-30 21:54:49Z] MACROSERIES scr-REN-k4-s0: OK, macro_trend.sexp md5 9ded2c4fce8fe10ad5488bc0c47e8953, expected the flag-on series 9ded2c4fce8fe10ad5488bc0c47e8953
+[12-30 21:54:50Z] PAIR k4 REN vs OLD: trades.csv differ; V6 exit=0
+[12-30 21:54:50Z] LIVE k4 REN vs OLD: 11 placed long entries differ (6 OLD-only, 5 REN-only; description only)
+[12-30 21:54:50Z] PAIR k4 VOL vs REN: trades.csv differ; V6 exit=0
+[12-30 21:54:50Z] LIVE k4 VOL vs REN: 45 placed long entries differ (24 REN-only, 21 VOL-only; description only)
+[12-30 21:54:50Z] PACKPREP k4 REN: build trade_audit_report_bin
+[12-30 21:54:54Z] PACKPREP scr-REN-k4-s0: report yes, audit.gz 1 MB
