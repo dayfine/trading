@@ -17,7 +17,7 @@ FILENAME == ARGV[1] {
   if (k == "substitute") { olds[o] = 1; news[$c["successor"]] = 1 }
   next
 }
-FNR == 1 { for (s in news) if (s in olds) die(s " replaces a ticker and is itself replaced"); FS = " "; $0 = $0 }
+FNR == 1 { for (s in news) if (s in olds) die(s " replaces a ticker and is itself replaced: point the older row at the newest ticker, or drop the row, then rerun"); FS = " "; $0 = $0 }
 { line[++rows] = $0; on[$1, $2] = 1 }
 END {
   if (bad) exit 1

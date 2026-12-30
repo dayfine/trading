@@ -12,7 +12,7 @@
 #   twins    two tickers carrying one price series: candidates by shared return / volume fingerprints over the last
 #            year, plus every pair the baseline lists were judged on; confirmed and resolved by lists/decide.awk
 #   renames  a ticker that changed is listed under its new name before the change and dropped while its bars are
-#            frozen after it: rename_lists.sh on CHANGES, the table symbol_change_scan writes on the refreshed bars
+#            frozen after it: apply_lists.sh on CHANGES, the table symbol_change_scan writes on the refreshed bars
 #
 # HIST is the private work directory of the baseline lists: the rules look at a name's whole list history, so it
 # supplies the earlier members, gap segments, foreign years and pair judgements. Lists are vendor-derived: they stay in
@@ -64,7 +64,8 @@ awk -v MEM="$T/new.txt" -f "$A/barcheck.awk" "$T/files.txt" > "$T/barcheck-all.t
 cp "$HIST/fy.txt" "$T/fy.txt"
 awk -f "$A/clean-rules.awk" "$T/segments2.txt" "$T/fy.txt" "$T/barcheck-all.txt" "$T/members.txt" \
   | awk 'NR == FNR { n[$1] = 1; next } $1 in n' "$T/new.txt" - > "$T/drops-rule.txt"
-cut -d' ' -f2 "$HIST/drops-standing.txt" | sort -u | awk 'NR == FNR { s[$1] = 1; next } $2 in s { print $1, $2, "standing" }' - "$T/new.txt" > "$T/drops-standing.txt"
+cut -d' ' -f2 "$HIST/drops-standing.txt" | sort -u > "$T/standing.txt"
+awk 'NR == FNR { s[$1] = 1; next } $2 in s { print $1, $2, "standing" }' "$T/standing.txt" "$T/new.txt" > "$T/drops-standing.txt"
 awk 'NR == FNR { d[$1, $2] = 1; next } !(($1, $2) in d)' "$T/drops-rule.txt" "$T/new.txt" \
   | awk 'NR == FNR { d[$1, $2] = 1; next } !(($1, $2) in d)' "$T/drops-standing.txt" - > "$T/kept.txt"
 
@@ -93,12 +94,7 @@ awk -f "$A/decide.awk" "$X" "$T/lastbar.txt" "$T/js.txt" "$T/js.txt" | sort \
   | awk 'NR == FNR { n[$1] = 1; next } $1 in n' "$T/new.txt" - > "$T/drops-twin.txt"
 
 # apply, then renames
-mkdir -p "$OUT/clean" "$T/deduped"
-cat "$T/drops-rule.txt" "$T/drops-standing.txt" "$T/drops-twin.txt" | cut -d' ' -f1,2 > "$T/drops.txt"
-awk -v OUT="$T/deduped" -f "$A/apply-clean.awk" "$T/drops.txt" $raws
-cat "$T/drops-rule.txt" "$T/drops-standing.txt" > "$T/refused.txt"
-sh "$HERE/rename_lists.sh" "$CHANGES" "$T/refused.txt" "$OUT/clean" $(for d in "$@"; do echo "$T/deduped/live-$d.sexp"; done)
-mv "$OUT/clean/renames.txt" "$T/renames.txt"
+sh "$HERE/apply_lists.sh" "$T" "$CHANGES" "$DATA/sectors.csv" "$OUT/clean" $raws
 members $(for d in "$@"; do echo "$OUT/clean/live-$d.sexp"; done) > "$T/members-clean.txt"
 for d in "$@"; do
   c() { awk -v l="live-$d" '$1 == l { n++ } END { print n + 0 }' "$T/$1"; }
