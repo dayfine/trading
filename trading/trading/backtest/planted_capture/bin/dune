@@ -1,0 +1,10 @@
+(executable
+ (name planted_capture_bin)
+ (libraries
+  core
+  core_unix.command_unix
+  backtest
+  planted_capture
+  strategy_profile)
+ (preprocess
+  (pps ppx_jane)))
