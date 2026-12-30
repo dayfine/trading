@@ -41,7 +41,8 @@ tuned to any result.
 
 ## The fix: list the new ticker from the start
 
-For a confirmed change whose successor file covers at least 98 % of the old ticker's days:
+For a confirmed change whose successor file has at least 98 % of the old ticker's traded days before the change, each
+with a raw close within 1 %:
 
 - every list dated before the change date that names the old ticker names the **successor** instead (once, if both are
   there);
