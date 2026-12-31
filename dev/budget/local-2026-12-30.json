@@ -1,0 +1,2385 @@
+{
+  "run_id": "local-2026-12-30",
+  "timestamp": "2026-12-31T00:20:18Z",
+  "commit_sha": "9168dddd7111fe6a189571897672e07f8fc0383e",
+  "source": "local-session",
+  "measurement_source": "claude: dev/scripts/token_usage_report.sh over local transcripts (message.usage, deduped on message.id); codex: codex_review.sh run log reviews-<date>.log (turn.completed usage)",
+  "notes": "Dates are UTC (a row is dated by its first record). Covers transcripts on THIS machine only; GHA runs are in dev/budget/<date>-<run>.json. No dollar figure: transcripts carry no price. Codex input_tokens include cached_input_tokens.",
+  "totals": {
+    "input_tokens": 3576,
+    "output_tokens": 2323476,
+    "cache_read_input_tokens": 225665937,
+    "cache_creation_input_tokens": 32293330,
+    "total_cost_usd": null,
+    "codex_input_tokens": null,
+    "codex_output_tokens": null,
+    "measurement": "measured from local transcripts + codex run log; cost not measured"
+  },
+  "claude": {
+    "date": "2026-12-30",
+    "source": "local-transcripts",
+    "generated_at": "2026-12-31T00:20:18Z",
+    "projects_dir": "/Users/difan/.claude/projects",
+    "window": {
+      "since": "2026-12-30",
+      "until": "2026-12-30"
+    },
+    "totals": {
+      "dispatches": 84,
+      "sessions": 0,
+      "resumes": 156,
+      "api_calls": 1736,
+      "input_tokens": 3576,
+      "output_tokens": 2323476,
+      "cache_read_input_tokens": 225665937,
+      "cache_creation_input_tokens": 32293330,
+      "subagent_tokens": 260286319,
+      "main_tokens": 0,
+      "by_model": {
+        "claude-haiku-5-5": {
+          "api_calls": 11,
+          "input_tokens": 22,
+          "output_tokens": 43745,
+          "cache_read_input_tokens": 78944,
+          "cache_creation_input_tokens": 218733
+        },
+        "claude-opus-5-6": {
+          "api_calls": 1646,
+          "input_tokens": 3394,
+          "output_tokens": 2199928,
+          "cache_read_input_tokens": 217649589,
+          "cache_creation_input_tokens": 30464927
+        },
+        "claude-sonnet-5-6": {
+          "api_calls": 79,
+          "input_tokens": 160,
+          "output_tokens": 79803,
+          "cache_read_input_tokens": 7937404,
+          "cache_creation_input_tokens": 1609670
+        }
+      }
+    },
+    "context_histogram": {
+      "calls": 0,
+      "p50": 0,
+      "p90": 0,
+      "max": 0,
+      "compact_threshold": 250000,
+      "calls_above_threshold": 0,
+      "share_above_threshold_pct": 0,
+      "buckets": [
+        {
+          "label": "0-50k",
+          "calls": 0,
+          "share_pct": 0
+        },
+        {
+          "label": "50-100k",
+          "calls": 0,
+          "share_pct": 0
+        },
+        {
+          "label": "100-150k",
+          "calls": 0,
+          "share_pct": 0
+        },
+        {
+          "label": "150-200k",
+          "calls": 0,
+          "share_pct": 0
+        },
+        {
+          "label": "200-300k",
+          "calls": 0,
+          "share_pct": 0
+        },
+        {
+          "label": "300-500k",
+          "calls": 0,
+          "share_pct": 0
+        },
+        {
+          "label": "500k+",
+          "calls": 0,
+          "share_pct": 0
+        }
+      ]
+    },
+    "rows": [
+      {
+        "kind": "dispatch",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "a2545c42f20dcbfa4",
+        "agent_type": "results-analyst",
+        "description": "Read the planted-winners result",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 12567,
+        "resumes": 25,
+        "outcome": "done",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 313,
+            "input_tokens": 630,
+            "output_tokens": 514054,
+            "cache_read_input_tokens": 50413238,
+            "cache_creation_input_tokens": 4838230
+          }
+        },
+        "api_calls": 313,
+        "input_tokens": 630,
+        "output_tokens": 514054,
+        "cache_read_input_tokens": 50413238,
+        "cache_creation_input_tokens": 4838230
+      },
+      {
+        "kind": "dispatch",
+        "session": "7d136b11-3165-4acb-8e01-429bd6f56b60",
+        "agent_id": "af979bef50ae666a2",
+        "agent_type": "general-purpose",
+        "description": "Rework PR 2324 after review",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 18774,
+        "resumes": 11,
+        "outcome": "stalled",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 169,
+            "input_tokens": 344,
+            "output_tokens": 168928,
+            "cache_read_input_tokens": 22944655,
+            "cache_creation_input_tokens": 3386386
+          }
+        },
+        "api_calls": 169,
+        "input_tokens": 344,
+        "output_tokens": 168928,
+        "cache_read_input_tokens": 22944655,
+        "cache_creation_input_tokens": 3386386
+      },
+      {
+        "kind": "dispatch",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "a849acd21411874fd",
+        "agent_type": "results-analyst",
+        "description": "Read the symbol-change rerun results",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 1963,
+        "resumes": 5,
+        "outcome": "done",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 89,
+            "input_tokens": 178,
+            "output_tokens": 169419,
+            "cache_read_input_tokens": 14419899,
+            "cache_creation_input_tokens": 1130729
+          }
+        },
+        "api_calls": 89,
+        "input_tokens": 178,
+        "output_tokens": 169419,
+        "cache_read_input_tokens": 14419899,
+        "cache_creation_input_tokens": 1130729
+      },
+      {
+        "kind": "dispatch",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "a10aa0dd4970396e8",
+        "agent_type": "feat-data",
+        "description": "Build symbol-change detector (#3957)",
+        "ref": "#3957",
+        "date": "2026-12-30",
+        "wall_seconds": 13448,
+        "resumes": 9,
+        "outcome": "done",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 71,
+            "input_tokens": 156,
+            "output_tokens": 137431,
+            "cache_read_input_tokens": 10140065,
+            "cache_creation_input_tokens": 1308504
+          }
+        },
+        "api_calls": 71,
+        "input_tokens": 156,
+        "output_tokens": 137431,
+        "cache_read_input_tokens": 10140065,
+        "cache_creation_input_tokens": 1308504
+      },
+      {
+        "kind": "dispatch",
+        "session": "7d136b11-3165-4acb-8e01-429bd6f56b60",
+        "agent_id": "a11550fa5b8e59456",
+        "agent_type": "general-purpose",
+        "description": "Revise dex plans for Luxury Balls",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 2905,
+        "resumes": 3,
+        "outcome": "stalled",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 49,
+            "input_tokens": 100,
+            "output_tokens": 54821,
+            "cache_read_input_tokens": 7014563,
+            "cache_creation_input_tokens": 697555
+          }
+        },
+        "api_calls": 49,
+        "input_tokens": 100,
+        "output_tokens": 54821,
+        "cache_read_input_tokens": 7014563,
+        "cache_creation_input_tokens": 697555
+      },
+      {
+        "kind": "dispatch",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "a10405b5665610b35",
+        "agent_type": "qc-results",
+        "description": "Second results review of PR 3970",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 2247,
+        "resumes": 2,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 32,
+            "input_tokens": 66,
+            "output_tokens": 52349,
+            "cache_read_input_tokens": 4670940,
+            "cache_creation_input_tokens": 524826
+          }
+        },
+        "api_calls": 32,
+        "input_tokens": 66,
+        "output_tokens": 52349,
+        "cache_read_input_tokens": 4670940,
+        "cache_creation_input_tokens": 524826
+      },
+      {
+        "kind": "dispatch",
+        "session": "7d136b11-3165-4acb-8e01-429bd6f56b60",
+        "agent_id": "a504d78131ae2796a",
+        "agent_type": "general-purpose",
+        "description": "Regroup FRLG program folders",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 1706,
+        "resumes": 5,
+        "outcome": "stalled",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 34,
+            "input_tokens": 72,
+            "output_tokens": 30323,
+            "cache_read_input_tokens": 4426158,
+            "cache_creation_input_tokens": 404252
+          }
+        },
+        "api_calls": 34,
+        "input_tokens": 72,
+        "output_tokens": 30323,
+        "cache_read_input_tokens": 4426158,
+        "cache_creation_input_tokens": 404252
+      },
+      {
+        "kind": "dispatch",
+        "session": "7d136b11-3165-4acb-8e01-429bd6f56b60",
+        "agent_id": "a07077b690a5840e9",
+        "agent_type": "general-purpose",
+        "description": "Fix walk leg cut short by late battle",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 2334,
+        "resumes": 2,
+        "outcome": "stalled",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 33,
+            "input_tokens": 66,
+            "output_tokens": 37540,
+            "cache_read_input_tokens": 4009748,
+            "cache_creation_input_tokens": 611236
+          }
+        },
+        "api_calls": 33,
+        "input_tokens": 66,
+        "output_tokens": 37540,
+        "cache_read_input_tokens": 4009748,
+        "cache_creation_input_tokens": 611236
+      },
+      {
+        "kind": "dispatch",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "a7f93ef0acb119523",
+        "agent_type": "qc-results",
+        "description": "Results QC of rerun kit #3970",
+        "ref": "#3970",
+        "date": "2026-12-30",
+        "wall_seconds": 524,
+        "resumes": 2,
+        "outcome": "NEEDS_REWORK",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 30,
+            "input_tokens": 60,
+            "output_tokens": 38014,
+            "cache_read_input_tokens": 4021992,
+            "cache_creation_input_tokens": 516395
+          }
+        },
+        "api_calls": 30,
+        "input_tokens": 60,
+        "output_tokens": 38014,
+        "cache_read_input_tokens": 4021992,
+        "cache_creation_input_tokens": 516395
+      },
+      {
+        "kind": "dispatch",
+        "session": "e63524ab-5c32-4028-8fb8-51601cc89db5",
+        "agent_id": "ad9932aa973830dd7",
+        "agent_type": "general-purpose",
+        "description": "Structural review of PR 2339",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 3655,
+        "resumes": 3,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 26,
+            "input_tokens": 56,
+            "output_tokens": 20042,
+            "cache_read_input_tokens": 3819502,
+            "cache_creation_input_tokens": 563220
+          }
+        },
+        "api_calls": 26,
+        "input_tokens": 56,
+        "output_tokens": 20042,
+        "cache_read_input_tokens": 3819502,
+        "cache_creation_input_tokens": 563220
+      },
+      {
+        "kind": "dispatch",
+        "session": "e63524ab-5c32-4028-8fb8-51601cc89db5",
+        "agent_id": "adbac6a4ee17e026c",
+        "agent_type": "general-purpose",
+        "description": "Structural review of PR 2345",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 7652,
+        "resumes": 6,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 26,
+            "input_tokens": 56,
+            "output_tokens": 29307,
+            "cache_read_input_tokens": 3282128,
+            "cache_creation_input_tokens": 1061862
+          }
+        },
+        "api_calls": 26,
+        "input_tokens": 56,
+        "output_tokens": 29307,
+        "cache_read_input_tokens": 3282128,
+        "cache_creation_input_tokens": 1061862
+      },
+      {
+        "kind": "dispatch",
+        "session": "e63524ab-5c32-4028-8fb8-51601cc89db5",
+        "agent_id": "a6ae636ab131be926",
+        "agent_type": "general-purpose",
+        "description": "Structural review of PR 2342",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 3858,
+        "resumes": 5,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 25,
+            "input_tokens": 54,
+            "output_tokens": 29568,
+            "cache_read_input_tokens": 3277214,
+            "cache_creation_input_tokens": 708661
+          }
+        },
+        "api_calls": 25,
+        "input_tokens": 54,
+        "output_tokens": 29568,
+        "cache_read_input_tokens": 3277214,
+        "cache_creation_input_tokens": 708661
+      },
+      {
+        "kind": "dispatch",
+        "session": "7d136b11-3165-4acb-8e01-429bd6f56b60",
+        "agent_id": "a97d2b9649403ed4f",
+        "agent_type": "general-purpose",
+        "description": "Trim PR 2324 with fragments",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 1160,
+        "resumes": 2,
+        "outcome": "stalled",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 26,
+            "input_tokens": 52,
+            "output_tokens": 27108,
+            "cache_read_input_tokens": 3610144,
+            "cache_creation_input_tokens": 151884
+          }
+        },
+        "api_calls": 26,
+        "input_tokens": 52,
+        "output_tokens": 27108,
+        "cache_read_input_tokens": 3610144,
+        "cache_creation_input_tokens": 151884
+      },
+      {
+        "kind": "dispatch",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "a74cdf1853f2530b4",
+        "agent_type": "qc-results",
+        "description": "qc-results review of PR 3972",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 1535,
+        "resumes": 3,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 23,
+            "input_tokens": 48,
+            "output_tokens": 44145,
+            "cache_read_input_tokens": 2948474,
+            "cache_creation_input_tokens": 698416
+          }
+        },
+        "api_calls": 23,
+        "input_tokens": 48,
+        "output_tokens": 44145,
+        "cache_read_input_tokens": 2948474,
+        "cache_creation_input_tokens": 698416
+      },
+      {
+        "kind": "dispatch",
+        "session": "e63524ab-5c32-4028-8fb8-51601cc89db5",
+        "agent_id": "aed341287f00c8d12",
+        "agent_type": "general-purpose",
+        "description": "Structural review of PR 2351",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 2319,
+        "resumes": 5,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 25,
+            "input_tokens": 56,
+            "output_tokens": 19394,
+            "cache_read_input_tokens": 2829389,
+            "cache_creation_input_tokens": 791664
+          }
+        },
+        "api_calls": 25,
+        "input_tokens": 56,
+        "output_tokens": 19394,
+        "cache_read_input_tokens": 2829389,
+        "cache_creation_input_tokens": 791664
+      },
+      {
+        "kind": "dispatch",
+        "session": "7d136b11-3165-4acb-8e01-429bd6f56b60",
+        "agent_id": "a184588be9624d8d3",
+        "agent_type": "general-purpose",
+        "description": "Make and check FRLG run videos",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 1238,
+        "resumes": 1,
+        "outcome": "stalled",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 30,
+            "input_tokens": 62,
+            "output_tokens": 28960,
+            "cache_read_input_tokens": 3430855,
+            "cache_creation_input_tokens": 159218
+          }
+        },
+        "api_calls": 30,
+        "input_tokens": 62,
+        "output_tokens": 28960,
+        "cache_read_input_tokens": 3430855,
+        "cache_creation_input_tokens": 159218
+      },
+      {
+        "kind": "dispatch",
+        "session": "e63524ab-5c32-4028-8fb8-51601cc89db5",
+        "agent_id": "ad790f92e2fa806b5",
+        "agent_type": "general-purpose",
+        "description": "Structural review of PR 2325",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 10991,
+        "resumes": 7,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 26,
+            "input_tokens": 60,
+            "output_tokens": 34239,
+            "cache_read_input_tokens": 2536068,
+            "cache_creation_input_tokens": 990120
+          }
+        },
+        "api_calls": 26,
+        "input_tokens": 60,
+        "output_tokens": 34239,
+        "cache_read_input_tokens": 2536068,
+        "cache_creation_input_tokens": 990120
+      },
+      {
+        "kind": "dispatch",
+        "session": "7d136b11-3165-4acb-8e01-429bd6f56b60",
+        "agent_id": "a33cb73bd76e65390",
+        "agent_type": "general-purpose",
+        "description": "Rework PR 2349 after review",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 943,
+        "resumes": 1,
+        "outcome": "stalled",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 21,
+            "input_tokens": 44,
+            "output_tokens": 24445,
+            "cache_read_input_tokens": 3045445,
+            "cache_creation_input_tokens": 376729
+          }
+        },
+        "api_calls": 21,
+        "input_tokens": 44,
+        "output_tokens": 24445,
+        "cache_read_input_tokens": 3045445,
+        "cache_creation_input_tokens": 376729
+      },
+      {
+        "kind": "dispatch",
+        "session": "e63524ab-5c32-4028-8fb8-51601cc89db5",
+        "agent_id": "adc3913564a550605",
+        "agent_type": "general-purpose",
+        "description": "Structural review of PR 2330",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 2890,
+        "resumes": 4,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 22,
+            "input_tokens": 48,
+            "output_tokens": 21240,
+            "cache_read_input_tokens": 2688937,
+            "cache_creation_input_tokens": 481836
+          }
+        },
+        "api_calls": 22,
+        "input_tokens": 48,
+        "output_tokens": 21240,
+        "cache_read_input_tokens": 2688937,
+        "cache_creation_input_tokens": 481836
+      },
+      {
+        "kind": "dispatch",
+        "session": "e63524ab-5c32-4028-8fb8-51601cc89db5",
+        "agent_id": "aefe7b83a4549600d",
+        "agent_type": "general-purpose",
+        "description": "Structural review of PR 2352",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 2249,
+        "resumes": 3,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 21,
+            "input_tokens": 44,
+            "output_tokens": 27899,
+            "cache_read_input_tokens": 2384008,
+            "cache_creation_input_tokens": 704046
+          }
+        },
+        "api_calls": 21,
+        "input_tokens": 44,
+        "output_tokens": 27899,
+        "cache_read_input_tokens": 2384008,
+        "cache_creation_input_tokens": 704046
+      },
+      {
+        "kind": "dispatch",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "a593528a5b44f6797",
+        "agent_type": "qc-results",
+        "description": "Second results review of PR 3960",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 242,
+        "resumes": 1,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 19,
+            "input_tokens": 38,
+            "output_tokens": 23188,
+            "cache_read_input_tokens": 2614421,
+            "cache_creation_input_tokens": 316207
+          }
+        },
+        "api_calls": 19,
+        "input_tokens": 38,
+        "output_tokens": 23188,
+        "cache_read_input_tokens": 2614421,
+        "cache_creation_input_tokens": 316207
+      },
+      {
+        "kind": "dispatch",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "a7458c8c50f2be21c",
+        "agent_type": "qc-results",
+        "description": "Results QC for PR 3962",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 517,
+        "resumes": 1,
+        "outcome": "NEEDS_REWORK",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 18,
+            "input_tokens": 36,
+            "output_tokens": 37205,
+            "cache_read_input_tokens": 2496050,
+            "cache_creation_input_tokens": 384563
+          }
+        },
+        "api_calls": 18,
+        "input_tokens": 36,
+        "output_tokens": 37205,
+        "cache_read_input_tokens": 2496050,
+        "cache_creation_input_tokens": 384563
+      },
+      {
+        "kind": "dispatch",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "a57e4fc17ef90896f",
+        "agent_type": "qc-behavioral",
+        "description": "Behavioral review of PR #3969",
+        "ref": "#3969",
+        "date": "2026-12-30",
+        "wall_seconds": 383,
+        "resumes": 0,
+        "outcome": "NEEDS_REWORK",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 17,
+            "input_tokens": 34,
+            "output_tokens": 35077,
+            "cache_read_input_tokens": 2600499,
+            "cache_creation_input_tokens": 175465
+          }
+        },
+        "api_calls": 17,
+        "input_tokens": 34,
+        "output_tokens": 35077,
+        "cache_read_input_tokens": 2600499,
+        "cache_creation_input_tokens": 175465
+      },
+      {
+        "kind": "dispatch",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "a7cbb38f18144994e",
+        "agent_type": "qc-results",
+        "description": "qc-results re-review of #3962",
+        "ref": "#3962",
+        "date": "2026-12-30",
+        "wall_seconds": 208,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 15,
+            "input_tokens": 30,
+            "output_tokens": 21383,
+            "cache_read_input_tokens": 2400234,
+            "cache_creation_input_tokens": 216591
+          }
+        },
+        "api_calls": 15,
+        "input_tokens": 30,
+        "output_tokens": 21383,
+        "cache_read_input_tokens": 2400234,
+        "cache_creation_input_tokens": 216591
+      },
+      {
+        "kind": "dispatch",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "a43655447689c72d4",
+        "agent_type": "qc-behavioral",
+        "description": "Behavioral review of PR #3967",
+        "ref": "#3967",
+        "date": "2026-12-30",
+        "wall_seconds": 616,
+        "resumes": 0,
+        "outcome": "NEEDS_REWORK",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 16,
+            "input_tokens": 32,
+            "output_tokens": 26716,
+            "cache_read_input_tokens": 2377202,
+            "cache_creation_input_tokens": 164226
+          }
+        },
+        "api_calls": 16,
+        "input_tokens": 32,
+        "output_tokens": 26716,
+        "cache_read_input_tokens": 2377202,
+        "cache_creation_input_tokens": 164226
+      },
+      {
+        "kind": "dispatch",
+        "session": "e63524ab-5c32-4028-8fb8-51601cc89db5",
+        "agent_id": "a182f9fe8749322e1",
+        "agent_type": "general-purpose",
+        "description": "Structural review of PR 2350",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 2860,
+        "resumes": 4,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 17,
+            "input_tokens": 42,
+            "output_tokens": 17332,
+            "cache_read_input_tokens": 1876309,
+            "cache_creation_input_tokens": 658316
+          }
+        },
+        "api_calls": 17,
+        "input_tokens": 42,
+        "output_tokens": 17332,
+        "cache_read_input_tokens": 1876309,
+        "cache_creation_input_tokens": 658316
+      },
+      {
+        "kind": "dispatch",
+        "session": "e63524ab-5c32-4028-8fb8-51601cc89db5",
+        "agent_id": "af2051d6461dfefd6",
+        "agent_type": "general-purpose",
+        "description": "Structural review of PR 2348",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 7025,
+        "resumes": 1,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 18,
+            "input_tokens": 38,
+            "output_tokens": 16558,
+            "cache_read_input_tokens": 1837603,
+            "cache_creation_input_tokens": 616840
+          }
+        },
+        "api_calls": 18,
+        "input_tokens": 38,
+        "output_tokens": 16558,
+        "cache_read_input_tokens": 1837603,
+        "cache_creation_input_tokens": 616840
+      },
+      {
+        "kind": "dispatch",
+        "session": "e63524ab-5c32-4028-8fb8-51601cc89db5",
+        "agent_id": "a8011cc606ccb45cc",
+        "agent_type": "general-purpose",
+        "description": "Structural review of PR 2359",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 1312,
+        "resumes": 3,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 15,
+            "input_tokens": 32,
+            "output_tokens": 17245,
+            "cache_read_input_tokens": 1966361,
+            "cache_creation_input_tokens": 368741
+          }
+        },
+        "api_calls": 15,
+        "input_tokens": 32,
+        "output_tokens": 17245,
+        "cache_read_input_tokens": 1966361,
+        "cache_creation_input_tokens": 368741
+      },
+      {
+        "kind": "dispatch",
+        "session": "7d136b11-3165-4acb-8e01-429bd6f56b60",
+        "agent_id": "a59000b92b4b5adc5",
+        "agent_type": "general-purpose",
+        "description": "qc-structural review of PR 2324",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 3338,
+        "resumes": 2,
+        "outcome": "stalled",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 15,
+            "input_tokens": 30,
+            "output_tokens": 19472,
+            "cache_read_input_tokens": 1980202,
+            "cache_creation_input_tokens": 267782
+          }
+        },
+        "api_calls": 15,
+        "input_tokens": 30,
+        "output_tokens": 19472,
+        "cache_read_input_tokens": 1980202,
+        "cache_creation_input_tokens": 267782
+      },
+      {
+        "kind": "dispatch",
+        "session": "e63524ab-5c32-4028-8fb8-51601cc89db5",
+        "agent_id": "a2b60fa16a1be3446",
+        "agent_type": "general-purpose",
+        "description": "Structural review of PR 2319",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 2369,
+        "resumes": 3,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 17,
+            "input_tokens": 38,
+            "output_tokens": 17514,
+            "cache_read_input_tokens": 1601567,
+            "cache_creation_input_tokens": 412452
+          }
+        },
+        "api_calls": 17,
+        "input_tokens": 38,
+        "output_tokens": 17514,
+        "cache_read_input_tokens": 1601567,
+        "cache_creation_input_tokens": 412452
+      },
+      {
+        "kind": "dispatch",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "a72dd4e441e2df80f",
+        "agent_type": "qc-behavioral",
+        "description": "Behavioral review of PR #3968",
+        "ref": "#3968",
+        "date": "2026-12-30",
+        "wall_seconds": 984,
+        "resumes": 0,
+        "outcome": "NEEDS_REWORK",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 13,
+            "input_tokens": 26,
+            "output_tokens": 22105,
+            "cache_read_input_tokens": 1761408,
+            "cache_creation_input_tokens": 176941
+          }
+        },
+        "api_calls": 13,
+        "input_tokens": 26,
+        "output_tokens": 22105,
+        "cache_read_input_tokens": 1761408,
+        "cache_creation_input_tokens": 176941
+      },
+      {
+        "kind": "dispatch",
+        "session": "e63524ab-5c32-4028-8fb8-51601cc89db5",
+        "agent_id": "a4b5f038f4457842d",
+        "agent_type": "general-purpose",
+        "description": "Structural review of PR 2331",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 3518,
+        "resumes": 4,
+        "outcome": "https://github.com/dayfine/GamePilot/pull/2331",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 18,
+            "input_tokens": 38,
+            "output_tokens": 12044,
+            "cache_read_input_tokens": 1511218,
+            "cache_creation_input_tokens": 409026
+          }
+        },
+        "api_calls": 18,
+        "input_tokens": 38,
+        "output_tokens": 12044,
+        "cache_read_input_tokens": 1511218,
+        "cache_creation_input_tokens": 409026
+      },
+      {
+        "kind": "dispatch",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "a6a4307e838f4ec54",
+        "agent_type": "qc-behavioral",
+        "description": "Behavioral re-review of PR #3969",
+        "ref": "#3969",
+        "date": "2026-12-30",
+        "wall_seconds": 351,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 13,
+            "input_tokens": 26,
+            "output_tokens": 19406,
+            "cache_read_input_tokens": 1720114,
+            "cache_creation_input_tokens": 167078
+          }
+        },
+        "api_calls": 13,
+        "input_tokens": 26,
+        "output_tokens": 19406,
+        "cache_read_input_tokens": 1720114,
+        "cache_creation_input_tokens": 167078
+      },
+      {
+        "kind": "dispatch",
+        "session": "7d136b11-3165-4acb-8e01-429bd6f56b60",
+        "agent_id": "aa5bd690188d40633",
+        "agent_type": "general-purpose",
+        "description": "Survey plan duplication for fragments",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 269,
+        "resumes": 2,
+        "outcome": "stalled",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 15,
+            "input_tokens": 30,
+            "output_tokens": 21875,
+            "cache_read_input_tokens": 1611087,
+            "cache_creation_input_tokens": 246000
+          }
+        },
+        "api_calls": 15,
+        "input_tokens": 30,
+        "output_tokens": 21875,
+        "cache_read_input_tokens": 1611087,
+        "cache_creation_input_tokens": 246000
+      },
+      {
+        "kind": "dispatch",
+        "session": "e63524ab-5c32-4028-8fb8-51601cc89db5",
+        "agent_id": "ae45623c1f9a2dfb3",
+        "agent_type": "general-purpose",
+        "description": "Structural review of PR 2341",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 3104,
+        "resumes": 2,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 14,
+            "input_tokens": 28,
+            "output_tokens": 12810,
+            "cache_read_input_tokens": 1552281,
+            "cache_creation_input_tokens": 285900
+          }
+        },
+        "api_calls": 14,
+        "input_tokens": 28,
+        "output_tokens": 12810,
+        "cache_read_input_tokens": 1552281,
+        "cache_creation_input_tokens": 285900
+      },
+      {
+        "kind": "dispatch",
+        "session": "e63524ab-5c32-4028-8fb8-51601cc89db5",
+        "agent_id": "ab3d1aa8d6766c2ec",
+        "agent_type": "general-purpose",
+        "description": "Structural review of PR 2334",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 1755,
+        "resumes": 1,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 16,
+            "input_tokens": 32,
+            "output_tokens": 13983,
+            "cache_read_input_tokens": 1397996,
+            "cache_creation_input_tokens": 383229
+          }
+        },
+        "api_calls": 16,
+        "input_tokens": 32,
+        "output_tokens": 13983,
+        "cache_read_input_tokens": 1397996,
+        "cache_creation_input_tokens": 383229
+      },
+      {
+        "kind": "dispatch",
+        "session": "7d136b11-3165-4acb-8e01-429bd6f56b60",
+        "agent_id": "acb7423b5ce886472",
+        "agent_type": "general-purpose",
+        "description": "qc-structural review of PR 2344",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 161,
+        "resumes": 1,
+        "outcome": "stalled",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 14,
+            "input_tokens": 28,
+            "output_tokens": 12857,
+            "cache_read_input_tokens": 1564543,
+            "cache_creation_input_tokens": 113638
+          }
+        },
+        "api_calls": 14,
+        "input_tokens": 28,
+        "output_tokens": 12857,
+        "cache_read_input_tokens": 1564543,
+        "cache_creation_input_tokens": 113638
+      },
+      {
+        "kind": "dispatch",
+        "session": "7d136b11-3165-4acb-8e01-429bd6f56b60",
+        "agent_id": "ad36795561a56128b",
+        "agent_type": "general-purpose",
+        "description": "qc-structural review of PR 2365",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 366,
+        "resumes": 1,
+        "outcome": "stalled",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 13,
+            "input_tokens": 26,
+            "output_tokens": 13239,
+            "cache_read_input_tokens": 1506832,
+            "cache_creation_input_tokens": 123238
+          }
+        },
+        "api_calls": 13,
+        "input_tokens": 26,
+        "output_tokens": 13239,
+        "cache_read_input_tokens": 1506832,
+        "cache_creation_input_tokens": 123238
+      },
+      {
+        "kind": "dispatch",
+        "session": "e63524ab-5c32-4028-8fb8-51601cc89db5",
+        "agent_id": "a9bf6f4d065c7b6e6",
+        "agent_type": "general-purpose",
+        "description": "Structural review of PR 2361",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 269,
+        "resumes": 1,
+        "outcome": "stalled",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 14,
+            "input_tokens": 28,
+            "output_tokens": 14551,
+            "cache_read_input_tokens": 1455379,
+            "cache_creation_input_tokens": 150970
+          }
+        },
+        "api_calls": 14,
+        "input_tokens": 28,
+        "output_tokens": 14551,
+        "cache_read_input_tokens": 1455379,
+        "cache_creation_input_tokens": 150970
+      },
+      {
+        "kind": "dispatch",
+        "session": "e63524ab-5c32-4028-8fb8-51601cc89db5",
+        "agent_id": "aaf653012231de658",
+        "agent_type": "general-purpose",
+        "description": "Structural review of PR 2353",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 1489,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 14,
+            "input_tokens": 28,
+            "output_tokens": 14549,
+            "cache_read_input_tokens": 1338464,
+            "cache_creation_input_tokens": 265725
+          }
+        },
+        "api_calls": 14,
+        "input_tokens": 28,
+        "output_tokens": 14549,
+        "cache_read_input_tokens": 1338464,
+        "cache_creation_input_tokens": 265725
+      },
+      {
+        "kind": "dispatch",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "af48fba34c232b8a7",
+        "agent_type": "qc-behavioral",
+        "description": "qc-behavioral review of PR 3973",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 377,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 10,
+            "input_tokens": 20,
+            "output_tokens": 13759,
+            "cache_read_input_tokens": 1393475,
+            "cache_creation_input_tokens": 202270
+          }
+        },
+        "api_calls": 10,
+        "input_tokens": 20,
+        "output_tokens": 13759,
+        "cache_read_input_tokens": 1393475,
+        "cache_creation_input_tokens": 202270
+      },
+      {
+        "kind": "dispatch",
+        "session": "7d136b11-3165-4acb-8e01-429bd6f56b60",
+        "agent_id": "a993822c2f2a23830",
+        "agent_type": "general-purpose",
+        "description": "qc-structural on PRs 2347 and 2344",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 190,
+        "resumes": 1,
+        "outcome": "stalled",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 11,
+            "input_tokens": 22,
+            "output_tokens": 18019,
+            "cache_read_input_tokens": 1389503,
+            "cache_creation_input_tokens": 197306
+          }
+        },
+        "api_calls": 11,
+        "input_tokens": 22,
+        "output_tokens": 18019,
+        "cache_read_input_tokens": 1389503,
+        "cache_creation_input_tokens": 197306
+      },
+      {
+        "kind": "dispatch",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "aa99318359c1e1b21",
+        "agent_type": "general-purpose",
+        "description": "Blind second read of trade prices",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 155,
+        "resumes": 0,
+        "outcome": "done",
+        "model": "claude-sonnet-5-6",
+        "models": {
+          "claude-sonnet-5-6": {
+            "api_calls": 13,
+            "input_tokens": 28,
+            "output_tokens": 18082,
+            "cache_read_input_tokens": 1399131,
+            "cache_creation_input_tokens": 139291
+          }
+        },
+        "api_calls": 13,
+        "input_tokens": 28,
+        "output_tokens": 18082,
+        "cache_read_input_tokens": 1399131,
+        "cache_creation_input_tokens": 139291
+      },
+      {
+        "kind": "dispatch",
+        "session": "e63524ab-5c32-4028-8fb8-51601cc89db5",
+        "agent_id": "a38fc76e92d7dda1b",
+        "agent_type": "general-purpose",
+        "description": "Structural review of PR 2321",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 2239,
+        "resumes": 2,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 11,
+            "input_tokens": 26,
+            "output_tokens": 14993,
+            "cache_read_input_tokens": 1097776,
+            "cache_creation_input_tokens": 311906
+          }
+        },
+        "api_calls": 11,
+        "input_tokens": 26,
+        "output_tokens": 14993,
+        "cache_read_input_tokens": 1097776,
+        "cache_creation_input_tokens": 311906
+      },
+      {
+        "kind": "dispatch",
+        "session": "7d136b11-3165-4acb-8e01-429bd6f56b60",
+        "agent_id": "a347b95da8fe716a6",
+        "agent_type": "general-purpose",
+        "description": "Review PR 2324 (first pass)",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 144,
+        "resumes": 1,
+        "outcome": "stalled",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 10,
+            "input_tokens": 20,
+            "output_tokens": 15330,
+            "cache_read_input_tokens": 1198346,
+            "cache_creation_input_tokens": 193468
+          }
+        },
+        "api_calls": 10,
+        "input_tokens": 20,
+        "output_tokens": 15330,
+        "cache_read_input_tokens": 1198346,
+        "cache_creation_input_tokens": 193468
+      },
+      {
+        "kind": "dispatch",
+        "session": "7d136b11-3165-4acb-8e01-429bd6f56b60",
+        "agent_id": "aae9d95e6d4b4dc05",
+        "agent_type": "general-purpose",
+        "description": "qc-structural review of PR 2344",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 139,
+        "resumes": 1,
+        "outcome": "stalled",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 11,
+            "input_tokens": 22,
+            "output_tokens": 9862,
+            "cache_read_input_tokens": 1214061,
+            "cache_creation_input_tokens": 116488
+          }
+        },
+        "api_calls": 11,
+        "input_tokens": 22,
+        "output_tokens": 9862,
+        "cache_read_input_tokens": 1214061,
+        "cache_creation_input_tokens": 116488
+      },
+      {
+        "kind": "dispatch",
+        "session": "7d136b11-3165-4acb-8e01-429bd6f56b60",
+        "agent_id": "aac928776c0ce0c31",
+        "agent_type": "general-purpose",
+        "description": "qc-structural on PR 2349",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 179,
+        "resumes": 1,
+        "outcome": "stalled",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 10,
+            "input_tokens": 20,
+            "output_tokens": 18287,
+            "cache_read_input_tokens": 1174551,
+            "cache_creation_input_tokens": 137915
+          }
+        },
+        "api_calls": 10,
+        "input_tokens": 20,
+        "output_tokens": 18287,
+        "cache_read_input_tokens": 1174551,
+        "cache_creation_input_tokens": 137915
+      },
+      {
+        "kind": "dispatch",
+        "session": "7d136b11-3165-4acb-8e01-429bd6f56b60",
+        "agent_id": "a6e35218e2c487fa5",
+        "agent_type": "general-purpose",
+        "description": "qc-structural review of PR 2347",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 131,
+        "resumes": 1,
+        "outcome": "stalled",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 10,
+            "input_tokens": 20,
+            "output_tokens": 12485,
+            "cache_read_input_tokens": 1137214,
+            "cache_creation_input_tokens": 165864
+          }
+        },
+        "api_calls": 10,
+        "input_tokens": 20,
+        "output_tokens": 12485,
+        "cache_read_input_tokens": 1137214,
+        "cache_creation_input_tokens": 165864
+      },
+      {
+        "kind": "dispatch",
+        "session": "e63524ab-5c32-4028-8fb8-51601cc89db5",
+        "agent_id": "aca66794323a53452",
+        "agent_type": "general-purpose",
+        "description": "Structural review of PR 2356",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 1325,
+        "resumes": 1,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 11,
+            "input_tokens": 24,
+            "output_tokens": 9850,
+            "cache_read_input_tokens": 998227,
+            "cache_creation_input_tokens": 299942
+          }
+        },
+        "api_calls": 11,
+        "input_tokens": 24,
+        "output_tokens": 9850,
+        "cache_read_input_tokens": 998227,
+        "cache_creation_input_tokens": 299942
+      },
+      {
+        "kind": "dispatch",
+        "session": "7d136b11-3165-4acb-8e01-429bd6f56b60",
+        "agent_id": "a8b2e5610ce4c3eb3",
+        "agent_type": "general-purpose",
+        "description": "Make 2x2 trade and legendary videos",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 868,
+        "resumes": 4,
+        "outcome": "stalled",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 11,
+            "input_tokens": 26,
+            "output_tokens": 16905,
+            "cache_read_input_tokens": 1110002,
+            "cache_creation_input_tokens": 139985
+          }
+        },
+        "api_calls": 11,
+        "input_tokens": 26,
+        "output_tokens": 16905,
+        "cache_read_input_tokens": 1110002,
+        "cache_creation_input_tokens": 139985
+      },
+      {
+        "kind": "dispatch",
+        "session": "7d136b11-3165-4acb-8e01-429bd6f56b60",
+        "agent_id": "a868cc1d174143c9d",
+        "agent_type": "general-purpose",
+        "description": "Second qc-structural on PR 2318",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 360,
+        "resumes": 1,
+        "outcome": "stalled",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 11,
+            "input_tokens": 22,
+            "output_tokens": 12698,
+            "cache_read_input_tokens": 1093679,
+            "cache_creation_input_tokens": 136753
+          }
+        },
+        "api_calls": 11,
+        "input_tokens": 22,
+        "output_tokens": 12698,
+        "cache_read_input_tokens": 1093679,
+        "cache_creation_input_tokens": 136753
+      },
+      {
+        "kind": "dispatch",
+        "session": "7d136b11-3165-4acb-8e01-429bd6f56b60",
+        "agent_id": "a83c92e29a87571b7",
+        "agent_type": "general-purpose",
+        "description": "qc-structural review of PR 2324",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 304,
+        "resumes": 1,
+        "outcome": "stalled",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 9,
+            "input_tokens": 18,
+            "output_tokens": 13693,
+            "cache_read_input_tokens": 1041286,
+            "cache_creation_input_tokens": 182343
+          }
+        },
+        "api_calls": 9,
+        "input_tokens": 18,
+        "output_tokens": 13693,
+        "cache_read_input_tokens": 1041286,
+        "cache_creation_input_tokens": 182343
+      },
+      {
+        "kind": "dispatch",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "a7913e2ce47c66d73",
+        "agent_type": "qc-structural",
+        "description": "qc-structural review of PR 3973",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 79,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-sonnet-5-6",
+        "models": {
+          "claude-sonnet-5-6": {
+            "api_calls": 9,
+            "input_tokens": 18,
+            "output_tokens": 8670,
+            "cache_read_input_tokens": 1051344,
+            "cache_creation_input_tokens": 162326
+          }
+        },
+        "api_calls": 9,
+        "input_tokens": 18,
+        "output_tokens": 8670,
+        "cache_read_input_tokens": 1051344,
+        "cache_creation_input_tokens": 162326
+      },
+      {
+        "kind": "dispatch",
+        "session": "e63524ab-5c32-4028-8fb8-51601cc89db5",
+        "agent_id": "a0e2f7ead071f1706",
+        "agent_type": "general-purpose",
+        "description": "Structural review of PR 2357",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 1702,
+        "resumes": 2,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 12,
+            "input_tokens": 24,
+            "output_tokens": 6685,
+            "cache_read_input_tokens": 835329,
+            "cache_creation_input_tokens": 340344
+          }
+        },
+        "api_calls": 12,
+        "input_tokens": 24,
+        "output_tokens": 6685,
+        "cache_read_input_tokens": 835329,
+        "cache_creation_input_tokens": 340344
+      },
+      {
+        "kind": "dispatch",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "a2a1e5adc7602735c",
+        "agent_type": "qc-behavioral",
+        "description": "Behavioral re-review of PR 3956",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 172,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 9,
+            "input_tokens": 20,
+            "output_tokens": 9350,
+            "cache_read_input_tokens": 998164,
+            "cache_creation_input_tokens": 146673
+          }
+        },
+        "api_calls": 9,
+        "input_tokens": 20,
+        "output_tokens": 9350,
+        "cache_read_input_tokens": 998164,
+        "cache_creation_input_tokens": 146673
+      },
+      {
+        "kind": "dispatch",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "aa13b96adfb3cdfd8",
+        "agent_type": "qc-behavioral",
+        "description": "Behavioral QC of PR #3967",
+        "ref": "#3967",
+        "date": "2026-12-30",
+        "wall_seconds": 231,
+        "resumes": 0,
+        "outcome": "NEEDS_REWORK",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 9,
+            "input_tokens": 18,
+            "output_tokens": 16576,
+            "cache_read_input_tokens": 990887,
+            "cache_creation_input_tokens": 142157
+          }
+        },
+        "api_calls": 9,
+        "input_tokens": 18,
+        "output_tokens": 16576,
+        "cache_read_input_tokens": 990887,
+        "cache_creation_input_tokens": 142157
+      },
+      {
+        "kind": "dispatch",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "afb5d2bb5834df754",
+        "agent_type": "qc-behavioral",
+        "description": "Behavioral re-review of PR #3968",
+        "ref": "#3968",
+        "date": "2026-12-30",
+        "wall_seconds": 286,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 8,
+            "input_tokens": 18,
+            "output_tokens": 12658,
+            "cache_read_input_tokens": 994341,
+            "cache_creation_input_tokens": 126178
+          }
+        },
+        "api_calls": 8,
+        "input_tokens": 18,
+        "output_tokens": 12658,
+        "cache_read_input_tokens": 994341,
+        "cache_creation_input_tokens": 126178
+      },
+      {
+        "kind": "dispatch",
+        "session": "7d136b11-3165-4acb-8e01-429bd6f56b60",
+        "agent_id": "aeaed8eca9246cef4",
+        "agent_type": "general-purpose",
+        "description": "qc-structural review of PR 2310",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 146,
+        "resumes": 1,
+        "outcome": "stalled",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 9,
+            "input_tokens": 18,
+            "output_tokens": 10549,
+            "cache_read_input_tokens": 959116,
+            "cache_creation_input_tokens": 162693
+          }
+        },
+        "api_calls": 9,
+        "input_tokens": 18,
+        "output_tokens": 10549,
+        "cache_read_input_tokens": 959116,
+        "cache_creation_input_tokens": 162693
+      },
+      {
+        "kind": "dispatch",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "a7aac6221adf8532e",
+        "agent_type": "qc-structural",
+        "description": "Structural re-review of PR 3956",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 61,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-sonnet-5-6",
+        "models": {
+          "claude-sonnet-5-6": {
+            "api_calls": 9,
+            "input_tokens": 18,
+            "output_tokens": 7032,
+            "cache_read_input_tokens": 949274,
+            "cache_creation_input_tokens": 141228
+          }
+        },
+        "api_calls": 9,
+        "input_tokens": 18,
+        "output_tokens": 7032,
+        "cache_read_input_tokens": 949274,
+        "cache_creation_input_tokens": 141228
+      },
+      {
+        "kind": "dispatch",
+        "session": "7d136b11-3165-4acb-8e01-429bd6f56b60",
+        "agent_id": "a2ac20d3f0082c345",
+        "agent_type": "general-purpose",
+        "description": "qc-structural review of PR 2310",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 131,
+        "resumes": 1,
+        "outcome": "stalled",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 8,
+            "input_tokens": 16,
+            "output_tokens": 9665,
+            "cache_read_input_tokens": 909684,
+            "cache_creation_input_tokens": 149455
+          }
+        },
+        "api_calls": 8,
+        "input_tokens": 16,
+        "output_tokens": 9665,
+        "cache_read_input_tokens": 909684,
+        "cache_creation_input_tokens": 149455
+      },
+      {
+        "kind": "dispatch",
+        "session": "7d136b11-3165-4acb-8e01-429bd6f56b60",
+        "agent_id": "af3a5f20069696293",
+        "agent_type": "general-purpose",
+        "description": "qc-structural review of PR 2318",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 538,
+        "resumes": 1,
+        "outcome": "stalled",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 10,
+            "input_tokens": 20,
+            "output_tokens": 10456,
+            "cache_read_input_tokens": 895546,
+            "cache_creation_input_tokens": 118688
+          }
+        },
+        "api_calls": 10,
+        "input_tokens": 20,
+        "output_tokens": 10456,
+        "cache_read_input_tokens": 895546,
+        "cache_creation_input_tokens": 118688
+      },
+      {
+        "kind": "dispatch",
+        "session": "7d136b11-3165-4acb-8e01-429bd6f56b60",
+        "agent_id": "a193ac79b3c1332e6",
+        "agent_type": "general-purpose",
+        "description": "qc-structural review of PR 2349",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 130,
+        "resumes": 1,
+        "outcome": "stalled",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 8,
+            "input_tokens": 16,
+            "output_tokens": 11299,
+            "cache_read_input_tokens": 795839,
+            "cache_creation_input_tokens": 151689
+          }
+        },
+        "api_calls": 8,
+        "input_tokens": 16,
+        "output_tokens": 11299,
+        "cache_read_input_tokens": 795839,
+        "cache_creation_input_tokens": 151689
+      },
+      {
+        "kind": "dispatch",
+        "session": "e63524ab-5c32-4028-8fb8-51601cc89db5",
+        "agent_id": "a7d68c3e767afdd89",
+        "agent_type": "general-purpose",
+        "description": "Structural review of PR 2355",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 2154,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 12,
+            "input_tokens": 24,
+            "output_tokens": 6960,
+            "cache_read_input_tokens": 674646,
+            "cache_creation_input_tokens": 256592
+          }
+        },
+        "api_calls": 12,
+        "input_tokens": 24,
+        "output_tokens": 6960,
+        "cache_read_input_tokens": 674646,
+        "cache_creation_input_tokens": 256592
+      },
+      {
+        "kind": "dispatch",
+        "session": "7d136b11-3165-4acb-8e01-429bd6f56b60",
+        "agent_id": "a8174746695624df5",
+        "agent_type": "general-purpose",
+        "description": "qc-structural review of PR 2336",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 89,
+        "resumes": 1,
+        "outcome": "stalled",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 8,
+            "input_tokens": 16,
+            "output_tokens": 7671,
+            "cache_read_input_tokens": 732242,
+            "cache_creation_input_tokens": 102638
+          }
+        },
+        "api_calls": 8,
+        "input_tokens": 16,
+        "output_tokens": 7671,
+        "cache_read_input_tokens": 732242,
+        "cache_creation_input_tokens": 102638
+      },
+      {
+        "kind": "dispatch",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "a4a5cd74504adb6cc",
+        "agent_type": "qc-structural",
+        "description": "Structural re-review of PR #3969",
+        "ref": "#3969",
+        "date": "2026-12-30",
+        "wall_seconds": 61,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-sonnet-5-6",
+        "models": {
+          "claude-sonnet-5-6": {
+            "api_calls": 6,
+            "input_tokens": 12,
+            "output_tokens": 7530,
+            "cache_read_input_tokens": 629001,
+            "cache_creation_input_tokens": 148473
+          }
+        },
+        "api_calls": 6,
+        "input_tokens": 12,
+        "output_tokens": 7530,
+        "cache_read_input_tokens": 629001,
+        "cache_creation_input_tokens": 148473
+      },
+      {
+        "kind": "dispatch",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "afdf1b5d4a85fa5ee",
+        "agent_type": "qc-behavioral",
+        "description": "Behavioral review of PR #3967, final",
+        "ref": "#3967",
+        "date": "2026-12-30",
+        "wall_seconds": 146,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 6,
+            "input_tokens": 12,
+            "output_tokens": 9466,
+            "cache_read_input_tokens": 609297,
+            "cache_creation_input_tokens": 152011
+          }
+        },
+        "api_calls": 6,
+        "input_tokens": 12,
+        "output_tokens": 9466,
+        "cache_read_input_tokens": 609297,
+        "cache_creation_input_tokens": 152011
+      },
+      {
+        "kind": "dispatch",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "a570d720e36286713",
+        "agent_type": "qc-structural",
+        "description": "Structural review of PR #3968",
+        "ref": "#3968",
+        "date": "2026-12-30",
+        "wall_seconds": 49,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-sonnet-5-6",
+        "models": {
+          "claude-sonnet-5-6": {
+            "api_calls": 6,
+            "input_tokens": 12,
+            "output_tokens": 5873,
+            "cache_read_input_tokens": 588295,
+            "cache_creation_input_tokens": 136917
+          }
+        },
+        "api_calls": 6,
+        "input_tokens": 12,
+        "output_tokens": 5873,
+        "cache_read_input_tokens": 588295,
+        "cache_creation_input_tokens": 136917
+      },
+      {
+        "kind": "dispatch",
+        "session": "e63524ab-5c32-4028-8fb8-51601cc89db5",
+        "agent_id": "a37a7251fb7a6963e",
+        "agent_type": "general-purpose",
+        "description": "Structural review of PR 2317",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 187,
+        "resumes": 0,
+        "outcome": "NEEDS_REWORK",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 8,
+            "input_tokens": 16,
+            "output_tokens": 10561,
+            "cache_read_input_tokens": 620567,
+            "cache_creation_input_tokens": 99736
+          }
+        },
+        "api_calls": 8,
+        "input_tokens": 16,
+        "output_tokens": 10561,
+        "cache_read_input_tokens": 620567,
+        "cache_creation_input_tokens": 99736
+      },
+      {
+        "kind": "dispatch",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "ad7ea9860f9b20bc1",
+        "agent_type": "qc-structural",
+        "description": "Structural review of PR #3969",
+        "ref": "#3969",
+        "date": "2026-12-30",
+        "wall_seconds": 52,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-sonnet-5-6",
+        "models": {
+          "claude-sonnet-5-6": {
+            "api_calls": 6,
+            "input_tokens": 12,
+            "output_tokens": 5681,
+            "cache_read_input_tokens": 578470,
+            "cache_creation_input_tokens": 136815
+          }
+        },
+        "api_calls": 6,
+        "input_tokens": 12,
+        "output_tokens": 5681,
+        "cache_read_input_tokens": 578470,
+        "cache_creation_input_tokens": 136815
+      },
+      {
+        "kind": "dispatch",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "aa78aad4ed40aa75c",
+        "agent_type": "qc-structural",
+        "description": "Structural review of PR #3967",
+        "ref": "#3967",
+        "date": "2026-12-30",
+        "wall_seconds": 49,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-sonnet-5-6",
+        "models": {
+          "claude-sonnet-5-6": {
+            "api_calls": 6,
+            "input_tokens": 12,
+            "output_tokens": 4950,
+            "cache_read_input_tokens": 574003,
+            "cache_creation_input_tokens": 134336
+          }
+        },
+        "api_calls": 6,
+        "input_tokens": 12,
+        "output_tokens": 4950,
+        "cache_read_input_tokens": 574003,
+        "cache_creation_input_tokens": 134336
+      },
+      {
+        "kind": "dispatch",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "a922588c1207c458e",
+        "agent_type": "qc-structural",
+        "description": "Structural QC of PR #3967",
+        "ref": "#3967",
+        "date": "2026-12-30",
+        "wall_seconds": 41,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-sonnet-5-6",
+        "models": {
+          "claude-sonnet-5-6": {
+            "api_calls": 6,
+            "input_tokens": 12,
+            "output_tokens": 4092,
+            "cache_read_input_tokens": 579007,
+            "cache_creation_input_tokens": 129073
+          }
+        },
+        "api_calls": 6,
+        "input_tokens": 12,
+        "output_tokens": 4092,
+        "cache_read_input_tokens": 579007,
+        "cache_creation_input_tokens": 129073
+      },
+      {
+        "kind": "dispatch",
+        "session": "7d136b11-3165-4acb-8e01-429bd6f56b60",
+        "agent_id": "ab2cc0d9558531b5b",
+        "agent_type": "general-purpose",
+        "description": "Review PR 2323 (second pass)",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 65,
+        "resumes": 1,
+        "outcome": "stalled",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 7,
+            "input_tokens": 14,
+            "output_tokens": 6225,
+            "cache_read_input_tokens": 560683,
+            "cache_creation_input_tokens": 119932
+          }
+        },
+        "api_calls": 7,
+        "input_tokens": 14,
+        "output_tokens": 6225,
+        "cache_read_input_tokens": 560683,
+        "cache_creation_input_tokens": 119932
+      },
+      {
+        "kind": "dispatch",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "a8c76f252d52f9d9f",
+        "agent_type": "qc-structural",
+        "description": "Structural re-review of PR #3968",
+        "ref": "#3968",
+        "date": "2026-12-30",
+        "wall_seconds": 63,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-sonnet-5-6",
+        "models": {
+          "claude-sonnet-5-6": {
+            "api_calls": 5,
+            "input_tokens": 10,
+            "output_tokens": 8231,
+            "cache_read_input_tokens": 502515,
+            "cache_creation_input_tokens": 158706
+          }
+        },
+        "api_calls": 5,
+        "input_tokens": 10,
+        "output_tokens": 8231,
+        "cache_read_input_tokens": 502515,
+        "cache_creation_input_tokens": 158706
+      },
+      {
+        "kind": "dispatch",
+        "session": "7d136b11-3165-4acb-8e01-429bd6f56b60",
+        "agent_id": "aea59c61f0f2861f4",
+        "agent_type": "general-purpose",
+        "description": "qc-structural review of PR 2323",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 1277,
+        "resumes": 1,
+        "outcome": "stalled",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 7,
+            "input_tokens": 14,
+            "output_tokens": 9170,
+            "cache_read_input_tokens": 541951,
+            "cache_creation_input_tokens": 113644
+          }
+        },
+        "api_calls": 7,
+        "input_tokens": 14,
+        "output_tokens": 9170,
+        "cache_read_input_tokens": 541951,
+        "cache_creation_input_tokens": 113644
+      },
+      {
+        "kind": "dispatch",
+        "session": "e63524ab-5c32-4028-8fb8-51601cc89db5",
+        "agent_id": "a714aebcc6fbe23d5",
+        "agent_type": "general-purpose",
+        "description": "Structural review of PR 2364",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 75,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 6,
+            "input_tokens": 12,
+            "output_tokens": 7098,
+            "cache_read_input_tokens": 516929,
+            "cache_creation_input_tokens": 134697
+          }
+        },
+        "api_calls": 6,
+        "input_tokens": 12,
+        "output_tokens": 7098,
+        "cache_read_input_tokens": 516929,
+        "cache_creation_input_tokens": 134697
+      },
+      {
+        "kind": "dispatch",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "aceb742da40153d38",
+        "agent_type": "qc-structural",
+        "description": "Structural review of PR #3967, final",
+        "ref": "#3967",
+        "date": "2026-12-30",
+        "wall_seconds": 34,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-sonnet-5-6",
+        "models": {
+          "claude-sonnet-5-6": {
+            "api_calls": 5,
+            "input_tokens": 10,
+            "output_tokens": 3586,
+            "cache_read_input_tokens": 430457,
+            "cache_creation_input_tokens": 121783
+          }
+        },
+        "api_calls": 5,
+        "input_tokens": 10,
+        "output_tokens": 3586,
+        "cache_read_input_tokens": 430457,
+        "cache_creation_input_tokens": 121783
+      },
+      {
+        "kind": "dispatch",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "a2eb501bfa57846fe",
+        "agent_type": "qc-behavioral",
+        "description": "Behavioral QC of PR 3921",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 37,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-sonnet-5-6",
+        "models": {
+          "claude-sonnet-5-6": {
+            "api_calls": 5,
+            "input_tokens": 10,
+            "output_tokens": 4349,
+            "cache_read_input_tokens": 454850,
+            "cache_creation_input_tokens": 89669
+          }
+        },
+        "api_calls": 5,
+        "input_tokens": 10,
+        "output_tokens": 4349,
+        "cache_read_input_tokens": 454850,
+        "cache_creation_input_tokens": 89669
+      },
+      {
+        "kind": "dispatch",
+        "session": "c22f54fc-d053-4981-bbc8-c4b7f07ef445",
+        "agent_id": "a4bb293e251dc0a58",
+        "agent_type": "qc-structural",
+        "description": "Structural QC of PR 3921",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 19,
+        "resumes": 0,
+        "outcome": "APPROVED",
+        "model": "claude-sonnet-5-6",
+        "models": {
+          "claude-sonnet-5-6": {
+            "api_calls": 3,
+            "input_tokens": 6,
+            "output_tokens": 1727,
+            "cache_read_input_tokens": 201057,
+            "cache_creation_input_tokens": 111053
+          }
+        },
+        "api_calls": 3,
+        "input_tokens": 6,
+        "output_tokens": 1727,
+        "cache_read_input_tokens": 201057,
+        "cache_creation_input_tokens": 111053
+      },
+      {
+        "kind": "dispatch",
+        "session": "b7abaaf4-37f2-4796-8768-5cdb2bc21382",
+        "agent_id": "a8bbfe40277c8b8bd",
+        "agent_type": "web-fetch",
+        "description": "Read Echocalypse strength lists",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 76,
+        "resumes": 0,
+        "outcome": "done",
+        "model": "claude-haiku-5-5",
+        "models": {
+          "claude-haiku-5-5": {
+            "api_calls": 3,
+            "input_tokens": 6,
+            "output_tokens": 16700,
+            "cache_read_input_tokens": 56253,
+            "cache_creation_input_tokens": 66364
+          }
+        },
+        "api_calls": 3,
+        "input_tokens": 6,
+        "output_tokens": 16700,
+        "cache_read_input_tokens": 56253,
+        "cache_creation_input_tokens": 66364
+      },
+      {
+        "kind": "dispatch",
+        "session": "7d136b11-3165-4acb-8e01-429bd6f56b60",
+        "agent_id": "a98e31e87f41f829b",
+        "agent_type": "general-purpose",
+        "description": "qc-structural review of PR 2288",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 86,
+        "resumes": 2,
+        "outcome": "stalled",
+        "model": "claude-opus-5-6",
+        "models": {
+          "claude-opus-5-6": {
+            "api_calls": 2,
+            "input_tokens": 4,
+            "output_tokens": 1323,
+            "cache_read_input_tokens": 83056,
+            "cache_creation_input_tokens": 54863
+          }
+        },
+        "api_calls": 2,
+        "input_tokens": 4,
+        "output_tokens": 1323,
+        "cache_read_input_tokens": 83056,
+        "cache_creation_input_tokens": 54863
+      },
+      {
+        "kind": "dispatch",
+        "session": "b7abaaf4-37f2-4796-8768-5cdb2bc21382",
+        "agent_id": "a3186b5aaceb24c41",
+        "agent_type": "web-fetch",
+        "description": "Read Cinderella's NIKKE banner history",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 38,
+        "resumes": 0,
+        "outcome": "done",
+        "model": "claude-haiku-5-5",
+        "models": {
+          "claude-haiku-5-5": {
+            "api_calls": 2,
+            "input_tokens": 4,
+            "output_tokens": 9168,
+            "cache_read_input_tokens": 4234,
+            "cache_creation_input_tokens": 56821
+          }
+        },
+        "api_calls": 2,
+        "input_tokens": 4,
+        "output_tokens": 9168,
+        "cache_read_input_tokens": 4234,
+        "cache_creation_input_tokens": 56821
+      },
+      {
+        "kind": "dispatch",
+        "session": "b7abaaf4-37f2-4796-8768-5cdb2bc21382",
+        "agent_id": "ae80fd6b5d9d003bb",
+        "agent_type": "web-fetch",
+        "description": "Cross-check codes and Step Up facts",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 24,
+        "resumes": 0,
+        "outcome": "done",
+        "model": "claude-haiku-5-5",
+        "models": {
+          "claude-haiku-5-5": {
+            "api_calls": 2,
+            "input_tokens": 4,
+            "output_tokens": 5869,
+            "cache_read_input_tokens": 7147,
+            "cache_creation_input_tokens": 43186
+          }
+        },
+        "api_calls": 2,
+        "input_tokens": 4,
+        "output_tokens": 5869,
+        "cache_read_input_tokens": 7147,
+        "cache_creation_input_tokens": 43186
+      },
+      {
+        "kind": "dispatch",
+        "session": "b7abaaf4-37f2-4796-8768-5cdb2bc21382",
+        "agent_id": "a9bd67f674c8da646",
+        "agent_type": "web-fetch",
+        "description": "Read NIKKE New Year pages",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 41,
+        "resumes": 0,
+        "outcome": "done",
+        "model": "claude-haiku-5-5",
+        "models": {
+          "claude-haiku-5-5": {
+            "api_calls": 2,
+            "input_tokens": 4,
+            "output_tokens": 9573,
+            "cache_read_input_tokens": 4431,
+            "cache_creation_input_tokens": 36459
+          }
+        },
+        "api_calls": 2,
+        "input_tokens": 4,
+        "output_tokens": 9573,
+        "cache_read_input_tokens": 4431,
+        "cache_creation_input_tokens": 36459
+      },
+      {
+        "kind": "dispatch",
+        "session": "b7abaaf4-37f2-4796-8768-5cdb2bc21382",
+        "agent_id": "ad194c528506d445f",
+        "agent_type": "web-fetch",
+        "description": "Read Echocalypse gear guides",
+        "ref": "",
+        "date": "2026-12-30",
+        "wall_seconds": 13,
+        "resumes": 0,
+        "outcome": "done",
+        "model": "claude-haiku-5-5",
+        "models": {
+          "claude-haiku-5-5": {
+            "api_calls": 2,
+            "input_tokens": 4,
+            "output_tokens": 2435,
+            "cache_read_input_tokens": 6879,
+            "cache_creation_input_tokens": 15903
+          }
+        },
+        "api_calls": 2,
+        "input_tokens": 4,
+        "output_tokens": 2435,
+        "cache_read_input_tokens": 6879,
+        "cache_creation_input_tokens": 15903
+      }
+    ],
+    "sessions": []
+  },
+  "codex": {
+    "runs": 0,
+    "measured_runs": 0,
+    "rows": []
+  }
+}
