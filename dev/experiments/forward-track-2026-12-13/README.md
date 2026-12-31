@@ -24,8 +24,9 @@ they name `484ae7c99`, `sa-S3` or the yearly lists; the live-rule tracks differ 
 directories end in `-<TRACK>`, so all three can run to one END. Run the `refresh`, `fetch` and `breadth`
 steps of the tracks one after the other (they write the shared `data/`); the rest can run side by side.
 
-**Not blind.** The live-rule configs were chosen on runs that end 2026-06-26, but the tracks were started on 2026-12-28 and 12-30, when
-the bars of July to December already existed and the control had been read to 2026-12-11. The quarters from 2027 on are
+**Not blind.** The live-rule configs were chosen on runs that end 2026-06-26, but the bars of July to December already existed when
+the tracks were started. On 2026-12-28 the yearly control had been read to 2026-12-11; on 2026-12-30 it and the first live-rule track had
+both been read to 2026-12-23. The quarters from 2027 on are
 the ones nobody could have seen.
 
 ### The live-rule tracks' lists
@@ -51,7 +52,8 @@ The six lists of June to November 2026 in `lists.md5.txt` were built before this
 The rule changes one of them by one name: it takes a ticker that had stopped trading off the July list. The six are otherwise identical,
 and no cell of the first live-rule run bought or considered that name. So over these months the two tracks differ only in code and in `true_dollar_volume`.
 
-Refresh the split records too before a build (`fetch_corporate_actions.exe`): true-dollar volume reads them.
+Refresh the split records too before a build: true-dollar volume reads them. Run `fetch_corporate_actions.exe` with `-refresh`; without it, names
+that already have a file are skipped.
 
 ## Frozen
 
@@ -163,12 +165,19 @@ the gate stops the run; find the name and fix the list rather than loosen the ga
 ## Result to 2026-12-23 (`live-rule-9168dddd7`)
 
 Run on 2026-12-30 with `END=2026-12-24`. **Identical to `live-rule-afdefa549` below:** in all five seeds the trades, open positions,
-daily equity and trade audit are byte for byte the same, so every live-rule figure in the next section holds for this track too.
+daily equity and trade audit are byte for byte the same, so the live-rule returns, drawdowns, trades and exposure in the next section are this track's too. What they are compared with is
+not: the bands, the worst drawdown of 35.1 %, the 62 % exposure and the V7 counts belong to the 2026-12-28 record. This track's record has a
+worst drawdown of 38.7 %, and no band has been built for it, so "in line" below is a reading against the older record's band.
 
-That is a real result, not a setting that failed to load. The specs carry `true_dollar_volume`, and all 3,917 names had their price
-file in the run's data directory. The setting only changes a name that splits after the decision. 72 splits fall in the period, none of
-them on the 336 names in the trade audits. The lists are shared, so the rename rule could not differ either (above). The two
-tracks share future lists as well, so they can part only through later splits or the code between the two frozen commits.
+The volume setting was on in all five specs. It changes the reading of a name that splits after the decision, or inside the 20-day volume
+window before it. The split records cannot show that no audited name split: of the 336 names in the trade audits, 307 have a file fetched on
+2026-10-06 and 29 on 2026-11-23. The prices can. From 2026-07-03 to 12-24 the ratio of adjusted to raw close never moves more than 7.3 % in a day
+on any of the 336; the same check finds 69 of the 70 names with a recorded split. One audited name split in late June, but is first considered in
+November. Across all 3,917 names the records hold 72 splits in the period, and prices show at least three more. The lists are shared, so the
+rename rule could not differ either (above).
+
+The two tracks share future lists as well. They can part through splits, the code between the two frozen commits, a vendor revision of
+prices between the two builds, or a refresh of the split records, which can also change past months because each run replays from the start.
 
 Private repo at `7860d3d`, `dev/forward-track/live-rule-9168dddd7/run-2026-12-24/`.
 
