@@ -38,7 +38,7 @@
 # Resume: finished cells, preflights, extracts and V6 logs are skipped. A relaunch is pinned to the first launch's HEAD
 # and to the image of the first successful build.
 #
-# Cell guard: CELL_TIMEOUT 28,000 s and CELL_GB 8. The published cells (12,208 names) took 2.2-2.6 h each.
+# Cell guard: CELL_TIMEOUT 28,000 s and CELL_GB 8. The published baseline cells took 1.2-1.5 h each.
 # R2 credentials (R2_*) come from the environment and are never printed (dev/scripts/r2_bars.sh header).
 set -u
 

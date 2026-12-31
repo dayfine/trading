@@ -40,7 +40,7 @@ Lines to report from `.sweep-output/live-rule-ab/chain.log`: `OLD CELL OK`, `LIV
 - After `DONE`, run `chain.sh publish K`. Never force-push; if the branch exists already, stop and report.
 - Do not run `dev/scripts/fetch_test_bars.sh` in the session: the stage aborts if it finds its files.
 
-**Session length:** about 3 h with setup; the cell itself takes 2.2 to 2.6 h.
+**Session length:** 2 to 3 h with setup; the baseline cells of k0-k4 took 1.2 to 1.5 h each.
 
 ## What differs from the symbol-change-rerun kit
 

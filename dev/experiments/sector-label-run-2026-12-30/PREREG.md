@@ -6,8 +6,8 @@ This file is committed with the run kit, before any cell runs. Nothing below cha
 
 The score gives a stock 10 points for a strong sector and takes 10 away for a weak one. A stock with no sector label gets neither. In
 the month-end lists behind the baseline (`../record-live-rule-2026-12-30/`), 42 % of the entries have no label, and nearly all
-of those are companies that later stopped trading: 90.5 % of the companies still trading have a label, and 5.3 % of the
-others. So the sector points can only go to companies that survived (issue #3964). The lists also exclude property
+of those are companies that later stopped trading: 90.5 % of the entries of companies still trading have a label, and 5.3 % of
+the entries of the others. So the sector points go almost only to companies that survived (issue #3964). The lists also exclude property
 companies, but can only recognise them by the label, so unlabelled ones stayed in.
 
 The fix is a rule, not an edit of names (`../forward-track-2026-12-13/label_lists.sh`, #3976). One table of labels, derived from the
@@ -48,7 +48,8 @@ line is not raised, and no name is taken out by hand to get under it.
 
 2000-01-01 to 2026-06-26, `initial_cash` 100,000, `tiebreak_seed` K with `Seeded` tie order. The warehouse (`live-rule-13161`),
 corporate actions (`corpact-2026-12-27`) and bars (`data-20261227`) are the baseline's own. All 318 lists differ, in sector labels
-and dropped property companies only.
+and dropped property companies. Dropping an entry also changes the count at the head of a list and rescales its `weight` column, which
+the simulator does not read.
 
 **Two changes in one arm.** Filling a label and dropping a property company both follow from the same table, and this run cannot
 separate them. The read counts the baseline's trades in dropped companies, but does not credit an effect to either part.
@@ -63,8 +64,10 @@ one check script); #3976 adds a check of the label step. `git diff` is repeated 
 None of this enters the decision rule.
 
 - **What the rule did** (`coverage.tsv`, per list): of 936,629 entries, 398,634 were blank; 294,987 were filled, 14,767 dropped as
-  property companies (164 names), and 88,880 stay blank. By company, label coverage goes from 90.5 to 94.0 % for those still trading
-  and from 5.3 to 84.4 % for the others. No existing label changed, no entry was added.
+  property companies (164 names), and 88,880 stay blank. By entry, label coverage goes from 90.5 to 94.0 % for companies still
+  trading and from 5.3 to 84.4 % for the others. By ticker it goes from 81.0 to 85.0 % and from 2.8 to 59.5 %: two in five of the
+  tickers that later stopped trading still have no label, typically ones on few lists (half are on 9 or fewer).
+  No existing label changed, no entry was added.
 - **The labels are not point-in-time.** The SEC gives only a company's latest industry code. A company that changed business
   carries its last code throughout.
 - **The labels are not exact.** On 97 companies that already had a label, the rule agreed on 85. Twenty-nine tickers with conflicting
