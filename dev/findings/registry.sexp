@@ -516,3 +516,11 @@
                 "the frozen ticker leaves on the change date"))))
  (reason "the lists are corrected by rule; the record moved to them on 2026-12-30 (dev/experiments/record-live-rule-2026-12-30)")
  (status fixed))
+((issue 3964) (ref "sector labels, live-rule baseline")
+ (finding "sector labels cover almost only companies that still trade, so the sector points of the score favour survivors")
+ (guard ((unit ("trading/devtools/checks/label_lists_check.sh"
+                "blanks are filled, a label stays, a property company leaves"))
+         (unit ("trading/devtools/checks/label_lists_check.sh"
+                "coverage is reported over all lists"))))
+ (reason "the list step exists and is off by default; the baseline lists stay unlabelled until the five-seed comparison is read")
+ (status open))

@@ -1741,3 +1741,9 @@
  (deps _check_lib.sh (universe))
  (action
   (run sh %{dep:rename_lists_check.sh})))
+
+(rule
+ (alias runtest)
+ (deps _check_lib.sh (universe))
+ (action
+  (run sh %{dep:label_lists_check.sh})))
