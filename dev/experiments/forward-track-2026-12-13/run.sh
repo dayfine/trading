@@ -4,9 +4,9 @@
 #
 # usage: TRACK=<id> END=YYYY-MM-DD sh run.sh <step> [<step> ...]     steps, in order:
 #   tree       create the run tree (a detached git worktree at FROZEN) if absent, then check it
-#   refresh    live-rule track, before live_lists.sh: re-fetch every store name whose last bar is in REFRESH_FROM .. END
+#   refresh    live-rule tracks, before live_lists.sh: re-fetch every store name whose last bar is in REFRESH_FROM .. END
 #              (a name with stale bars drops off the later month-end lists); then build the lists, then "all"
-#   lists      live-rule track only: copy the cleaned month-end lists (live_lists.sh) into the run tree, md5-checked
+#   lists      live-rule tracks only: copy the cleaned month-end lists (live_lists.sh) into the run tree, md5-checked
 #   coverage   last bar date of every universe name (the schedule's lists + the warehouse extras) -> coverage-pre.txt
 #   fetch      re-fetch every name whose last bar is before END (EODHD; key from $EODHD_API_KEY, never printed)
 #   recheck    coverage again -> coverage-post.txt
@@ -36,15 +36,16 @@ set -u
 
 END=${END:?set END=YYYY-MM-DD (the last Friday with bars)}
 ORIGIN=${ORIGIN:-2026-07-03}
-# The track (README "Two tracks"): its id is the private directory; a promotion starts a new one. Each has its own code
+# The track (README "The tracks"): its id is the private directory; a promotion starts a new one. Each has its own code
 # (FROZEN; README "Frozen" says when it may move), cells and directories, so both can run to the same END.
-TRACK=${TRACK:?set TRACK=live-rule-afdefa549 (the record) or TRACK=record-484ae7c99 (the control)}
+TRACK=${TRACK:?set TRACK=live-rule-9168dddd7 (the record), or a control: live-rule-afdefa549, record-484ae7c99}
 case "$TRACK" in
-  record-484ae7c99) FROZEN=${FROZEN:-484ae7c99}; CELLS=yearly; SFX= ;;
-  live-rule-afdefa549) FROZEN=${FROZEN:-afdefa549}; CELLS=live-rule; SFX=-$TRACK ;;
+  record-484ae7c99) FROZEN=${FROZEN:-484ae7c99}; CELLS=yearly; RECORD=; SFX= ;;
+  live-rule-afdefa549) FROZEN=${FROZEN:-afdefa549}; CELLS=live-rule; RECORD=record-live-rule-2026-12-28; SFX=-$TRACK ;;
+  live-rule-9168dddd7) FROZEN=${FROZEN:-9168dddd7}; CELLS=live-rule; RECORD=record-live-rule-2026-12-30; SFX=-$TRACK ;;
   *) echo "run.sh: unknown TRACK $TRACK" >&2; exit 2 ;;
 esac
-export CELLS
+export CELLS RECORD
 HERE=$(cd "$(dirname "$0")" && pwd)
 KIT=$(cd "$HERE/../../.." && pwd)
 MAIN=${MAIN:-${KIT%%/.claude/worktrees/*}}
@@ -54,7 +55,7 @@ CROOT=${CROOT:-$(trading_croot "$MAIN")}
 [ -n "$TRADING_GNU_TIME" ] || { echo "run.sh: no GNU time for the RSS reads (brew install gnu-time)" >&2; exit 2; }
 TR=${TR:-$MAIN/../trading-results}
 FT=$MAIN/.sweep-output/forward-track       # git-ignored; shared by runs (fetch logs, warehouses, TDs)
-LISTS=${LISTS:-$MAIN/.sweep-output/forward-lists}   # live_lists.sh's out-dir (live-rule track)
+LISTS=${LISTS:-$MAIN/.sweep-output/forward-lists}   # live_lists.sh's out-dir (live-rule tracks)
 OUT=$FT/run-$END$SFX
 WH=$FT/warehouse-$END$SFX
 TD=$FT/td-$END$SFX

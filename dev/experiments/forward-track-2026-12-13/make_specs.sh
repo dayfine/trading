@@ -10,9 +10,9 @@
 #                     (schedule date YYYY-05-31, as the 26-year cells); a year whose list does not exist yet
 #                     is a hard error (README "Next quarter")
 #   initial_cash      100000, universe_size 3000, the S3 expected ranges
-# CELLS=live-rule (default: yearly) writes the live-rule track's cells instead: the config of
-# ../record-live-rule-2026-12-28/specs/rl-kK.sexp, on the month-end lists lists.md5.txt names (schedule date = list
-# date; the first is the last month-end before ORIGIN), read from .sweep-output/forward-lists/ of the tree.
+# CELLS=live-rule (default: yearly) writes a live-rule track's cells instead: the config of
+# ../$RECORD/specs/rl-kK.sexp (RECORD: the record directory, required), on the month-end lists lists.md5.txt names
+# (schedule date = list date; the first is the last month-end before ORIGIN), read from .sweep-output/forward-lists/ of the tree.
 # Nothing else differs from the record cells. The block's identity is checked: the five blocks must be equal
 # but for the tiebreak_seed line. FIXREPO (default: this checkout) is the tree the S3 specs and the universe lists are
 # read from; run.sh passes its run tree (the worktree at FROZEN), so the cells are the frozen tree's.
@@ -26,7 +26,7 @@ REPO=${FIXREPO:-$(cd "$HERE/../../.." && pwd)}
 CELLS=${CELLS:-yearly}
 case "$CELLS" in
   yearly) SRC=$REPO/dev/experiments/scoring-axes-2026-12-07/specs/sa-S3; WHAT="S3 config, PIT top-3000 by year" ;;
-  live-rule) SRC=$REPO/dev/experiments/record-live-rule-2026-12-28/specs/rl; WHAT="config, month-end live-rule lists" ;;
+  live-rule) SRC=$REPO/dev/experiments/${RECORD:?make_specs: CELLS=live-rule needs RECORD}/specs/rl; WHAT="config, month-end live-rule lists" ;;
   *) echo "make_specs: bad CELLS $CELLS" >&2; exit 2 ;;
 esac
 LDIR=../../../.sweep-output/forward-lists

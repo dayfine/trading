@@ -4,29 +4,32 @@ Run kit for §1 of `dev/plans/forward-track-2026-12-13.md`. Each run is a backte
 from the origin to the last trading day of the latest week, K = 5 tie seeds, on freshly fetched bars, plus the strategy profile card
 over the five cells. This directory holds only the kit. Every price-bearing or per-ticker output (trades,
 equity curves, the card, the monster list, coverage lists) goes to the private results repo under
-`dev/forward-track/<TRACK>/run-<END>/` (EODHD terms; the tracks are in "Two tracks").
+`dev/forward-track/<TRACK>/run-<END>/` (EODHD terms; the tracks are in "The tracks").
 
-## Two tracks
+## The tracks
 
 The record was switched on 2026-12-28 to the month-end live-rule lists with the index previous-stage flag on
-(`../record-live-rule-2026-12-28/`, #3930). A promotion starts a new track and the old one keeps running as the
-control (plan §1), so `run.sh` takes `TRACK`:
+(`../record-live-rule-2026-12-28/`, #3930), and on 2026-12-30 to lists that follow renamed companies with `true_dollar_volume`
+on (`../record-live-rule-2026-12-30/`, #3973). A promotion starts a new track and the old ones keep running as controls
+(plan §1), so `run.sh` takes `TRACK`:
 
 | `TRACK` | role | code | config | stock lists |
 |---|---|---|---|---|
-| `live-rule-afdefa549` | the record from 2026-12-28 | `afdefa549` (#3930) | `../record-live-rule-2026-12-28/specs/rl-kK.sexp` | month-end live-rule lists, 2026-06-30 onwards |
+| `live-rule-9168dddd7` | the record from 2026-12-30 | `9168dddd7` (#3973) | `../record-live-rule-2026-12-30/specs/rl-kK.sexp` | the same month-end lists as the row below |
+| `live-rule-afdefa549` | control (the record from 2026-12-28 to 12-30) | `afdefa549` (#3930) | `../record-live-rule-2026-12-28/specs/rl-kK.sexp` | month-end live-rule lists, 2026-06-30 onwards |
 | `record-484ae7c99` | control | `484ae7c99` (#3818) | `../scoring-axes-2026-12-07/specs/sa-S3-kK.sexp` | PIT top-3000 by year |
 
 Origin, seeds, cash, `universe_size` and every step are the same. The sections below describe the control track where
-they name `484ae7c99`, `sa-S3` or the yearly lists; the live-rule track differs only as this section says. Its
-directories end in `-live-rule-afdefa549`, so both tracks can run to one END. Run the `refresh`, `fetch` and `breadth`
-steps of the two tracks one after the other (they write the shared `data/`); the rest can run side by side.
+they name `484ae7c99`, `sa-S3` or the yearly lists; the live-rule tracks differ only as this section says. Their
+directories end in `-<TRACK>`, so all three can run to one END. Run the `refresh`, `fetch` and `breadth`
+steps of the tracks one after the other (they write the shared `data/`); the rest can run side by side.
 
-**Not blind.** The live-rule config was chosen on runs that end 2026-06-26, but the track was started on 2026-12-28, when
-the bars of July to December already existed and the control had been read to 2026-12-11. The quarters from 2027 on are
+**Not blind.** The live-rule configs were chosen on runs that end 2026-06-26, but the bars of July to December already existed when
+the tracks were started. On 2026-12-28 the yearly control had been read to 2026-12-11; on 2026-12-30 it and the first live-rule track had
+both been read to 2026-12-23. The quarters from 2027 on are
 the ones nobody could have seen.
 
-### The live-rule track's lists
+### The live-rule tracks' lists
 
 `live_lists.sh <out-dir> <month-end>...` builds each list with the live picks' rule ($5, $1M a day on true dollars) and
 cleans it by the rules the 26-year lists got (`../live-rule-universe-2026-12-27/PREREG.md`; the awk files are in
@@ -38,16 +41,19 @@ The bars must be fresh before a list is built, or a name whose bars lag is dropp
 unrefreshed bars, missed 2 to 4 names a list and kept old tickers of renamed ones; hence the `refresh` step. Order for a new quarter:
 
 ```
-TRACK=live-rule-afdefa549 END=<last trading day> sh run.sh tree && ... build && ... refresh
+TRACK=live-rule-9168dddd7 END=<last trading day> sh run.sh tree && ... build && ... refresh
 sh live_lists.sh <main>/.sweep-output/forward-lists <each new month-end before END>
-TRACK=live-rule-afdefa549 END=<last trading day> sh run.sh all
+TRACK=live-rule-9168dddd7 END=<last trading day> sh run.sh all
 ```
 
 A ticker that changed is listed under its new name and sector (`apply_lists.sh`, rule in `lists/renames.awk`), from the table
 `symbol_change_scan.exe` writes. Write that table again after every `refresh`, before `live_lists.sh`: `CHANGES` names it.
-The lists already in `lists.md5.txt` were built before this rule and stay as they are.
+The six lists of June to November 2026 in `lists.md5.txt` were built before this rule and stay as they are, for both live-rule tracks.
+The rule changes one of them by one name: it takes a ticker that had stopped trading off the July list. The six are otherwise identical,
+and no cell of the first live-rule run bought or considered that name. So over these months the two tracks differ only in code and in `true_dollar_volume`.
 
-Refresh the split records too before a build (`fetch_corporate_actions.exe`): true-dollar volume reads them.
+Refresh the split records too before a build: true-dollar volume reads them. Run `fetch_corporate_actions.exe` with `-refresh`; without it, names
+that already have a file are skipped.
 
 ## Frozen
 
@@ -83,8 +89,8 @@ under `.sweep-output/forward-track/` of the main checkout (git-ignored):
 | step | what | output |
 |---|---|---|
 | `tree` | create the run tree (`git worktree add --detach .claude/worktrees/forward-track-<FROZEN> FROZEN`) if absent, then check HEAD = `FROZEN` and a clean tree. The check runs again before `build`, `run`, `monsters` and `card` | `.claude/worktrees/forward-track-<FROZEN>/` |
-| `refresh` | live-rule track, not part of `all`: re-fetch every store name whose last bar is between `REFRESH_FROM` (2026-05-15; move it forward each quarter) and END | `data/`, `run-END/refresh/` |
-| `lists` | live-rule track: copy the month-end lists into the run tree, md5-checked | `<run tree>/.sweep-output/forward-lists/` |
+| `refresh` | live-rule tracks, not part of `all`: re-fetch every store name whose last bar is between `REFRESH_FROM` (2026-05-15; move it forward each quarter) and END | `data/`, `run-END/refresh/` |
+| `lists` | live-rule tracks: copy the month-end lists into the run tree, md5-checked | `<run tree>/.sweep-output/forward-lists/` |
 | `specs` | the five specs | `run-END/specs/` |
 | `coverage` | last bar date of every universe name (schedule lists + `pit-v13/warehouse-extras.txt`) in `data/` | `run-END/coverage-pre.txt` |
 | `build` | `dune build` of the seven executables in the run tree, after the tree check | |
@@ -156,7 +162,26 @@ committed rows (2016-01 .. 2026-06-22). Overlap with the committed rows: 2026-01
 max 3. The off-by-one days were not traced (presumably single-bar vendor revisions). If a later fetch rewrites a name's history,
 the gate stops the run; find the name and fix the list rather than loosen the gate.
 
-## Result to 2026-12-23 (both tracks)
+## Result to 2026-12-23 (`live-rule-9168dddd7`)
+
+Run on 2026-12-30 with `END=2026-12-24`. **Identical to `live-rule-afdefa549` below:** in all five seeds the trades, open positions,
+daily equity and trade audit are byte for byte the same, so the live-rule returns, drawdowns, trades and exposure in the next section are this track's too. What they are compared with is
+not: the bands, the worst drawdown of 35.1 %, the 62 % exposure and the V7 counts belong to the 2026-12-28 record. This track's record has a
+worst drawdown of 38.7 %, and no band has been built for it, so "in line" below is a reading against the older record's band.
+
+The volume setting was on in all five specs. It changes the reading of a name that splits after the decision, or inside the 20-day volume
+window before it. The split records cannot show that no audited name split: of the 336 names in the trade audits, 307 have a file fetched on
+2026-10-06 and 29 on 2026-11-23. The prices can. From 2026-07-03 to 12-24 the ratio of adjusted to raw close never moves more than 7.3 % in a day
+on any of the 336; the same check finds 69 of the 70 names with a recorded split. One audited name split in late June, but is first considered in
+November. Across all 3,917 names the records hold 72 splits in the period, and prices show at least three more. The lists are shared, so the
+rename rule could not differ either (above).
+
+The two tracks share future lists as well. They can part through splits, the code between the two frozen commits, a vendor revision of
+prices between the two builds, or a refresh of the split records, which can also change past months because each run replays from the start.
+
+Private repo at `7860d3d`, `dev/forward-track/live-rule-9168dddd7/run-2026-12-24/`.
+
+## Result to 2026-12-23 (`live-rule-afdefa549` and the yearly control)
 
 Run on 2026-12-28 with `END=2026-12-24`. The runner's end date is exclusive, so the last valued day is **2026-12-23**, and
 every comparison below ends there. Over the same span (close of 2026-07-02 to close of 2026-12-23) the S&P 500 index
@@ -220,7 +245,7 @@ Per-seed trades, curves, cards and validator reports: private repo at `be7c3ba`,
 
 ## Next quarter
 
-`TRACK=<id> END=<last trading day of the week> sh run.sh all`, for each track (the live-rule one after its lists are built, above), from an up-to-date main (the kit); the run tree stays at `FROZEN`. The `fetch`
+`TRACK=<id> END=<last trading day of the week> sh run.sh all`, for each of the three tracks (the live-rule ones after the lists are built, above; one build serves both), from an up-to-date main (the kit); the run tree stays at `FROZEN`. The `fetch`
 step refreshes stale names. A new year past its 05-31 needs that year's `pit-v13/composition/top-3000-YYYY.sexp`
 (feat-data builds it) in the run tree: `make_specs.sh` fails rather than reuse the old list, and the fix is a
 justified `FROZEN` move ("Frozen") to a SHA that has the list. Each run builds its own warehouse (`warehouse-END/`); delete the previous one once its run is
