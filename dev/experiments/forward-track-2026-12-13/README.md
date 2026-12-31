@@ -160,6 +160,18 @@ committed rows (2016-01 .. 2026-06-22). Overlap with the committed rows: 2026-01
 max 3. The off-by-one days were not traced (presumably single-bar vendor revisions). If a later fetch rewrites a name's history,
 the gate stops the run; find the name and fix the list rather than loosen the gate.
 
+## Result to 2026-12-23 (`live-rule-9168dddd7`)
+
+Run on 2026-12-30 with `END=2026-12-24`. **Identical to `live-rule-afdefa549` below:** in all five seeds the trades, open positions,
+daily equity and trade audit are byte for byte the same, so every live-rule figure in the next section holds for this track too.
+
+That is a real result, not a setting that failed to load. The specs carry `true_dollar_volume`, and all 3,917 names had their price
+file in the run's data directory. The setting only changes a name that splits after the decision. 72 splits fall in the period, none of
+them on the 336 names in the trade audits. The lists are shared, so the rename rule could not differ either (above). The two
+tracks share future lists as well, so they can part only through later splits or the code between the two frozen commits.
+
+Private repo at `7860d3d`, `dev/forward-track/live-rule-9168dddd7/run-2026-12-24/`.
+
 ## Result to 2026-12-23 (`live-rule-afdefa549` and the yearly control)
 
 Run on 2026-12-28 with `END=2026-12-24`. The runner's end date is exclusive, so the last valued day is **2026-12-23**, and
