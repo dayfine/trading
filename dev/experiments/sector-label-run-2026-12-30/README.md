@@ -53,8 +53,8 @@ Lines to report from `.sweep-output/live-rule-ab/chain.log`: `OLD CELL OK`, `LIV
 
 - `sh -n` and `shellcheck -s sh -S warning` are clean, and `make_specs.sh` writes the committed specs.
 - `check K` passes for K = 0..4 with the 318 lists in place. It aborts on the baseline's own lists, and on `true_dollar_volume false`.
-- The lists were compared entry by entry with the baseline's: the only differences are filled blanks that match the label table, and
-  dropped entries that were blank and are Real Estate in it. The uploaded copy was verified against the local one.
+- The lists were compared entry by entry with the baseline's: the only differences in names and labels are filled blanks that match the label
+  table, and dropped entries that were blank and are Real Estate in it. The list count and `weight` follow from the drops. The uploaded copy was verified against the local one.
 - `volume_files` was run on the local bar store: 12,024 names, none without `data.csv`, 26 without `splits.csv`.
 - The reads after a cell and `collect` were run on the baseline's k0 cell renamed, with the V6 step stubbed: trades identical, no trades or
   equity file in the public half, and LISTWIRED fails as it should, on 9 placed names.
