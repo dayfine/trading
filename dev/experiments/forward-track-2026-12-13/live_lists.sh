@@ -13,12 +13,14 @@
 #            year, plus every pair the baseline lists were judged on; confirmed and resolved by lists/decide.awk
 #   renames  a ticker that changed is listed under its new name before the change and dropped while its bars are
 #            frozen after it: apply_lists.sh on CHANGES, the table symbol_change_scan writes on the refreshed bars
+#   labels   only with LABELS (a sector table) and GONE (tickers that no longer trade) set: label_lists.sh fills blank
+#            sectors, drops property companies found that way, and prints the labelled share
 #
 # HIST is the private work directory of the baseline lists: the rules look at a name's whole list history, so it
 # supplies the earlier members, gap segments, foreign years and pair judgements. Lists are vendor-derived: they stay in
 # the git-ignored out-dir (md5s are committed). Host only, POSIX sh + awk.
 set -eu
-[ $# -ge 2 ] || { sed -n '2,20p' "$0"; exit 2; }
+[ $# -ge 2 ] || { sed -n '2,22p' "$0"; exit 2; }
 OUT=$1; shift
 HERE=$(cd "$(dirname "$0")" && pwd); KIT=$(cd "$HERE/../../.." && pwd)
 MAIN=${MAIN:-${KIT%%/.claude/worktrees/*}}
@@ -27,6 +29,7 @@ DATA=${DATA:-$MAIN/data}
 ELIGIBLE=${ELIGIBLE:-$HIST/bin/eligible-6b55d93d9.exe}
 FP_FROM=${FP_FROM:-2025-06-01}
 CHANGES=${CHANGES:-$MAIN/.sweep-output/symbol-change/changes.csv}
+LABELS=${LABELS:-}; GONE=${GONE:-}
 A=$HERE/lists; X=$KIT/dev/experiments/v12-twin-scan-2026-10-22/exclude-pairs.txt
 LC_ALL=C; export LC_ALL
 mkdir -p "$OUT/raw" "$OUT/work"; OUT=$(cd "$OUT" && pwd); T=$OUT/work
@@ -34,6 +37,7 @@ for f in members-td.txt segments2.txt fy.txt drops-standing.txt twin2/js.txt twi
   [ -s "$HIST/$f" ] || { echo "live_lists: $HIST/$f missing" >&2; exit 2; }
 done
 [ -s "$CHANGES" ] || { echo "live_lists: no rename table $CHANGES (run symbol_change_scan)" >&2; exit 2; }
+[ -z "$LABELS" ] || { [ -s "$LABELS" ] && [ -s "$GONE" ]; } || { echo "live_lists: LABELS needs a sector table and GONE a ticker list" >&2; exit 2; }
 for d in "$@"; do
   ! grep -qs "live-$d\.sexp$" "$HERE/lists.md5.txt" || { echo "live_lists: $d is already in lists.md5.txt" >&2; exit 2; }
 done
@@ -95,6 +99,10 @@ awk -f "$A/decide.awk" "$X" "$T/lastbar.txt" "$T/js.txt" "$T/js.txt" | sort \
 
 # apply, then renames
 sh "$HERE/apply_lists.sh" "$T" "$CHANGES" "$DATA/sectors.csv" "$OUT/clean" $raws
+if [ -n "$LABELS" ]; then
+  sh "$HERE/label_lists.sh" "$LABELS" "$GONE" "$T/labelled" $(for d in "$@"; do echo "$OUT/clean/live-$d.sexp"; done)
+  for d in "$@"; do mv "$T/labelled/live-$d.sexp" "$OUT/clean/"; done
+fi
 members $(for d in "$@"; do echo "$OUT/clean/live-$d.sexp"; done) > "$T/members-clean.txt"
 for d in "$@"; do
   c() { awk -v l="live-$d" '$1 == l { n++ } END { print n + 0 }' "$T/$1"; }

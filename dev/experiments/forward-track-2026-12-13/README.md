@@ -46,6 +46,10 @@ sh live_lists.sh <main>/.sweep-output/forward-lists <each new month-end before E
 TRACK=live-rule-9168dddd7 END=<last trading day> sh run.sh all
 ```
 
+Sector labels: `sectors.csv` covers almost only companies that still trade. With `LABELS` and `GONE` set, `live_lists.sh` also fills
+blank labels from a second table (`label_lists.sh`, #3964) and prints the labelled share of trading and delisted members. No track
+uses it yet: leave both unset until its five-seed comparison is read.
+
 A ticker that changed is listed under its new name and sector (`apply_lists.sh`, rule in `lists/renames.awk`), from the table
 `symbol_change_scan.exe` writes. Write that table again after every `refresh`, before `live_lists.sh`: `CHANGES` names it.
 The six lists of June to November 2026 in `lists.md5.txt` were built before this rule and stay as they are, for both live-rule tracks.
