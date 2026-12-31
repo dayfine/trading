@@ -1,0 +1,38 @@
+[12-31 21:45:42Z] sector-label-run k3; SC_SHA=e4c045138b5c05ce9f3b9d1c0126d9fab30e4d3a CELL_TIMEOUT=28000s
+[12-31 21:45:42Z] PULL image ghcr.io/dayfine/trading-ci:latest
+[12-31 21:45:53Z] OLD CELL OK k3: scr-VOL-k3-s0 trades.csv md5 65548ea3e80e2b7113dda20858f10d9d
+[12-31 21:45:53Z] HEAD=e4c045138 image=ghcr.io/dayfine/trading-ci:latest sha256:55ebf7f781b2 mem=15G par=1; build guard OK 
+[12-31 21:45:53Z] disk free 49G
+[12-31 21:45:53Z] TOOLS OK: 10 exe references resolve to sources; 8 scripts and data files present
+[12-31 21:45:53Z] BUILD
+[12-31 21:46:42Z] BUILD_DONE
+[12-31 21:46:42Z] IMAGE_PIN ghcr.io/dayfine/trading-ci:latest ghcr.io/dayfine/trading-ci@sha256:55ebf7f781b24c44bdad7e4ea119c5b1a77824eded2a77d1ee72b18e21870463 sha256:55ebf7f781b2
+[12-31 21:46:42Z] disk free 48G
+[12-31 21:46:42Z] PULL warehouse live-rule-13161
+[12-31 21:53:22Z] WAREHOUSE live-rule-13161 manifest.sexp md5 ad9dd0d85d0354ff08da66ef183964e3
+[12-31 21:53:22Z] PULL corpact corpact-2026-12-27
+[12-31 21:53:23Z] PULL bars data-20261227
+[12-31 21:54:00Z] TD v13: removed 0 dividends/splits files not in corpact-2026-12-27
+[12-31 21:54:00Z] STAGE OK v13: warehouse live-rule-13161 13161 entries, corpact corpact-2026-12-27, bars data-20261227, TD 16119 dividends.csv
+[12-31 21:54:00Z] PULL lists live-rule-lists-2026-12-30-labels
+[12-31 21:54:08Z] LIVE LISTS OK: 318 month-end lists match lists.md5.txt
+[12-31 21:54:15Z] TWINS OK: 3967 twin-pairs.txt rows, 86972 pair-lists checked, none shares a list
+[12-31 21:54:15Z] RENAMED OK: VTIQ on no list of 2018-2021, NKLA on 5 lists before 2020-06
+[12-31 21:54:29Z] SPEC CHECKS OK k3: slr-LAB-k3 = dev/experiments/symbol-change-rerun-2026-12-30/specs/scr-VOL-k3.sexp below name and description; 318 lists, union/loads 12024/12039
+[12-31 21:54:36Z] VOLUME FILES OK: 12024 scheduled names have data.csv, 26 have no splits.csv (read as no splits)
+[12-31 21:54:36Z] PREFLIGHT slr-LAB-k3 (to 2000-03-31)
+[12-31 21:59:04Z] ABSENT slr-LAB-k3: 0 of 12039 loadable names not in the live-rule-13161 manifest (art/slr-LAB-k3-absent.txt)
+[12-31 21:59:04Z] LISTWIRED preflight slr-LAB-k3: OK, all 7 placed names are on their governing list
+[12-31 21:59:04Z] PREFLIGHT_OK slr-LAB-k3 (268s, initial_cash=100000.00, universe_size=12024, n_symbols=12039 absent=0)
+[12-31 21:59:04Z] RUN slr-LAB-k3-s0 (stage v13)
+[12-31 23:52:47Z] RESULT slr-LAB-k3-s0 => log_nav_ratio 1.2541 total_return_pct 250.48099808546942 max_drawdown_pct 43.55113255208812 peak_rss_kb=7474960 (wall 6823s)
+[12-31 23:52:47Z] disk free 41G
+[12-31 23:52:49Z] EXTRACT slr-LAB-k3-s0: placed 810 (long 810) placed_Buffer_fallback 0 (0.0%) skipped 10346 | No_structural_stop skips 20938 | cascade 1335 Fridays, long_grade_admitted < 20 on 219, = 0 on 219
+[12-31 23:52:49Z] LISTWIRED slr-LAB-k3-s0: OK, 0 placed names not on their governing list (art/slr-LAB-k3-s0-listwired.tsv)
+[12-31 23:52:49Z] VALIDATOR slr-LAB-k3-s0: wrote /w/.sweep-output/live-rule-ab/art/slr-LAB-k3-s0-validator.sexp.sexp + /w/.sweep-output/live-rule-ab/art/slr-LAB-k3-s0-validator.sexp.md exit=0 
+[12-31 23:52:49Z] V6COUNT slr-LAB-k3-s0: OK, 0 violations (PREREG expects 0)
+[12-31 23:52:49Z] MACROSERIES slr-LAB-k3-s0: OK, macro_trend.sexp md5 9ded2c4fce8fe10ad5488bc0c47e8953, expected the flag-on series 9ded2c4fce8fe10ad5488bc0c47e8953
+[12-31 23:52:49Z] PAIR k3 LAB vs OLD: trades.csv differ; V6 exit=0
+[12-31 23:52:49Z] LIVE k3 LAB vs OLD: 453 placed long entries differ (196 OLD-only, 257 LAB-only; description only)
+[12-31 23:52:49Z] PACKPREP k3 LAB: build trade_audit_report_bin
+[12-31 23:52:54Z] PACKPREP slr-LAB-k3-s0: report yes, audit.gz 1 MB
